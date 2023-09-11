@@ -1,0 +1,2 @@
+INSERT INTO `users` (`id`, `name`, `surname`, `email`, `password`) VALUES
+(1, 'Porzio', 'Jonathan', 'jonathan.porzio@ablsa.com', 'f1891cea80fc05e433c943254c6bdabc159577a02a7395dfebbfbc4f7661d4af56f2d372131a45936de40160007368a56ef216a30cb202c66d3145fd24380906');

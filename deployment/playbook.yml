@@ -1,0 +1,5 @@
+- hosts: project-management-cdl
+  gather_facts: yes
+  become: false
+  roles:
+    - project-management-cdl

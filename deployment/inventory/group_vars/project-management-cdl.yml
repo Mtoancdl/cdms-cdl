@@ -1,0 +1,15 @@
+git_repository: git@gitlab.com:porzio.jonathan/yougym.git
+api_protocol: https
+api_hostname: localhost
+api_port: 5001
+issues_mail_receiver:
+smtp_login: contact.algorithm.solution@gmail.com
+firebase_private_key_id:
+firebase_project_id:
+firebase_client_id:
+firebase_private_key:
+mail_host:
+mail_port: 465
+mail_user:
+mail_password:
+pmcdl_versions: main

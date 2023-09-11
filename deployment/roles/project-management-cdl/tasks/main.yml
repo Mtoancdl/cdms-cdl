@@ -1,0 +1,99 @@
+---
+- name: Remove folders
+  file:
+    path: "{{ item }}"
+    state: absent
+  with_items:
+    - "/tmp/project-management-cdl"
+  when: inventory_hostname != "local"
+  delegate_to: localhost
+
+- name: Create folders
+  file:
+    path: "{{ item }}"
+    state: directory
+  with_items:
+    - "/var/opt/project-management-cdl/sources"
+    - "/var/opt/project-management-cdl/database"
+  when: inventory_hostname != "local"
+
+- name: Retrieve version
+  git:
+    repo: git@code.int.ablsa.com:cdl/project-management-cdl.git
+    version: "{{ pmcdl_versions }}"
+    dest: /tmp/project-management-cdl
+  when: inventory_hostname != "local"
+  delegate_to: localhost
+
+- name: Rsync server code
+  ansible.posix.synchronize:
+    src: /tmp/project-management-cdl/server
+    recursive: true
+    dest: /var/opt/project-management-cdl/sources/
+  when: inventory_hostname != "local"
+
+- name: Rsync deployment code
+  ansible.posix.synchronize:
+    src: /tmp/project-management-cdl/deployment
+    recursive: true
+    dest: /var/opt/project-management-cdl/sources/
+  when: inventory_hostname != "local"
+
+- name: Generate configuration files
+  template: src={{ item.src }}
+    dest={{ item.dest }}
+  with_items:
+    - {
+        src: config.json.j2,
+        dest: "{{ sources_path }}/server/config/config.json",
+      }
+
+- name: Create backend network
+  community.docker.docker_network:
+    name: backend
+
+- name: Create frontend network
+  community.docker.docker_network:
+    name: frontend
+
+- name: Deploy docker container for server
+  community.docker.docker_compose:
+    project_name: project-management-cdl
+    restarted: true
+    definition:
+      version: "3"
+      services:
+        database:
+          image: mariadb:10.6.14
+          container_name: project-management-cdl-database
+          environment:
+            - MARIADB_ROOT_PASSWORD="changeme"
+            - MARIADB_USER={{ database_user }}
+            - MARIADB_PASSWORD={{ database_password }}
+          ports:
+            - "{{ database_port }}:3306"
+          volumes:
+            - "{{ database_path }}:/var/lib/mysql"
+            - "{{ sources_path }}/deployment/roles/project-management-cdl/files:/docker-entrypoint-initdb.d"
+          networks:
+            - backend
+        server:
+          image: node:17.1.0
+          container_name: project-management-cdl-server
+          command: sh -c "cd sources && yarn install && yarn run start"
+          user: root
+          volumes:
+            - "{{ sources_path }}/server:/sources"
+          ports:
+            - "{{ api_port }}:{{ api_port }}"
+          networks:
+            - backend
+            - frontend
+          depends_on:
+            - database
+      networks:
+        backend:
+          external: true
+        frontend:
+          external: true
+  register: output
