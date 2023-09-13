@@ -20,10 +20,12 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import PeopleIcon from "@mui/icons-material/People";
+import ScienceIcon from "@mui/icons-material/Science";
 import { Copyright } from "../Copyright";
 import { store } from "../../store";
 import { logoutAction } from "../../redux/actions/root";
-
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import { Navigate, Outlet } from "react-router-dom";
 
 const drawerWidth = 240;
@@ -144,6 +146,16 @@ export const Protected = ({ children }) => {
             </ListItemButton>
             <ListItemButton
               onClick={() => {
+                navigate("/productions");
+              }}
+            >
+              <ListItemIcon>
+                <ScienceIcon />
+              </ListItemIcon>
+              <ListItemText primary="Productions" />
+            </ListItemButton>
+            <ListItemButton
+              onClick={() => {
                 navigate("/");
                 store.dispatch(logoutAction());
               }}
@@ -176,6 +188,7 @@ export const Protected = ({ children }) => {
           <Copyright sx={{ pt: 4 }} />
         </Container>
       </Box>
+      <ToastContainer />
     </Box>
   );
 };

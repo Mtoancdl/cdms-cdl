@@ -1,0 +1,50 @@
+import { PRODUCTION } from "../constants";
+import { instance } from "../../axios";
+
+let getProductions = () => {
+  return (dispatch) => {
+    dispatch({
+      type: PRODUCTION.PRODUCTION_GET_ALL,
+    });
+    instance({
+      method: "GET",
+      url: "/production",
+    })
+      .then((results) => {
+        dispatch({
+          type: PRODUCTION.PRODUCTION_GET_ALL_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: PRODUCTION.PRODUCTION_GET_ALL_SUCCESS,
+          payload: error,
+        });
+      });
+  };
+};
+
+let createProduction = (body) => {
+  return (dispatch) => {
+    dispatch({
+      type: PRODUCTION.PRODUCTION_CREATE,
+    });
+    instance
+      .post("/production", body)
+      .then((results) => {
+        dispatch({
+          type: PRODUCTION.PRODUCTION_CREATE_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: PRODUCTION.PRODUCTION_CREATE_FAILURE,
+          payload: error,
+        });
+      });
+  };
+};
+
+export { createProduction, getProductions };

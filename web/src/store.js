@@ -1,6 +1,7 @@
 import { createStore, compose, applyMiddleware, combineReducers } from "redux";
 import AsyncStorage from "@react-native-community/async-storage";
 import rootReducer from "./redux/reducers/root";
+import productionReducer from "./redux/reducers/production";
 import { persistStore, persistReducer } from "redux-persist";
 import thunk from "redux-thunk";
 
@@ -13,6 +14,7 @@ const persistConfig = {
 
 let combinedReducers = combineReducers({
   root: rootReducer,
+  production: productionReducer,
 });
 
 const logger = (store) => (next) => (action) => {
