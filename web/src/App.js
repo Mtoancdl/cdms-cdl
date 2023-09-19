@@ -3,9 +3,15 @@ import Login from "./components/screens/Login";
 import { Routes, Route } from "react-router-dom";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { Protected } from "./components/screens/Protected";
-import { Dashboard } from "./components/screens/protected/Dashboard";
-import { Users } from "./components/screens/protected/Users";
-import { Productions } from "./components/screens/protected/Productions";
+import { ScreenDashboard } from "./components/screens/protected/Dashboard";
+import { ScreenUsers } from "./components/screens/protected/Users";
+import { ScreenProductions } from "./components/screens/protected/Productions";
+import { ScreenStudies } from "./components/screens/protected/Studies";
+import { ScreenKits } from "./components/screens/protected/Kits";
+import { ScreenOrders } from "./components/screens/protected/Orders";
+import { ScreenCenters } from "./components/screens/protected/Centers";
+import { ScreenSponsors } from "./components/screens/protected/Sponsors";
+import { grey } from "@mui/material/colors";
 import { useSelector } from "react-redux";
 
 const defaultTheme = createTheme({
@@ -17,6 +23,17 @@ const defaultTheme = createTheme({
       main: "#a64d79",
     },
   },
+  components: {
+    MuiListItemButton: {
+      styleOverrides: {
+        root: {
+          "&.Mui-selected": {
+            backgroundColor: grey[300],
+          },
+        },
+      },
+    },
+  },
 });
 
 export default function App() {
@@ -26,9 +43,24 @@ export default function App() {
       <Routes>
         {tokenAccess ? (
           <Route path="/" element={<Protected />}>
-            <Route path="/" element={<Dashboard></Dashboard>} />
-            <Route path="users" element={<Users></Users>} />
-            <Route path="productions" element={<Productions></Productions>} />
+            <Route
+              path="/"
+              test={"test"}
+              element={<ScreenDashboard></ScreenDashboard>}
+            />
+            <Route path="users" element={<ScreenUsers></ScreenUsers>} />
+            <Route path="studies" element={<ScreenStudies></ScreenStudies>} />
+            <Route path="orders" element={<ScreenOrders></ScreenOrders>} />
+            <Route
+              path="productions"
+              element={<ScreenProductions></ScreenProductions>}
+            />
+            <Route path="kits" element={<ScreenKits></ScreenKits>} />
+            <Route path="centers" element={<ScreenCenters></ScreenCenters>} />
+            <Route
+              path="sponsors"
+              element={<ScreenSponsors></ScreenSponsors>}
+            />
           </Route>
         ) : (
           <Route path="/" element={<Login />} />

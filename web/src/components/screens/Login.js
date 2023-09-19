@@ -1,13 +1,9 @@
 import * as React from "react";
-import Avatar from "@mui/material/Avatar";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Checkbox from "@mui/material/Checkbox";
 import Box from "@mui/material/Box";
-import ScienceIcon from "@mui/icons-material/Science";
-import { useNavigate } from "react-router-dom";
-import Typography from "@mui/material/Typography";
 import { Copyright } from "../Copyright";
 import Paper from "@mui/material/Paper";
 import CssBaseline from "@mui/material/CssBaseline";
@@ -20,7 +16,6 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 export default function Login() {
-  const navigate = useNavigate();
   const error = useSelector((state) => state.root.error);
   const tokenAccess = useSelector((state) => state.root.tokenAccess);
   const handleSubmit = (event) => {
@@ -82,21 +77,18 @@ export default function Login() {
               alignItems: "center",
             }}
           >
-            <Avatar sx={{ m: 1, bgcolor: "secondary.main" }}>
-              <ScienceIcon />
-            </Avatar>
-            <Typography component="h1" variant="h5">
-              Sign in
-            </Typography>
+            <img alt="logo CDL" src="assets/logo.png"></img>
             <Box
               component="form"
               noValidate
               onSubmit={handleSubmit}
               sx={{ mt: 1 }}
+              style={{
+                marginTop: 50,
+              }}
             >
               <TextField
                 margin="normal"
-                value={"jonathan.porzio@ablsa.com"}
                 required
                 fullWidth
                 id="email"
@@ -107,7 +99,6 @@ export default function Login() {
               />
               <TextField
                 margin="normal"
-                value={"changeme"}
                 required
                 fullWidth
                 name="password"

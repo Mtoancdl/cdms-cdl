@@ -5,9 +5,9 @@ import MuiDrawer from "@mui/material/Drawer";
 import Box from "@mui/material/Box";
 import MuiAppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
+import Divider from "@mui/material/Divider";
 import List from "@mui/material/List";
 import Typography from "@mui/material/Typography";
-import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
 import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
@@ -19,14 +19,27 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import DashboardIcon from "@mui/icons-material/Dashboard";
-import PeopleIcon from "@mui/icons-material/People";
-import ScienceIcon from "@mui/icons-material/Science";
+import UsersIcon from "@mui/icons-material/People";
+import ProductionsIcon from "@mui/icons-material/Biotech";
+import StudiesIcon from "@mui/icons-material/QueryStats";
+import KitsIcon from "@mui/icons-material/Science";
+import OrdersIcon from "@mui/icons-material/Euro";
+import CentersIcon from "@mui/icons-material/Store";
+import SponsorsIcon from "@mui/icons-material/Apartment";
 import { Copyright } from "../Copyright";
 import { store } from "../../store";
 import { logoutAction } from "../../redux/actions/root";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { Navigate, Outlet } from "react-router-dom";
+import NotificationsIcon from "@mui/icons-material/Notifications";
+import Badge from "@mui/material/Badge";
+import { useLocation, Outlet } from "react-router-dom";
+import Avatar from "@mui/material/Avatar";
+import { deepPurple } from "@mui/material/colors";
+import Stack from "@mui/material/Stack";
+import { SearchInput } from "../Search";
+import { useSelector } from "react-redux";
+import CircularProgress from "@mui/material/CircularProgress";
 
 const drawerWidth = 240;
 
@@ -76,10 +89,36 @@ const Drawer = styled(MuiDrawer, {
 
 export const Protected = ({ children }) => {
   const navigate = useNavigate();
+  const user = useSelector((state) => state.user.user);
   const [open, setOpen] = React.useState(true);
+  const location = useLocation();
   const toggleDrawer = () => {
     setOpen(!open);
   };
+  const showTitle = () => {
+    switch (location.pathname) {
+      case "/":
+        return "Dashboard";
+      case "/centers":
+        return "Centers";
+      case "/users":
+        return "Users";
+      case "/studies":
+        return "Studies";
+      case "/kits":
+        return "Kits";
+      case "/orders":
+        return "Orders";
+      case "/productions":
+        return "Productions";
+      default:
+        return null;
+    }
+  };
+  React.useEffect(() => {
+    if (user) console.log(user);
+  }, [user]);
+  if (!user) <CircularProgress />;
   return (
     <Box sx={{ display: "flex" }}>
       <CssBaseline />
@@ -104,56 +143,155 @@ export const Protected = ({ children }) => {
             noWrap
             sx={{ flexGrow: 1 }}
           >
-            Dashboard
+            {showTitle()}
           </Typography>
+          <Box sx={{ flexGrow: 1 }} />
+          <SearchInput></SearchInput>
+          <Box sx={{ flexGrow: 1 }} />
+          <Stack direction="row" spacing={2}>
+            <IconButton
+              size="large"
+              aria-label="show 2 new notifications"
+              color="inherit"
+            >
+              <Badge badgeContent={2} color="error">
+                <NotificationsIcon />
+              </Badge>
+            </IconButton>
+            {user && (
+              <Avatar sx={{ bgcolor: deepPurple[500] }}>
+                {user.surname.charAt(0).toUpperCase() +
+                  user.name.charAt(0).toUpperCase()}
+              </Avatar>
+            )}
+          </Stack>
         </Toolbar>
       </AppBar>
-      <Drawer variant="permanent" open={open}>
-        <Toolbar
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-end",
-            px: [1],
-          }}
-        >
-          <IconButton onClick={toggleDrawer}>
-            <ChevronLeftIcon />
-          </IconButton>
-        </Toolbar>
-        <Divider />
-        <List component="nav">
-          <React.Fragment>
-            <ListItemButton
-              onClick={() => {
-                navigate("/");
-              }}
-            >
-              <ListItemIcon>
-                <DashboardIcon />
-              </ListItemIcon>
-              <ListItemText primary="Dashboard" />
-            </ListItemButton>
-            <ListItemButton
-              onClick={() => {
-                navigate("/users");
-              }}
-            >
-              <ListItemIcon>
-                <PeopleIcon />
-              </ListItemIcon>
-              <ListItemText primary="Users" />
-            </ListItemButton>
-            <ListItemButton
-              onClick={() => {
-                navigate("/productions");
-              }}
-            >
-              <ListItemIcon>
-                <ScienceIcon />
-              </ListItemIcon>
-              <ListItemText primary="Productions" />
-            </ListItemButton>
+      {!user ? (
+        <CircularProgress></CircularProgress>
+      ) : (
+        <Drawer variant="permanent" open={open}>
+          <Toolbar
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "flex-end",
+              px: [1],
+            }}
+          >
+            <IconButton onClick={toggleDrawer}>
+              <ChevronLeftIcon />
+            </IconButton>
+          </Toolbar>
+          <Divider />
+          <List component="nav">
+            {[3, 1, 2].includes(user.id) && (
+              <ListItemButton
+                onClick={() => {
+                  navigate("/");
+                }}
+                selected={location.pathname === "/"}
+              >
+                <ListItemIcon>
+                  <DashboardIcon />
+                </ListItemIcon>
+                <ListItemText primary="Dashboard" />
+              </ListItemButton>
+            )}
+            <Divider />
+            {user.id === 3 && (
+              <ListItemButton
+                selected={location.pathname === "/sponsors"}
+                onClick={() => {
+                  navigate("/sponsors");
+                }}
+              >
+                <ListItemIcon>
+                  <SponsorsIcon />
+                </ListItemIcon>
+                <ListItemText primary="Sponsors" />
+              </ListItemButton>
+            )}
+            {[3, 2].includes(user.id) && (
+              <ListItemButton
+                selected={location.pathname === "/centers"}
+                onClick={() => {
+                  navigate("/centers");
+                }}
+              >
+                <ListItemIcon>
+                  <CentersIcon />
+                </ListItemIcon>
+                <ListItemText primary="Centers" />
+              </ListItemButton>
+            )}
+            {[3, 2].includes(user.id) && (
+              <ListItemButton
+                selected={location.pathname === "/studies"}
+                onClick={() => {
+                  navigate("/studies");
+                }}
+              >
+                <ListItemIcon>
+                  <StudiesIcon />
+                </ListItemIcon>
+                <ListItemText primary="Studies" />
+              </ListItemButton>
+            )}
+            {[3, 2].includes(user.id) && (
+              <ListItemButton
+                selected={location.pathname === "/kits"}
+                onClick={() => {
+                  navigate("/kits");
+                }}
+              >
+                <ListItemIcon>
+                  <KitsIcon />
+                </ListItemIcon>
+                <ListItemText primary="Kits" />
+              </ListItemButton>
+            )}
+            <Divider />
+            {user.id === 3 && (
+              <ListItemButton
+                selected={location.pathname === "/users"}
+                onClick={() => {
+                  navigate("/users");
+                }}
+              >
+                <ListItemIcon>
+                  <UsersIcon />
+                </ListItemIcon>
+                <ListItemText primary="Users" />
+              </ListItemButton>
+            )}
+            <Divider />
+            {[3, 1].includes(user.id) && (
+              <ListItemButton
+                onClick={() => {
+                  navigate("/orders");
+                }}
+              >
+                <ListItemIcon>
+                  <OrdersIcon />
+                </ListItemIcon>
+                <ListItemText primary="Orders" />
+              </ListItemButton>
+            )}
+            {[3, 2].includes(user.id) && (
+              <ListItemButton
+                selected={location.pathname === "/productions"}
+                onClick={() => {
+                  navigate("/productions");
+                }}
+              >
+                <ListItemIcon>
+                  <ProductionsIcon />
+                </ListItemIcon>
+                <ListItemText primary="Productions" />
+              </ListItemButton>
+            )}
+            <Divider />
             <ListItemButton
               onClick={() => {
                 navigate("/");
@@ -165,9 +303,9 @@ export const Protected = ({ children }) => {
               </ListItemIcon>
               <ListItemText primary="Logout" />
             </ListItemButton>
-          </React.Fragment>
-        </List>
-      </Drawer>
+          </List>
+        </Drawer>
+      )}
       <Box
         component="main"
         sx={{

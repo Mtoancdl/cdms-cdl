@@ -1,4 +1,29 @@
 import { USER } from "../constants";
+import { instance } from "../../axios";
+
+let getUsers = () => {
+  return (dispatch) => {
+    dispatch({
+      type: USER.USER_GET_ALL,
+    });
+    instance({
+      method: "GET",
+      url: "/user",
+    })
+      .then((results) => {
+        dispatch({
+          type: USER.USER_GET_ALL_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: USER.USER_GET_ALL_SUCCESS,
+          payload: error,
+        });
+      });
+  };
+};
 
 let setUserAction = (user) => {
   return (dispatch) => {
@@ -17,4 +42,4 @@ let cleanUserAction = () => {
   };
 };
 
-export { setUserAction, cleanUserAction };
+export { setUserAction, cleanUserAction, getUsers };

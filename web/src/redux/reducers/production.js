@@ -9,7 +9,7 @@ const initialState = {
   error: null,
 };
 
-const rootReducer = (state = initialState, action = {}) => {
+const productionReducer = (state = initialState, action = {}) => {
   switch (action.type) {
     case PRODUCTION.PRODUCTION_GET_ALL:
       return {
@@ -60,4 +60,4 @@ const rootReducer = (state = initialState, action = {}) => {
   }
 };
 
-export default rootReducer;
+export default productionReducer;

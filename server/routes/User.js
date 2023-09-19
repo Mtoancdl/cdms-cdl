@@ -12,6 +12,18 @@ module.exports = class RouteUser {
   private() {
     let router = express.Router();
 
+    router.get(
+      "/",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let listUsers = await this.models.User.findAll({
+          include: this.includes.user,
+          order: [["id", "DESC"]],
+        });
+        res.status(200).json(listUsers);
+      })
+    );
+
     router.post(
       "/:id",
       global.jsonParser,

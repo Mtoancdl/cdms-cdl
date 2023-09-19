@@ -3,21 +3,41 @@ import Paper from "@mui/material/Paper";
 import { DataGrid } from "@mui/x-data-grid";
 import Fab from "@mui/material/Fab";
 import AddIcon from "@mui/icons-material/Add";
-import { CreateEditProduction } from "../../modals/CreateEditProduction";
+import { ModalProduction } from "../../modals/Production";
 import * as React from "react";
 import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getProductions } from "../../../redux/actions/production";
 import { store } from "../../../store";
+import moment from "moment";
 
 const SPACING = 50;
 const columns = [
   { field: "id", headerName: "ID", width: 70 },
-  { field: "name", headerName: "Name", width: 130 },
+  {
+    field: "dateProd",
+    headerName: "Date prod.",
+    width: 110,
+    valueGetter: (params) => {
+      return moment(params.value).format("L");
+    },
+  },
+  {
+    field: "datePer",
+    headerName: "Date per.",
+    width: 110,
+    valueGetter: (params) => {
+      return moment(params.value).format("L");
+    },
+  },
+  { field: "kit", headerName: "Kit", width: 150 },
+  { field: "batchNumber", headerName: "# Lot", width: 70 },
+  { field: "reference", headerName: "Reference", width: 100 },
+  { field: "status", headerName: "Status", width: 200 },
 ];
 
-export const Productions = (props) => {
+export const ScreenProductions = (props) => {
   const productions = useSelector((state) => state.production.productions);
   const isLoading = useSelector(
     (state) => state.production.isLoadingProductions
@@ -26,10 +46,15 @@ export const Productions = (props) => {
   React.useEffect(() => {
     //if (productions) console.log(productions);
   }, [productions]);
+
   React.useEffect(() => {
-    console.log("load productions on init");
-    store.dispatch(getProductions());
-  }, []);
+    if (productions)
+      productions.map((production) => {
+        production.date = new Date();
+        return production;
+      });
+  }, [productions]);
+
   return (
     <Grid item xs={12}>
       <Paper
@@ -44,12 +69,67 @@ export const Productions = (props) => {
               noRowsOverlay: NoRowOverlay,
               loadingOverlay: LinearProgress,
             }}
-            rows={productions}
+            rows={[
+              {
+                id: "1",
+                dateProd: new Date("11/06/2019"),
+                datePer: new Date("11/04/2020"),
+                kit: "Kit BASELINE MRD",
+                reference: "182601001",
+                batchNumber: "01",
+                status: "DESTRUCTION",
+              },
+              {
+                id: "2",
+                dateProd: new Date("11/06/2019"),
+                datePer: new Date("11/04/2020"),
+                kit: "Kit BASELINE MRD",
+                reference: "182601002",
+                batchNumber: "01",
+                status: "DESTRUCTION",
+              },
+              {
+                id: "3",
+                dateProd: new Date("11/06/2019"),
+                datePer: new Date("11/04/2020"),
+                kit: "Kit BASELINE MRD",
+                reference: "182601003",
+                batchNumber: "01",
+                status: "ATTRIBUTED TO PATIENT",
+              },
+              {
+                id: "4",
+                dateProd: new Date("11/06/2019"),
+                datePer: new Date("01/03/2020"),
+                kit: "Kit BASELINE MRD",
+                reference: "182601004",
+                batchNumber: "01",
+                status: "DESTRUCTION",
+              },
+              {
+                id: "5",
+                dateProd: new Date("11/06/2019"),
+                datePer: new Date("01/03/2020"),
+                kit: "Kit C1D1/C1D2",
+                reference: "182601005",
+                batchNumber: "01",
+                status: "DESTRUCTION",
+              },
+              {
+                id: "6",
+                dateProd: new Date("11/06/2019"),
+                datePer: new Date("01/03/2020"),
+                kit: "Kit C1D1/C1D2",
+                reference: "182601006",
+                batchNumber: "01",
+                status: "AT INVESTIGATOR'S",
+              },
+            ]}
             columns={columns}
             loading={isLoading}
             initialState={{
               pagination: {
-                paginationModel: { page: 0, pageSize: 5 },
+                paginationModel: { page: 0, pageSize: 10 },
               },
             }}
             pageSizeOptions={[5, 10]}
@@ -67,7 +147,7 @@ export const Productions = (props) => {
       >
         <AddIcon />
       </Fab>
-      <CreateEditProduction
+      <ModalProduction
         visible={visibleCreateEdit}
         onClose={(refresh) => {
           setVisibleCreateEdit(false);
@@ -76,7 +156,7 @@ export const Productions = (props) => {
             store.dispatch(getProductions());
           }
         }}
-      ></CreateEditProduction>
+      ></ModalProduction>
     </Grid>
   );
 };

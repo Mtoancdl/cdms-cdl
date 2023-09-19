@@ -1,0 +1,4 @@
+cdms_cdl_versions: testing
+api_protocol: https
+api_hostname: localhost
+api_port: 5001
