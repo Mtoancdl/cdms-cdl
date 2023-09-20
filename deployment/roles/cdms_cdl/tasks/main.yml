@@ -13,10 +13,9 @@
     path: "{{ item }}"
     state: directory
   with_items:
-    - "/var/opt/cdms-cdl/sources"
-    - "/var/opt/cdms-cdl/database"
+    - "/var/opt/cdms_cdl/sources"
+    - "/var/opt/cdms_cdl/database"
   when: inventory_hostname != "local"
-  become: true
 
 - name: Retrieve version
   git:
@@ -26,17 +25,21 @@
   when: inventory_hostname != "local"
   delegate_to: localhost
 
-- name: Install rsync
-  ansible.builtin.apt:
-    name: rsync
+- name: Check mandatory packets are installed
+  apt:
+    name:
+      - "rsync"
     state: present
+    update_cache: yes
+    autoclean: yes
+  when: inventory_hostname != "local"
   become: true
 
 - name: Rsync server code
   ansible.posix.synchronize:
     src: /tmp/cdms-cdl/server
     recursive: true
-    dest: /var/opt/cdms-cdl/sources/
+    dest: /var/opt/cdms_cdl/sources/
   when: inventory_hostname != "local"
   become: true
 
@@ -44,7 +47,15 @@
   ansible.posix.synchronize:
     src: /tmp/cdms-cdl/deployment
     recursive: true
-    dest: /var/opt/cdms-cdl/sources/
+    dest: /var/opt/cdms_cdl/sources/
+  when: inventory_hostname != "local"
+  become: true
+
+- name: Rsync web code
+  ansible.posix.synchronize:
+    src: /tmp/cdms-cdl/web
+    recursive: true
+    dest: /var/opt/cdms_cdl/sources/
   when: inventory_hostname != "local"
   become: true
 
@@ -61,12 +72,14 @@
 - name: Create backend network
   community.docker.docker_network:
     name: backend
+  become: true
 
 - name: Create frontend network
   community.docker.docker_network:
     name: frontend
+  become: true
 
-- name: Deploy docker container for server
+- name: Deploy docker containers
   community.docker.docker_compose:
     project_name: cdms-cdl
     restarted: true
@@ -87,8 +100,20 @@
             - "{{ sources_path }}/deployment/roles/cdms_cdl/files:/docker-entrypoint-initdb.d"
           networks:
             - backend
-        server:
+
+        web:
           image: node:17.1.0
+          container_name: cdms-cdl-web
+          ports:
+            - "3005:3000"
+          volumes:
+            - "{{ sources_path }}/web:/sources"
+          networks:
+            - frontend
+          command: sh -c "cd sources && yarn install --ignore-engines && yarn build && yarn global add serve && serve -s build"
+
+        server:
+          image: node:20.7.0
           container_name: cdms-cdl-server
           command: sh -c "cd sources && yarn install && yarn run start"
           user: root
@@ -107,3 +132,4 @@
         frontend:
           external: true
   register: output
+  become: true
