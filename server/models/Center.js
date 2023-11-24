@@ -28,7 +28,7 @@ module.exports = (sequelize, DataTypes) => {
       }
     ),
     associate: (models) => {
-      models.Center.hasMany(models.Kit, {
+      models.Center.hasMany(models.Production, {
         foreignKey: "center",
         sourceKey: "name",
       }),

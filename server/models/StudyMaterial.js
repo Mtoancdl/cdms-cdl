@@ -1,7 +1,7 @@
 module.exports = (sequelize, DataTypes) => {
-  let Kit = {
+  let StudyMaterial = {
     definition: sequelize.define(
-      "Kit",
+      "StudyMaterial",
       {
         id: {
           type: DataTypes.INTEGER,
@@ -14,8 +14,8 @@ module.exports = (sequelize, DataTypes) => {
         status: {
           type: DataTypes.STRING,
         },
-        expired: {
-          type: DataTypes.BOOLEAN,
+        protocol_number: {
+          type: DataTypes.STRING,
         },
       },
       {
@@ -25,14 +25,14 @@ module.exports = (sequelize, DataTypes) => {
       }
     ),
     associate: (models) => {
-      models.Kit.hasMany(models.Production, {
-        foreignKey: "kit",
-        sourceKey: "name",
-      }),
-      models.Kit.belongsTo(models.Kits_Reference, {
-        foreignKey: "kit_reference",
+      models.StudyMaterial.belongsTo(models.Study, {
+        foreignKey: "study",
         targetKey: "name",
-      })
+      });
+      models.StudyMaterial.hasMany(models.Production, {
+        foreignKey: "study_material",
+        sourceKey: "name",
+      });
     },
   };
   return Kit;

@@ -29,10 +29,6 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "center",
         targetKey: "name",
       });
-      models.Order.hasMany(models.Kit, {
-        foreignKey: "order",
-        sourceKey: "name",
-      });
     },
   };
   return Order;

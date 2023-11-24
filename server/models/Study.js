@@ -29,8 +29,8 @@ module.exports = (sequelize, DataTypes) => {
       models.Study.hasMany(models.Center, {
         foreignKey: 'study',
         sourceKey: 'name'
-      }),
-      models.Study.hasMany(models.Kit_Reference, {
+      })
+      models.Study.hasMany(models.StudyMaterial, {
         foreignKey: 'study',
         sourceKey: 'name'
       })

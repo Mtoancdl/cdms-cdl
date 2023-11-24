@@ -31,8 +31,12 @@ module.exports = (sequelize, DataTypes) => {
       }
     ),
     associate: (models) => {
-      models.Production.belongsTo(models.Kit, {
-        foreignKey: "kit",
+      models.Production.belongsTo(models.StudyMaterial, {
+        foreignKey: "study_material",
+        targetKey: "name",
+      });
+      models.Production.belongsTo(models.Center, {
+        foreignKey: "center",
         targetKey: "name",
       });
     },
