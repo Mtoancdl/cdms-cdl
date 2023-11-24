@@ -11,6 +11,12 @@ module.exports = (sequelize, DataTypes) => {
         name: {
           type: DataTypes.STRING,
         },
+        status: {
+          type: DataTypes.STRING,
+        },
+        order_date: {
+          type: DataTypes.DATE,
+        },
       },
       {
         tableName: "orders",
@@ -18,7 +24,16 @@ module.exports = (sequelize, DataTypes) => {
         timestamps: false,
       }
     ),
-    associate: (models) => {},
+    associate: (models) => {
+      models.Order.belongsTo(models.Center, {
+        foreignKey: "center",
+        targetKey: "name",
+      });
+      models.Order.hasMany(models.Kit, {
+        foreignKey: "order",
+        sourceKey: "name",
+      });
+    },
   };
   return Order;
 };

@@ -27,7 +27,12 @@ module.exports = (sequelize, DataTypes) => {
         timestamps: false,
       }
     ),
-    associate: (models) => {},
+    associate: (models) => {
+      models.Sponsor.hasMany(models.Study, {
+        foreignKey: "sponsor",
+        sourceKey: "name",
+      });
+    }
   };
   return Sponsor;
 };

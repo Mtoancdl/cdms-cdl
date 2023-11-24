@@ -1,4 +1,8 @@
 ---
+- name: Print python interpreter
+  debug:
+    var: ansible_python_interpreter
+
 - name: Remove folders
   file:
     path: "{{ item }}"

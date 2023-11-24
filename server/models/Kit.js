@@ -11,6 +11,12 @@ module.exports = (sequelize, DataTypes) => {
         name: {
           type: DataTypes.STRING,
         },
+        status: {
+          type: DataTypes.STRING,
+        },
+        expired: {
+          type: DataTypes.BOOLEAN,
+        },
       },
       {
         tableName: "kits",
@@ -18,7 +24,16 @@ module.exports = (sequelize, DataTypes) => {
         timestamps: false,
       }
     ),
-    associate: (models) => {},
+    associate: (models) => {
+      models.Kit.hasMany(models.Production, {
+        foreignKey: "kit",
+        sourceKey: "name",
+      }),
+      models.Kit.belongsTo(models.Kits_Reference, {
+        foreignKey: "kit_reference",
+        targetKey: "name",
+      })
+    },
   };
   return Kit;
 };

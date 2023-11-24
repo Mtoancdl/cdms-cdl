@@ -11,6 +11,9 @@ module.exports = (sequelize, DataTypes) => {
         name: {
           type: DataTypes.STRING,
         },
+        status: {
+          type: DataTypes.STRING,
+        },
       },
       {
         tableName: "studies",
@@ -18,7 +21,20 @@ module.exports = (sequelize, DataTypes) => {
         timestamps: false,
       }
     ),
-    associate: (models) => {},
+    associate: (models) => {
+      models.Study.belongsTo(models.Sponsor, {
+        foreignKey: 'sponsor',
+        targetKey: 'name'
+      }),
+      models.Study.hasMany(models.Center, {
+        foreignKey: 'study',
+        sourceKey: 'name'
+      }),
+      models.Study.hasMany(models.Kit_Reference, {
+        foreignKey: 'study',
+        sourceKey: 'name'
+      })
+    },
   };
   return Study;
 };

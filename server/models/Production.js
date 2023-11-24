@@ -11,6 +11,18 @@ module.exports = (sequelize, DataTypes) => {
         name: {
           type: DataTypes.STRING,
         },
+        status: {
+          type: DataTypes.STRING,
+        },
+        production_date: {
+          type: DataTypes.DATE,
+        },
+        expiration_date: {
+          type: DataTypes.DATE,
+        },
+        batch_number: {
+          type: DataTypes.STRING,
+        }
       },
       {
         tableName: "productions",
@@ -18,7 +30,12 @@ module.exports = (sequelize, DataTypes) => {
         timestamps: false,
       }
     ),
-    associate: (models) => {},
+    associate: (models) => {
+      models.Production.belongsTo(models.Kit, {
+        foreignKey: "kit",
+        targetKey: "name",
+      });
+    },
   };
   return Production;
 };

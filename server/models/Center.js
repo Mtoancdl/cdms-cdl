@@ -27,7 +27,20 @@ module.exports = (sequelize, DataTypes) => {
         timestamps: false,
       }
     ),
-    associate: (models) => {},
+    associate: (models) => {
+      models.Center.hasMany(models.Kit, {
+        foreignKey: "center",
+        sourceKey: "name",
+      }),
+      models.Center.belongsTo(models.Study, {
+        foreignKey: "study",
+        targetKey: "name",
+      }),
+      models.Center.hasMany(models.Order, {
+        foreignKey: "center",
+        sourceKey: "name",
+      });
+    },
   };
   return Center;
 };
