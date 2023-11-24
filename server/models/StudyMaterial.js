@@ -11,7 +11,7 @@ module.exports = (sequelize, DataTypes) => {
         name: {
           type: DataTypes.STRING,
         },
-        status: {
+        type: {
           type: DataTypes.STRING,
         },
         protocol_number: {
@@ -19,7 +19,7 @@ module.exports = (sequelize, DataTypes) => {
         },
       },
       {
-        tableName: "kits",
+        tableName: "study_materials",
         underscored: true,
         timestamps: false,
       }
@@ -35,5 +35,5 @@ module.exports = (sequelize, DataTypes) => {
       });
     },
   };
-  return Kit;
+  return StudyMaterial;
 };

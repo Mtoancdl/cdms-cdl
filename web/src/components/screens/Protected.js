@@ -248,7 +248,7 @@ export const Protected = ({ children }) => {
                 <ListItemIcon>
                   <KitsIcon />
                 </ListItemIcon>
-                <ListItemText primary="Kits" />
+                <ListItemText primary="Study Materials" />
               </ListItemButton>
             )}
             <Divider />

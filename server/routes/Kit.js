@@ -16,7 +16,7 @@ module.exports = class RouteUser {
       "/",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let listKits = await this.models.Kit.findAll({
+        let listKits = await this.models.StudyMaterial.findAll({
           include: this.includes.kit,
           order: [["id", "DESC"]],
         });
