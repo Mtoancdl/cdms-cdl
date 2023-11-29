@@ -1,6 +1,5 @@
 module.exports = (sequelize, DataTypes) => {
-  let Sponsor = {
-    definition: sequelize.define(
+  let Sponsor = sequelize.define(
       "Sponsor",
       {
         id: {
@@ -26,13 +25,14 @@ module.exports = (sequelize, DataTypes) => {
         underscored: true,
         timestamps: false,
       }
-    ),
-    associate: (models) => {
+    );
+    
+    Sponsor.associate = (models) => {
       models.Sponsor.hasMany(models.Study, {
-        foreignKey: "sponsor",
-        sourceKey: "name",
+        foreignKey: "sponsorId",
+        sourceKey: "id",
       });
-    }
-  };
+    };
+    
   return Sponsor;
 };

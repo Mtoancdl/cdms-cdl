@@ -1,6 +1,5 @@
 module.exports = (sequelize, DataTypes) => {
-  let Production = {
-    definition: sequelize.define(
+  let Production = sequelize.define(
       "Production",
       {
         id: {
@@ -8,29 +7,42 @@ module.exports = (sequelize, DataTypes) => {
           autoIncrement: true,
           primaryKey: true,
         },
-        name: {
-          type: DataTypes.STRING,
+        reference: {
+          type: DataTypes.INTEGER,
         },
         status: {
           type: DataTypes.STRING,
         },
-        production_date: {
+        productionDate: {
           type: DataTypes.DATE,
         },
-        expiration_date: {
+        expirationDate: {
           type: DataTypes.DATE,
         },
-        batch_number: {
+        batchNumber: {
+          type: DataTypes.NUMBER,
+        },
+        materialType: {
           type: DataTypes.STRING,
-        }
+        },
+        sendingAuthorization: {
+          type: DataTypes.STRING,
+        },
+        sendingDate: {
+          type: DataTypes.DATE,
+        },
+        comment: {
+          type: DataTypes.STRING,
+        },
       },
       {
         tableName: "productions",
         underscored: true,
         timestamps: false,
       }
-    ),
-    associate: (models) => {
+    );
+
+  Production.associate = (models) => {
       models.Production.belongsTo(models.StudyMaterial, {
         foreignKey: "study_material",
         targetKey: "name",
@@ -39,7 +51,7 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "center",
         targetKey: "name",
       });
-    },
-  };
+    };
+    
   return Production;
 };

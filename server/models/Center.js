@@ -1,6 +1,5 @@
 module.exports = (sequelize, DataTypes) => {
-  let Center = {
-    definition: sequelize.define(
+  let Center = sequelize.define(
       "Center",
       {
         id: {
@@ -8,8 +7,8 @@ module.exports = (sequelize, DataTypes) => {
           autoIncrement: true,
           primaryKey: true,
         },
-        name: {
-          type: DataTypes.STRING,
+        centerNumber: {
+          type: DataTypes.NUMBER,
         },
         address: {
           type: DataTypes.STRING,
@@ -20,27 +19,48 @@ module.exports = (sequelize, DataTypes) => {
         country: {
           type: DataTypes.STRING,
         },
+        contactName: {
+          type: DataTypes.STRING,
+        },
+        contactEmail: {
+          type: DataTypes.STRING,
+        },
+        contactAddress: {
+          type: DataTypes.STRING,
+        },
+        studyId: {
+          type: DataTypes.INTEGER,
+          references: {
+            model: 'studies', 
+            key: 'id'
+          }
+        },
       },
       {
         tableName: "centers",
         underscored: true,
         timestamps: false,
       }
-    ),
-    associate: (models) => {
+    );
+
+    Center.associate = (models) => {
       models.Center.hasMany(models.Production, {
-        foreignKey: "center",
-        sourceKey: "name",
+        foreignKey: 'centerId', 
+        sourceKey: 'id' 
       }),
       models.Center.belongsTo(models.Study, {
-        foreignKey: "study",
-        targetKey: "name",
+        foreignKey: 'studyId',
+        targetKey: 'id' 
       }),
       models.Center.hasMany(models.Order, {
-        foreignKey: "center",
-        sourceKey: "name",
-      });
-    },
-  };
+        foreignKey: 'centerId', 
+        sourceKey: 'id' 
+      }),
+      models.Center.hasOne(models.User, {
+        foreignKey: 'centerId', 
+        sourceKey: 'id' 
+      })
+    };
+  
   return Center;
 };

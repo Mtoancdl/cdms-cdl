@@ -1,6 +1,5 @@
 module.exports = (sequelize, DataTypes) => {
-  let Order = {
-    definition: sequelize.define(
+  let Order = sequelize.define(
       "Order",
       {
         id: {
@@ -8,14 +7,24 @@ module.exports = (sequelize, DataTypes) => {
           autoIncrement: true,
           primaryKey: true,
         },
-        name: {
-          type: DataTypes.STRING,
-        },
         status: {
           type: DataTypes.STRING,
         },
         order_date: {
           type: DataTypes.DATE,
+        },
+        sending_date: {
+          type: DataTypes.DATE,
+        },
+        comment: {
+          type: DataTypes.STRING,
+        },
+        centerId: {
+          type: DataTypes.INTEGER,
+          references: {
+            model: 'centers', 
+            key: 'id'
+          }
         },
       },
       {
@@ -23,13 +32,14 @@ module.exports = (sequelize, DataTypes) => {
         underscored: true,
         timestamps: false,
       }
-    ),
-    associate: (models) => {
+    );
+
+  Order.associate = (models) => {
       models.Order.belongsTo(models.Center, {
-        foreignKey: "center",
-        targetKey: "name",
+        foreignKey: 'centerId', 
+        targetKey: 'id'
       });
-    },
-  };
+    };
+  
   return Order;
 };

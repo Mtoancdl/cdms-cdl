@@ -1,6 +1,5 @@
 module.exports = (sequelize, DataTypes) => {
-  let Study = {
-    definition: sequelize.define(
+  let Study = sequelize.define(
       "Study",
       {
         id: {
@@ -8,11 +7,21 @@ module.exports = (sequelize, DataTypes) => {
           autoIncrement: true,
           primaryKey: true,
         },
-        name: {
+        sponsorStudyCode: {
+          type: DataTypes.STRING,
+        },
+        cdlStudyCode: {
           type: DataTypes.STRING,
         },
         status: {
           type: DataTypes.STRING,
+        },
+        sponsorId: {
+          type: DataTypes.INTEGER,
+          references: {
+            model: 'sponsors', 
+            key: 'id'
+          }
         },
       },
       {
@@ -20,21 +29,22 @@ module.exports = (sequelize, DataTypes) => {
         underscored: true,
         timestamps: false,
       }
-    ),
-    associate: (models) => {
+    );
+    
+    Study.associate = (models) => {
       models.Study.belongsTo(models.Sponsor, {
-        foreignKey: 'sponsor',
-        targetKey: 'name'
+        foreignKey: 'sponsorId', 
+        targetKey: 'id' 
       }),
       models.Study.hasMany(models.Center, {
-        foreignKey: 'study',
-        sourceKey: 'name'
+        foreignKey: 'studyId', 
+        sourceKey: 'id' 
       })
       models.Study.hasMany(models.StudyMaterial, {
-        foreignKey: 'study',
-        sourceKey: 'name'
+        foreignKey: 'studyId', 
+        sourceKey: 'id' 
       })
-    },
-  };
+    };
+    
   return Study;
 };
