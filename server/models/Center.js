@@ -8,7 +8,7 @@ module.exports = (sequelize, DataTypes) => {
           primaryKey: true,
         },
         centerNumber: {
-          type: DataTypes.NUMBER,
+          type: DataTypes.INTEGER,
         },
         address: {
           type: DataTypes.STRING,

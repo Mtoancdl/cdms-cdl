@@ -15,27 +15,28 @@ import moment from "moment";
 const SPACING = 50;
 const columns = [
   { field: "id", headerName: "ID", width: 70 },
-  {
-    field: "dateProd",
-    headerName: "Date prod.",
-    width: 110,
-    valueGetter: (params) => {
-      return moment(params.value).format("L");
-    },
-  },
-  {
-    field: "datePer",
-    headerName: "Date per.",
-    width: 110,
-    valueGetter: (params) => {
-      return moment(params.value).format("L");
-    },
-  },
-  { field: "kit", headerName: "Kit", width: 150 },
-  { field: "batchNumber", headerName: "# Lot", width: 70 },
   { field: "reference", headerName: "Reference", width: 100 },
+  {
+    field: "productionDate",
+    headerName: "Production date",
+    width: 110,
+    valueGetter: (params) => {
+      return moment(params.value).format("L");
+    },
+  },
+  {
+    field: "expirationDate",
+    headerName: "Expiration date",
+    width: 110,
+    valueGetter: (params) => {
+      return moment(params.value).format("L");
+    },
+  },
+  { field: "materialType", headerName: "Material type", width: 150 },
+  { field: "batchNumber", headerName: "# Batch", width: 70 },
   { field: "status", headerName: "Status", width: 200 },
-];
+  { field: "comment", headerName: "Comments", width: 200 },
+]
 
 export const ScreenProductions = (props) => {
   const productions = useSelector((state) => state.production.productions);
@@ -72,54 +73,54 @@ export const ScreenProductions = (props) => {
             rows={[
               {
                 id: "1",
-                dateProd: new Date("11/06/2019"),
-                datePer: new Date("11/04/2020"),
-                kit: "Kit BASELINE MRD",
+                productionDate: new Date("11/06/2019"),
+                expirationDate: new Date("11/04/2020"),
+                materialType: "Kit BASELINE MRD",
                 reference: "182601001",
                 batchNumber: "01",
                 status: "DESTRUCTION",
               },
               {
                 id: "2",
-                dateProd: new Date("11/06/2019"),
-                datePer: new Date("11/04/2020"),
-                kit: "Kit BASELINE MRD",
+                productionDate: new Date("11/06/2019"),
+                expirationDate: new Date("11/04/2020"),
+                materialType: "Kit BASELINE MRD",
                 reference: "182601002",
                 batchNumber: "01",
                 status: "DESTRUCTION",
               },
               {
                 id: "3",
-                dateProd: new Date("11/06/2019"),
-                datePer: new Date("11/04/2020"),
-                kit: "Kit BASELINE MRD",
+                productionDate: new Date("11/06/2019"),
+                expirationDate: new Date("11/04/2020"),
+                materialType: "Kit BASELINE MRD",
                 reference: "182601003",
                 batchNumber: "01",
                 status: "ATTRIBUTED TO PATIENT",
               },
               {
                 id: "4",
-                dateProd: new Date("11/06/2019"),
-                datePer: new Date("01/03/2020"),
-                kit: "Kit BASELINE MRD",
+                productionDate: new Date("11/06/2019"),
+                expirationDate: new Date("01/03/2020"),
+                materialType: "Kit BASELINE MRD",
                 reference: "182601004",
                 batchNumber: "01",
                 status: "DESTRUCTION",
               },
               {
                 id: "5",
-                dateProd: new Date("11/06/2019"),
-                datePer: new Date("01/03/2020"),
-                kit: "Kit C1D1/C1D2",
+                productionDate: new Date("11/06/2019"),
+                expirationDate: new Date("01/03/2020"),
+                materialType: "Kit C1D1/C1D2",
                 reference: "182601005",
                 batchNumber: "01",
                 status: "DESTRUCTION",
               },
               {
                 id: "6",
-                dateProd: new Date("11/06/2019"),
-                datePer: new Date("01/03/2020"),
-                kit: "Kit C1D1/C1D2",
+                productionDate: new Date("11/06/2019"),
+                expirationDate: new Date("01/03/2020"),
+                materialType: "Kit C1D1/C1D2",
                 reference: "182601006",
                 batchNumber: "01",
                 status: "AT INVESTIGATOR'S",

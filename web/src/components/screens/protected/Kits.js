@@ -15,7 +15,7 @@ const SPACING = 50;
 const columns = [
   { field: "id", headerName: "ID", width: 70 },
   { field: "name", headerName: "Name", width: 230 },
-  { field: "study", headerName: "Study", width: 100 },
+  { field: "stock", headerName: "Stock", width: 100 },
 ];
 
 export const ScreenKits = (props) => {
@@ -27,10 +27,10 @@ export const ScreenKits = (props) => {
     if (kits)
       kits.map((kit) => {
         if (kit.name === "Kit For week 5 or week 9") {
-          kit.study = "2027-07";
+          kit.stock = "07";
         }
         if (kit.name === "Kit Week 2") {
-          kit.study = "2021-07";
+          kit.stock = "21";
         }
         if (kit.name === "Kit C1D8 & C1D9") {
           kit.study = "2018-26";

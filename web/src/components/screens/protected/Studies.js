@@ -27,21 +27,20 @@ export const ScreenStudies = (props) => {
   React.useEffect(() => {
     if (studies)
       studies.map((study) => {
+        study.cdlstudycode = "CL1-6589-" + study.id;
+        study.sponsor = "Servier";
+        study.sponsorStudyCode = "SVR-6589-" + study.id; 
         study.status = "On going";
-        study.refsponsor = "CL1-6589-" + study.id;
-        study.refcdl = "ABL-" + study.id;
-        study.centre = "Centre 1";
         return study;
       });
   }, [studies]);
 
   const columns = [
     { field: "id", headerName: "ID", width: 70 },
-    { field: "name", headerName: "Name", width: 130 },
-    { field: "refsponsor", headerName: "Ref. Sponsor", width: 130 },
-    { field: "refcdl", headerName: "Ref. CDL", width: 130 },
+    { field: "sponsorId", headerName: "Sponsor", width: 130 },
+    { field: "cdlStudyCode", headerName: "CDL study code", width: 180 },
+    { field: "sponsorStudyCode", headerName: "Sponsor study code", width: 180 },
     { field: "status", headerName: "Status", width: 130 },
-    { field: "centre", headerName: "Centre(s)", width: 130 },
     {
       /*
       field: "action",

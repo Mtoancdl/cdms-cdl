@@ -7,10 +7,10 @@ module.exports = (sequelize, DataTypes) => {
           autoIncrement: true,
           primaryKey: true,
         },
-        sponsorStudyCode: {
+         cdlStudyCode: {
           type: DataTypes.STRING,
         },
-        cdlStudyCode: {
+        sponsorStudyCode: {
           type: DataTypes.STRING,
         },
         status: {

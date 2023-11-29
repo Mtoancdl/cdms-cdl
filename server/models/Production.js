@@ -20,7 +20,7 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.DATE,
         },
         batchNumber: {
-          type: DataTypes.NUMBER,
+          type: DataTypes.INTEGER,
         },
         materialType: {
           type: DataTypes.STRING,
@@ -34,6 +34,20 @@ module.exports = (sequelize, DataTypes) => {
         comment: {
           type: DataTypes.STRING,
         },
+        studyMaterialId: {
+          type: DataTypes.INTEGER,
+          references: {
+            model: 'study_materials', 
+            key: 'id'
+          }
+        },
+        centerId: {
+          type: DataTypes.INTEGER,
+          references: {
+            model: 'centers', 
+            key: 'id'
+          }
+        },
       },
       {
         tableName: "productions",
@@ -42,16 +56,16 @@ module.exports = (sequelize, DataTypes) => {
       }
     );
 
-  Production.associate = (models) => {
+    Production.associate = (models) => {
       models.Production.belongsTo(models.StudyMaterial, {
-        foreignKey: "study_material",
-        targetKey: "name",
+        foreignKey: 'studyMaterialId', 
+        targetKey: 'id' 
       });
       models.Production.belongsTo(models.Center, {
-        foreignKey: "center",
-        targetKey: "name",
+        foreignKey: 'centerId', 
+        targetKey: 'id' 
       });
     };
-    
+
   return Production;
 };

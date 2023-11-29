@@ -10,10 +10,10 @@ module.exports = (sequelize, DataTypes) => {
         status: {
           type: DataTypes.STRING,
         },
-        order_date: {
+        orderDate: {
           type: DataTypes.DATE,
         },
-        sending_date: {
+        sendingDate: {
           type: DataTypes.DATE,
         },
         comment: {

@@ -20,6 +20,9 @@ module.exports = (sequelize, DataTypes) => {
         password: {
           type: DataTypes.STRING,
         },
+        role: {
+          type: DataTypes.STRING,
+        },
       },
       {
         tableName: "users",
