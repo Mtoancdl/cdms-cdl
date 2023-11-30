@@ -29,11 +29,57 @@ module.exports = class RouteUser {
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         let orderCreated = await this.models.Order.create({
-          name: req.body.name,
+          status: req.body.status,
+          orderDate: req.body.orderDate,
+          sendingDate: req.body.sendingDate,
+          comment: req.body.comment,
+          centerId: req.body.centerId
         });
         res.status(200).json(orderCreated);
       })
     );
+
+    router.get(
+      "/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let order = await this.models.Order.findOne({
+          where: { id: req.params.id },
+          include: this.includes.order,
+        });
+        res.status(200).json(order);
+      })
+    );
+
+    router.put(
+      "/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let orderUpdated = await this.models.Order.update(
+          {
+            status: req.body.status,
+            orderDate: req.body.orderDate,
+            sendingDate: req.body.sendingDate,
+            comment: req.body.comment,
+            centerId: req.body.centerId
+          },
+          { where: { id: req.params.id } }
+        );
+        res.status(200).json(orderUpdated);
+      })
+    );
+
+    router.delete(
+      "/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let orderDeleted = await this.models.Order.destroy({
+          where: { id: req.params.id },
+        });
+        res.status(200).json(orderDeleted);
+      })
+    );
+    
 
     return router;
   }

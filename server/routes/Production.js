@@ -29,11 +29,69 @@ module.exports = class RouteUser {
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         let productionCreated = await this.models.Production.create({
-          name: req.body.name,
+          reference: req.body.reference,
+          status: req.body.status,
+          productionDate: req.body.productionDate,
+          expirationDate: req.body.expirationDate,
+          batchNumber: req.body.batchNumber,
+          materialType: req.body.materialType,
+          sendingAuthorization: req.body.sendingAuthorization,
+          sendingDate: req.body.sendingDate,
+          comment: req.body.comment,
+          studyMaterialId: req.body.studyMaterialId,
+          centerId: req.body.centerId
         });
         res.status(200).json(productionCreated);
       })
     );
+
+    router.get(
+      "/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let production = await this.models.Production.findOne({
+          where: { id: req.params.id },
+          include: this.includes.production,
+        });
+        res.status(200).json(production);
+      })
+    );
+
+    router.put(
+      "/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let productionUpdated = await this.models.Production.update(
+          {
+            reference: req.body.reference,
+            status: req.body.status,
+            productionDate: req.body.productionDate,
+            expirationDate: req.body.expirationDate,
+            batchNumber: req.body.batchNumber,
+            materialType: req.body.materialType,
+            sendingAuthorization: req.body.sendingAuthorization,
+            sendingDate: req.body.sendingDate,
+            comment: req.body.comment,
+            studyMaterialId: req.body.studyMaterialId,
+            centerId: req.body.centerId
+          },
+          { where: { id: req.params.id } }
+        );
+        res.status(200).json(productionUpdated);
+      })
+    );
+
+    router.delete(
+      "/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let productionDeleted = await this.models.Production.destroy({
+          where: { id: req.params.id },
+        });
+        res.status(200).json(productionDeleted);
+      })
+    );
+    
 
     return router;
   }
