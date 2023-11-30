@@ -1,5 +1,6 @@
 module.exports = (sequelize, DataTypes) => {
-  let Order = sequelize.define(
+  let Order = {
+    definition: sequelize.define(
       "Order",
       {
         id: {
@@ -32,14 +33,14 @@ module.exports = (sequelize, DataTypes) => {
         underscored: true,
         timestamps: false,
       }
-    );
-
-  Order.associate = (models) => {
+      ),
+      associate:(models) => {
       models.Order.belongsTo(models.Center, {
         foreignKey: 'centerId', 
         targetKey: 'id'
       });
-    };
+    },
+  };
   
   return Order;
 };

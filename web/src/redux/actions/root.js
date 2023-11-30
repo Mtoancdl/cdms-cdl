@@ -19,6 +19,7 @@ let loginAction = (user) => {
       },
     })
       .then((results) => {
+        console.log(results.data);
         dispatch({
           type: ROOT.LOGIN_SUCCESS,
           payload: results.data,

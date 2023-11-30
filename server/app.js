@@ -8,6 +8,7 @@ const config = require("./config/config.json");
 var fs = require("fs");
 var logger = require("./lib/Logger");
 const crypto = require("crypto");
+const expressListEndpoints = require('express-list-endpoints');
 
 const app = express();
 
@@ -89,9 +90,11 @@ app.use(logErrors);
 
 server.listen(config.port, () => {
   logger.info(
-    "YouGym started [" +
+    "CDMS started [" +
       (config.secure ? "https" : "http") +
       " mode] magic happens on port %s",
     server.address().port
   );
 });
+
+console.log(expressListEndpoints(app));

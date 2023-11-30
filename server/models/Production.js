@@ -1,5 +1,6 @@
 module.exports = (sequelize, DataTypes) => {
-  let Production = sequelize.define(
+  let Production = {
+    definition: sequelize.define(
       "Production",
       {
         id: {
@@ -54,9 +55,8 @@ module.exports = (sequelize, DataTypes) => {
         underscored: true,
         timestamps: false,
       }
-    );
-
-    Production.associate = (models) => {
+      ),
+      associate: (models) => {
       models.Production.belongsTo(models.StudyMaterial, {
         foreignKey: 'studyMaterialId', 
         targetKey: 'id' 
@@ -65,7 +65,8 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: 'centerId', 
         targetKey: 'id' 
       });
-    };
+    },
+  };
 
   return Production;
 };

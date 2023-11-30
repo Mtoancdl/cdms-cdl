@@ -1,5 +1,6 @@
 module.exports = (sequelize, DataTypes) => {
-  let Center = sequelize.define(
+  let Center = {
+    definition: sequelize.define(
       "Center",
       {
         id: {
@@ -41,9 +42,8 @@ module.exports = (sequelize, DataTypes) => {
         underscored: true,
         timestamps: false,
       }
-    );
-
-    Center.associate = (models) => {
+    ),
+      associate: (models) => {
       models.Center.hasMany(models.Production, {
         foreignKey: 'centerId', 
         sourceKey: 'id' 
@@ -60,7 +60,7 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: 'centerId', 
         sourceKey: 'id' 
       })
-    };
-  
+    },
+  };
   return Center;
 };
