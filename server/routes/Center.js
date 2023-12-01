@@ -12,6 +12,7 @@ module.exports = class RouteUser {
   private() {
     let router = express.Router();
 
+    // Get all centers
     router.get(
       "/",
       global.jsonParser,
@@ -29,6 +30,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Create a center
     router.post(
       "/",
       global.jsonParser,
@@ -47,6 +49,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Get a center
     router.get(
       "/:id",
       global.jsonParser,
@@ -58,7 +61,8 @@ module.exports = class RouteUser {
         res.status(200).json(center);
       })
     );
-    
+
+    // Edit a center    
     router.put(
       "/:id",
       global.jsonParser,
@@ -80,6 +84,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Delete a center
     router.delete(
       "/:id",
       global.jsonParser,

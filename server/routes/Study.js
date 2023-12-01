@@ -12,6 +12,7 @@ module.exports = class RouteUser {
   private() {
     let router = express.Router();
 
+    // Get all studies
     router.get(
       "/",
       global.jsonParser,
@@ -24,6 +25,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Create a study
     router.post(
       "/",
       global.jsonParser,
@@ -38,6 +40,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Get a study  
     router.get(
       "/:id",
       global.jsonParser,
@@ -50,6 +53,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Update a study
     router.put(
       "/:id",
       global.jsonParser,
@@ -67,6 +71,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Delete a study
     router.delete(
       "/:id",
       global.jsonParser,

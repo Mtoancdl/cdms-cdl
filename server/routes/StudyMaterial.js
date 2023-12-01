@@ -5,25 +5,27 @@ module.exports = class RouteUser {
   constructor(models) {
     this.models = models;
     this.includes = {
-      kit: [],
+      studyMaterial: [],
     };
   }
 
   private() {
     let router = express.Router();
 
+    // Get all StudyMaterials
     router.get(
       "/",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let listKits = await this.models.StudyMaterial.findAll({
-          include: this.includes.kit,
+        let listStudyMaterials = await this.models.StudyMaterial.findAll({
+          include: this.includes.studyMaterial,
           order: [["id", "DESC"]],
         });
-        res.status(200).json(listKits);
+        res.status(200).json(listStudyMaterials);
       })
     );
 
+    // Create a StudyMaterial
     router.post(
       "/",
       global.jsonParser,
@@ -39,18 +41,20 @@ module.exports = class RouteUser {
       })
     );
 
+    // Get a StudyMaterial
     router.get(
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         let studyMaterial = await this.models.StudyMaterial.findOne({
           where: { id: req.params.id },
-          include: this.includes.kit,
+          include: this.includes.studyMaterial,
         });
         res.status(200).json(studyMaterial);
       })
     );
 
+    // Update a StudyMaterial
     router.put(
       "/:id",
       global.jsonParser,
@@ -73,6 +77,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Delete a StudyMaterial
     router.delete(
       "/:id",
       global.jsonParser,

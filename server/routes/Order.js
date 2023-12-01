@@ -12,6 +12,7 @@ module.exports = class RouteUser {
   private() {
     let router = express.Router();
 
+    // Get all orders
     router.get(
       "/",
       global.jsonParser,
@@ -24,6 +25,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Create a order 
     router.post(
       "/",
       global.jsonParser,
@@ -39,6 +41,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Get an order
     router.get(
       "/:id",
       global.jsonParser,
@@ -51,6 +54,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Update an order
     router.put(
       "/:id",
       global.jsonParser,
@@ -69,6 +73,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Delete an order
     router.delete(
       "/:id",
       global.jsonParser,

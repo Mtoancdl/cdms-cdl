@@ -13,6 +13,7 @@ module.exports = class RouteUser {
   private() {
     let router = express.Router();
     
+    // Get all sponsors
     router.get(
       "/",
       global.jsonParser,
@@ -25,6 +26,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Create a sponsor
     router.post(
       "/",
       global.jsonParser,
@@ -39,6 +41,7 @@ module.exports = class RouteUser {
       })
     );
     
+    // Get a sponsor
     router.get(
       "/:id",
       global.jsonParser,
@@ -52,6 +55,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Update a sponsor
     router.put(
       "/:id",
       global.jsonParser,
@@ -73,6 +77,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Delete a sponsor
     router.delete(
       "/:id",
       global.jsonParser,
