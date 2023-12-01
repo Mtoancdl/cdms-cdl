@@ -27,8 +27,8 @@ export const ScreenStudies = (props) => {
   React.useEffect(() => {
     if (studies)
       studies.map((study) => {
-        study.cdlstudycode = "CL1-6589-" + study.id;
-        study.sponsor = "Servier";
+        study.cdlStudyCode = "CL1-6589-" + study.id;
+        study.sponsorId = "Servier";
         study.sponsorStudyCode = "SVR-6589-" + study.id; 
         study.status = "On going";
         return study;
@@ -37,9 +37,9 @@ export const ScreenStudies = (props) => {
 
   const columns = [
     { field: "id", headerName: "ID", width: 70 },
-    { field: "sponsorId", headerName: "Sponsor", width: 130 },
-    { field: "cdlStudyCode", headerName: "CDL study code", width: 180 },
-    { field: "sponsorStudyCode", headerName: "Sponsor study code", width: 180 },
+    { field: "sponsorId", headerName: "Sponsor", width: 100 },
+    { field: "cdlStudyCode", headerName: "CDL study code", width: 150 },
+    { field: "sponsorStudyCode", headerName: "Sponsor study code", width: 170 },
     { field: "status", headerName: "Status", width: 130 },
     {
       /*

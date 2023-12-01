@@ -105,8 +105,8 @@ export const Protected = ({ children }) => {
         return "Users";
       case "/studies":
         return "Studies";
-      case "/kits":
-        return "Kits";
+      case "/studymaterials":
+        return "StudyMaterials";
       case "/orders":
         return "Orders";
       case "/productions":
@@ -240,9 +240,9 @@ export const Protected = ({ children }) => {
             )}
             {[3, 2].includes(user.id) && (
               <ListItemButton
-                selected={location.pathname === "/kits"}
+                selected={location.pathname === "/studymaterials"}
                 onClick={() => {
-                  navigate("/kits");
+                  navigate("/studymaterials");
                 }}
               >
                 <ListItemIcon>

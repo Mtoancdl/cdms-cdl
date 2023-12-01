@@ -7,7 +7,7 @@ import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import { useSelector } from "react-redux";
-import { createKit } from "../../redux/actions/kit";
+import { createStudyMaterial } from "../../redux/actions/studymaterial";
 import { store } from "../../store";
 import { toast } from "react-toastify";
 import Grid from "@mui/material/Grid";
@@ -16,11 +16,11 @@ import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import * as React from "react";
 
-export const ModalKit = ({ visible, onClose }) => {
+export const ModalStudyMaterial = ({ visible, onClose }) => {
   const [errorName, setErrorName] = React.useState(false);
   const [name, setName] = React.useState("");
-  const isLoading = useSelector((state) => state.kit.isLoadingKit);
-  const created = useSelector((state) => state.kit.createdKit);
+  const isLoading = useSelector((state) => state.studyMaterial.isLoadingStudyMaterial);
+  const created = useSelector((state) => state.studyMaterial.createdStudyMaterial);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -30,7 +30,7 @@ export const ModalKit = ({ visible, onClose }) => {
       setName("");
       onClose(true);
       store.dispatch(
-        createKit({
+        createStudyMaterial({
           name: name,
         })
       );
@@ -39,7 +39,7 @@ export const ModalKit = ({ visible, onClose }) => {
 
   React.useEffect(() => {
     if (created) {
-      toast.success("Successfully added kit", {
+      toast.success("Successfully added study material", {
         position: "bottom-center",
         autoClose: 5000,
         hideProgressBar: false,
@@ -85,12 +85,12 @@ export const ModalKit = ({ visible, onClose }) => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <Typography variant="h6" component="h2">
-              Create a kit
+              Create a study material
             </Typography>
           </Grid>
           <Grid item xs={12}>
             <Typography variant="body1" gutterBottom>
-              Please indicate following field to create a kit
+              Please indicate following field to create a study material
             </Typography>
           </Grid>
           <Grid item xs={12}>

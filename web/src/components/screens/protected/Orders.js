@@ -14,19 +14,19 @@ import moment from "moment";
 
 const SPACING = 50;
 const columns = [
-  { field: "id", headerName: "ID", width: 70 },
+  { field: "number", headerName: "Order number", width: 130 },
   {
     field: "date",
-    headerName: "Date",
+    headerName: "Order Date",
     width: 130,
     valueGetter: (params) => {
       return moment(params.value).format("L");
     },
   },
   //{ field: "name", headerName: "Name", width: 130 },
-  { field: "study", headerName: "Study", width: 130 },
-  { field: "quantity", headerName: "Quantity", width: 100 },
-  { field: "kit", headerName: "Kit", width: 200 },
+  { field: "center", headerName: "Center", width: 100 },
+  { field: "quantity", headerName: "Total Quantity", width: 130 },
+  { field: "status", headerName: "Status", width: 200 },
 ];
 
 export const ScreenOrders = (props) => {
@@ -38,9 +38,6 @@ export const ScreenOrders = (props) => {
     if (orders)
       orders.map((order) => {
         order.date = new Date();
-        order.study = "2018-20";
-        order.quantity = 6;
-        order.kit = "1 - Kit Baseline Amd4";
         return order;
       });
   }, [orders]);
@@ -61,12 +58,37 @@ export const ScreenOrders = (props) => {
             }}
             rows={[
               {
-                id: "6",
+                id: "1",
+                number: "202340",
                 date: new Date("11/06/2019"),
-                study: "2018-26",
                 quantity: "6",
-                kit: "Kit C1D8 & C1D9",
+                status: "Delivered",
+                center: "003",
               },
+              {
+                id: "3",
+                number: "202341",
+                date: new Date("12/06/2019"),
+                quantity: "20",
+                status: "Ready to deliver",
+                center: "004",
+              },
+              {
+                id: "4",
+                number: "202342",
+                date: new Date("13/06/2019"),
+                quantity: "8",
+                status: "In Progress",
+                center: "005",
+              },
+              {
+                id: "5",
+                number: "202343",
+                date: new Date("14/06/2019"),
+                quantity: "9",
+                status: "Accepted",
+                center: "006",
+              }
             ]}
             columns={columns}
             loading={isLoading}

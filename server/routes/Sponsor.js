@@ -13,11 +13,11 @@ module.exports = class RouteUser {
   private() {
     let router = express.Router();
     
+    // Get all sponsors
     router.get(
       "/",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        console.log(this.models.Sponsor); 
         let listSponsors = await this.models.Sponsor.findAll({
           include: this.includes.sponsor,
           order: [["id", "DESC"]],
@@ -26,6 +26,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Create a sponsor
     router.post(
       "/",
       global.jsonParser,
@@ -39,6 +40,57 @@ module.exports = class RouteUser {
         res.status(200).json(sponsorCreated);
       })
     );
+    
+    // Get a sponsor
+    router.get(
+      "/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let sponsor = await this.models.Sponsor.findOne({
+          where: {
+            id: req.params.id,
+          },
+        });
+        res.status(200).json(sponsor);
+      })
+    );
+
+    // Update a sponsor
+    router.put(
+      "/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let sponsorUpdated = await this.models.Sponsor.update(
+          {
+            name: req.body.name,
+            address: req.body.address,
+            city: req.body.city,
+            country: req.body.country
+          },
+          {
+            where: {
+              id: req.params.id,
+            },
+          }
+        );
+        res.status(200).json(sponsorUpdated);
+      })
+    );
+
+    // Delete a sponsor
+    router.delete(
+      "/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let sponsorDeleted = await this.models.Sponsor.destroy({
+          where: {
+            id: req.params.id,
+          },
+        });
+        res.status(200).json(sponsorDeleted);
+      })
+    );
+    
 
     return router;
   }

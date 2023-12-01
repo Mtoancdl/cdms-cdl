@@ -34,6 +34,7 @@ module.exports = (sequelize, DataTypes) => {
         },
         comment: {
           type: DataTypes.STRING,
+          defaultValue: "",
         },
         studyMaterialId: {
           type: DataTypes.INTEGER,

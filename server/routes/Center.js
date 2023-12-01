@@ -12,28 +12,89 @@ module.exports = class RouteUser {
   private() {
     let router = express.Router();
 
+    // Get all centers
     router.get(
       "/",
       global.jsonParser,
-      errorMiddleware(async (req, res) => {
-        let listCenters = await this.models.Center.findAll({
-          include: this.includes.center,
-          order: [["id", "DESC"]],
-        });
-        res.status(200).json(listCenters);
+      errorMiddleware(async (req, res, next) => {
+        try {
+          let listCenters = await this.models.Center.findAll({
+            include: this.includes.center,
+            order: [["id", "DESC"]],
+          });
+          res.status(200).json(listCenters);
+        } catch (error) {
+          console.log(error);
+          next(error);
+        }
       })
     );
 
+    // Create a center
     router.post(
       "/",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         let centerCreated = await this.models.Center.create({
-          name: req.body.name,
+          centerNumber: req.body.centerNumber,
+          address: req.body.address,
+          city: req.body.city,
+          country: req.body.country,
+          contactName: req.body.contactName,
+          contactEmail: req.body.contactEmail,
+          contactAddress: req.body.contactAddress,
+          studyId: req.body.studyId
         });
         res.status(200).json(centerCreated);
       })
     );
+
+    // Get a center
+    router.get(
+      "/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let center = await this.models.Center.findOne({
+          where: { id: req.params.id },
+          include: this.includes.center,
+        });
+        res.status(200).json(center);
+      })
+    );
+
+    // Edit a center    
+    router.put(
+      "/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let centerUpdated = await this.models.Center.update(
+          {
+            centerNumber: req.body.centerNumber,
+            address: req.body.address,
+            city: req.body.city,
+            country: req.body.country,
+            contactName: req.body.contactName,
+            contactEmail: req.body.contactEmail,
+            contactAddress: req.body.contactAddress,
+            studyId: req.body.studyId
+          },
+          { where: { id: req.params.id } }
+        );
+        res.status(200).json(centerUpdated);
+      })
+    );
+
+    // Delete a center
+    router.delete(
+      "/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let centerDeleted = await this.models.Center.destroy({
+          where: { id: req.params.id },
+        });
+        res.status(200).json(centerDeleted);
+      })
+    );  
 
     return router;
   }

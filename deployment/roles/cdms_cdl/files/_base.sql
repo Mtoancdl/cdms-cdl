@@ -47,22 +47,30 @@ DROP TABLE IF EXISTS `centers`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `centers` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` varchar(255) DEFAULT NULL,
   `address` varchar(255) DEFAULT NULL,
   `city` varchar(255) DEFAULT NULL,
   `country` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+ALTER TABLE `centers` 
+ADD COLUMN `centerNumber` int(11),
+ADD COLUMN `contactName` varchar(255),
+ADD COLUMN `contactEmail` varchar(255),
+ADD COLUMN `contactAddress` varchar(255),
+ADD COLUMN `studyId` int(11);
 
+ALTER TABLE `centers` 
+ADD CONSTRAINT `fk_studyId` 
+FOREIGN KEY (`studyId`) REFERENCES `studies`(`id`);
 --
 -- Table structure for table `kits`
 --
 
-DROP TABLE IF EXISTS `kits`;
+DROP TABLE IF EXISTS `study`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `kits` (
+CREATE TABLE `` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`)
