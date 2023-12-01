@@ -19,8 +19,8 @@ import * as React from "react";
 export const ModalStudyMaterial = ({ visible, onClose }) => {
   const [errorName, setErrorName] = React.useState(false);
   const [name, setName] = React.useState("");
-  const isLoading = useSelector((state) => state.studymaterial.isLoadingStudyMaterial);
-  const created = useSelector((state) => state.studymaterial.createdStudyMaterial);
+  const isLoading = useSelector((state) => state.studyMaterial.isLoadingStudyMaterial);
+  const created = useSelector((state) => state.studyMaterial.createdStudyMaterial);
 
   const handleSubmit = (event) => {
     event.preventDefault();
