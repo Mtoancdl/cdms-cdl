@@ -4,7 +4,7 @@ import Paper from "@mui/material/Paper";
 import { store } from "../../../store";
 import { getStudies } from "../../../redux/actions/study";
 import { getProductions } from "../../../redux/actions/production";
-import { getKits } from "../../../redux/actions/kit";
+import { getStudyMaterials } from "../../../redux/actions/studymaterial";
 import { getOrders } from "../../../redux/actions/order";
 import { getUsers } from "../../../redux/actions/user";
 import { getCenters } from "../../../redux/actions/center";
@@ -34,7 +34,7 @@ export const ScreenDashboard = (props) => {
   React.useEffect(() => {
     store.dispatch(getStudies());
     store.dispatch(getProductions());
-    store.dispatch(getKits());
+    store.dispatch(getStudyMaterials());
     store.dispatch(getOrders());
     store.dispatch(getUsers());
     store.dispatch(getCenters());

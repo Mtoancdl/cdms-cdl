@@ -19,7 +19,7 @@ const columns = [
   {
     field: "productionDate",
     headerName: "Production date",
-    width: 110,
+    width: 130,
     valueGetter: (params) => {
       return moment(params.value).format("L");
     },
@@ -27,13 +27,13 @@ const columns = [
   {
     field: "expirationDate",
     headerName: "Expiration date",
-    width: 110,
+    width: 130,
     valueGetter: (params) => {
       return moment(params.value).format("L");
     },
   },
   { field: "materialType", headerName: "Material type", width: 150 },
-  { field: "batchNumber", headerName: "# Batch", width: 70 },
+  { field: "batchNumber", headerName: "Batch", width: 70 },
   { field: "status", headerName: "Status", width: 200 },
   { field: "comment", headerName: "Comments", width: 200 },
 ]

@@ -1,50 +1,50 @@
-import { KIT } from "../constants";
+import { STUDYMATERIAL } from "../constants";
 import { instance } from "../../axios";
 
-let getKits = () => {
+let getStudyMaterials = () => {
   return (dispatch) => {
     dispatch({
-      type: KIT.KIT_GET_ALL,
+      type: STUDYMATERIAL.STUDYMATERIAL_GET_ALL,
     });
     instance({
       method: "GET",
-      url: "/kit",
+      url: "/studymaterial",
     })
       .then((results) => {
         dispatch({
-          type: KIT.KIT_GET_ALL_SUCCESS,
+          type: STUDYMATERIAL.STUDYMATERIAL_GET_ALL_SUCCESS,
           payload: results.data,
         });
       })
       .catch((error) => {
         dispatch({
-          type: KIT.KIT_GET_ALL_SUCCESS,
+          type: STUDYMATERIAL.STUDYMATERIAL_GET_ALL_SUCCESS,
           payload: error,
         });
       });
   };
 };
 
-let createKit = (body) => {
+let createStudyMaterial = (body) => {
   return (dispatch) => {
     dispatch({
-      type: KIT.KIT_CREATE,
+      type: STUDYMATERIAL.STUDYMATERIAL_CREATE,
     });
     instance
-      .post("/kit", body)
+      .post("/studymaterial", body)
       .then((results) => {
         dispatch({
-          type: KIT.KIT_CREATE_SUCCESS,
+          type: STUDYMATERIAL.STUDYMATERIAL_CREATE_SUCCESS,
           payload: results.data,
         });
       })
       .catch((error) => {
         dispatch({
-          type: KIT.KIT_CREATE_FAILURE,
+          type: STUDYMATERIAL.STUDYMATERIAL_CREATE_FAILURE,
           payload: error,
         });
       });
   };
 };
 
-export { createKit, getKits };
+export { createStudyMaterial, getStudyMaterials };
