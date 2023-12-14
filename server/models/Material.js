@@ -1,7 +1,7 @@
 module.exports = (sequelize, DataTypes) => {
-  let StudyMaterial = {
+  let Material = {
     definition: sequelize.define(
-      "StudyMaterial",
+      "Material",
       {
         id: {
           type: DataTypes.INTEGER,
@@ -10,15 +10,17 @@ module.exports = (sequelize, DataTypes) => {
         },
         name: {
           type: DataTypes.STRING,
+          allowNull: false,
+        },
+        type: {
+          type: DataTypes.ENUM('material', 'reagent', 'document'),
+          allowNull: false,
         },
         status: {
           type: DataTypes.STRING,
         },
-        protocolNumber: {
+        amendment: {
           type: DataTypes.STRING,
-        },
-        stock: {
-          type: DataTypes.INTEGER,
         },
         studyId: {
           type: DataTypes.INTEGER,
@@ -29,22 +31,29 @@ module.exports = (sequelize, DataTypes) => {
         },
       },
       {
-        tableName: "study_materials",
+        tableName: "materials",
         underscored: true,
         timestamps: false,
       }
       ),
       associate: (models) => {
-      models.StudyMaterial.belongsTo(models.Study, {
+        // One material belongs to one study
+      models.Material.belongsTo(models.Study, {
         foreignKey: 'studyId', 
         targetKey: 'id' 
       });
-      models.StudyMaterial.hasMany(models.Production, {
-        foreignKey: 'studyMaterialId', 
+      // One material has many productions
+      models.Material.hasMany(models.Production, {
+        foreignKey: 'materialId', 
+        sourceKey: 'id' 
+      });
+      // One material has many supplies
+      models.Material.hasMany(models.Supply, {
+        foreignKey: 'materialId', 
         sourceKey: 'id' 
       });
     },
   };
   
-  return StudyMaterial;
+  return Material;
 };

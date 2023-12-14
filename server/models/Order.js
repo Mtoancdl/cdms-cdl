@@ -8,20 +8,54 @@ module.exports = (sequelize, DataTypes) => {
           autoIncrement: true,
           primaryKey: true,
         },
+        // TODO: add enum for status
         status: {
           type: DataTypes.STRING,
+          allowNull: false,
         },
+        // date of the order from the center
         orderDate: {
           type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: Sequelize.NOW,
         },
-        sendingDate: {
+        // date of the confirmation of the order by CDL or the sponsor
+        confirmationDate: {
           type: DataTypes.DATE,
+          allowNull: true,
+          validate: {
+            isConfirmed(value) {
+              if (value && !this.confirmedById) {
+                throw new Error('Order must be confirmed by a user if a confirmation date is provided');
+              }
+            }
+          }
+        },
+        // the user who placed the order
+        placedById: {
+          type: DataTypes.INTEGER,
+          references: {
+            model: 'users',
+            key: 'id'
+          },
+          allowNull: false,
+        },
+        // the user who confirmed the order
+        confirmedById: {
+          type: DataTypes.INTEGER,
+          references: {
+            model: 'users', 
+            key: 'id'
+          },
+          allowNull: null,
         },
         comment: {
           type: DataTypes.STRING,
+          defaultValue: "",
         },
         centerId: {
           type: DataTypes.INTEGER,
+          allowNull: false,
           references: {
             model: 'centers', 
             key: 'id'
@@ -35,9 +69,20 @@ module.exports = (sequelize, DataTypes) => {
       }
       ),
       associate:(models) => {
-      models.Order.belongsTo(models.Center, {
-        foreignKey: 'centerId', 
-        targetKey: 'id'
+        // One order belongs to a center
+        models.Order.belongsTo(models.Center, {
+          foreignKey: 'centerId', 
+          targetKey: 'id'
+        });
+        // One order has one or many shipments
+      models.Order.hasMany(models.Shipment, {
+        foreignKey: 'orderId', 
+        sourceKey: 'id' 
+      });
+      // One order has one or many supplies
+      models.Order.hasMany(models.Supply, {
+        foreignKey: 'orderId', 
+        sourceKey: 'id' 
       });
     },
   };

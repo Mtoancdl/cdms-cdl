@@ -10,36 +10,46 @@ module.exports = (sequelize, DataTypes) => {
         },
         reference: {
           type: DataTypes.INTEGER,
+          allowNull: false,
         },
+        // TODO: add enum for status
         status: {
           type: DataTypes.STRING,
+          allowNull: false,
+          defaultValue: "produced",
         },
         productionDate: {
           type: DataTypes.DATE,
+          allowNull: false,
         },
         expirationDate: {
           type: DataTypes.DATE,
+          allowNull: false,
+          validate: {
+            isAfterProductionDate(value) {
+              if (this.productionDate && value <= this.productionDate) {
+                throw new Error('Expiration date must be after production date');
+              }
+            }
+          }
         },
         batchNumber: {
           type: DataTypes.INTEGER,
-        },
-        materialType: {
-          type: DataTypes.STRING,
+          allowNull: false,
         },
         sendingAuthorization: {
-          type: DataTypes.STRING,
-        },
-        sendingDate: {
           type: DataTypes.DATE,
+          defaultValue: null,
         },
         comment: {
           type: DataTypes.STRING,
           defaultValue: "",
         },
-        studyMaterialId: {
+        materialId: {
           type: DataTypes.INTEGER,
+          allowNull: false,
           references: {
-            model: 'study_materials', 
+            model: 'materials', 
             key: 'id'
           }
         },
@@ -58,12 +68,19 @@ module.exports = (sequelize, DataTypes) => {
       }
       ),
       associate: (models) => {
-      models.Production.belongsTo(models.StudyMaterial, {
-        foreignKey: 'studyMaterialId', 
+        // One production belongs to one material
+      models.Production.belongsTo(models.Material, {
+        foreignKey: 'materialId', 
         targetKey: 'id' 
       });
+      // One production belongs to one center
       models.Production.belongsTo(models.Center, {
         foreignKey: 'centerId', 
+        targetKey: 'id' 
+      });
+      // One production has one shipment
+      models.Production.belongsTo(models.Shipment, {
+        foreignKey: 'shipmentId', 
         targetKey: 'id' 
       });
     },

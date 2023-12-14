@@ -10,18 +10,56 @@ module.exports = (sequelize, DataTypes) => {
         },
         name: {
           type: DataTypes.STRING,
+          allownull: false,
+          validate: {
+            is: /^[a-zA-Z\s-]*$/i, // only allow letters, spaces, and dashes for the last name
+          },
         },
-        surname: {
+        firstname: {
           type: DataTypes.STRING,
+          allownull: false,
+          validate: {
+            is: /^[a-zA-Z\s-]*$/i, // only allow letters, spaces, and dashes for the first name
+          },
         },
         email: {
           type: DataTypes.STRING,
+          validate: {
+            isEmail: true, // check for valid email addresses
+          },
         },
         password: {
           type: DataTypes.STRING,
         },
+        // a user can have different roles (admin, manager, employee)
         role: {
           type: DataTypes.STRING,
+          allownull: false,
+        },
+        // a user belongs to an organization ( CDL, Sponsor or Center)
+        organization: {
+          type: DataTypes.enum("CDL", "Sponsor", "Center"),
+          allownull: false,
+        },
+        phoneNumber: {
+          type: DataTypes.STRING,
+          allownull: true,
+        },
+        centerId: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          references: {
+            model: 'centers', 
+            key: 'id'
+          }
+        },
+        sponsorId: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          references: {
+            model: 'sponsors', 
+            key: 'id'
+          }
         },
       },
       {
@@ -35,6 +73,29 @@ module.exports = (sequelize, DataTypes) => {
         onDelete: "CASCADE",
         onUpdate: "CASCADE",
       });
+      // a user can have many orders
+      models.User.hasMany(models.Order, {
+        onDelete: "CASCADE",
+        onUpdate: "CASCADE",
+      });
+      // a sponsor employee belongs to a sponsor 
+      models.User.belongsTo(models.Sponsor, {
+        foreignKey: 'sponsorId', 
+        as: 'sponsor'
+      });
+      // an employee works in a center
+      models.User.belongsTo(models.Center, {
+        foreignKey: 'centerId', 
+        as: 'center'
+      });
+      // a monitor can have many centers
+      models.Center.belongsToMany(models.User, {
+        through: 'MonitorCenter', // this is the join table
+        as: 'monitors',
+        foreignKey: 'centerId',
+      });
+
+    
     },
   };
   return User;

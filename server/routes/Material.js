@@ -5,65 +5,63 @@ module.exports = class RouteUser {
   constructor(models) {
     this.models = models;
     this.includes = {
-      studyMaterial: [],
+      material: [],
     };
   }
 
   private() {
     let router = express.Router();
 
-    // Get all StudyMaterials
+    // Get all Materials
     router.get(
       "/",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let listStudyMaterials = await this.models.StudyMaterial.findAll({
-          include: this.includes.studyMaterial,
+        let listMaterials = await this.models.Material.findAll({
+          include: this.includes.material,
           order: [["id", "DESC"]],
         });
-        res.status(200).json(listStudyMaterials);
+        res.status(200).json(listMaterials);
       })
     );
 
-    // Create a StudyMaterial
+    // Create a Material
     router.post(
       "/",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let studyMaterialCreated = await this.models.StudyMaterial.create({
+        let materialCreated = await this.models.Material.create({
           name: req.body.name,
           status: req.body.status,
-          protocolNumber: req.body.protocolNumber,
           stock: req.body.stock,
           studyId: req.body.studyId
         });
-        res.status(200).json(studyMaterialCreated);
+        res.status(200).json(materialCreated);
       })
     );
 
-    // Get a StudyMaterial
+    // Get a Material
     router.get(
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let studyMaterial = await this.models.StudyMaterial.findOne({
+        let material = await this.models.Material.findOne({
           where: { id: req.params.id },
-          include: this.includes.studyMaterial,
+          include: this.includes.material,
         });
-        res.status(200).json(studyMaterial);
+        res.status(200).json(material);
       })
     );
 
-    // Update a StudyMaterial
+    // Update a Material
     router.put(
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let studyMaterialUpdated = await this.models.StudyMaterial.update(
+        let materialUpdated = await this.models.Material.update(
           {
             name: req.body.name,
             status: req.body.status,
-            protocolNumber: req.body.protocolNumber,
             stock: req.body.stock,
             studyId: req.body.studyId
           },
@@ -73,21 +71,21 @@ module.exports = class RouteUser {
             },
           }
         );
-        res.status(200).json(studyMaterialUpdated);
+        res.status(200).json(materialUpdated);
       })
     );
 
-    // Delete a StudyMaterial
+    // Delete a Material
     router.delete(
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let studyMaterialDeleted = await this.models.StudyMaterial.destroy({
+        let materialDeleted = await this.models.Material.destroy({
           where: {
             id: req.params.id,
           },
         });
-        res.status(200).json(studyMaterialDeleted);
+        res.status(200).json(materialDeleted);
       })
     );
     

@@ -10,15 +10,20 @@ module.exports = (sequelize, DataTypes) => {
         },
          cdlStudyCode: {
           type: DataTypes.STRING,
+          allowNull: false,
         },
         sponsorStudyCode: {
           type: DataTypes.STRING,
+          allowNull: false,
         },
         status: {
-          type: DataTypes.STRING,
+          type: DataTypes.ENUM,
+          values: ['active', 'planned', 'completed', 'cancelled'],
+          allowNull: false,
         },
         sponsorId: {
           type: DataTypes.INTEGER,
+          allowNull: false,
           references: {
             model: 'sponsors', 
             key: 'id'
@@ -32,15 +37,18 @@ module.exports = (sequelize, DataTypes) => {
       }
       ),
       associate: (models) => {
-      models.Study.belongsTo(models.Sponsor, {
-        foreignKey: 'sponsorId', 
-        targetKey: 'id' 
-      }),
+        // One study belongs to a sponsor 
+        models.Study.belongsTo(models.Sponsor, {
+          foreignKey: 'sponsorId', 
+          targetKey: 'id' 
+        }),
+        // One study has many centers
       models.Study.hasMany(models.Center, {
         foreignKey: 'studyId', 
         sourceKey: 'id' 
       })
-      models.Study.hasMany(models.StudyMaterial, {
+      // One study has many materials
+      models.Study.hasMany(models.Material, {
         foreignKey: 'studyId', 
         sourceKey: 'id' 
       })

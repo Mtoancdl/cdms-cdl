@@ -20,6 +20,7 @@ module.exports = (sequelize, DataTypes) => {
         country: {
           type: DataTypes.STRING,
         },
+        // The contact person is usually the investigator but it can change
         contactName: {
           type: DataTypes.STRING,
         },
@@ -27,6 +28,9 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.STRING,
         },
         contactAddress: {
+          type: DataTypes.STRING,
+        },
+        contactPhone: {
           type: DataTypes.STRING,
         },
         studyId: {
@@ -44,22 +48,32 @@ module.exports = (sequelize, DataTypes) => {
       }
     ),
       associate: (models) => {
-      models.Center.hasMany(models.Production, {
-        foreignKey: 'centerId', 
-        sourceKey: 'id' 
-      }),
-      models.Center.belongsTo(models.Study, {
-        foreignKey: 'studyId',
-        targetKey: 'id' 
-      }),
+        // One center has many productions
+        models.Center.hasMany(models.Production, {
+          foreignKey: 'centerId', 
+          sourceKey: 'id' 
+        }),
+        // One center belongs to a study
+        models.Center.belongsTo(models.Study, {
+          foreignKey: 'studyId',
+          targetKey: 'id' 
+        }),
+        // One center has many orders
       models.Center.hasMany(models.Order, {
         foreignKey: 'centerId', 
         sourceKey: 'id' 
       }),
-      models.Center.hasOne(models.User, {
+      // One center has employees
+      models.Center.hasMany(models.User, {
         foreignKey: 'centerId', 
         sourceKey: 'id' 
       })
+      // a center has many monitors
+      models.Center.belongsToMany(models.User, {
+        through: 'MonitorCenter', // this is the join table
+        as: 'monitors',
+        foreignKey: 'centerId',
+      });
     },
   };
   return Center;
