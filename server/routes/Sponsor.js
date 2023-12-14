@@ -55,6 +55,19 @@ module.exports = class RouteUser {
       })
     );
 
+    // Get all studies of a sponsor
+    router.get(
+      "/:id/studies",
+      errorMiddleware(async (req, res) => {
+        let sponsorStudies = await this.models.Study.findAll({
+          where: {
+            sponsorId: req.params.id
+          }
+        });
+        res.status(200).json(sponsorStudies);
+      })
+    );
+
     // Update a sponsor
     router.put(
       "/:id",

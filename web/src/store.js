@@ -4,7 +4,7 @@ import rootReducer from "./redux/reducers/root";
 import productionReducer from "./redux/reducers/production";
 import studyReducer from "./redux/reducers/study";
 import orderReducer from "./redux/reducers/order";
-import kitReducer from "./redux/reducers/studymaterial";
+import kitReducer from "./redux/reducers/material";
 import userReducer from "./redux/reducers/user";
 import centerReducer from "./redux/reducers/center";
 import sponsorReducer from "./redux/reducers/sponsor";

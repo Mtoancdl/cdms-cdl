@@ -20,7 +20,7 @@ module.exports = (sequelize, DataTypes) => {
         country: {
           type: DataTypes.STRING,
         },
-        // The contact person is usually the investigator but it can change
+        // The contact person
         contactName: {
           type: DataTypes.STRING,
         },
@@ -31,6 +31,9 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.STRING,
         },
         contactPhone: {
+          type: DataTypes.STRING,
+        },
+        officePhone: {
           type: DataTypes.STRING,
         },
         studyId: {

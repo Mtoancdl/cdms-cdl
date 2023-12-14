@@ -40,7 +40,7 @@ module.exports = class RouteUser {
           sendingAuthorization: req.body.sendingAuthorization,
           sendingDate: req.body.sendingDate,
           comment: req.body.comment,
-          studyMaterialId: req.body.studyMaterialId,
+          materialId: req.body.materialId,
           centerId: req.body.centerId
         });
         res.status(200).json(productionCreated);
@@ -76,7 +76,7 @@ module.exports = class RouteUser {
             sendingAuthorization: req.body.sendingAuthorization,
             sendingDate: req.body.sendingDate,
             comment: req.body.comment,
-            studyMaterialId: req.body.studyMaterialId,
+            materialId: req.body.materialId,
             centerId: req.body.centerId
           },
           { where: { id: req.params.id } }

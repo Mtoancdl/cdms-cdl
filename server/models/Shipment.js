@@ -13,18 +13,23 @@ module.exports = (sequelize, DataTypes) => {
           },
           sendingDate: {
             type: DataTypes.DATE,
+            allowNull: false,
           },
           estimatedDeliveryDate: {
             type: DataTypes.DATE,
+            default: null,
           },
           deliveryDate: {
             type: DataTypes.DATE,
+            default: null,
           },
           confirmedDeliveryDate: {
             type: DataTypes.DATE,
+            default: null,
           },
           packingSlip: {
             type: DataTypes.STRING,
+            allowNull: false, 
           },
           comment: {
             type: DataTypes.STRING,

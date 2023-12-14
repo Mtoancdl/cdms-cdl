@@ -7,7 +7,7 @@ import { ScreenDashboard } from "./components/screens/protected/Dashboard";
 import { ScreenUsers } from "./components/screens/protected/Users";
 import { ScreenProductions } from "./components/screens/protected/Productions";
 import { ScreenStudies } from "./components/screens/protected/Studies";
-import { ScreenStudyMaterial } from "./components/screens/protected/StudyMaterials";
+import { ScreenMaterials } from "./components/screens/protected/Materials";
 import { ScreenOrders } from "./components/screens/protected/Orders";
 import { ScreenCenters } from "./components/screens/protected/Centers";
 import { ScreenSponsors } from "./components/screens/protected/Sponsors";
@@ -55,7 +55,7 @@ export default function App() {
               path="productions"
               element={<ScreenProductions></ScreenProductions>}
             />
-            <Route path="studymaterial" element={<ScreenStudyMaterial></ScreenStudyMaterial>} />
+            <Route path="material" element={<ScreenMaterials></ScreenMaterials>} />
             <Route path="centers" element={<ScreenCenters></ScreenCenters>} />
             <Route
               path="sponsors"

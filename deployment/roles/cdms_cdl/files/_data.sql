@@ -12,9 +12,9 @@ UNLOCK TABLES;
 -- Dumping data for table `kits`
 --
 
-LOCK TABLES `kits` WRITE;
+LOCK TABLES `materials` WRITE;
 /*!40000 ALTER TABLE `kits` DISABLE KEYS */;
-INSERT INTO `kits` VALUES (1,'Kit BASELINE BIOPSY'),(2,'Kit BASELINE Bcl-2 MUTATIONS'),(3,'Kit BASELINE MRD'),(4,'Kit SALIVA (BASELINE / IN CASE OF CR)'),(5,'Kit C1D8 & C1D9'),(6,'Kit Week 2'),(7,'Kit For week 5 or week 9');
+INSERT INTO `materials` VALUES (1,'Kit BASELINE BIOPSY'),(2,'Kit BASELINE Bcl-2 MUTATIONS'),(3,'Kit BASELINE MRD'),(4,'Kit SALIVA (BASELINE / IN CASE OF CR)'),(5,'Kit C1D8 & C1D9'),(6,'Kit Week 2'),(7,'Kit For week 5 or week 9');
 /*!40000 ALTER TABLE `kits` ENABLE KEYS */;
 UNLOCK TABLES;
 

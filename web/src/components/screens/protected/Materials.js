@@ -3,12 +3,12 @@ import Paper from "@mui/material/Paper";
 import { DataGrid } from "@mui/x-data-grid";
 import Fab from "@mui/material/Fab";
 import AddIcon from "@mui/icons-material/Add";
-import { ModalStudyMaterial } from "../../modals/StudyMaterial";
+import { ModalMaterial } from "../../modals/Material";
 import * as React from "react";
 import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-import { getStudyMaterials } from "../../../redux/actions/studymaterial";
+import { getMaterials } from "../../../redux/actions/material";
 import { store } from "../../../store";
 
 const SPACING = 50;
@@ -18,38 +18,38 @@ const columns = [
   { field: "stock", headerName: "Stock", width: 100 },
 ];
 
-export const ScreenStudyMaterial = (props) => {
-  const studyMaterials = useSelector((state) => state.studyMaterial.studyMaterials);
-  const isLoading = useSelector((state) => state.studyMaterial.isLoadingStudyMaterials);
+export const ScreenMaterials = (props) => {
+  const materials = useSelector((state) => state.material.materials);
+  const isLoading = useSelector((state) => state.material.isLoadingMaterials);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
 
   React.useEffect(() => {
-    if (studyMaterials)
-      studyMaterials.map((studyMaterial) => {
-        if (studyMaterial.name === "Kit For week 5 or week 9") {
-          studyMaterial.stock = "07";
+    if (materials)
+      materials.map((material) => {
+        if (material.name === "Kit For week 5 or week 9") {
+          material.stock = "07";
         }
-        if (studyMaterial.name === "Kit Week 2") {
-          studyMaterial.stock = "21";
+        if (material.name === "Kit Week 2") {
+          material.stock = "21";
         }
-        if (studyMaterial.name === "Kit C1D8 & C1D9") {
-          studyMaterial.study = "2018-26";
+        if (material.name === "Kit C1D8 & C1D9") {
+          material.study = "2018-26";
         }
-        if (studyMaterial.name === "Kit SALIVA (BASELINE / IN CASE OF CR)") {
-          studyMaterial.study = "2018-26";
+        if (material.name === "Kit SALIVA (BASELINE / IN CASE OF CR)") {
+          material.study = "2018-26";
         }
-        if (studyMaterial.name === "Kit BASELINE MRD") {
-          studyMaterial.study = "2018-26";
+        if (material.name === "Kit BASELINE MRD") {
+          material.study = "2018-26";
         }
-        if (studyMaterial.name === "Kit BASELINE Bcl-2 MUTATIONS") {
-          studyMaterial.study = "2018-26";
+        if (material.name === "Kit BASELINE Bcl-2 MUTATIONS") {
+          material.study = "2018-26";
         }
-        if (studyMaterial.name === "Kit BASELINE BIOPSY") {
-          studyMaterial.study = "2018-26";
+        if (material.name === "Kit BASELINE BIOPSY") {
+          material.study = "2018-26";
         }
-        return studyMaterial;
+        return material;
       });
-  }, [studyMaterials]);
+  }, [materials]);
 
   return (
     <Grid item xs={12}>
@@ -65,7 +65,7 @@ export const ScreenStudyMaterial = (props) => {
               noRowsOverlay: NoRowOverlay,
               loadingOverlay: LinearProgress,
             }}
-            rows={studyMaterials}
+            rows={materials}
             columns={columns}
             loading={isLoading}
             initialState={{
@@ -88,16 +88,16 @@ export const ScreenStudyMaterial = (props) => {
       >
         <AddIcon />
       </Fab>
-      <ModalStudyMaterial
+      <ModalMaterial
         visible={visibleCreateEdit}
         onClose={(refresh) => {
           setVisibleCreateEdit(false);
           if (refresh) {
-            console.log("load studyMaterials after closing modal");
-            store.dispatch(getStudyMaterials());
+            console.log("load materials after closing modal");
+            store.dispatch(getMaterials());
           }
         }}
-      ></ModalStudyMaterial>
+      ></ModalMaterial>
     </Grid>
   );
 };

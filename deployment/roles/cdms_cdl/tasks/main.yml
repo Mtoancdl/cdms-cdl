@@ -71,17 +71,17 @@
         src: config.json.j2,
         dest: "{{ sources_path }}/server/config/config.json",
       }
-  become: true
+      # become: true
 
 - name: Create backend network
   community.docker.docker_network:
     name: backend
-  become: true
+  # become: true
 
 - name: Create frontend network
   community.docker.docker_network:
     name: frontend
-  become: true
+  # become: true
 
 - name: Deploy docker containers
   community.docker.docker_compose:
@@ -136,4 +136,4 @@
         frontend:
           external: true
   register: output
-  become: true
+  # become: true

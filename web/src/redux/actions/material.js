@@ -1,50 +1,50 @@
-import { STUDYMATERIAL } from "../constants";
+import { MATERIAL } from "../constants";
 import { instance } from "../../axios";
 
-let getStudyMaterials = () => {
+let getMaterials = () => {
   return (dispatch) => {
     dispatch({
-      type: STUDYMATERIAL.STUDYMATERIAL_GET_ALL,
+      type: MATERIAL.MATERIAL_GET_ALL,
     });
     instance({
       method: "GET",
-      url: "/studymaterial",
+      url: "/material",
     })
       .then((results) => {
         dispatch({
-          type: STUDYMATERIAL.STUDYMATERIAL_GET_ALL_SUCCESS,
+          type: MATERIAL.MATERIAL_GET_ALL_SUCCESS,
           payload: results.data,
         });
       })
       .catch((error) => {
         dispatch({
-          type: STUDYMATERIAL.STUDYMATERIAL_GET_ALL_SUCCESS,
+          type: MATERIAL.MATERIAL_GET_ALL_SUCCESS,
           payload: error,
         });
       });
   };
 };
 
-let createStudyMaterial = (body) => {
+let createMaterial = (body) => {
   return (dispatch) => {
     dispatch({
-      type: STUDYMATERIAL.STUDYMATERIAL_CREATE,
+      type: MATERIAL.MATERIAL_CREATE,
     });
     instance
-      .post("/studymaterial", body)
+      .post("/material", body)
       .then((results) => {
         dispatch({
-          type: STUDYMATERIAL.STUDYMATERIAL_CREATE_SUCCESS,
+          type: MATERIAL.MATERIAL_CREATE_SUCCESS,
           payload: results.data,
         });
       })
       .catch((error) => {
         dispatch({
-          type: STUDYMATERIAL.STUDYMATERIAL_CREATE_FAILURE,
+          type: MATERIAL.MATERIAL_CREATE_FAILURE,
           payload: error,
         });
       });
   };
 };
 
-export { createStudyMaterial, getStudyMaterials };
+export { createMaterial, getMaterials };
