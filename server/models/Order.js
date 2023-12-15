@@ -75,15 +75,16 @@ module.exports = (sequelize, DataTypes) => {
           targetKey: 'id'
         });
         // One order has one or many shipments
-      models.Order.hasMany(models.Shipment, {
-        foreignKey: 'orderId', 
-        sourceKey: 'id' 
-      });
-      // One order has one or many supplies
-      models.Order.hasMany(models.Supply, {
-        foreignKey: 'orderId', 
-        sourceKey: 'id' 
-      });
+          models.Order.belongsToMany(models.Shipment, {
+            through: 'OrderShipments', // this is the join table
+            foreignKey: 'orderId',
+            otherKey: 'shipmentId'
+        });
+        // One order has one or many supplies
+        models.Order.hasMany(models.Supply, {
+          foreignKey: 'orderId', 
+          sourceKey: 'id' 
+       });
     },
   };
   

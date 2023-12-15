@@ -24,12 +24,14 @@ module.exports = (sequelize, DataTypes) => {
         },
         email: {
           type: DataTypes.STRING,
+          allownull: false,
           validate: {
             isEmail: true, // check for valid email addresses
           },
         },
         password: {
           type: DataTypes.STRING,
+          allownull: false,
         },
         // a user can have different roles (admin, manager, employee)
         role: {

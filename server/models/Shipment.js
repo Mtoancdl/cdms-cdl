@@ -42,15 +42,22 @@ module.exports = (sequelize, DataTypes) => {
           timestamps: false,
         }
         ),
-        associate:(models) => {
-        models.Shipment.belongsTo(models.Order, {
-          foreignKey: 'orderId', 
-          targetKey: 'id'
-        });
+        associate: (models) => {
+          // a shipment can ship many orders
+          models.Shipment.belongsToMany(models.Order, {
+            through: 'OrderShipments', // this is the join table
+            foreignKey: 'shipmentId',
+            otherKey: 'orderId'
+          });
+          // a shipment can ship many productions
+          models.Shipment.hasMany(models.Production, {
+            foreignKey: 'shipmentId',
+            as: 'productions'
+          });
+        }
        
-      },
-    };
+      };
     
-    return Order;
+    return Shipment;
   };
   
