@@ -14,19 +14,25 @@ import moment from "moment";
 
 const SPACING = 50;
 const columns = [
-  { field: "number", headerName: "Order number", width: 130 },
+  { field: "studycode", headerName: "Study code", width: 130},
+  { field: "id", headerName: "Order number", width: 130 },
+  { field: "status", headerName: "Status", width: 200 },
   {
-    field: "date",
+    field: "orderDate",
     headerName: "Order Date",
     width: 130,
     valueGetter: (params) => {
       return moment(params.value).format("L");
     },
   },
-  //{ field: "name", headerName: "Name", width: 130 },
-  { field: "center", headerName: "Center", width: 100 },
+  { field: "centerId", headerName: "Center", width: 100 },
+  { field: "sendingDate", headerName: "Sending Date", width: 130 },
+  { field: "deliveryDate", headerName: "Delivery Date", width: 130 },
   { field: "quantity", headerName: "Total Quantity", width: 130 },
-  { field: "status", headerName: "Status", width: 200 },
+  { field: "carrier", headerName: "Carrier", width: 130 },
+  { field: "trackingNumber", headerName: "Tracking Number", width: 130 },
+  { field: "comment", headerName: "Comment", width: 130 },
+
 ];
 
 export const ScreenOrders = (props) => {

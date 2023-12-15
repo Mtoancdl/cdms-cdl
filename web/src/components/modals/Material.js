@@ -14,11 +14,18 @@ import Grid from "@mui/material/Grid";
 import MenuItem from "@mui/material/MenuItem";
 import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Switch from "@mui/material/Switch";
+import Paper from "@mui/material/Paper";
+import ListItem from "@mui/material/ListItem";
+import Chip from "@mui/material/Chip";
 import * as React from "react";
 
 export const ModalMaterial = ({ visible, onClose }) => {
   const [errorName, setErrorName] = React.useState(false);
   const [name, setName] = React.useState("");
+  const [allCenters, setAllCenter] = React.useState(false);
+  const [excludeCenters, setExcludeCenters] = React.useState([]);
   const isLoading = useSelector((state) => state.material.isLoadingMaterial);
   const created = useSelector((state) => state.material.createdMaterial);
 
@@ -128,7 +135,7 @@ export const ModalMaterial = ({ visible, onClose }) => {
             </FormControl>
           </Grid>
 
-          {/*<Grid item xs={12}>
+          <Grid item xs={12}>
             <FormControlLabel
               control={
                 <Switch
@@ -140,8 +147,8 @@ export const ModalMaterial = ({ visible, onClose }) => {
               }
               label="All centers of sponsor can see this study"
             />
-            </Grid>*/}
-          {/*!allCenters && (
+            </Grid>
+          {!allCenters && (
             <Grid item xs={12}>
               <FormControl fullWidth>
                 <TextField
@@ -152,8 +159,9 @@ export const ModalMaterial = ({ visible, onClose }) => {
                 />
               </FormControl>
             </Grid>
-          )*/}
-          {/*!allCenters && (
+          )
+          }
+            !allCenters && (
             <Grid item xs={12}>
               <Paper
                 elevation={0}
@@ -181,7 +189,7 @@ export const ModalMaterial = ({ visible, onClose }) => {
                 })}
               </Paper>
             </Grid>
-              )*/}
+              ) 
           <Grid item xs={12}>
             <Button
               type="submit"

@@ -20,6 +20,9 @@ module.exports = (sequelize, DataTypes) => {
         country: {
           type: DataTypes.STRING,
         },
+        status: {
+          type: DataTypes.STRING,
+        },
         // The contact person
         contactName: {
           type: DataTypes.STRING,

@@ -36,7 +36,6 @@ export const ScreenStudies = (props) => {
   }, [studies]);
 
   const columns = [
-    { field: "id", headerName: "ID", width: 70 },
     { field: "sponsorId", headerName: "Sponsor", width: 100 },
     { field: "cdlStudyCode", headerName: "CDL study code", width: 150 },
     { field: "sponsorStudyCode", headerName: "Sponsor study code", width: 170 },

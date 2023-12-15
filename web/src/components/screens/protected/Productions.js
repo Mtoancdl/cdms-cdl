@@ -14,8 +14,9 @@ import moment from "moment";
 
 const SPACING = 50;
 const columns = [
-  { field: "id", headerName: "ID", width: 70 },
+  { field: "batchNumber", headerName: "Batch", width: 70 },
   { field: "reference", headerName: "Reference", width: 100 },
+  { field: "materialType", headerName: "Material type", width: 150 },
   {
     field: "productionDate",
     headerName: "Production date",
@@ -32,8 +33,6 @@ const columns = [
       return moment(params.value).format("L");
     },
   },
-  { field: "materialType", headerName: "Material type", width: 150 },
-  { field: "batchNumber", headerName: "Batch", width: 70 },
   { field: "status", headerName: "Status", width: 200 },
   { field: "comment", headerName: "Comments", width: 200 },
 ]

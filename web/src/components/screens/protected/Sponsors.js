@@ -19,7 +19,6 @@ export const ScreenSponsors = (props) => {
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
 
   const columns = [
-    { field: "id", headerName: "ID", width: 70 },
     { field: "name", headerName: "Name", width: 130 },
     { field: "address", headerName: "Address", width: 200 },
     { field: "city", headerName: "City", width: 130 },

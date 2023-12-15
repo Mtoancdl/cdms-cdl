@@ -17,15 +17,17 @@ export const ScreenUsers = (props) => {
   const columns = [
     { field: "id", headerName: "ID", width: 70 },
     { field: "name", headerName: "Name", width: 130 },
-    { field: "surname", headerName: "Surname", width: 130 },
+    { field: "firstName", headerName: "First name", width: 130 },
+    { field: "organization", headerName: "Organization", width: 130 },
+    { field: "role", headerName: "Role", width: 130 },
     { field: "email", headerName: "Mail", width: 200 },
-    { field: "sponsor", headerName: "Sponsor", width: 130 },
   ];
 
   React.useEffect(() => {
     if (users)
       users.map((user) => {
         user.sponsor = "ABL";
+        user.role = "Admin";
         return user;
       });
   }, [users]);

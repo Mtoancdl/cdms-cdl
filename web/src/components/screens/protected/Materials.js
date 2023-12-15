@@ -13,9 +13,9 @@ import { store } from "../../../store";
 
 const SPACING = 50;
 const columns = [
-  { field: "id", headerName: "ID", width: 70 },
-  { field: "name", headerName: "Name", width: 230 },
+  { field: "materialType", headerName: "Material Type", width: 230 },
   { field: "stock", headerName: "Stock", width: 100 },
+  { field: "notes", headerName: "Notes", width: 200 },
 ];
 
 export const ScreenMaterials = (props) => {
@@ -28,21 +28,6 @@ export const ScreenMaterials = (props) => {
       materials.map((material) => {
         if (material.name === "Kit For week 5 or week 9") {
           material.stock = "07";
-        }
-        if (material.name === "Kit Week 2") {
-          material.stock = "21";
-        }
-        if (material.name === "Kit C1D8 & C1D9") {
-          material.study = "2018-26";
-        }
-        if (material.name === "Kit SALIVA (BASELINE / IN CASE OF CR)") {
-          material.study = "2018-26";
-        }
-        if (material.name === "Kit BASELINE MRD") {
-          material.study = "2018-26";
-        }
-        if (material.name === "Kit BASELINE Bcl-2 MUTATIONS") {
-          material.study = "2018-26";
         }
         if (material.name === "Kit BASELINE BIOPSY") {
           material.study = "2018-26";

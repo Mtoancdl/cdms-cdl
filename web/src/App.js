@@ -3,7 +3,6 @@ import Login from "./components/screens/Login";
 import { Routes, Route } from "react-router-dom";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { Protected } from "./components/screens/Protected";
-import { ScreenDashboard } from "./components/screens/protected/Dashboard";
 import { ScreenUsers } from "./components/screens/protected/Users";
 import { ScreenProductions } from "./components/screens/protected/Productions";
 import { ScreenStudies } from "./components/screens/protected/Studies";
@@ -45,8 +44,7 @@ export default function App() {
           <Route path="/" element={<Protected />}>
             <Route
               path="/"
-              test={"test"}
-              element={<ScreenDashboard></ScreenDashboard>}
+              element={<ScreenStudies></ScreenStudies>}
             />
             <Route path="users" element={<ScreenUsers></ScreenUsers>} />
             <Route path="studies" element={<ScreenStudies></ScreenStudies>} />
@@ -55,16 +53,16 @@ export default function App() {
               path="productions"
               element={<ScreenProductions></ScreenProductions>}
             />
-            <Route path="material" element={<ScreenMaterials></ScreenMaterials>} />
+            <Route path="materials" element={<ScreenMaterials></ScreenMaterials>} />
             <Route path="centers" element={<ScreenCenters></ScreenCenters>} />
             <Route
               path="sponsors"
               element={<ScreenSponsors></ScreenSponsors>}
             />
           </Route>
-        ) : (
+         ) : ( 
           <Route path="/" element={<Login />} />
-        )}
+         )} 
       </Routes>
     </ThemeProvider>
   );

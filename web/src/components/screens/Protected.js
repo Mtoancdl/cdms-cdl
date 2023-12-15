@@ -18,7 +18,6 @@ import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
-import DashboardIcon from "@mui/icons-material/Dashboard";
 import UsersIcon from "@mui/icons-material/People";
 import ProductionsIcon from "@mui/icons-material/Biotech";
 import StudiesIcon from "@mui/icons-material/QueryStats";
@@ -88,6 +87,7 @@ const Drawer = styled(MuiDrawer, {
 }));
 
 export const Protected = ({ children }) => {
+  const [studySelected, setStudySelected] = React.useState(false);
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
   const [open, setOpen] = React.useState(true);
@@ -95,10 +95,11 @@ export const Protected = ({ children }) => {
   const toggleDrawer = () => {
     setOpen(!open);
   };
+  // Title of the page
   const showTitle = () => {
     switch (location.pathname) {
       case "/":
-        return "Dashboard";
+        return "Studies";
       case "/centers":
         return "Centers";
       case "/users":
@@ -111,10 +112,13 @@ export const Protected = ({ children }) => {
         return "Orders";
       case "/productions":
         return "Productions";
+        case "/sponsors":
+        return "Sponsors";
       default:
         return null;
     }
   };
+
   React.useEffect(() => {
     if (user) console.log(user);
   }, [user]);
@@ -184,52 +188,14 @@ export const Protected = ({ children }) => {
             </IconButton>
           </Toolbar>
           <Divider />
+          {/* NAVBAR */}
           <List component="nav">
-            {[3, 1, 2].includes(user.id) && (
+            {[3, 2].includes(user.id) && (
               <ListItemButton
-                onClick={() => {
-                  navigate("/");
-                }}
                 selected={location.pathname === "/"}
-              >
-                <ListItemIcon>
-                  <DashboardIcon />
-                </ListItemIcon>
-                <ListItemText primary="Dashboard" />
-              </ListItemButton>
-            )}
-            <Divider />
-            {user.id === 3 && (
-              <ListItemButton
-                selected={location.pathname === "/sponsors"}
-                onClick={() => {
-                  navigate("/sponsors");
-                }}
-              >
-                <ListItemIcon>
-                  <SponsorsIcon />
-                </ListItemIcon>
-                <ListItemText primary="Sponsors" />
-              </ListItemButton>
-            )}
-            {[3, 2].includes(user.id) && (
-              <ListItemButton
-                selected={location.pathname === "/centers"}
-                onClick={() => {
-                  navigate("/centers");
-                }}
-              >
-                <ListItemIcon>
-                  <CentersIcon />
-                </ListItemIcon>
-                <ListItemText primary="Centers" />
-              </ListItemButton>
-            )}
-            {[3, 2].includes(user.id) && (
-              <ListItemButton
-                selected={location.pathname === "/studies"}
                 onClick={() => {
                   navigate("/studies");
+                  setStudySelected(true);
                 }}
               >
                 <ListItemIcon>
@@ -238,17 +204,62 @@ export const Protected = ({ children }) => {
                 <ListItemText primary="Studies" />
               </ListItemButton>
             )}
-            {[3, 2].includes(user.id) && (
+            <Divider />
+            {/* CENTERS, MATERIALS AND PRODUCTIONS */}
+            {/* WILL ONLY BE DISPLAYED WHEN INSIDE A STUDY */}
+            {/* VIIEW FOR CDL AND SPONSORS ONLY*/}
+            {studySelected && [3, 2].includes(user.id) && (
               <ListItemButton
-                selected={location.pathname === "/materials"}
-                onClick={() => {
-                  navigate("/materials");
-                }}
+              selected={location.pathname === "/centers"}
+              onClick={() => {
+                navigate("/centers");
+              }}
+              >
+                <ListItemIcon>
+                  <CentersIcon />
+                </ListItemIcon>
+                <ListItemText primary="Centers" />
+              </ListItemButton>
+            )}
+            {studySelected && [3, 2].includes(user.id) && (
+              <ListItemButton
+              selected={location.pathname === "/materials"}
+              onClick={() => {
+                navigate("/materials");
+              }}
               >
                 <ListItemIcon>
                   <KitsIcon />
                 </ListItemIcon>
                 <ListItemText primary="Materials" />
+              </ListItemButton>
+            )}
+            {studySelected && [3, 2].includes(user.id) && (
+              <ListItemButton
+              selected={location.pathname === "/productions"}
+              onClick={() => {
+                navigate("/productions");
+              }}
+              >
+                <ListItemIcon>
+                  <ProductionsIcon />
+                </ListItemIcon>
+                <ListItemText primary="Productions" />
+              </ListItemButton>
+            )}
+            <Divider />
+            {user.id === 3 && (
+              <ListItemButton
+                selected={location.pathname === "/sponsors"}
+                onClick={() => {
+                  navigate("/sponsors");
+                  setStudySelected(false);
+                }}
+              >
+                <ListItemIcon>
+                  <SponsorsIcon />
+                </ListItemIcon>
+                <ListItemText primary="Sponsors" />
               </ListItemButton>
             )}
             <Divider />
@@ -257,6 +268,7 @@ export const Protected = ({ children }) => {
                 selected={location.pathname === "/users"}
                 onClick={() => {
                   navigate("/users");
+                  setStudySelected(false);
                 }}
               >
                 <ListItemIcon>
@@ -278,19 +290,6 @@ export const Protected = ({ children }) => {
                 <ListItemText primary="Orders" />
               </ListItemButton>
             )}
-            {[3, 2].includes(user.id) && (
-              <ListItemButton
-                selected={location.pathname === "/productions"}
-                onClick={() => {
-                  navigate("/productions");
-                }}
-              >
-                <ListItemIcon>
-                  <ProductionsIcon />
-                </ListItemIcon>
-                <ListItemText primary="Productions" />
-              </ListItemButton>
-            )}
             <Divider />
             <ListItemButton
               onClick={() => {
@@ -310,8 +309,8 @@ export const Protected = ({ children }) => {
         component="main"
         sx={{
           backgroundColor: (theme) =>
-            theme.palette.mode === "light"
-              ? theme.palette.grey[100]
+          theme.palette.mode === "light"
+          ? theme.palette.grey[100]
               : theme.palette.grey[900],
           flexGrow: 1,
           height: "100vh",

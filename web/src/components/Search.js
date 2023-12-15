@@ -49,7 +49,7 @@ export const SearchInput = (props) => {
         <SearchIcon />
       </SearchIconWrapper>
       <StyledInputBase
-        placeholder="Filter on study"
+        placeholder="Search"
         inputProps={{ "aria-label": "search" }}
       />
     </Search>

@@ -19,11 +19,12 @@ export const ScreenCenters = (props) => {
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
 
   const columns = [
-    { field: "id", headerName: "ID", width: 70 },
-    { field: "name", headerName: "Name", width: 130 },
+    { field: "centerNumber", headerName: "Center number", width: 130 },
     { field: "country", headerName: "Country", width: 130 },
     { field: "city", headerName: "City", width: 100 },
     { field: "status", headerName: "Status", width: 100 },
+    { field: "monitors", headerName: "Monitors", width: 130},
+    { field: "Contact", headerName: "Contacts", width: 200}
   ];
 
   React.useEffect(() => {
