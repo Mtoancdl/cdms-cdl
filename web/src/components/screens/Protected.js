@@ -241,7 +241,7 @@ export const Protected = ({ children }) => {
               <ListItemButton
               selected={location.pathname === "/centers"}
               onClick={() => {
-                navigate("/centers", { state: { studyId: studyId } });
+                navigate(`/centers/`, { state: { studyId, studyName }});
               }}
               >
                 <ListItemIcon>
@@ -254,7 +254,7 @@ export const Protected = ({ children }) => {
               <ListItemButton
               selected={location.pathname === "/materials"}
               onClick={() => {
-                navigate("/materials");
+                navigate("/materials", { state: { studyId, studyName }});
               }}
               >
                 <ListItemIcon>
@@ -267,7 +267,7 @@ export const Protected = ({ children }) => {
               <ListItemButton
               selected={location.pathname === "/productions"}
               onClick={() => {
-                navigate("/productions");
+                navigate("/productions", { state: { studyId, studyName }});
               }}
               >
                 <ListItemIcon>
