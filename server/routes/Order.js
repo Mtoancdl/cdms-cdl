@@ -25,6 +25,47 @@ module.exports = class RouteUser {
       })
     );
 
+    // Get all orders by center
+    router.get(
+      "/center/:centerId",
+      global.jsonParser,
+      errorMiddleware(async (req, res, next) => {
+        try {
+          let centerId = req.params.centerId;
+          let orders = await this.models.Order.findAll({
+            where: { centerId: centerId },
+            order: [["id", "DESC"]],
+          });
+          res.status(200).json(orders);
+        } catch (error) {
+          console.log(error);
+          next(error);
+        }
+      })
+    );
+
+    // Get all orders by study
+    router.get(
+      "/study/:studyId",
+      global.jsonParser,
+      errorMiddleware(async (req, res, next) => {
+        try {
+          let studyId = req.params.studyId;
+          let orders = await this.models.Order.findAll({
+            include: [{
+              model: this.models.Center,
+              where: { studyId: studyId },
+            }],
+            order: [["id", "DESC"]],
+          });
+          res.status(200).json(orders);
+        } catch (error) {
+          console.log(error);
+          next(error);
+        }
+      })
+    );
+
     // Create a order 
     router.post(
       "/",

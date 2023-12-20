@@ -34,6 +34,10 @@ const columns = [
     },
   },
   { field: "status", headerName: "Status", width: 200 },
+  { field: "sendingAuthorization", headerName: "Sending Authorization", width: 200, 
+  valueGetter: (params) => {
+    return moment(params.value).format("L");
+  }, },
   { field: "comment", headerName: "Comments", width: 200 },
 ]
 

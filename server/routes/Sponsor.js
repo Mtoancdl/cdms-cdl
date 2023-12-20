@@ -4,7 +4,6 @@ const express = require("express");
 module.exports = class RouteUser {
   constructor(models) {
     this.models = models;
-    
     this.includes = {
       sponsor: [],
     };

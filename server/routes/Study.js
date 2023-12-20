@@ -12,16 +12,41 @@ module.exports = class RouteUser {
   private() {
     let router = express.Router();
 
-    // Get all studies
+    // Get all studies 
     router.get(
       "/",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         let listStudies = await this.models.Study.findAll({
-          include: this.includes.study,
+          include: [
+            {
+              model: this.models.Sponsor,
+              as: 'sponsor',
+              attributes: ['name'], 
+            },
+          ],
           order: [["id", "DESC"]],
         });
         res.status(200).json(listStudies);
+      })
+    );
+
+    //Get all studies by sponsor
+    router.get(
+      "/sponsor/:sponsorId",
+      global.jsonParser,
+      errorMiddleware(async (req, res, next) => {
+        try {
+          let sponsorId = req.params.sponsorId;
+          let studies = await this.models.Study.findAll({
+            where: { sponsorId: sponsorId },
+            order: [["id", "DESC"]],
+          });
+          res.status(200).json(studies);
+        } catch (error) {
+          console.log(error);
+          next(error);
+        }
       })
     );
 

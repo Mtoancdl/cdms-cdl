@@ -12,23 +12,42 @@ module.exports = class RouteUser {
   private() {
     let router = express.Router();
 
-    // Get all centers
+    // Get all centers by study
     router.get(
-      "/",
+      "/study/:studyId",
       global.jsonParser,
       errorMiddleware(async (req, res, next) => {
         try {
-          let listCenters = await this.models.Center.findAll({
-            include: this.includes.center,
+          let studyId = req.params.studyId;
+          let centers = await this.models.Center.findAll({
+            where: { studyId: studyId },
             order: [["id", "DESC"]],
           });
-          res.status(200).json(listCenters);
+          res.status(200).json(centers);
         } catch (error) {
           console.log(error);
           next(error);
         }
       })
-    );
+      );
+      
+      // Get all centers
+      router.get(
+        "/",
+        global.jsonParser,
+        errorMiddleware(async (req, res, next) => {
+          try {
+            let listCenters = await this.models.Center.findAll({
+              include: this.includes.center,
+              order: [["id", "DESC"]],
+            });
+            res.status(200).json(listCenters);
+          } catch (error) {
+            console.log(error);
+            next(error);
+          }
+        })
+      );
 
     // Create a center
     router.post(

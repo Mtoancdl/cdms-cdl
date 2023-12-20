@@ -24,44 +24,23 @@ export const ScreenStudies = (props) => {
   const [visibleProductionCreateEdit, setVisibleProductionCreateEdit] =
     React.useState(false);
 
-  React.useEffect(() => {
-    if (studies)
-      studies.map((study) => {
-        study.cdlStudyCode = "CL1-6589-" + study.id;
-        study.sponsorId = "Servier";
-        study.sponsorStudyCode = "SVR-6589-" + study.id; 
-        study.status = "On going";
-        return study;
-      });
-  }, [studies]);
-
-  const columns = [
-    { field: "sponsorId", headerName: "Sponsor", width: 100 },
-    { field: "cdlStudyCode", headerName: "CDL study code", width: 150 },
-    { field: "sponsorStudyCode", headerName: "Sponsor study code", width: 170 },
-    { field: "status", headerName: "Status", width: 130 },
-    {
-      /*
-      field: "action",
-      headerName: "Action",
-      sortable: false,
-      renderCell: (params) => {
-        return (
-          <Tooltip title="Create a production">
-            <IconButton
-              onClick={(event) => {
-                event.preventDefault();
-                setVisibleProductionCreateEdit(true);
-              }}
-            >
-              <ProductionsIcon />
-            </IconButton>
-          </Tooltip>
-        );
-      },
-    */
-    },
-  ];
+    
+    React.useEffect(() => {
+      store.dispatch(getStudies());
+    }, []);
+    
+    const studiesWithSponsorName = studies.map(study => ({
+        ...study,
+        sponsorName: study.sponsor.name,
+      }));
+    
+    const columns = [
+      { field: "sponsorName", headerName: "Sponsor", width: 100 },
+      { field: "cdlStudyCode", headerName: "CDL study code", width: 150 },
+      { field: "sponsorStudyCode", headerName: "Sponsor study code", width: 170 },
+      { field: "status", headerName: "Status", width: 130 },
+    ];
+    
 
   return (
     <Grid item xs={12}>
@@ -78,7 +57,7 @@ export const ScreenStudies = (props) => {
               noRowsOverlay: NoRowOverlay,
               loadingOverlay: LinearProgress,
             }}
-            rows={studies}
+            rows={studiesWithSponsorName}
             columns={columns}
             loading={isLoading}
             initialState={{

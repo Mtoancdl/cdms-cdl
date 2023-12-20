@@ -40,7 +40,8 @@ module.exports = (sequelize, DataTypes) => {
         // One study belongs to a sponsor 
         models.Study.belongsTo(models.Sponsor, {
           foreignKey: 'sponsorId', 
-          targetKey: 'id' 
+          targetKey: 'id',
+          as: 'sponsor'
         }),
         // One study has many centers
       models.Study.hasMany(models.Center, {

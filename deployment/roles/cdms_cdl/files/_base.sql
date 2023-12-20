@@ -103,6 +103,7 @@ CREATE TABLE `centers` (
   `address` varchar(255) DEFAULT NULL,
   `city` varchar(255) DEFAULT NULL,
   `country` varchar(255) DEFAULT NULL,
+  `status` varchar(255) DEFAULT NULL,
   `contact_name` varchar(255) DEFAULT NULL,
   `contact_email` varchar(255) DEFAULT NULL,
   `contact_address` varchar(255) DEFAULT NULL,

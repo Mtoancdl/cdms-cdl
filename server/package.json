@@ -4,8 +4,7 @@
   "main": "index.js",
   "author": "Porzio Jonathan",
   "scripts": {
-    "start": "node app.js",
-    "dev": "nodemon app.js"
+    "start": "nodemon app.js"
   },
   "license": "MIT",
   "dependencies": {

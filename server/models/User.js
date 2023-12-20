@@ -40,7 +40,7 @@ module.exports = (sequelize, DataTypes) => {
         },
         // a user belongs to an organization ( CDL, Sponsor or Center)
         organization: {
-          type: DataTypes.enum("CDL", "Sponsor", "Center"),
+          type: DataTypes.ENUM("CDL", "Sponsor", "Center"),
           allownull: false,
         },
         phoneNumber: {
@@ -93,7 +93,7 @@ module.exports = (sequelize, DataTypes) => {
       // a monitor can have many centers
       models.Center.belongsToMany(models.User, {
         through: 'MonitorCenter', // this is the join table
-        as: 'monitors',
+        as: 'centerMonitors',
         foreignKey: 'centerId',
       });
 

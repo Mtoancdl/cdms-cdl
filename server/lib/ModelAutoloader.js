@@ -20,6 +20,7 @@ module.exports = class ModelsAutoloader {
     try {
       let models = [];
       fs.readdirSync(this.BASE_PATH).forEach((file) => {
+        console.log(`Loading model from file: ${file}`);
         var fullPath = path.join(this.BASE_PATH, file);
         let model = require(fullPath)(this.sequelize, Sequelize.DataTypes);
         this.models[model.definition.name] = model.definition;

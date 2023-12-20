@@ -190,7 +190,7 @@ export const Protected = ({ children }) => {
           <Divider />
           {/* NAVBAR */}
           <List component="nav">
-            {[3, 2].includes(user.id) && (
+            {user.organization === 'admin'||[3, 2].includes(user.id) && (
               <ListItemButton
                 selected={location.pathname === "/"}
                 onClick={() => {
@@ -207,7 +207,7 @@ export const Protected = ({ children }) => {
             <Divider />
             {/* CENTERS, MATERIALS AND PRODUCTIONS */}
             {/* WILL ONLY BE DISPLAYED WHEN INSIDE A STUDY */}
-            {/* VIIEW FOR CDL AND SPONSORS ONLY*/}
+            {/* VIEW FOR CDL AND SPONSORS ONLY*/}
             {studySelected && [3, 2].includes(user.id) && (
               <ListItemButton
               selected={location.pathname === "/centers"}
@@ -221,7 +221,7 @@ export const Protected = ({ children }) => {
                 <ListItemText primary="Centers" />
               </ListItemButton>
             )}
-            {studySelected && [3, 2].includes(user.id) && (
+            {(user.organization === 'center' || (studySelected && user.organization === 'admin')) || (studySelected && [3, 2].includes(user.id)) && (
               <ListItemButton
               selected={location.pathname === "/materials"}
               onClick={() => {

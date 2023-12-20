@@ -20,6 +20,15 @@ module.exports = class Route {
 
   public() {
     let router = express.Router();
+    
+    // DEV TOKEN TO TEST API
+    // TODO: REMOVE BEFORE PRODUCTION
+      router.get('/dev-token', async (req, res) => {
+        const user = await this.models.User.findOne();
+        const devToken = jwt.sign({ id: user.id, email: user.email }, config.secret, { expiresIn: '1y' });
+        res.json({ devToken });
+      });
+
     router.post(
       "/",
       global.jsonParser,

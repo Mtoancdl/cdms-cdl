@@ -17,7 +17,6 @@ module.exports = (sequelize, DataTypes) => {
         orderDate: {
           type: DataTypes.DATE,
           allowNull: false,
-          defaultValue: Sequelize.NOW,
         },
         // date of the confirmation of the order by CDL or the sponsor
         confirmationDate: {

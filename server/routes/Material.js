@@ -12,6 +12,25 @@ module.exports = class RouteUser {
   private() {
     let router = express.Router();
 
+    // Get all Materials by study
+    router.get(
+      "/study/:studyId",
+      global.jsonParser,
+      errorMiddleware(async (req, res, next) => {
+        try {
+          let studyId = req.params.studyId;
+          let materials = await this.models.Material.findAll({
+            where: { studyId: studyId },
+            order: [["id", "DESC"]],
+          });
+          res.status(200).json(materials);
+        } catch (error) {
+          console.log(error);
+          next(error);
+        }
+      })
+    );
+
     // Get all Materials
     router.get(
       "/",
