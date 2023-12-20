@@ -39,6 +39,7 @@ import Stack from "@mui/material/Stack";
 import { SearchInput } from "../Search";
 import { useSelector } from "react-redux";
 import CircularProgress from "@mui/material/CircularProgress";
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 
 const drawerWidth = 240;
 
@@ -60,6 +61,7 @@ const AppBar = styled(MuiAppBar, {
   }),
 }));
 
+// TODO: Move this to a separate file
 const Drawer = styled(MuiDrawer, {
   shouldForwardProp: (prop) => prop !== "open",
 })(({ theme, open }) => ({
@@ -92,6 +94,11 @@ export const Protected = ({ children }) => {
   const user = useSelector((state) => state.user.user);
   const [open, setOpen] = React.useState(true);
   const location = useLocation();
+  const studyName = location.state?.studyName;
+  const studyId = location.state?.studyId;
+  console.log('studyName:', studyName);
+  console.log('studyId:', studyId);
+  
   const toggleDrawer = () => {
     setOpen(!open);
   };
@@ -119,9 +126,9 @@ export const Protected = ({ children }) => {
     }
   };
 
-  React.useEffect(() => {
-    if (user) console.log(user);
-  }, [user]);
+  // React.useEffect(() => {
+  //   if (user) console.log(user);
+  // }, [user]);
   if (!user) <CircularProgress />;
   return (
     <Box sx={{ display: "flex" }}>
@@ -188,31 +195,53 @@ export const Protected = ({ children }) => {
             </IconButton>
           </Toolbar>
           <Divider />
-          {/* NAVBAR */}
-          <List component="nav">
-            {user.organization === 'admin'||[3, 2].includes(user.id) && (
-              <ListItemButton
-                selected={location.pathname === "/"}
-                onClick={() => {
-                  navigate("/studies");
-                  setStudySelected(true);
-                }}
-              >
-                <ListItemIcon>
-                  <StudiesIcon />
-                </ListItemIcon>
-                <ListItemText primary="Studies" />
-              </ListItemButton>
-            )}
-            <Divider />
+          <List>
+
+            {/* LIST OF STUDIES */}
+            {/* IF A STUDY IS SELECTED, STUDY NAME IS DISPLAYED AND ARROW TO GO BACK INSTEAD*/}
+          {studyName ? (
+   <ListItemButton
+   onClick={() => {
+     navigate('/studies');
+     setStudySelected(false);
+   }}
+ >
+   <Box sx={{ p: 2, display: 'flex', alignItems: 'center' }}>
+     <IconButton
+       edge="start"
+       color="inherit"
+       aria-label="go back"
+     >
+       <ArrowBackIcon />
+     </IconButton>
+     <Typography variant="h6">{studyName}</Typography>
+   </Box>
+ </ListItemButton>
+) : (
+  user.organization === 'admin'||[3, 2].includes(user.id) && (
+    <ListItemButton
+      selected={location.pathname === "/"}
+      onClick={() => {
+        navigate("/studies");
+        setStudySelected(true);
+      }}
+    >
+      <ListItemIcon>
+        <StudiesIcon />
+      </ListItemIcon>
+      <ListItemText primary="Studies" />
+    </ListItemButton>
+  )
+)}
+<Divider />
             {/* CENTERS, MATERIALS AND PRODUCTIONS */}
             {/* WILL ONLY BE DISPLAYED WHEN INSIDE A STUDY */}
             {/* VIEW FOR CDL AND SPONSORS ONLY*/}
-            {studySelected && [3, 2].includes(user.id) && (
+            {studyName && [3, 2].includes(user.id) && (
               <ListItemButton
               selected={location.pathname === "/centers"}
               onClick={() => {
-                navigate("/centers");
+                navigate("/centers", { state: { studyId: studyId } });
               }}
               >
                 <ListItemIcon>
@@ -221,7 +250,7 @@ export const Protected = ({ children }) => {
                 <ListItemText primary="Centers" />
               </ListItemButton>
             )}
-            {(user.organization === 'center' || (studySelected && user.organization === 'admin')) || (studySelected && [3, 2].includes(user.id)) && (
+            {(user.organization === 'center' || (studyName && user.organization === 'admin')) || (studyName && [3, 2].includes(user.id)) && (
               <ListItemButton
               selected={location.pathname === "/materials"}
               onClick={() => {
@@ -234,7 +263,7 @@ export const Protected = ({ children }) => {
                 <ListItemText primary="Materials" />
               </ListItemButton>
             )}
-            {studySelected && [3, 2].includes(user.id) && (
+            {studyName && [3, 2].includes(user.id) && (
               <ListItemButton
               selected={location.pathname === "/productions"}
               onClick={() => {

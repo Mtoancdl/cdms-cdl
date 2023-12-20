@@ -1,14 +1,14 @@
 import { CENTER } from "../constants";
 import { instance } from "../../axios";
 
-let getCenters = () => {
+let getCenters = (studyId) => {
   return (dispatch) => {
     dispatch({
       type: CENTER.CENTER_GET_ALL,
     });
     instance({
       method: "GET",
-      url: "/center",
+      url: `/center/study/${studyId}`,
     })
       .then((results) => {
         dispatch({
@@ -18,7 +18,7 @@ let getCenters = () => {
       })
       .catch((error) => {
         dispatch({
-          type: CENTER.CENTER_GET_ALL_SUCCESS,
+          type: CENTER.CENTER_GET_ALL_FAILURE,
           payload: error,
         });
       });

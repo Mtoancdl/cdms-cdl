@@ -10,10 +10,13 @@ import AddIcon from "@mui/icons-material/Add";
 import { ModalCenter } from "../../modals/Center";
 import { getCenters } from "../../../redux/actions/center";
 import { store } from "../../../store";
+import { useLocation } from "react-router-dom";
 
 const SPACING = 50;
 
 export const ScreenCenters = (props) => {
+  const location = useLocation();
+  const studyId = location.state?.studyId;
   const centers = useSelector((state) => state.center.centers);
   const isLoading = useSelector((state) => state.center.isLoadingCenters);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
@@ -23,34 +26,14 @@ export const ScreenCenters = (props) => {
     { field: "country", headerName: "Country", width: 130 },
     { field: "city", headerName: "City", width: 100 },
     { field: "status", headerName: "Status", width: 100 },
-    { field: "monitors", headerName: "Monitors", width: 130},
-    { field: "Contact", headerName: "Contacts", width: 200}
+    { field: "contactName", headerName: "Contact", width: 200}
   ];
 
   React.useEffect(() => {
-    if (centers)
-      centers.map((center) => {
-        if (center.id === 1) {
-          center.country = "France";
-          center.city = "Paris";
-          center.status = "open";
-          center.studies = "2020-08";
-        }
-        if (center.id === 2) {
-          center.country = "Belgium";
-          center.city = "Bruxelles";
-          center.status = "open";
-          center.studies = "2020-08, 2021-08";
-        }
-        if (center.id === 3) {
-          center.country = "Spain";
-          center.city = "Barcelona";
-          center.status = "closed";
-          center.studies = "2020-08";
-        }
-        return center;
-      });
-  }, [centers]);
+    if (studyId) {
+      store.dispatch(getCenters(studyId));
+    }
+  }, [studyId]);
 
   return (
     <Grid item xs={12}>
@@ -70,6 +53,7 @@ export const ScreenCenters = (props) => {
             rows={centers}
             columns={columns}
             loading={isLoading}
+            getRowId={(row) => row.id}
             initialState={{
               pagination: {
                 paginationModel: { page: 0, pageSize: 5 },

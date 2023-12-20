@@ -12,6 +12,7 @@ import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getStudies } from "../../../redux/actions/study";
 import { store } from "../../../store";
 import { useNavigate } from "react-router-dom";
+import { getCenters } from "../../../redux/actions/center";
 
 const SPACING = 50;
 
@@ -28,15 +29,35 @@ export const ScreenStudies = (props) => {
     React.useEffect(() => {
       store.dispatch(getStudies());
     }, []);
-    
+
+    // Map over the studies and add the sponsor name to each study
     const studiesWithSponsorName = studies.map(study => ({
         ...study,
         sponsorName: study.sponsor.name,
       }));
     
+    const handleCellClick = (params, event) => {
+        if (params.field === 'cdlStudyCode') {
+          const study = studies.find(study => study.id === params.row.id);
+          navigate(`/centers/`, { state: { studyId: params.row.id, studyName: study.cdlStudyCode }});
+        }
+    };
+
     const columns = [
       { field: "sponsorName", headerName: "Sponsor", width: 100 },
-      { field: "cdlStudyCode", headerName: "CDL study code", width: 150 },
+      {
+        field: "cdlStudyCode",
+        headerName: "CDL study code",
+        width: 150,
+        renderCell: (params) => (
+          <div
+            style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
+            onClick={() => store.dispatch(getCenters(params.row.id))}
+          >
+            {params.value}
+          </div>
+        ),
+      },
       { field: "sponsorStudyCode", headerName: "Sponsor study code", width: 170 },
       { field: "status", headerName: "Status", width: 130 },
     ];
@@ -57,6 +78,7 @@ export const ScreenStudies = (props) => {
               noRowsOverlay: NoRowOverlay,
               loadingOverlay: LinearProgress,
             }}
+            onCellClick={handleCellClick}
             rows={studiesWithSponsorName}
             columns={columns}
             loading={isLoading}
