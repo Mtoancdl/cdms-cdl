@@ -11,6 +11,7 @@ import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getProductions } from "../../../redux/actions/production";
 import { store } from "../../../store";
 import moment from "moment";
+import { useLocation } from "react-router-dom";
 
 const SPACING = 50;
 const columns = [
@@ -42,22 +43,18 @@ const columns = [
 ]
 
 export const ScreenProductions = (props) => {
+  const location = useLocation();
   const productions = useSelector((state) => state.production.productions);
+  const studyId = location.state?.studyId;
   const isLoading = useSelector(
     (state) => state.production.isLoadingProductions
   );
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
   React.useEffect(() => {
-    //if (productions) console.log(productions);
-  }, [productions]);
-
-  React.useEffect(() => {
-    if (productions)
-      productions.map((production) => {
-        production.date = new Date();
-        return production;
-      });
-  }, [productions]);
+    if (studyId) {
+      store.dispatch(getProductions(studyId));
+    }
+  }, [studyId]);
 
   return (
     <Grid item xs={12}>
@@ -73,70 +70,16 @@ export const ScreenProductions = (props) => {
               noRowsOverlay: NoRowOverlay,
               loadingOverlay: LinearProgress,
             }}
-            rows={[
-              {
-                id: "1",
-                productionDate: new Date("11/06/2019"),
-                expirationDate: new Date("11/04/2020"),
-                materialType: "Kit BASELINE MRD",
-                reference: "182601001",
-                batchNumber: "01",
-                status: "DESTRUCTION",
-              },
-              {
-                id: "2",
-                productionDate: new Date("11/06/2019"),
-                expirationDate: new Date("11/04/2020"),
-                materialType: "Kit BASELINE MRD",
-                reference: "182601002",
-                batchNumber: "01",
-                status: "DESTRUCTION",
-              },
-              {
-                id: "3",
-                productionDate: new Date("11/06/2019"),
-                expirationDate: new Date("11/04/2020"),
-                materialType: "Kit BASELINE MRD",
-                reference: "182601003",
-                batchNumber: "01",
-                status: "ATTRIBUTED TO PATIENT",
-              },
-              {
-                id: "4",
-                productionDate: new Date("11/06/2019"),
-                expirationDate: new Date("01/03/2020"),
-                materialType: "Kit BASELINE MRD",
-                reference: "182601004",
-                batchNumber: "01",
-                status: "DESTRUCTION",
-              },
-              {
-                id: "5",
-                productionDate: new Date("11/06/2019"),
-                expirationDate: new Date("01/03/2020"),
-                materialType: "Kit C1D1/C1D2",
-                reference: "182601005",
-                batchNumber: "01",
-                status: "DESTRUCTION",
-              },
-              {
-                id: "6",
-                productionDate: new Date("11/06/2019"),
-                expirationDate: new Date("01/03/2020"),
-                materialType: "Kit C1D1/C1D2",
-                reference: "182601006",
-                batchNumber: "01",
-                status: "AT INVESTIGATOR'S",
-              },
-            ]}
+            rows={productions}
             columns={columns}
             loading={isLoading}
+            getRowId={(row) => row.id}
             initialState={{
               pagination: {
                 paginationModel: { page: 0, pageSize: 10 },
               },
             }}
-            pageSizeOptions={[5, 10]}
+            pageSizeOptions={[10, 20]}
             checkboxSelection
           />
         </div>

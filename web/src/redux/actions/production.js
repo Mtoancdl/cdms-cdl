@@ -1,14 +1,14 @@
 import { PRODUCTION } from "../constants";
 import { instance } from "../../axios";
 
-let getProductions = () => {
+let getProductions = (studyId) => {
   return (dispatch) => {
     dispatch({
       type: PRODUCTION.PRODUCTION_GET_ALL,
     });
     instance({
       method: "GET",
-      url: "/production",
+      url: `/production/study/${studyId}`,
     })
       .then((results) => {
         dispatch({

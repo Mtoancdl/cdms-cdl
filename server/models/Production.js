@@ -60,6 +60,13 @@ module.exports = (sequelize, DataTypes) => {
             key: 'id'
           }
         },
+        shipmentId: {
+          type: DataTypes.INTEGER,
+          references: {
+            model: 'shipments', 
+            key: 'id'
+          }
+        },
       },
       {
         tableName: "productions",

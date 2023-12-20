@@ -25,6 +25,25 @@ module.exports = class RouteUser {
       })
     );
 
+    //Get production by study
+    router.get(
+      "/study/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let listProductions = await this.models.Production.findAll({
+          include: [
+            {
+              model: this.models.Material,
+              where: { studyId: req.params.id },
+            },
+            ...this.includes.production,
+          ],
+          order: [["id", "DESC"]],
+        });
+        res.status(200).json(listProductions);
+      })
+    );
+
     // Create a production
     router.post(
       "/",
