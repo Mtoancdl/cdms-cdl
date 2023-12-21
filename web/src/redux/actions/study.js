@@ -18,7 +18,7 @@ let getStudies = () => {
       })
       .catch((error) => {
         dispatch({
-          type: STUDY.STUDY_GET_ALL_SUCCESS,
+          type: STUDY.STUDY_GET_ALL_FAILURE,
           payload: error,
         });
       });

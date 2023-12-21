@@ -18,7 +18,7 @@ let getSponsors = () => {
       })
       .catch((error) => {
         dispatch({
-          type: SPONSOR.SPONSOR_GET_ALL_SUCCESS,
+          type: SPONSOR.SPONSOR_GET_ALL_FAILURE,
           payload: error,
         });
       });

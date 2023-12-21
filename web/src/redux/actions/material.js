@@ -18,7 +18,7 @@ let getMaterials = (studyId) => {
       })
       .catch((error) => {
         dispatch({
-          type: MATERIAL.MATERIAL_GET_ALL_SUCCESS,
+          type: MATERIAL.MATERIAL_GET_ALL_FAILURE,
           payload: error,
         });
       });

@@ -29,8 +29,6 @@ const columns = [
 
 export const ScreenOrders = (props) => {
   const orders = useSelector((state) => state.order.orders);
-  console.log(orders);
-  console.log("you are in screen orders")
   const isLoading = useSelector((state) => state.order.isLoadingOrders);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
 

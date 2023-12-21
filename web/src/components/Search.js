@@ -44,7 +44,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 
 export const SearchInput = (props) => {
   return (
-    <Search>
+    <Search> 
       <SearchIconWrapper>
         <SearchIcon />
       </SearchIconWrapper>

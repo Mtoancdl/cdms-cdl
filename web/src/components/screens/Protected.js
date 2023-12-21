@@ -96,8 +96,7 @@ export const Protected = ({ children }) => {
   const location = useLocation();
   const studyName = location.state?.studyName;
   const studyId = location.state?.studyId;
-  console.log('studyName:', studyName);
-  console.log('studyId:', studyId);
+  console.log(studyId, studyName);
   
   const toggleDrawer = () => {
     setOpen(!open);

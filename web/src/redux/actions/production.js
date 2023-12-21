@@ -18,7 +18,7 @@ let getProductions = (studyId) => {
       })
       .catch((error) => {
         dispatch({
-          type: PRODUCTION.PRODUCTION_GET_ALL_SUCCESS,
+          type: PRODUCTION.PRODUCTION_GET_ALL_FAILURE,
           payload: error,
         });
       });

@@ -10,31 +10,27 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getMaterials } from "../../../redux/actions/material";
 import { store } from "../../../store";
+import { useLocation } from "react-router-dom";
 
 const SPACING = 50;
 const columns = [
-  { field: "materialType", headerName: "Material Type", width: 230 },
+  { field: "name", headerName: "Material Type", width: 300 },
   { field: "stock", headerName: "Stock", width: 100 },
   { field: "notes", headerName: "Notes", width: 200 },
 ];
 
 export const ScreenMaterials = (props) => {
+  const location = useLocation();
+  const studyId = location.state?.studyId;
   const materials = useSelector((state) => state.material.materials);
   const isLoading = useSelector((state) => state.material.isLoadingMaterials);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
 
   React.useEffect(() => {
-    if (materials)
-      materials.map((material) => {
-        if (material.name === "Kit For week 5 or week 9") {
-          material.stock = "07";
-        }
-        if (material.name === "Kit BASELINE BIOPSY") {
-          material.study = "2018-26";
-        }
-        return material;
-      });
-  }, [materials]);
+    if (studyId) {
+      store.dispatch(getMaterials(studyId));
+    }
+  }, [studyId]);
 
   return (
     <Grid item xs={12}>
@@ -43,8 +39,9 @@ export const ScreenMaterials = (props) => {
           display: "flex",
           flexDirection: "column",
         }}
-      >
+        >
         <div style={{ width: "100%", height: "70vh" }}>
+        {materials ? (
           <DataGrid
             slots={{
               noRowsOverlay: NoRowOverlay,
@@ -61,6 +58,9 @@ export const ScreenMaterials = (props) => {
             pageSizeOptions={[5, 10]}
             checkboxSelection
           />
+          ) : (
+            <div>Loading...</div>
+          )}
         </div>
       </Paper>
       <Fab
@@ -79,10 +79,11 @@ export const ScreenMaterials = (props) => {
           setVisibleCreateEdit(false);
           if (refresh) {
             console.log("load materials after closing modal");
-            store.dispatch(getMaterials());
+            store.dispatch(getMaterials(studyId));
           }
         }}
       ></ModalMaterial>
     </Grid>
+    
   );
 };

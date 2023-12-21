@@ -47,6 +47,14 @@ module.exports = (sequelize, DataTypes) => {
               key: 'id'
             }
           },
+          receivedById: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+            references: {
+              model: 'users',
+              key: 'id'
+            }
+          },
           comment: {
             type: DataTypes.STRING,
             defaultValue: "",
