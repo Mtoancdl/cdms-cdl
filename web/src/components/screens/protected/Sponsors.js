@@ -25,13 +25,6 @@ export const ScreenSponsors = (props) => {
     { field: "country", headerName: "Country", width: 130 },
   ];
 
-  React.useEffect(() => {
-    if (sponsors)
-      sponsors.map((sponsor) => {
-        return sponsor;
-      });
-  }, [sponsors]);
-
   return (
     <Grid item xs={12}>
       <Paper

@@ -31,6 +31,22 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.STRING,
             allowNull: false, 
           },
+          carrier: {
+            type: DataTypes.STRING,
+            allowNull: false,
+          },
+          shipedQuantity: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+          },
+          shipedById: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            references: {
+              model: 'users',
+              key: 'id'
+            }
+          },
           comment: {
             type: DataTypes.STRING,
             defaultValue: "",
@@ -53,6 +69,11 @@ module.exports = (sequelize, DataTypes) => {
           models.Shipment.hasMany(models.Production, {
             foreignKey: 'shipmentId',
             as: 'productions'
+          });
+          // a shipment is shipped by a user
+          models.Shipment.belongsTo(models.User, {
+            foreignKey: 'shipedById',
+            as: 'shipedBy'
           });
         }
        

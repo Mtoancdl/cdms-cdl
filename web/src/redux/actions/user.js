@@ -8,7 +8,7 @@ let getUsers = () => {
     });
     instance({
       method: "GET",
-      url: "/user",
+      url: "/user/users",
     })
       .then((results) => {
         dispatch({
@@ -18,7 +18,7 @@ let getUsers = () => {
       })
       .catch((error) => {
         dispatch({
-          type: USER.USER_GET_ALL_SUCCESS,
+          type: USER.USER_GET_ALL_FAILURE,
           payload: error,
         });
       });

@@ -89,7 +89,7 @@ const Drawer = styled(MuiDrawer, {
 }));
 
 export const Protected = ({ children }) => {
-  const [studySelected, setStudySelected] = React.useState(false);
+  const [, setStudySelected] = React.useState(false);
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
   const [open, setOpen] = React.useState(true);
@@ -119,7 +119,7 @@ export const Protected = ({ children }) => {
         return "Orders";
       case "/productions":
         return "Productions";
-        case "/sponsors":
+      case "/sponsors":
         return "Sponsors";
       default:
         return null;
@@ -218,7 +218,7 @@ export const Protected = ({ children }) => {
    </Box>
  </ListItemButton>
 ) : (
-  user.organization === 'admin'||[3, 2].includes(user.id) && (
+  (user.organization === 'admin'||[3, 2].includes(user.id)) && (
     <ListItemButton
       selected={location.pathname === "/"}
       onClick={() => {
@@ -250,7 +250,7 @@ export const Protected = ({ children }) => {
                 <ListItemText primary="Centers" />
               </ListItemButton>
             )}
-            {(user.organization === 'center' || (studyName && user.organization === 'admin')) || (studyName && [3, 2].includes(user.id)) && (
+            {((user.organization === 'center' || (studyName && user.organization === 'admin')) || (studyName && [3, 2].includes(user.id))) && (
               <ListItemButton
               selected={location.pathname === "/materials"}
               onClick={() => {
@@ -307,18 +307,15 @@ export const Protected = ({ children }) => {
               </ListItemButton>
             )}
             <Divider />
-            {[3, 1].includes(user.id) && (
-              <ListItemButton
-                onClick={() => {
+              <ListItemButton onClick={() => {
                   navigate("/orders");
-                }}
-              >
+                }}>
                 <ListItemIcon>
                   <OrdersIcon />
                 </ListItemIcon>
                 <ListItemText primary="Orders" />
               </ListItemButton>
-            )}
+            
             <Divider />
             <ListItemButton
               onClick={() => {

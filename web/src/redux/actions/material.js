@@ -1,14 +1,14 @@
 import { MATERIAL } from "../constants";
 import { instance } from "../../axios";
 
-let getMaterials = () => {
+let getMaterials = (studyId) => {
   return (dispatch) => {
     dispatch({
       type: MATERIAL.MATERIAL_GET_ALL,
     });
     instance({
       method: "GET",
-      url: "/material",
+      url: `/material/study/${studyId}`,
     })
       .then((results) => {
         dispatch({

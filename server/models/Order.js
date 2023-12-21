@@ -31,7 +31,7 @@ module.exports = (sequelize, DataTypes) => {
           }
         },
         // the user who placed the order
-        placedById: {
+        UserId: {
           type: DataTypes.INTEGER,
           references: {
             model: 'users',
@@ -46,7 +46,7 @@ module.exports = (sequelize, DataTypes) => {
             model: 'users', 
             key: 'id'
           },
-          allowNull: null,
+          allowNull: true,
         },
         comment: {
           type: DataTypes.STRING,
@@ -59,6 +59,10 @@ module.exports = (sequelize, DataTypes) => {
             model: 'centers', 
             key: 'id'
           }
+        },
+        totalQuantity: {
+          type: DataTypes.INTEGER,
+          defaultValue: 0,
         },
       },
       {
@@ -77,13 +81,25 @@ module.exports = (sequelize, DataTypes) => {
           models.Order.belongsToMany(models.Shipment, {
             through: 'OrderShipments', // this is the join table
             foreignKey: 'orderId',
-            otherKey: 'shipmentId'
+            otherKey: 'shipmentId',
+            as: 'shipments'
         });
         // One order has one or many supplies
         models.Order.hasMany(models.Supply, {
           foreignKey: 'orderId', 
           sourceKey: 'id' 
        });
+       // One order is placed by one user
+        models.Order.belongsTo(models.User, {
+        foreignKey: 'UserId',
+        as: 'placedBy'
+      });
+
+      // One order is confirmed by one user
+      models.Order.belongsTo(models.User, {
+        foreignKey: 'confirmedById',
+        as: 'confirmedBy'
+      });
     },
   };
   

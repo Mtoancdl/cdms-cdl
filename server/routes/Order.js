@@ -18,7 +18,24 @@ module.exports = class RouteUser {
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         let listOrders = await this.models.Order.findAll({
-          include: this.includes.order,
+          include: [
+            ...this.includes.order,
+            {
+              model: this.models.Shipment,
+              as: 'shipments' ,
+              attributes: ['sendingDate', 'deliveryDate', 'carrier', 'packingSlip']            
+            },
+            {
+              model: this.models.Center,
+              attributes: ['centerNumber'], // get the 'centerNumber'
+              include: [
+                {
+                  model: this.models.Study,
+                  attributes: ['cdlStudyCode'], // get the 'name' of the study
+                }
+              ]
+            }
+          ],
           order: [["id", "DESC"]],
         });
         res.status(200).json(listOrders);

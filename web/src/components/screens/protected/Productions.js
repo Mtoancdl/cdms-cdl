@@ -38,7 +38,15 @@ const columns = [
       return moment(params.value).format("L");
     },
   },
-  { field: "status", headerName: "Status", width: 200 },
+  { field: "status", headerName: "Status", width: 170 },
+  { 
+    field: "centerNumber", 
+    headerName: "Center", 
+    width: 100,
+    valueGetter: (params) => {
+      return params.row.Center.centerNumber;
+    },
+  },
   { field: "sendingAuthorization", headerName: "Sending Authorization", width: 200, 
   valueGetter: (params) => {
     return moment(params.value).format("L");

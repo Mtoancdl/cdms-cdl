@@ -23,7 +23,7 @@ import * as React from "react";
 export const ModalProduction = ({ visible, onClose }) => {
   const [errorName, setErrorName] = React.useState(false);
   const [name, setName] = React.useState("");
-  const studies = useSelector((state) => state.study.studies);
+  // const studies = useSelector((state) => state.study.studies);
   const isLoading = useSelector(
     (state) => state.production.isLoadingProduction
   );
@@ -115,14 +115,14 @@ export const ModalProduction = ({ visible, onClose }) => {
                   console.log("changed");
                 }}
               >
-                <MenuItem value={0}>Nothing selected</MenuItem>
+                {/* <MenuItem value={0}>Nothing selected</MenuItem>
                 {studies.map((study) => {
                   return (
                     <MenuItem key={study.id} value={study.id}>
                       {study.name}
-                    </MenuItem>
+                    </MenuItem> 
                   );
-                })}
+                })}*/}
               </Select>
             </FormControl>
           </Grid>

@@ -32,9 +32,9 @@ export const ScreenStudies = (props) => {
 
     // Map over the studies and add the sponsor name to each study
     const studiesWithSponsorName = studies.map(study => ({
-        ...study,
-        sponsorName: study.sponsor.name,
-      }));
+      ...study,
+      sponsorName: study.sponsor ? study.sponsor.name : '',
+    }));
     
     const handleCellClick = (params, event) => {
         if (params.field === 'cdlStudyCode') {

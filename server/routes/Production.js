@@ -25,7 +25,7 @@ module.exports = class RouteUser {
       })
     );
 
-    //Get production by study
+    // get all productions for a study
     router.get(
       "/study/:id",
       global.jsonParser,
@@ -38,7 +38,11 @@ module.exports = class RouteUser {
                 studyId: req.params.id,
                 type: 'material' // Only include materials with type 'material'
               },
-              attributes: ['name'], // get the 'name' field from the Material table
+              attributes: ['name'], // get the 'name' of material
+            },
+            {
+              model: this.models.Center, 
+              attributes: ['centerNumber'], // get the 'centerNumber' 
             },
             ...this.includes.production,
           ],

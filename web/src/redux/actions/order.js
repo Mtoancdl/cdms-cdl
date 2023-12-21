@@ -18,7 +18,7 @@ let getOrders = () => {
       })
       .catch((error) => {
         dispatch({
-          type: ORDER.ORDER_GET_ALL_SUCCESS,
+          type: ORDER.ORDER_GET_ALL_FAILURE,
           payload: error,
         });
       });

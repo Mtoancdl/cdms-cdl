@@ -15,38 +15,43 @@ import moment from "moment";
 const SPACING = 50;
 const columns = [
   { field: "studycode", headerName: "Study code", width: 130},
-  { field: "id", headerName: "Order number", width: 130 },
-  { field: "status", headerName: "Status", width: 200 },
-  {
-    field: "orderDate",
-    headerName: "Order Date",
-    width: 130,
-    valueGetter: (params) => {
-      return moment(params.value).format("L");
-    },
-  },
-  { field: "centerId", headerName: "Center", width: 100 },
+  { field: "id", headerName: "#Order", width: 100 },
+  { field: "status", headerName: "Status", width: 130 },
+  { field: "orderDate", headerName: "Order Date", width: 130 },
+  { field: "centerNumber", headerName: "Center", width: 100 },
   { field: "sendingDate", headerName: "Sending Date", width: 130 },
   { field: "deliveryDate", headerName: "Delivery Date", width: 130 },
-  { field: "quantity", headerName: "Total Quantity", width: 130 },
   { field: "carrier", headerName: "Carrier", width: 130 },
-  { field: "trackingNumber", headerName: "Tracking Number", width: 130 },
+  { field: "packingSlip", headerName: "Tracking Number", width: 130 },
+  { field: "quantity", headerName: "Total Quantity", width: 130 },
   { field: "comment", headerName: "Comment", width: 130 },
-
 ];
 
 export const ScreenOrders = (props) => {
   const orders = useSelector((state) => state.order.orders);
+  console.log(orders);
+  console.log("you are in screen orders")
   const isLoading = useSelector((state) => state.order.isLoadingOrders);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
 
   React.useEffect(() => {
-    if (orders)
-      orders.map((order) => {
-        order.date = new Date();
-        return order;
-      });
-  }, [orders]);
+    store.dispatch(getOrders());
+  }, []);
+
+   // Map over the orders and format the dates
+   const ordersWithFormattedDates = orders.map(order => ({
+    studycode: order.Center.Study.cdlStudyCode,
+    id: order.id,
+    status: order.status,
+    orderDate: moment(order.orderDate).format("L"),
+    centerNumber: order.Center.centerNumber,
+    sendingDate: order.shipments.length > 0 ? moment(order.shipments[0].sendingDate).format("L") : null,
+    deliveryDate: order.shipments.length > 0 ? moment(order.shipments[0].deliveryDate).format("L") : null,
+    quantity: order.totalQuantity,
+    carrier: order.shipments.length > 0 ? order.shipments[0].carrier : null,
+    packingSlip: order.shipments.length > 0 ? order.shipments[0].packingSlip : null,
+    comment: order.comment,
+  }));
 
   return (
     <Grid item xs={12}>
@@ -62,40 +67,7 @@ export const ScreenOrders = (props) => {
               noRowsOverlay: NoRowOverlay,
               loadingOverlay: LinearProgress,
             }}
-            rows={[
-              {
-                id: "1",
-                number: "202340",
-                date: new Date("11/06/2019"),
-                quantity: "6",
-                status: "Delivered",
-                center: "003",
-              },
-              {
-                id: "3",
-                number: "202341",
-                date: new Date("12/06/2019"),
-                quantity: "20",
-                status: "Ready to deliver",
-                center: "004",
-              },
-              {
-                id: "4",
-                number: "202342",
-                date: new Date("13/06/2019"),
-                quantity: "8",
-                status: "In Progress",
-                center: "005",
-              },
-              {
-                id: "5",
-                number: "202343",
-                date: new Date("14/06/2019"),
-                quantity: "9",
-                status: "Accepted",
-                center: "006",
-              }
-            ]}
+            rows={ordersWithFormattedDates}
             columns={columns}
             loading={isLoading}
             initialState={{
