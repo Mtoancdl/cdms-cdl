@@ -17,7 +17,11 @@ const SPACING = 50;
 const columns = [
   { field: "batchNumber", headerName: "Batch", width: 70 },
   { field: "reference", headerName: "Reference", width: 100 },
-  { field: "materialType", headerName: "Material type", width: 150 },
+  { field: "materialName", headerName: "Material type", width: 150,
+  valueGetter: (params) => {
+    return params.row.Material.name;
+  },
+  },
   {
     field: "productionDate",
     headerName: "Production date",

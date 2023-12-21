@@ -34,7 +34,11 @@ module.exports = class RouteUser {
           include: [
             {
               model: this.models.Material,
-              where: { studyId: req.params.id },
+              where: { 
+                studyId: req.params.id,
+                type: 'material' // Only include materials with type 'material'
+              },
+              attributes: ['name'], // get the 'name' field from the Material table
             },
             ...this.includes.production,
           ],
