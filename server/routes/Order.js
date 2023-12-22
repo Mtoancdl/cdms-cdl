@@ -51,6 +51,24 @@ module.exports = class RouteUser {
           let centerId = req.params.centerId;
           let orders = await this.models.Order.findAll({
             where: { centerId: centerId },
+            include: [
+              ...this.includes.order,
+              {
+                model: this.models.Shipment,
+                as: 'shipments',
+                attributes: ['sendingDate', 'deliveryDate', 'carrier', 'packingSlip']
+              },
+              {
+                model: this.models.Center,
+                attributes: ['centerNumber'], // get the 'centerNumber'
+                include: [
+                  {
+                    model: this.models.Study,
+                    attributes: ['cdlStudyCode'], // get the 'name' of the study
+                  }
+                ]
+              }
+            ],
             order: [["id", "DESC"]],
           });
           res.status(200).json(orders);
@@ -69,10 +87,25 @@ module.exports = class RouteUser {
         try {
           let studyId = req.params.studyId;
           let orders = await this.models.Order.findAll({
-            include: [{
-              model: this.models.Center,
-              where: { studyId: studyId },
-            }],
+            include: [
+              ...this.includes.order,
+              {
+                model: this.models.Center,
+                where: { studyId: studyId },
+                attributes: ['centerNumber'], // get the 'centerNumber'
+                include: [
+                  {
+                    model: this.models.Study,
+                    attributes: ['cdlStudyCode'], // get the 'name' of the study
+                  }
+                ]
+              },
+              {
+                model: this.models.Shipment,
+                as: 'shipments',
+                attributes: ['sendingDate', 'deliveryDate', 'carrier', 'packingSlip']
+              }
+            ],
             order: [["id", "DESC"]],
           });
           res.status(200).json(orders);

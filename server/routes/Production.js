@@ -12,19 +12,6 @@ module.exports = class RouteUser {
   private() {
     let router = express.Router();
 
-    // Get all productions
-    router.get(
-      "/",
-      global.jsonParser,
-      errorMiddleware(async (req, res) => {
-        let listProductions = await this.models.Production.findAll({
-          include: this.includes.production,
-          order: [["id", "DESC"]],
-        });
-        res.status(200).json(listProductions);
-      })
-    );
-
     // get all productions for a study
     router.get(
       "/study/:id",
@@ -45,6 +32,31 @@ module.exports = class RouteUser {
               attributes: ['centerNumber'], // get the 'centerNumber' 
             },
             ...this.includes.production,
+          ],
+          order: [["id", "DESC"]],
+        });
+        res.status(200).json(listProductions);
+      })
+    );
+
+    // get all productions for a center
+    router.get(
+      "/center/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let listProductions = await this.models.Production.findAll({
+          where: { 
+            centerId: req.params.id,
+          },
+          include: [
+            {
+              model: this.models.Material,
+              attributes: ['name'], // get the 'name' of material
+            },
+            {
+              model: this.models.Center, 
+              attributes: ['centerNumber'], // get the 'centerNumber' 
+            },
           ],
           order: [["id", "DESC"]],
         });

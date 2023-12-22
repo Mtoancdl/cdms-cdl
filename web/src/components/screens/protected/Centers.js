@@ -10,19 +10,32 @@ import AddIcon from "@mui/icons-material/Add";
 import { ModalCenter } from "../../modals/Center";
 import { getCenters } from "../../../redux/actions/center";
 import { store } from "../../../store";
+import { useNavigate } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 
 const SPACING = 50;
 
 export const ScreenCenters = (props) => {
+  const navigate = useNavigate();
   const location = useLocation();
   const studyId = location.state?.studyId;
+  const studyName = location.state?.studyName;
+  console.log("studyId is" + studyId, "studyname is " + studyName);
   const centers = useSelector((state) => state.center.centers);
   const isLoading = useSelector((state) => state.center.isLoadingCenters);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
 
   const columns = [
-    { field: "centerNumber", headerName: "Center number", width: 130 },
+    { field: "centerNumber", headerName: "Center number", width: 130,
+    renderCell: (params) => (
+      <div 
+        style={{ cursor: 'pointer' }} 
+        onClick={() => navigate(`/productions`, { state: { centerId: params.row.id, centerNumber: params.row.centerNumber, studyId: studyId, studyName: studyName }})}
+      >
+        {params.value}
+      </div>
+    ),
+    },
     { field: "country", headerName: "Country", width: 130 },
     { field: "city", headerName: "City", width: 100 },
     { field: "status", headerName: "Status", width: 100 },

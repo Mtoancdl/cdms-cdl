@@ -25,6 +25,54 @@ let getOrders = () => {
   };
 };
 
+let getOrdersbyCenter = (centerId) => {
+  return (dispatch) => {
+    dispatch({
+      type: ORDER.ORDER_GET_ALL,
+    });
+    instance({
+      method: "GET",
+      url: `/order/center/${centerId}`,
+    })
+      .then((results) => {
+        dispatch({
+          type: ORDER.ORDER_GET_ALL_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: ORDER.ORDER_GET_ALL_FAILURE,
+          payload: error,
+        });
+      });
+  };
+};
+
+let getOrdersbyStudy = (studyId) => {
+  return (dispatch) => {
+    dispatch({
+      type: ORDER.ORDER_GET_ALL,
+    });
+    instance({
+      method: "GET",
+      url: `/order/study/${studyId}`,
+    })
+      .then((results) => {
+        dispatch({
+          type: ORDER.ORDER_GET_ALL_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: ORDER.ORDER_GET_ALL_FAILURE,
+          payload: error,
+        });
+      });
+  };
+}
+
 let createOrder = (body) => {
   return (dispatch) => {
     dispatch({
@@ -47,4 +95,4 @@ let createOrder = (body) => {
   };
 };
 
-export { createOrder, getOrders };
+export { createOrder, getOrders, getOrdersbyCenter, getOrdersbyStudy };

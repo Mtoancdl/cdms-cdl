@@ -25,6 +25,30 @@ let getProductions = (studyId) => {
   };
 };
 
+let getProductionsByCenter = (centerId) => {
+  return (dispatch) => {
+    dispatch({
+      type: PRODUCTION.PRODUCTION_GET_ALL,
+    });
+    instance({
+      method: "GET",
+      url: `/production/center/${centerId}`,
+    })
+      .then((results) => {
+        dispatch({
+          type: PRODUCTION.PRODUCTION_GET_ALL_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: PRODUCTION.PRODUCTION_GET_ALL_FAILURE,
+          payload: error,
+        });
+      });
+  };
+}
+
 let createProduction = (body) => {
   return (dispatch) => {
     dispatch({
@@ -47,4 +71,4 @@ let createProduction = (body) => {
   };
 };
 
-export { createProduction, getProductions };
+export { createProduction, getProductions, getProductionsByCenter };

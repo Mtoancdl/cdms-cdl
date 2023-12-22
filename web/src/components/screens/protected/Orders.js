@@ -8,37 +8,57 @@ import * as React from "react";
 import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-import { getOrders } from "../../../redux/actions/order";
+import { getOrders, getOrdersbyCenter, getOrdersbyStudy } from "../../../redux/actions/order";
 import { store } from "../../../store";
 import moment from "moment";
+import { useLocation } from "react-router-dom";
 
 const SPACING = 50;
-const columns = [
-  { field: "studycode", headerName: "Study code", width: 130},
-  { field: "id", headerName: "#Order", width: 100 },
-  { field: "status", headerName: "Status", width: 130 },
-  { field: "orderDate", headerName: "Order Date", width: 130 },
-  { field: "centerNumber", headerName: "Center", width: 100 },
-  { field: "sendingDate", headerName: "Sending Date", width: 130 },
-  { field: "deliveryDate", headerName: "Delivery Date", width: 130 },
-  { field: "carrier", headerName: "Carrier", width: 130 },
-  { field: "packingSlip", headerName: "Tracking Number", width: 130 },
-  { field: "quantity", headerName: "Total Quantity", width: 130 },
-  { field: "comment", headerName: "Comment", width: 130 },
-];
+
 
 export const ScreenOrders = (props) => {
+  const location = useLocation();
   const orders = useSelector((state) => state.order.orders);
+  const studyId = location.state?.studyId;
+  const centerId = location.state?.centerId;
+  console.log("studyId", studyId);
+  console.log("centerId", centerId);
   const isLoading = useSelector((state) => state.order.isLoadingOrders);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
+  
+  const columns = [
+    { field: "id", headerName: "#Order", width: 100 },
+    { field: "status", headerName: "Status", width: 130 },
+    { field: "orderDate", headerName: "Order Date", width: 130 },
+    { field: "sendingDate", headerName: "Sending Date", width: 130 },
+    { field: "deliveryDate", headerName: "Delivery Date", width: 130 },
+    { field: "carrier", headerName: "Carrier", width: 130 },
+    { field: "packingSlip", headerName: "Tracking Number", width: 130 },
+    { field: "quantity", headerName: "Total Quantity", width: 130 },
+    { field: "comment", headerName: "Comment", width: 130 },
+  ];
+  
+  if (!centerId) {
+    columns.unshift({ field: "centerNumber", headerName: "Center", width: 100 });
+  }
+
+  if (!studyId) {
+    columns.unshift({ field: "studycode", headerName: "Study code", width: 130 });
+  }
 
   React.useEffect(() => {
-    store.dispatch(getOrders());
-  }, []);
+    if (centerId) {
+      store.dispatch(getOrdersbyCenter(centerId));
+    } else if (studyId) {
+      store.dispatch(getOrdersbyStudy(studyId));
+    } else {
+      store.dispatch(getOrders());
+    }
+  }, [studyId, centerId]);
 
    // Map over the orders and format the dates
    const ordersWithFormattedDates = orders.map(order => ({
-    studycode: order.Center.Study.cdlStudyCode,
+    studycode: order.Center?.Study?.cdlStudyCode,
     id: order.id,
     status: order.status,
     orderDate: moment(order.orderDate).format("L"),

@@ -8,10 +8,10 @@ import * as React from "react";
 import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-import { getProductions } from "../../../redux/actions/production";
+import { getProductions, getProductionsByCenter } from "../../../redux/actions/production";
 import { store } from "../../../store";
-import moment from "moment";
 import { useLocation } from "react-router-dom";
+import moment from "moment";
 
 const SPACING = 50;
 const columns = [
@@ -58,15 +58,29 @@ export const ScreenProductions = (props) => {
   const location = useLocation();
   const productions = useSelector((state) => state.production.productions);
   const studyId = location.state?.studyId;
+  const centerId = location.state?.centerId;
   const isLoading = useSelector(
     (state) => state.production.isLoadingProductions
   );
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
+
   React.useEffect(() => {
-    if (studyId) {
+    if (centerId) {
+      store.dispatch(getProductionsByCenter(centerId));
+    } else if (studyId) {
       store.dispatch(getProductions(studyId));
     }
-  }, [studyId]);
+  }, [studyId, centerId]);
+
+  const columnsToShow = React.useMemo(() => {
+    if (centerId) {
+      // If a center is selected, filter out the centerNumber sendingAuthorization columns
+      return columns.filter(column => column.field !== 'centerNumber' && column.field !== 'sendingAuthorization');
+    } else {
+      // If a centerid is not present, show all columns
+      return columns;
+    }
+  }, [centerId]);
 
   return (
     <Grid item xs={12}>
@@ -83,7 +97,7 @@ export const ScreenProductions = (props) => {
               loadingOverlay: LinearProgress,
             }}
             rows={productions}
-            columns={columns}
+            columns={columnsToShow}
             loading={isLoading}
             getRowId={(row) => row.id}
             initialState={{
