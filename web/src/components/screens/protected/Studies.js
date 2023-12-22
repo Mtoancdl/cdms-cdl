@@ -37,8 +37,8 @@ export const ScreenStudies = (props) => {
     }));
     
     const handleCellClick = (params, event) => {
-        if (params.field === 'cdlStudyCode') {
-          const study = studies.find(study => study.id === params.row.id);
+      if (params.field === 'cdlStudyCode' || params.field === 'sponsorStudyCode') {
+        const study = studies.find(study => study.id === params.row.id);
           navigate(`/centers/`, { state: { studyId: params.row.id, studyName: study.cdlStudyCode }});
         }
     };
@@ -51,14 +51,20 @@ export const ScreenStudies = (props) => {
         width: 150,
         renderCell: (params) => (
           <div
-            style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
+            style={{ cursor: 'pointer'}}
             onClick={() => store.dispatch(getCenters(params.row.id))}
           >
             {params.value}
           </div>
         ),
       },
-      { field: "sponsorStudyCode", headerName: "Sponsor study code", width: 170 },
+      { field: "sponsorStudyCode", headerName: "Sponsor study code", width: 170,
+      renderCell: (params) => (
+        <div
+          style={{ cursor: 'pointer'}}
+        >
+          {params.value}
+        </div> ) },
       { field: "status", headerName: "Status", width: 130 },
     ];
     

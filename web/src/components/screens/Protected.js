@@ -1,9 +1,6 @@
 import * as React from "react";
-import { styled } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
-import MuiDrawer from "@mui/material/Drawer";
 import Box from "@mui/material/Box";
-import MuiAppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
 import Divider from "@mui/material/Divider";
 import List from "@mui/material/List";
@@ -12,7 +9,6 @@ import IconButton from "@mui/material/IconButton";
 import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
 import { useNavigate } from "react-router-dom";
-import MenuIcon from "@mui/icons-material/Menu";
 import LogoutIcon from "@mui/icons-material/Logout";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ListItemButton from "@mui/material/ListItemButton";
@@ -30,63 +26,12 @@ import { store } from "../../store";
 import { logoutAction } from "../../redux/actions/root";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import NotificationsIcon from "@mui/icons-material/Notifications";
-import Badge from "@mui/material/Badge";
 import { useLocation, Outlet } from "react-router-dom";
-import Avatar from "@mui/material/Avatar";
-import { deepPurple } from "@mui/material/colors";
-import Stack from "@mui/material/Stack";
-import { SearchInput } from "../Search";
 import { useSelector } from "react-redux";
 import CircularProgress from "@mui/material/CircularProgress";
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-
-const drawerWidth = 240;
-
-const AppBar = styled(MuiAppBar, {
-  shouldForwardProp: (prop) => prop !== "open",
-})(({ theme, open }) => ({
-  zIndex: theme.zIndex.drawer + 1,
-  transition: theme.transitions.create(["width", "margin"], {
-    easing: theme.transitions.easing.sharp,
-    duration: theme.transitions.duration.leavingScreen,
-  }),
-  ...(open && {
-    marginLeft: drawerWidth,
-    width: `calc(100% - ${drawerWidth}px)`,
-    transition: theme.transitions.create(["width", "margin"], {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.enteringScreen,
-    }),
-  }),
-}));
-
-// TODO: Move this to a separate file
-const Drawer = styled(MuiDrawer, {
-  shouldForwardProp: (prop) => prop !== "open",
-})(({ theme, open }) => ({
-  "& .MuiDrawer-paper": {
-    position: "relative",
-    whiteSpace: "nowrap",
-    width: drawerWidth,
-    transition: theme.transitions.create("width", {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.enteringScreen,
-    }),
-    boxSizing: "border-box",
-    ...(!open && {
-      overflowX: "hidden",
-      transition: theme.transitions.create("width", {
-        easing: theme.transitions.easing.sharp,
-        duration: theme.transitions.duration.leavingScreen,
-      }),
-      width: theme.spacing(7),
-      [theme.breakpoints.up("sm")]: {
-        width: theme.spacing(9),
-      },
-    }),
-  },
-}));
+import { Drawer } from '../ui/Drawer';
+import AppBarComponent from '../ui/AppBar';
 
 export const Protected = ({ children }) => {
   const [, setStudySelected] = React.useState(false);
@@ -101,82 +46,51 @@ export const Protected = ({ children }) => {
   const toggleDrawer = () => {
     setOpen(!open);
   };
-  // Title of the page
-  const showTitle = () => {
+
+   // Title of the page
+   const showTitle = () => {
+    let title;
     switch (location.pathname) {
       case "/":
-        return "Studies";
-      case "/centers":
-        return "Centers";
+        title = "Studies";
+        break;
+      case "/centers/":
+        title = "Centers";
+        break;
       case "/users":
-        return "Users";
+        title = "Users";
+        break;
       case "/studies":
-        return "Studies";
+        title = "Studies";
+        break;
       case "/materials":
-        return "Materials";
+        title = "Materials";
+        break;
       case "/orders":
-        return "Orders";
+        title = "Orders";
+        break;
       case "/productions":
-        return "Productions";
+        title = "Productions";
+        break;
       case "/sponsors":
-        return "Sponsors";
+        title = "Sponsors";
+        break;
       default:
-        return null;
+        title = "Dashboard";
     }
+    // If a study is selected, display studyname + title
+    if (studyName) {
+      title = `${studyName} | ${title}`;
+    }
+    return title;
   };
 
-  // React.useEffect(() => {
-  //   if (user) console.log(user);
-  // }, [user]);
+  
   if (!user) <CircularProgress />;
   return (
     <Box sx={{ display: "flex" }}>
       <CssBaseline />
-      <AppBar position="absolute" open={open}>
-        <Toolbar>
-          <IconButton
-            edge="start"
-            color="inherit"
-            aria-label="open drawer"
-            onClick={toggleDrawer}
-            sx={{
-              marginRight: "36px",
-              ...(open && { display: "none" }),
-            }}
-          >
-            <MenuIcon />
-          </IconButton>
-          <Typography
-            component="h1"
-            variant="h6"
-            color="inherit"
-            noWrap
-            sx={{ flexGrow: 1 }}
-          >
-            {showTitle()}
-          </Typography>
-          <Box sx={{ flexGrow: 1 }} />
-          <SearchInput></SearchInput>
-          <Box sx={{ flexGrow: 1 }} />
-          <Stack direction="row" spacing={2}>
-            <IconButton
-              size="large"
-              aria-label="show 2 new notifications"
-              color="inherit"
-            >
-              <Badge badgeContent={2} color="error">
-                <NotificationsIcon />
-              </Badge>
-            </IconButton>
-            {user && (
-              <Avatar sx={{ bgcolor: deepPurple[500] }}>
-                {user.surname.charAt(0).toUpperCase() +
-                  user.name.charAt(0).toUpperCase()}
-              </Avatar>
-            )}
-          </Stack>
-        </Toolbar>
-      </AppBar>
+      <AppBarComponent open={open} toggleDrawer={toggleDrawer} showTitle={showTitle} user={user} />
       {!user ? (
         <CircularProgress></CircularProgress>
       ) : (
@@ -210,14 +124,23 @@ export const Protected = ({ children }) => {
        edge="start"
        color="inherit"
        aria-label="go back"
+       sx={{
+        backgroundColor: 'darkblue',
+        color: 'white', 
+        borderRadius: '50%', 
+        mr: 2, 
+        '&:hover': {
+          backgroundColor: 'dodgerblue',
+        },
+      }}
      >
        <ArrowBackIcon />
      </IconButton>
-     <Typography variant="h6">{studyName}</Typography>
+     <Typography variant="h6"> {studyName} </Typography>
    </Box>
  </ListItemButton>
 ) : (
-  (user.organization === 'admin'||[3, 2].includes(user.id)) && (
+  (user.organization === 'CDL'||[3, 2].includes(user.id)) && (
     <ListItemButton
       selected={location.pathname === "/"}
       onClick={() => {
@@ -276,7 +199,7 @@ export const Protected = ({ children }) => {
               </ListItemButton>
             )}
             <Divider />
-            {user.id === 3 && (
+            {(user.id === 3 || user.role === 'admin') &&  (
               <ListItemButton
                 selected={location.pathname === "/sponsors"}
                 onClick={() => {
@@ -291,7 +214,7 @@ export const Protected = ({ children }) => {
               </ListItemButton>
             )}
             <Divider />
-            {user.id === 3 && (
+            {(user.id === 3 || user.role === 'admin') &&  (
               <ListItemButton
                 selected={location.pathname === "/users"}
                 onClick={() => {
