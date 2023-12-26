@@ -219,7 +219,7 @@ export const Protected = ({ children }) => {
               <ListItemButton
               selected={location.pathname === "/materials"}
               onClick={() => {
-                navigate("/materials", { state: { studyId, studyName }});
+                navigate("/materials", { state: { studyId, studyName, centerNumber, centerId: location.state?.centerId }});
               }}
               sx={{ paddingLeft: 4 }}
               >
@@ -237,7 +237,7 @@ export const Protected = ({ children }) => {
               <ListItemButton
               selected={location.pathname === "/productions"}
               onClick={() => {
-                navigate("/productions", { state: { studyId, studyName}});
+                navigate("/productions", { state: { studyId, studyName, centerNumber, centerId: location.state?.centerId}});
               }}
               sx={{ paddingLeft: 4 }}
               >
@@ -252,7 +252,7 @@ export const Protected = ({ children }) => {
               <ListItemButton 
               selected={location.pathname === "/orders/"}
               onClick={() => {
-                  navigate("/orders/", { state: { centerNumber, studyName, studyId }});
+                  navigate("/orders/", { state: { centerNumber, studyName, studyId, centerId: location.state?.centerId }});
                 }}
                 sx={{ paddingLeft: 4 }}
                 >
@@ -269,7 +269,7 @@ export const Protected = ({ children }) => {
               // TODO: create a center profile page
               selected={location.pathname === "/profile"}
               onClick={() => {
-                navigate(`/profile`, { state: { centerNumber, studyName, studyId }});
+                navigate(`/profile`, { state: { centerNumber, studyName, studyId, centerId: location.state?.centerId }});
               }}
               sx={{ paddingLeft: 4 }}
               >

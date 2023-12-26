@@ -19,11 +19,11 @@ const SPACING = 50;
 export const ScreenOrders = (props) => {
   const location = useLocation();
   const orders = useSelector((state) => state.order.orders);
+  const isLoading = useSelector((state) => state.order.isLoadingOrders);
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
   console.log("studyId", studyId);
   console.log("centerId", centerId);
-  const isLoading = useSelector((state) => state.order.isLoadingOrders);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
   
   const columns = [

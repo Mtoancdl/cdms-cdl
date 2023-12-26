@@ -65,7 +65,7 @@ module.exports = class RouteUser {
         })
       );
 
-    // Get all Materials and their counts of productions by center 
+    // Get all Materials and their stock by center 
     router.get(
       "/center/:centerId",
       global.jsonParser,
@@ -92,16 +92,16 @@ module.exports = class RouteUser {
               status: material.status,
               amendment: material.amendment,
               studyId: material.studyId,
-              productionCount: material.productionCount
+              productionCount: production.status === 'at center' ? 1 : 0 // Only count productions that are at the center
             };
           });
 
            // Reduce the materials to a unique list, counting the number of productions for each material
-          const materialsWithProductionCount = materials.reduce((acc, material) => {
+           const materialsWithProductionCount = materials.reduce((acc, material) => {
             if (!acc[material.id]) {
-              acc[material.id] = { ...material, productionCount: 1 };
+              acc[material.id] = material; 
             } else {
-              acc[material.id].productionCount += 1;
+              acc[material.id].productionCount += material.productionCount; // increment the production count
             }
             return acc;
           }, {});
