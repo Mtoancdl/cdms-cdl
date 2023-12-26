@@ -32,6 +32,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Drawer } from '../ui/Drawer';
 import AppBarComponent from '../ui/AppBar';
+import renderTitle from "./Title";
 
 export const Protected = ({ children }) => {
   const [, setStudySelected] = React.useState(false);
@@ -42,62 +43,13 @@ export const Protected = ({ children }) => {
   const studyName = location.state?.studyName;
   const studyId = location.state?.studyId;
   const centerNumber = location.state?.centerNumber;
-  
+  const adminUser = (user.role === 'admin' || user.id === 3);
+  const sponsorUser = (user.organization === 'sponsor' || user.id === 2);
+  const centerUser = (user.organization === 'center' || user.id === 1);
+  const showTitle = renderTitle(location, studyName, centerNumber);
   const toggleDrawer = () => {
     setOpen(!open);
   };
-
-  // Title of the page
-  const showTitle = () => {
-    let title;
-    
-
-    switch (location.pathname) {
-      case "/":
-        title = "Studies";
-        break;
-      case "/centers":
-        title = "Centers";
-        break;
-      case "/users":
-        title = "Users";
-        break;
-      case "/studies":
-        title = "Studies";
-        break;
-      case "/materials":
-        title = "Material List";
-        break;
-      case "/orders":
-        title = "Orders";
-        break;
-      case "/orders/":
-        title = "Orders";
-        break;
-      case "/productions":
-        title = centerNumber ? "Stock" : "Productions";
-        break;
-      case "/sponsors":
-        title = "Sponsors";
-        break;
-      case "/profile":
-        title = "Profile";
-        break;
-      default:
-        title = "Dashboard";
-    }
-
-  // If a center is selected, display studyname + centerNumber + title
-  if (studyName && centerNumber) {
-    title = `${studyName} | Center ${centerNumber} | ${title}`;
-  }
-  // If only a study is selected, display studyname + title
-  else if (studyName) {
-    title = `${studyName} | ${title}`;
-  }
-    return title;
-  };
-
   
   if (!user) <CircularProgress />;
   return (
@@ -199,7 +151,7 @@ export const Protected = ({ children }) => {
   </ListItemButton>
 ) : null}
 
-            {studyName && !centerNumber && [3, 2].includes(user.id) && (
+            {studyName && !centerNumber && (adminUser || sponsorUser) && (
               <ListItemButton
               selected={location.pathname === "/centers"}
               onClick={() => {
@@ -214,7 +166,7 @@ export const Protected = ({ children }) => {
               </ListItemButton>
             )}
             <Divider />
-            {((user.organization === 'center' || (studyName && user.organization === 'admin')) || (studyName && [3, 2].includes(user.id))) && (
+            {(studyName && !centerUser) && (
               <>
               <ListItemButton
               selected={location.pathname === "/materials"}
@@ -232,7 +184,7 @@ export const Protected = ({ children }) => {
               </>
             )}
             
-            {studyName && [3, 2].includes(user.id) && (
+            {(studyName && !centerUser) && (
               <>
               <ListItemButton
               selected={location.pathname === "/productions"}
@@ -262,7 +214,7 @@ export const Protected = ({ children }) => {
                 <ListItemText primary="Orders" />
               </ListItemButton>
               
-              {centerNumber && (
+              {(adminUser && centerNumber) && (
               <>
               <Divider />
               <ListItemButton
@@ -284,7 +236,7 @@ export const Protected = ({ children }) => {
               </>
               )}
            
-            {(user.id === 3 || user.role === 'admin') && (
+            {(adminUser) && (
               <>
                 <ListItemButton
                   selected={location.pathname === "/sponsors"}
@@ -314,7 +266,7 @@ export const Protected = ({ children }) => {
                 <Divider />
               </>
             )}
-            {(user.id === 3 || user.role === 'admin') && (
+            {(adminUser) && (
               <ListItemButton 
               selected={location.pathname === "/orders"}
               onClick={() => {

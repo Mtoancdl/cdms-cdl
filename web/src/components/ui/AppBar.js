@@ -55,7 +55,7 @@ const AppBarComponent = ({ open, toggleDrawer, showTitle, user }) => {
                     noWrap
                     sx={{ flexGrow: 1 }}
                 >
-                    {showTitle()}
+                    {showTitle}
                 </Typography>
                 <Box sx={{ flexGrow: 1 }} />
                 <SearchInput></SearchInput>

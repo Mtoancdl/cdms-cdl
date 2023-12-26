@@ -9,7 +9,7 @@ import * as React from "react";
 import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-import { getStudies } from "../../../redux/actions/study";
+import { getStudies, getStudiesBySponsor } from "../../../redux/actions/study";
 import { store } from "../../../store";
 import { useNavigate } from "react-router-dom";
 import { getCenters } from "../../../redux/actions/center";
@@ -18,7 +18,8 @@ const SPACING = 50;
 
 export const ScreenStudies = (props) => {
   const navigate = useNavigate();
-  const user = useSelector((state) => state.user);
+  const user = useSelector((state) => state.user.user);
+  const sponsorUser = (user.organization === 'sponsor' || user.id === 2);
   const studies = useSelector((state) => state.study.studies);
   const isLoading = useSelector((state) => state.study.isLoadingStudies);
   const [visibleStudyCreateEdit, setVisibleStudyCreateEdit] = React.useState(false);
@@ -26,8 +27,12 @@ export const ScreenStudies = (props) => {
 
     
     React.useEffect(() => {
-      store.dispatch(getStudies());
-    }, []);
+    if (sponsorUser) {
+      store.dispatch(getStudiesBySponsor(user.id));
+    } else {
+      store.dispatch(getStudies()); 
+    }
+    }, [sponsorUser, user]);
 
     // add the sponsor name to each study
     const studiesWithSponsorName = studies.map(study => ({
@@ -41,7 +46,7 @@ export const ScreenStudies = (props) => {
         const study = studies.find(study => study.id === params.row.id);
 
         let studyName = study.cdlStudyCode; // by default, use the cdl study code
-    if (user.organization === 'Sponsor') {
+    if (sponsorUser) {
       studyName = study.sponsorStudyCode; // if the user is a sponsor, use the sponsor study code
     }
           navigate(`/centers`, { state: { studyId: params.row.id, studyName }});
@@ -73,9 +78,15 @@ export const ScreenStudies = (props) => {
       { field: "status", headerName: "Status", width: 130 },
     ];
 
-    if (user.organization === 'Sponsor') {
+    if (sponsorUser) {
       columns = [
-        { field: "sponsorStudyCode", headerName: "Study code", width: 170 },
+        { field: "sponsorStudyCode", headerName: "Study code", width: 170,
+        renderCell: (params) => (
+          <div
+            style={{ cursor: 'pointer'}}
+          >
+            {params.value}
+          </div> )  },
         { field: "status", headerName: "Status", width: 130 },
       ];
     }
@@ -99,13 +110,14 @@ export const ScreenStudies = (props) => {
             onCellClick={handleCellClick}
             rows={studiesWithSponsorName}
             columns={columns}
+            sortModel={sponsorUser ? [{ field: 'status', sort: 'asc' }] : []}
             loading={isLoading}
             initialState={{
               pagination: {
                 paginationModel: { page: 0, pageSize: 5 },
               },
             }}
-            pageSizeOptions={[5, 10]}
+            pageSizeOptions={[10, 20]}
             checkboxSelection
           />
         </div>

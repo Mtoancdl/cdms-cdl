@@ -1,5 +1,6 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
+const Sequelize = require('sequelize');
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -49,14 +50,12 @@ module.exports = class RouteUser {
                 }
               ]
             });
-
             const materialsWithProductionCount = materials.map(material => {
               return {
                 ...material.get({ plain: true }),
                 productionCount: material.Productions.length
               };
             });
-
             res.status(200).json(materialsWithProductionCount);
           } catch (error) {
             console.log(error);
@@ -72,41 +71,44 @@ module.exports = class RouteUser {
       errorMiddleware(async (req, res, next) => {
         try {
           let centerId = req.params.centerId;
-          let productions = await this.models.Production.findAll({
-            where: { centerId: centerId },
+          let center = await this.models.Center.findByPk(centerId);
+          if (!center) {
+            return res.status(404).json({ error: 'Center not found' });
+          }
+          let studyId = center.studyId;
+
+          let materials = await this.models.Material.findAll({
+            where: { studyId: studyId },
             include: [
               {
-                model: this.models.Material,
-                as: 'Material', 
-                attributes: ['id', 'name', 'type', 'status', 'amendment', 'studyId']
+                model: this.models.Production,
+                as: 'Productions',
+                where: { centerId: centerId },
+                required: false, // include materials even if stock is 0
+                attributes: []
               }
-            ]
+            ],
+            attributes: {
+              include: [
+                [Sequelize.fn('COUNT', Sequelize.col('Productions.id')), 'productionCount']
+              ]
+            },
+            group: ['Material.id'],
+            order: [["id", "DESC"]],
           });
 
-          let materials = productions.map(production => {
-            let material = production.Material;
+          let formattedMaterials = materials.map(material => {
             return {
               id: material.id,
               name: material.name,
               type: material.type,
               status: material.status,
               amendment: material.amendment,
-              studyId: material.studyId,
-              productionCount: production.status === 'at center' ? 1 : 0 // Only count productions that are at the center
+              productionCount: material.getDataValue('productionCount')
             };
           });
 
-           // Reduce the materials to a unique list, counting the number of productions for each material
-           const materialsWithProductionCount = materials.reduce((acc, material) => {
-            if (!acc[material.id]) {
-              acc[material.id] = material; 
-            } else {
-              acc[material.id].productionCount += material.productionCount; // increment the production count
-            }
-            return acc;
-          }, {});
-
-          res.status(200).json(Object.values(materialsWithProductionCount));
+          res.status(200).json(formattedMaterials);
         } catch (error) {
           console.log(error);
           next(error);

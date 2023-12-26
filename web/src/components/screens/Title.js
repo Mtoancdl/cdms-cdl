@@ -1,0 +1,50 @@
+const renderTitle = (location, studyName, centerNumber) => {
+    let title;
+  
+    switch (location.pathname) {
+      case "/":
+        title = "Studies";
+        break;
+      case "/centers":
+        title = "Centers";
+        break;
+      case "/users":
+        title = "Users";
+        break;
+      case "/studies":
+        title = "Studies";
+        break;
+      case "/materials":
+        title = "Material List";
+        break;
+      case "/orders":
+        title = "Orders";
+        break;
+      case "/orders/":
+        title = "Orders";
+        break;
+      case "/productions":
+        title = centerNumber ? "Stock" : "Productions";
+        break;
+      case "/sponsors":
+        title = "Sponsors";
+        break;
+      case "/profile":
+        title = "Profile";
+        break;
+      default:
+        title = "Dashboard";
+    }
+  
+    // If a center is selected, display studyname + centerNumber + title
+    if (studyName && centerNumber) {
+      title = `${studyName} | Center ${centerNumber} | ${title}`;
+    }
+    // If only a study is selected, display studyname + title
+    else if (studyName) {
+      title = `${studyName} | ${title}`;
+    }
+    return title;
+  };
+  
+  export default renderTitle;
