@@ -12,6 +12,7 @@ import { ScreenCenters } from "./components/screens/protected/Centers";
 import { ScreenSponsors } from "./components/screens/protected/Sponsors";
 import { grey } from "@mui/material/colors";
 import { useSelector } from "react-redux";
+import { ScreenProfiles } from "./components/screens/protected/Profiles";
 
 const defaultTheme = createTheme({
   palette: {
@@ -55,10 +56,8 @@ export default function App() {
             />
             <Route path="materials" element={<ScreenMaterials></ScreenMaterials>} />
             <Route path="centers" element={<ScreenCenters></ScreenCenters>} />
-            <Route
-              path="sponsors"
-              element={<ScreenSponsors></ScreenSponsors>}
-            />
+            <Route path="sponsors" element={<ScreenSponsors></ScreenSponsors>} />
+            <Route path="profile" element={<ScreenProfiles></ScreenProfiles>} />
           </Route>
          ) : ( 
           <Route path="/" element={<Login />} />

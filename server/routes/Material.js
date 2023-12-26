@@ -31,6 +31,89 @@ module.exports = class RouteUser {
       })
     );
 
+    // Get all Materials and their counts of productions by study
+      router.get(
+        "/study/:studyId/stock",
+        global.jsonParser,
+        errorMiddleware(async (req, res, next) => {
+          try {
+            let studyId = req.params.studyId;
+            let materials = await this.models.Material.findAll({
+              where: { studyId: studyId },
+              order: [["id", "DESC"]],
+              include: [
+                {
+                  model: this.models.Production,
+                  as: 'Productions', 
+                  attributes: ['id']
+                }
+              ]
+            });
+
+            const materialsWithProductionCount = materials.map(material => {
+              return {
+                ...material.get({ plain: true }),
+                productionCount: material.Productions.length
+              };
+            });
+
+            res.status(200).json(materialsWithProductionCount);
+          } catch (error) {
+            console.log(error);
+            next(error);
+          }
+        })
+      );
+
+    // Get all Materials and their counts of productions by center 
+    router.get(
+      "/center/:centerId",
+      global.jsonParser,
+      errorMiddleware(async (req, res, next) => {
+        try {
+          let centerId = req.params.centerId;
+          let productions = await this.models.Production.findAll({
+            where: { centerId: centerId },
+            include: [
+              {
+                model: this.models.Material,
+                as: 'Material', 
+                attributes: ['id', 'name', 'type', 'status', 'amendment', 'studyId']
+              }
+            ]
+          });
+
+          let materials = productions.map(production => {
+            let material = production.Material;
+            return {
+              id: material.id,
+              name: material.name,
+              type: material.type,
+              status: material.status,
+              amendment: material.amendment,
+              studyId: material.studyId,
+              productionCount: material.productionCount
+            };
+          });
+
+           // Reduce the materials to a unique list, counting the number of productions for each material
+          const materialsWithProductionCount = materials.reduce((acc, material) => {
+            if (!acc[material.id]) {
+              acc[material.id] = { ...material, productionCount: 1 };
+            } else {
+              acc[material.id].productionCount += 1;
+            }
+            return acc;
+          }, {});
+
+          res.status(200).json(Object.values(materialsWithProductionCount));
+        } catch (error) {
+          console.log(error);
+          next(error);
+        }
+      })
+    );
+
     // Get all Materials
     router.get(
       "/",

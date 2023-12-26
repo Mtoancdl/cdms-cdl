@@ -22,15 +22,18 @@ const columns = [
 export const ScreenMaterials = (props) => {
   const location = useLocation();
   const studyId = location.state?.studyId;
+  const centerId = location.state?.centerId;
   const materials = useSelector((state) => state.material.materials);
   const isLoading = useSelector((state) => state.material.isLoadingMaterials);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
 
   React.useEffect(() => {
-    if (studyId) {
+    if (centerId) {
+      store.dispatch(getMaterials(centerId));
+    } else if (studyId) {
       store.dispatch(getMaterials(studyId));
     }
-  }, [studyId]);
+  }, [studyId, centerId]);
 
   return (
     <Grid item xs={12}>
@@ -40,7 +43,7 @@ export const ScreenMaterials = (props) => {
           flexDirection: "column",
         }}
         >
-        <div style={{ width: "100%", height: "70vh" }}>
+        <div style={{ width: "100%", height: "80vh" }}>
         {materials ? (
           <DataGrid
             slots={{

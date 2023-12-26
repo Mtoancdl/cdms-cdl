@@ -17,7 +17,7 @@ const SPACING = 50;
 const columns = [
   { field: "batchNumber", headerName: "Batch", width: 70 },
   { field: "reference", headerName: "Reference", width: 100 },
-  { field: "materialName", headerName: "Material type", width: 150,
+  { field: "materialName", headerName: "Material type", width: 200,
   valueGetter: (params) => {
     return params.row.Material.name;
   },
@@ -59,6 +59,8 @@ export const ScreenProductions = (props) => {
   const productions = useSelector((state) => state.production.productions);
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
+  const centerNumber = location.state?.centerNumber;
+  console.log( centerId, centerNumber);
   const isLoading = useSelector(
     (state) => state.production.isLoadingProductions
   );
@@ -90,7 +92,7 @@ export const ScreenProductions = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", height: "70vh" }}>
+        <div style={{ width: "100%", height: "80vh" }}>
           <DataGrid
             slots={{
               noRowsOverlay: NoRowOverlay,

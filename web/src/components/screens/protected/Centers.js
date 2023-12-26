@@ -56,7 +56,7 @@ export const ScreenCenters = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", height: "70vh" }}>
+        <div style={{ width: "100%", height: "80vh" }}>
           <DataGrid
             disableRowSelectionOnClick
             slots={{

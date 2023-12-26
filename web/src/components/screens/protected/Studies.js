@@ -18,32 +18,37 @@ const SPACING = 50;
 
 export const ScreenStudies = (props) => {
   const navigate = useNavigate();
+  const user = useSelector((state) => state.user);
   const studies = useSelector((state) => state.study.studies);
   const isLoading = useSelector((state) => state.study.isLoadingStudies);
-  const [visibleStudyCreateEdit, setVisibleStudyCreateEdit] =
-    React.useState(false);
-  const [visibleProductionCreateEdit, setVisibleProductionCreateEdit] =
-    React.useState(false);
+  const [visibleStudyCreateEdit, setVisibleStudyCreateEdit] = React.useState(false);
+  const [visibleProductionCreateEdit, setVisibleProductionCreateEdit] = React.useState(false);
 
     
     React.useEffect(() => {
       store.dispatch(getStudies());
     }, []);
 
-    // Map over the studies and add the sponsor name to each study
+    // add the sponsor name to each study
     const studiesWithSponsorName = studies.map(study => ({
       ...study,
       sponsorName: study.sponsor ? study.sponsor.name : '',
     }));
     
+    // on click, navigate to the centers page
     const handleCellClick = (params, event) => {
       if (params.field === 'cdlStudyCode' || params.field === 'sponsorStudyCode') {
         const study = studies.find(study => study.id === params.row.id);
-          navigate(`/centers/`, { state: { studyId: params.row.id, studyName: study.cdlStudyCode }});
+
+        let studyName = study.cdlStudyCode; // by default, use the cdl study code
+    if (user.organization === 'Sponsor') {
+      studyName = study.sponsorStudyCode; // if the user is a sponsor, use the sponsor study code
+    }
+          navigate(`/centers`, { state: { studyId: params.row.id, studyName }});
         }
     };
 
-    const columns = [
+    let columns = [
       { field: "sponsorName", headerName: "Sponsor", width: 100 },
       {
         field: "cdlStudyCode",
@@ -67,6 +72,13 @@ export const ScreenStudies = (props) => {
         </div> ) },
       { field: "status", headerName: "Status", width: 130 },
     ];
+
+    if (user.organization === 'Sponsor') {
+      columns = [
+        { field: "sponsorStudyCode", headerName: "Study code", width: 170 },
+        { field: "status", headerName: "Status", width: 130 },
+      ];
+    }
     
 
   return (
@@ -77,7 +89,7 @@ export const ScreenStudies = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", height: "70vh" }}>
+        <div style={{ width: "100%", height: "80vh" }}>
           <DataGrid
             disableRowSelectionOnClick
             slots={{

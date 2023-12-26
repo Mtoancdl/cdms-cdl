@@ -42,7 +42,6 @@ export const Protected = ({ children }) => {
   const studyName = location.state?.studyName;
   const studyId = location.state?.studyId;
   const centerNumber = location.state?.centerNumber;
-  console.log(studyId, studyName);
   
   const toggleDrawer = () => {
     setOpen(!open);
@@ -57,7 +56,7 @@ export const Protected = ({ children }) => {
       case "/":
         title = "Studies";
         break;
-      case "/centers/":
+      case "/centers":
         title = "Centers";
         break;
       case "/users":
@@ -72,11 +71,17 @@ export const Protected = ({ children }) => {
       case "/orders":
         title = "Orders";
         break;
+      case "/orders/":
+        title = "Orders";
+        break;
       case "/productions":
         title = centerNumber ? "Stock" : "Productions";
         break;
       case "/sponsors":
         title = "Sponsors";
+        break;
+      case "/profile":
+        title = "Profile";
         break;
       default:
         title = "Dashboard";
@@ -122,6 +127,7 @@ export const Protected = ({ children }) => {
             {/* IF A STUDY IS SELECTED, STUDY NAME IS DISPLAYED AND ARROW TO GO BACK INSTEAD*/}
           {studyName ? (
    <ListItemButton
+   selected={location.pathname === "/studies"}
    onClick={() => {
      navigate('/studies');
      setStudySelected(false);
@@ -197,7 +203,7 @@ export const Protected = ({ children }) => {
               <ListItemButton
               selected={location.pathname === "/centers"}
               onClick={() => {
-                navigate(`/centers/`, { state: { studyId, studyName }});
+                navigate(`/centers`, { state: { studyId, studyName }});
               }}
               sx={{ paddingLeft: 4 }}
               >
@@ -243,8 +249,10 @@ export const Protected = ({ children }) => {
      
               <Divider />
             
-              <ListItemButton onClick={() => {
-                  navigate("/orders", { state: { centerNumber, studyName, studyId }});
+              <ListItemButton 
+              selected={location.pathname === "/orders/"}
+              onClick={() => {
+                  navigate("/orders/", { state: { centerNumber, studyName, studyId }});
                 }}
                 sx={{ paddingLeft: 4 }}
                 >
@@ -259,9 +267,9 @@ export const Protected = ({ children }) => {
               <Divider />
               <ListItemButton
               // TODO: create a center profile page
-              selected={location.pathname === "/center-profile"}
+              selected={location.pathname === "/profile"}
               onClick={() => {
-                navigate(`/centers/`, { state: { centerNumber, studyName, studyId }});
+                navigate(`/profile`, { state: { centerNumber, studyName, studyId }});
               }}
               sx={{ paddingLeft: 4 }}
               >
@@ -307,7 +315,9 @@ export const Protected = ({ children }) => {
               </>
             )}
             {(user.id === 3 || user.role === 'admin') && (
-              <ListItemButton onClick={() => {
+              <ListItemButton 
+              selected={location.pathname === "/orders"}
+              onClick={() => {
                 navigate("/orders");
               }}>
                 <ListItemIcon>
