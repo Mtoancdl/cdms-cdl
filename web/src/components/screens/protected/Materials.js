@@ -13,11 +13,6 @@ import { store } from "../../../store";
 import { useLocation } from "react-router-dom";
 
 const SPACING = 50;
-const columns = [
-  { field: "name", headerName: "Material Type", width: 300 },
-  { field: "productionCount", headerName: "Stock", width: 100 },
-  { field: "notes", headerName: "Notes", width: 200 },
-];
 
 export const ScreenMaterials = (props) => {
   const location = useLocation();
@@ -27,6 +22,20 @@ export const ScreenMaterials = (props) => {
   const centerId = location.state?.centerId;
   console.log("studyId", studyId, "centerId", centerId);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
+
+  const columns = React.useMemo(() => {
+    if (centerId) {
+      return [
+        { field: "name", headerName: "Material Type", width: 300 },
+        { field: "productionCount", headerName: "Stock", width: 100 },
+        { field: "notes", headerName: "Notes", width: 200 },
+      ];
+    } else {
+      return [
+        { field: "name", headerName: "Material Type", width: 300 },
+      ];
+    }
+  }, [centerId]);
 
   React.useEffect(() => {
     if (centerId) {
@@ -54,8 +63,12 @@ export const ScreenMaterials = (props) => {
             rows={materials}
             columns={columns}
             loading={isLoading}
-            pagination={false} 
-  
+            initialState={{
+              pagination: {
+                paginationModel: { page: 0, pageSize: 20 },
+              },
+            }}
+            pageSizeOptions={[20, 40]}
           />
           ) : (
             <div>Loading...</div>

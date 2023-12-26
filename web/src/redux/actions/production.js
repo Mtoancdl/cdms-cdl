@@ -22,22 +22,25 @@ let getProductions = (studyId) => {
           payload: error,
         });
       });
+    };
   };
-};
-
-let getProductionsByCenter = (centerId) => {
-  return (dispatch) => {
-    dispatch({
-      type: PRODUCTION.PRODUCTION_GET_ALL,
-    });
-    instance({
-      method: "GET",
-      url: `/production/center/${centerId}`,
-    })
+  
+  let getProductionsByCenter = (centerId) => {
+    return (dispatch) => {
+      dispatch({
+        type: PRODUCTION.PRODUCTION_GET_ALL,
+      });
+      instance({
+        method: "GET",
+        url: `/production/center/${centerId}`,
+      })
       .then((results) => {
+        // Sort by expiration date
+        console.log('Action payload:', results.data);  
+        let sortedProductions = results.data.sort((a, b) => new Date(a.expirationDate) - new Date(b.expirationDate));
         dispatch({
           type: PRODUCTION.PRODUCTION_GET_ALL_SUCCESS,
-          payload: results.data,
+          payload: sortedProductions,
         });
       })
       .catch((error) => {

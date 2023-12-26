@@ -17,7 +17,7 @@ const SPACING = 50;
 const columns = [
   { field: "batchNumber", headerName: "Batch", width: 70 },
   { field: "reference", headerName: "Reference", width: 100 },
-  { field: "materialName", headerName: "Material type", width: 200,
+  { field: "materialName", headerName: "Material type", width: 250,
   valueGetter: (params) => {
     return params.row.Material.name;
   },
@@ -65,21 +65,25 @@ export const ScreenProductions = (props) => {
     (state) => state.production.isLoadingProductions
   );
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
+  const [dataFetched, setDataFetched] = React.useState(false);
 
   React.useEffect(() => {
-    if (centerId) {
-      store.dispatch(getProductionsByCenter(centerId));
-    } else if (studyId) {
-      store.dispatch(getProductions(studyId));
+    if (!dataFetched) {
+      if (centerId) {
+        store.dispatch(getProductionsByCenter(centerId));
+      } else if (studyId) {
+        store.dispatch(getProductions(studyId));
+      }
+      setDataFetched(true);
     }
-  }, [studyId, centerId]);
+  }, [studyId, centerId, dataFetched]);
 
   const columnsToShow = React.useMemo(() => {
     if (centerId) {
-      // If a center is selected, filter out the centerNumber sendingAuthorization columns
+      // If center, filter out the centerNumber sendingAuthorization columns
       return columns.filter(column => column.field !== 'centerNumber' && column.field !== 'sendingAuthorization');
     } else {
-      // If a centerid is not present, show all columns
+      // TODO : If sponsorUser
       return columns;
     }
   }, [centerId]);
@@ -128,7 +132,7 @@ export const ScreenProductions = (props) => {
           setVisibleCreateEdit(false);
           if (refresh) {
             console.log("load productions after closing modal");
-            store.dispatch(getProductions());
+            store.dispatch(getProductions(studyId));
           }
         }}
       ></ModalProduction>

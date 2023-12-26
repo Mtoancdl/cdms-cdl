@@ -25,7 +25,6 @@ export const ScreenStudies = (props) => {
   const [visibleStudyCreateEdit, setVisibleStudyCreateEdit] = React.useState(false);
   const [visibleProductionCreateEdit, setVisibleProductionCreateEdit] = React.useState(false);
 
-    
     React.useEffect(() => {
     if (sponsorUser) {
       store.dispatch(getStudiesBySponsor(user.id));
@@ -90,7 +89,6 @@ export const ScreenStudies = (props) => {
         { field: "status", headerName: "Status", width: 130 },
       ];
     }
-    
 
   return (
     <Grid item xs={12}>
@@ -114,7 +112,7 @@ export const ScreenStudies = (props) => {
             loading={isLoading}
             initialState={{
               pagination: {
-                paginationModel: { page: 0, pageSize: 5 },
+                paginationModel: { page: 0, pageSize: 10 },
               },
             }}
             pageSizeOptions={[10, 20]}
