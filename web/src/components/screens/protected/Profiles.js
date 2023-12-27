@@ -21,7 +21,7 @@ export const ScreenProfiles = (props) => {
   const studyId = location.state?.studyId;
   const studyName = location.state?.studyName;
   console.log("studyId is" + studyId, "studyname is " + studyName);
-  const centers = useSelector((state) => state.center.centers);
+    const centers = useSelector((state) => state.center.centers);
   const isLoading = useSelector((state) => state.center.isLoadingCenters);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
 
@@ -41,12 +41,6 @@ export const ScreenProfiles = (props) => {
     { field: "status", headerName: "Status", width: 100 },
     { field: "contactName", headerName: "Contact", width: 200}
   ];
-
-  React.useEffect(() => {
-    if (studyId) {
-      store.dispatch(getCenters(studyId));
-    }
-  }, [studyId]);
 
   return (
     <Grid item xs={12}>

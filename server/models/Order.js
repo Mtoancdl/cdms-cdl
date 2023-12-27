@@ -8,10 +8,11 @@ module.exports = (sequelize, DataTypes) => {
           autoIncrement: true,
           primaryKey: true,
         },
-        // TODO: add enum for status
+        // 'placed', 'confirmed', 'sent', 'delivered', 'received', 'half shipped half delivered', 'half shipped', 'half delivered', 'lost'
         status: {
           type: DataTypes.STRING,
           allowNull: false,
+          defaultValue: 'placed',
         },
         // date of the order from the center
         orderDate: {

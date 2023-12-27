@@ -43,6 +43,7 @@ export const Protected = ({ children }) => {
   const studyName = location.state?.studyName;
   const studyId = location.state?.studyId;
   const centerNumber = location.state?.centerNumber;
+  // TODO : remove user.id to const users // check in all files when authentication is done
   const adminUser = (user.role === 'admin' || user.id === 3);
   const sponsorUser = (user.organization === 'sponsor' || user.id === 2);
   const centerUser = (user.organization === 'center' || user.id === 1);

@@ -1,5 +1,6 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
+const Sequelize = require('sequelize');
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -39,7 +40,7 @@ module.exports = class RouteUser {
       })
     );
 
-    // get center stocks 
+    // get productions for a center 
     router.get(
       "/center/:id",
       global.jsonParser,
@@ -47,19 +48,24 @@ module.exports = class RouteUser {
         let listProductions = await this.models.Production.findAll({
           where: { 
             centerId: req.params.id,
-            status: 'at center'  // Only include productions with status 'at center'
+            status: {
+              [Sequelize.Op.in]: ['at center', 'attributed to patient', 'destroyed']
+            }
           },
           include: [
             {
               model: this.models.Material,
-              attributes: ['name'], // get the 'name' of material
+              attributes: ['name'],
             },
             {
               model: this.models.Center, 
-              attributes: ['centerNumber'], // get the 'centerNumber' 
+              attributes: ['centerNumber'],
             },
           ],
-          order: [["id", "DESC"]],
+          order: [
+            [Sequelize.literal(`FIELD(Production.status, 'at center', 'attributed to patient', 'destroyed')`)], 
+            ["id", "DESC"]
+          ],
         });
         res.status(200).json(listProductions);
       })

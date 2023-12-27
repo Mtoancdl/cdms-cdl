@@ -68,14 +68,19 @@ module.exports = class RouteUser {
       })
     );
 
-    // Get a center
+    // Get a center, its employees 
     router.get(
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         let center = await this.models.Center.findOne({
           where: { id: req.params.id },
-          include: this.includes.center,
+          include: [
+            {
+              model: this.models.User,
+              as: 'employees', 
+            },
+          ],
         });
         res.status(200).json(center);
       })

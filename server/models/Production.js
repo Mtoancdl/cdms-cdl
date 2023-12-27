@@ -12,11 +12,11 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
-        // TODO: add enum for status
         status: {
-          type: DataTypes.STRING,
+          type: DataTypes.ENUM,
+          values: ['produced', 'shipped', 'at center', 'attributed to patient', 'in transit', 'stored', 'destroyed'],
           allowNull: false,
-          defaultValue: "produced",
+          defaultValue: 'produced',
         },
         productionDate: {
           type: DataTypes.DATE,

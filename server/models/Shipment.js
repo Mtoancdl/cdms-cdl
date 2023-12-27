@@ -9,7 +9,10 @@ module.exports = (sequelize, DataTypes) => {
             primaryKey: true,
           },
           status: {
-            type: DataTypes.STRING,
+            type: DataTypes.ENUM,
+            values: ['programmed', 'shipped', 'in transit', 'delivered', 'received', 'lost'],
+            allowNull: false,
+            defaultValue: 'shipped',
           },
           sendingDate: {
             type: DataTypes.DATE,

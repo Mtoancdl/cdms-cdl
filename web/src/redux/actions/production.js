@@ -36,7 +36,6 @@ let getProductions = (studyId) => {
       })
       .then((results) => {
         // Sort by expiration date
-        console.log('Action payload:', results.data);  
         let sortedProductions = results.data.sort((a, b) => new Date(a.expirationDate) - new Date(b.expirationDate));
         dispatch({
           type: PRODUCTION.PRODUCTION_GET_ALL_SUCCESS,

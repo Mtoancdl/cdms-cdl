@@ -75,6 +75,7 @@ module.exports = (sequelize, DataTypes) => {
       // One center has employees
       models.Center.hasMany(models.User, {
         foreignKey: 'centerId', 
+        as: 'employees',
         sourceKey: 'id' 
       })
       // a center has many monitors
@@ -82,6 +83,7 @@ module.exports = (sequelize, DataTypes) => {
         through: 'MonitorCenter', // this is the join table
         as: 'monitors',
         foreignKey: 'centerId',
+        otherKey: 'userId', 
       });
     },
   };
