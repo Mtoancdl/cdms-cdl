@@ -21,14 +21,21 @@ export const ScreenMaterials = (props) => {
   const isLoading = useSelector((state) => state.material.isLoadingMaterials);
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
-  console.log("studyId", studyId, "centerId", centerId);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
+
+  // Sort materials by number first, then alphabetically for materials, then sort by other types
+  const sortedMaterials = [...materials]
+    .filter(material => material.type === 'material')
+    .sort((a, b) => (isNaN(parseInt(a.name)) ? Infinity : parseInt(a.name.split(' - ')[0])) - (isNaN(parseInt(b.name)) ? Infinity : parseInt(b.name.split(' - ')[0])))
+    .concat(materials.filter(material => material.type !== 'material'));
 
   const columns = React.useMemo(() => {
     if (centerId) {
       return [
         { field: "name", headerName: "Material Type", width: 400 },
-        { field: "productionCount", headerName: "Stock", width: 100 },
+        { field: "productionCount", headerName: "Stock", width: 100,
+        valueGetter: (params) => params.row.type === 'material' ? params.value : '',
+      },
         { field: "notes", headerName: "Notes", width: 400 },
       ];
     } else { if (user.organization === 'CDL' || user.id === 3) {
@@ -36,8 +43,12 @@ export const ScreenMaterials = (props) => {
         { field: "name", headerName: "Material Type", width: 500 },
         { field: "availableCount", headerName: "Available", width: 100 },
         { field: "productionCount", headerName: "Total", width: 100 },
-        { field: "destructionCount", headerName: "Destroyed", width: 100 },
-        { field: "attributedCount", headerName: "Attributed", width: 100 },
+        { field: "destructionCount", headerName: "Destroyed", width: 100,
+        valueGetter: (params) => params.row.type === 'material' ? params.value : '',
+      },
+        { field: "attributedCount", headerName: "Attributed", width: 100,
+        valueGetter: (params) => params.row.type === 'material' ? params.value : '',
+       },
       ];
     } else {
       return [
@@ -70,7 +81,7 @@ export const ScreenMaterials = (props) => {
               noRowsOverlay: NoRowOverlay,
               loadingOverlay: LinearProgress,
             }}
-            rows={materials}
+            rows={sortedMaterials}
             columns={columns}
             loading={isLoading}
             initialState={{

@@ -24,7 +24,10 @@ module.exports = class RouteUser {
           let studyId = req.params.studyId;
           let materials = await this.models.Material.findAll({
             where: { studyId: studyId },
-            order: [["id", "DESC"]],
+            order: [
+              [Sequelize.literal(`CASE type WHEN 'material' THEN 1 WHEN 'supply' THEN 2 WHEN 'reagent' THEN 3 WHEN 'document' THEN 4 END`)],
+              ["id", "DESC"]
+            ],
           });
           res.status(200).json(materials);
         } catch (error) {
@@ -43,7 +46,10 @@ module.exports = class RouteUser {
             let studyId = req.params.studyId;
             let materials = await this.models.Material.findAll({
               where: { studyId: studyId },
-              order: [["id", "DESC"]],
+              order: [
+                [Sequelize.literal(`CASE type WHEN 'material' THEN 1 WHEN 'supply' THEN 2 WHEN 'reagent' THEN 3 WHEN 'document' THEN 4 END`)],
+                ["id", "DESC"]
+              ],
               include: [
                 {
                   model: this.models.Production,
@@ -117,7 +123,11 @@ module.exports = class RouteUser {
               ]
             },
             group: ['Material.id'],
-            order: [["id", "DESC"]],
+            order: [ 
+              ["type", "ASC"], 
+              [Sequelize.literal('CASE WHEN name REGEXP "^[0-9]" THEN 1 ELSE 2 END'), 'ASC'],
+              ["name", "ASC"]
+            ],
             subQuery: false
           });
 

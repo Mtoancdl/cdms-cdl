@@ -13,7 +13,7 @@ module.exports = (sequelize, DataTypes) => {
           allowNull: false,
         },
         type: {
-          type: DataTypes.ENUM('material', 'reagent', 'document'),
+          type: DataTypes.ENUM('material', 'supply', 'reagent', 'document'),
           allowNull: false,
         },
         status: {
