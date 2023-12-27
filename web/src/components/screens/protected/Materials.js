@@ -16,6 +16,7 @@ const SPACING = 50;
 
 export const ScreenMaterials = (props) => {
   const location = useLocation();
+  const user = useSelector((state) => state.user.user);
   const materials = useSelector((state) => state.material.materials);
   const isLoading = useSelector((state) => state.material.isLoadingMaterials);
   const studyId = location.state?.studyId;
@@ -26,16 +27,25 @@ export const ScreenMaterials = (props) => {
   const columns = React.useMemo(() => {
     if (centerId) {
       return [
-        { field: "name", headerName: "Material Type", width: 300 },
+        { field: "name", headerName: "Material Type", width: 400 },
         { field: "productionCount", headerName: "Stock", width: 100 },
-        { field: "notes", headerName: "Notes", width: 200 },
+        { field: "notes", headerName: "Notes", width: 400 },
+      ];
+    } else { if (user.organization === 'CDL' || user.id === 3) {
+      return [
+        { field: "name", headerName: "Material Type", width: 500 },
+        { field: "availableCount", headerName: "Available", width: 100 },
+        { field: "productionCount", headerName: "Total", width: 100 },
+        { field: "destructionCount", headerName: "Destroyed", width: 100 },
+        { field: "attributedCount", headerName: "Attributed", width: 100 },
       ];
     } else {
       return [
-        { field: "name", headerName: "Material Type", width: 300 },
+        { field: "name", headerName: "Material Type", width: 500 },
       ];
     }
-  }, [centerId]);
+    }
+  }, [centerId, user.organization]);
 
   React.useEffect(() => {
     if (centerId) {

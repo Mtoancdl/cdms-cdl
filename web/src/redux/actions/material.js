@@ -8,7 +8,7 @@ let getMaterials = (studyId) => {
     });
     instance({
       method: "GET",
-      url: `/material/study/${studyId}`,
+      url: `/material/study/${studyId}/stock`,
     })
       .then((results) => {
         dispatch({

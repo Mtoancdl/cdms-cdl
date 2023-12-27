@@ -39,7 +39,7 @@ module.exports = class RouteUser {
       })
     );
 
-    // get all productions for a center
+    // get center stocks 
     router.get(
       "/center/:id",
       global.jsonParser,
@@ -47,6 +47,7 @@ module.exports = class RouteUser {
         let listProductions = await this.models.Production.findAll({
           where: { 
             centerId: req.params.id,
+            status: 'at center'  // Only include productions with status 'at center'
           },
           include: [
             {

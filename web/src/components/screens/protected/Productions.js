@@ -27,7 +27,7 @@ const columns = [
     headerName: "Production date",
     width: 130,
     valueGetter: (params) => {
-      return moment(params.value).format("L");
+      return moment(params.value).format("DD/MM/YYYY");
     },
   },
   {
@@ -35,7 +35,7 @@ const columns = [
     headerName: "Expiration date",
     width: 130,
     valueGetter: (params) => {
-      return moment(params.value).format("L");
+      return moment(params.value).format("DD/MM/YYYY");
     },
   },
   { field: "status", headerName: "Status", width: 170 },
@@ -49,7 +49,7 @@ const columns = [
   },
   { field: "sendingAuthorization", headerName: "Sending Authorization", width: 200, 
   valueGetter: (params) => {
-    return moment(params.value).format("L");
+    return moment(params.value).format("DD/MM/YYYY");
   }, },
   { field: "comment", headerName: "Comments", width: 200 },
 ]

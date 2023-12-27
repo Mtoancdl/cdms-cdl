@@ -1,6 +1,8 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
 const Sequelize = require('sequelize');
+const Op = Sequelize.Op;
+const moment = require('moment');
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -13,7 +15,7 @@ module.exports = class RouteUser {
   private() {
     let router = express.Router();
 
-    // Get all Materials by study
+    // Get all Materials by study (sponsors view in the study)
     router.get(
       "/study/:studyId",
       global.jsonParser,
@@ -32,7 +34,7 @@ module.exports = class RouteUser {
       })
     );
 
-    // Get all Materials and their counts of productions by study
+    // Get all Materials by study - total count, attributed count, destroyed count, available count (cdl view )
       router.get(
         "/study/:studyId/stock",
         global.jsonParser,
@@ -46,14 +48,23 @@ module.exports = class RouteUser {
                 {
                   model: this.models.Production,
                   as: 'Productions', 
-                  attributes: ['id']
+                  attributes: ['id', 'status'],
+                  separate: true,
+                  where: { status: 'produced' },
                 }
               ]
             });
             const materialsWithProductionCount = materials.map(material => {
+              const totalProductions = material.Productions.length;
+              const availableProductions = material.Productions.filter(production => production.status === 'produced').length;
+              const destroyedProductions = material.Productions.filter(production => production.status === 'destroyed').length;
+              const attributedProductions = material.Productions.filter(production => production.status === 'attributed to patient').length;
               return {
                 ...material.get({ plain: true }),
-                productionCount: material.Productions.length
+                productionCount: totalProductions,
+                availableCount: availableProductions,
+                destructionCount: destroyedProductions,
+                attributedCount: attributedProductions
               };
             });
             res.status(200).json(materialsWithProductionCount);
@@ -64,7 +75,7 @@ module.exports = class RouteUser {
         })
       );
 
-    // Get all Materials and their stock by center 
+    // Get all Materials by center, their stock and expiration note 
     router.get(
       "/center/:centerId",
       global.jsonParser,
@@ -83,29 +94,50 @@ module.exports = class RouteUser {
               {
                 model: this.models.Production,
                 as: 'Productions',
-                where: { centerId: centerId },
-                required: false, // include materials even if stock is 0
+                where: { centerId: centerId, status: 'at center' },
+                required: false,
                 attributes: []
               }
             ],
             attributes: {
               include: [
-                [Sequelize.fn('COUNT', Sequelize.col('Productions.id')), 'productionCount']
+                [Sequelize.fn('COUNT', Sequelize.col('Productions.id')), 'productionCount'],
+                [
+                  Sequelize.literal(`(
+                    SELECT COUNT(*)
+                    FROM Productions AS ExpiringProductions
+                    WHERE 
+                      ExpiringProductions.material_id = Material.id AND
+                      ExpiringProductions.center_id = ${centerId} AND
+                      ExpiringProductions.status = 'at center' AND
+                      ExpiringProductions.expiration_date BETWEEN UTC_TIMESTAMP() AND DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 MONTH)
+                  )`),
+                  'expiringProductionCount'
+                ]
               ]
             },
             group: ['Material.id'],
             order: [["id", "DESC"]],
+            subQuery: false
           });
 
           let formattedMaterials = materials.map(material => {
+            const expiringProductionCount = material.getDataValue('expiringProductionCount');
             return {
               id: material.id,
               name: material.name,
               type: material.type,
               status: material.status,
               amendment: material.amendment,
-              productionCount: material.getDataValue('productionCount')
-            };
+              productionCount: material.getDataValue('productionCount'),
+              expiringProductionCount: expiringProductionCount,
+              // note to show if some productions are expiring in the next month
+              notes: expiringProductionCount > 0 
+                ? expiringProductionCount === 1 
+                  ? '1 is expiring in the next month' 
+                  : `${expiringProductionCount} are expiring in the next month` 
+                : ''
+              };
           });
 
           res.status(200).json(formattedMaterials);
