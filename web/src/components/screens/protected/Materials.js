@@ -20,7 +20,7 @@ export const ScreenMaterials = (props) => {
   const studyName = location.state?.studyName;
   const centerNumber = location.state?.centerNumber;
   const user = useSelector((state) => state.user.user);
-  // TODO remove user.id === 3 when CDL is implemented
+  // TODO remove user.id === 3 when auth is implemented
   const cdlUser = user.organization === 'CDL' || user.id === 3;
   const materials = useSelector((state) => state.material.materials);
   const isLoading = useSelector((state) => state.material.isLoadingMaterials);

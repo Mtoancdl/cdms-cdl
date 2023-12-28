@@ -33,6 +33,7 @@ import { Drawer } from '../ui/Drawer';
 import AppBarComponent from '../ui/AppBar';
 import renderTitle from "./Title";
 
+
 export const Protected = ({ children }) => {
   const [, setStudySelected] = React.useState(false);
   const navigate = useNavigate();
@@ -41,13 +42,14 @@ export const Protected = ({ children }) => {
   const location = useLocation();
   const studyName = location.state?.studyName;
   const studyId = location.state?.studyId;
-  const centerNumber = location.state?.centerNumber;
   // TODO : remove user.id to const users // check in all files when authentication is done
   const adminUser = (user.role === 'admin' || user.id === 3);
   const cdlUser = (user.organization === 'CDL' || user.id === 3);
   const sponsorUser = (user.organization === 'sponsor' || user.id === 2);
   const centerUser = (user.organization === 'center' || user.id === 1);
-  const showTitle = renderTitle(location, studyName, centerNumber);
+  const centerNumber = location.state?.centerNumber;
+  const centerId = centerUser ? user.centerId : location.state?.centerId;
+  const showTitle = renderTitle(location, studyName, centerNumber, centerUser);
   const toggleDrawer = () => {
     setOpen(!open);
   };
@@ -167,12 +169,12 @@ export const Protected = ({ children }) => {
               </ListItemButton>
             )}
             <Divider />
-            {(studyName && !centerUser) && (
+            {(studyName || centerUser) && (
               <>
               <ListItemButton
               selected={location.pathname === "/materials"}
               onClick={() => {
-                navigate("/materials", { state: { studyId, studyName, centerNumber, centerId: location.state?.centerId }});
+                navigate("/materials", { state: { studyId, studyName, centerNumber, centerId }});
               }}
               sx={{ paddingLeft: 4 }}
               >
@@ -185,19 +187,19 @@ export const Protected = ({ children }) => {
               </>
             )}
             
-            {(studyName && !centerUser) && (
+            {(studyName || centerUser) && (
               <>
               <ListItemButton
               selected={location.pathname === "/productions"}
               onClick={() => {
-                navigate("/productions", { state: { studyId, studyName, centerNumber, centerId: location.state?.centerId}});
+                navigate("/productions", { state: { studyId, studyName, centerNumber, centerId}});
               }}
               sx={{ paddingLeft: 4 }}
               >
                 <ListItemIcon>
                   <ProductionsIcon />
                 </ListItemIcon>
-                <ListItemText primary={location.state?.centerNumber ? "Stock" : "Productions"} />
+                <ListItemText primary={location.state?.centerId ? "Stock" : "Productions"} />
               </ListItemButton>
      
               <Divider />
@@ -205,7 +207,7 @@ export const Protected = ({ children }) => {
               <ListItemButton 
               selected={location.pathname === "/orders/"}
               onClick={() => {
-                  navigate("/orders/", { state: { centerNumber, studyName, studyId, centerId: location.state?.centerId }});
+                  navigate("/orders/", { state: { centerNumber, studyName, studyId, centerId }});
                 }}
                 sx={{ paddingLeft: 4 }}
                 >
@@ -222,7 +224,7 @@ export const Protected = ({ children }) => {
               // TODO: create a center profile page
               selected={location.pathname === "/profile"}
               onClick={() => {
-                navigate(`/profile`, { state: { centerNumber, studyName, studyId, centerId: location.state?.centerId }});
+                navigate(`/profile`, { state: { centerNumber, studyName, studyId, centerId }});
               }}
               sx={{ paddingLeft: 4 }}
               >

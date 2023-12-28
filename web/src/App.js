@@ -38,6 +38,14 @@ const defaultTheme = createTheme({
 
 export default function App() {
   const tokenAccess = useSelector((state) => state.root.tokenAccess);
+  const user = useSelector((state) => state.user.user);
+  let centerUser = false;
+
+  if (tokenAccess) {
+    // TODO remove user.id when auth is implemented
+    centerUser = user.organization === "center" || user.id === 1;
+  }
+  
   return (
     <ThemeProvider theme={defaultTheme}>
       <Routes>
@@ -45,23 +53,23 @@ export default function App() {
           <Route path="/" element={<Protected />}>
             <Route
               path="/"
-              element={<ScreenStudies></ScreenStudies>}
+              element={centerUser ? <ScreenProductions /> : <ScreenStudies />}
             />
-            <Route path="users" element={<ScreenUsers></ScreenUsers>} />
-            <Route path="studies" element={<ScreenStudies></ScreenStudies>} />
-            <Route path="orders" element={<ScreenOrders></ScreenOrders>} />
+            <Route path="users" element={<ScreenUsers />} />
+            <Route path="studies" element={<ScreenStudies />} />
+            <Route path="orders" element={<ScreenOrders />} />
             <Route
               path="productions"
-              element={<ScreenProductions></ScreenProductions>}
+              element={<ScreenProductions />}
             />
-            <Route path="materials" element={<ScreenMaterials></ScreenMaterials>} />
-            <Route path="centers" element={<ScreenCenters></ScreenCenters>} />
-            <Route path="sponsors" element={<ScreenSponsors></ScreenSponsors>} />
-            <Route path="profile" element={<ScreenProfiles></ScreenProfiles>} />
+            <Route path="materials" element={<ScreenMaterials />} />
+            <Route path="centers" element={<ScreenCenters />} />
+            <Route path="sponsors" element={<ScreenSponsors />} />
+            <Route path="profile" element={<ScreenProfiles />} />
           </Route>
-         ) : ( 
+        ) : ( 
           <Route path="/" element={<Login />} />
-         )} 
+        )} 
       </Routes>
     </ThemeProvider>
   );
