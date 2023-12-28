@@ -10,7 +10,7 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getMaterials, getMaterialsByCenter } from "../../../redux/actions/material";
 import { store } from "../../../store";
-import { useLocation, Link, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const SPACING = 50;
 
@@ -68,7 +68,7 @@ export const ScreenMaterials = (props) => {
       ];
     }
     }
-  }, [centerId, cdlUser]);
+  }, [centerId, cdlUser, centerNumber, studyId, studyName, navigate]);
 
   React.useEffect(() => {
     if (centerId) {

@@ -1,46 +1,29 @@
 import Grid from "@mui/material/Grid";
 import Paper from "@mui/material/Paper";
 import { useSelector } from "react-redux";
-import { NoRowOverlay } from "../../table/NoRowOverlay";
 import * as React from "react";
-import { DataGrid } from "@mui/x-data-grid";
 import Fab from "@mui/material/Fab";
-import LinearProgress from "@mui/material/LinearProgress";
 import AddIcon from "@mui/icons-material/Add";
 import { ModalCenter } from "../../modals/Center";
-import { getCenters } from "../../../redux/actions/center";
+import { getCenter, getCenters } from "../../../redux/actions/center";
 import { store } from "../../../store";
-import { useNavigate } from "react-router-dom";
 import { useLocation } from "react-router-dom";
+import { Card, CardContent, Typography } from '@material-ui/core';
 
 const SPACING = 50;
 
 export const ScreenProfiles = (props) => {
-  const navigate = useNavigate();
   const location = useLocation();
-  const studyId = location.state?.studyId;
-  const studyName = location.state?.studyName;
-  console.log("studyId is" + studyId, "studyname is " + studyName);
-    const centers = useSelector((state) => state.center.centers);
-  const isLoading = useSelector((state) => state.center.isLoadingCenters);
+  const centerId = location.state?.centerId;
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
+  const center = useSelector((state) => state.center.center);
 
-  const columns = [
-    { field: "centerNumber", headerName: "Center number", width: 130,
-    renderCell: (params) => (
-      <div 
-        style={{ cursor: 'pointer' }} 
-        onClick={() => navigate(`/productions`, { state: { centerId: params.row.id, centerNumber: params.row.centerNumber, studyId: studyId, studyName: studyName }})}
-      >
-        {params.value}
-      </div>
-    ),
-    },
-    { field: "country", headerName: "Country", width: 130 },
-    { field: "city", headerName: "City", width: 100 },
-    { field: "status", headerName: "Status", width: 100 },
-    { field: "contactName", headerName: "Contact", width: 200}
-  ];
+  React.useEffect(() => {
+    if (centerId) {
+      store.dispatch(getCenter(centerId));
+    }
+  }, [centerId]);
+
 
   return (
     <Grid item xs={12}>
@@ -51,26 +34,28 @@ export const ScreenProfiles = (props) => {
         }}
       >
         <div style={{ width: "100%", height: "70vh" }}>
-          <DataGrid
-            disableRowSelectionOnClick
-            slots={{
-              noRowsOverlay: NoRowOverlay,
-              loadingOverlay: LinearProgress,
-            }}
-            rows={centers}
-            columns={columns}
-            loading={isLoading}
-            getRowId={(row) => row.id}
-            initialState={{
-              pagination: {
-                paginationModel: { page: 0, pageSize: 5 },
-              },
-            }}
-            pageSizeOptions={[5, 10]}
-            checkboxSelection
-          />
+          <Card>
+      <CardContent>
+        <Typography variant="h5" component="div">
+          {center?.centerNumber}
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          Address: {center?.address}, {center?.city}, {center?.country}
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          Contact: {center?.contactName}, {center?.contactEmail}, {center?.contactPhone}
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          Office Phone: {center?.officePhone}
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          Status: {center?.status}
+        </Typography>
+      </CardContent>
+    </Card>
         </div>
       </Paper>
+      
       <Fab
         color="primary"
         aria-label="add"

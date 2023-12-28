@@ -8,7 +8,6 @@ import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
 import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
-import { useNavigate } from "react-router-dom";
 import LogoutIcon from "@mui/icons-material/Logout";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ListItemButton from "@mui/material/ListItemButton";
@@ -26,7 +25,7 @@ import { store } from "../../store";
 import { logoutAction } from "../../redux/actions/root";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useLocation, Outlet } from "react-router-dom";
+import { useLocation, Outlet, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import CircularProgress from "@mui/material/CircularProgress";
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -45,6 +44,7 @@ export const Protected = ({ children }) => {
   const centerNumber = location.state?.centerNumber;
   // TODO : remove user.id to const users // check in all files when authentication is done
   const adminUser = (user.role === 'admin' || user.id === 3);
+  const cdlUser = (user.organization === 'CDL' || user.id === 3);
   const sponsorUser = (user.organization === 'sponsor' || user.id === 2);
   const centerUser = (user.organization === 'center' || user.id === 1);
   const showTitle = renderTitle(location, studyName, centerNumber);
@@ -108,7 +108,7 @@ export const Protected = ({ children }) => {
    </Box>
  </ListItemButton>
 ) : (
-  (user.organization === 'CDL'||[3, 2].includes(user.id)) && (
+  (cdlUser || sponsorUser) && (
     <ListItemButton
       selected={location.pathname === "/"}
       onClick={() => {

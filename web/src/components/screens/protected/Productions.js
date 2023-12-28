@@ -15,6 +15,14 @@ import moment from "moment";
 
 const SPACING = 50;
 const columns = [
+  { 
+    field: "centerNumber", 
+    headerName: "Center", 
+    width: 100,
+    valueGetter: (params) => {
+      return params.row.Center ? params.row.Center.centerNumber : 'Not assigned';
+    },
+  },
   { field: "batchNumber", headerName: "Batch", width: 70 },
   { field: "reference", headerName: "Reference", width: 100 },
   { field: "materialName", headerName: "Material type", width: 250,
@@ -39,14 +47,6 @@ const columns = [
     },
   },
   { field: "status", headerName: "Status", width: 170 },
-  { 
-    field: "centerNumber", 
-    headerName: "Center", 
-    width: 100,
-    valueGetter: (params) => {
-      return params.row.Center.centerNumber;
-    },
-  },
   { field: "sendingAuthorization", headerName: "Sending Authorization", width: 200, 
   valueGetter: (params) => {
     return moment(params.value).format("DD/MM/YYYY");
@@ -57,6 +57,8 @@ const columns = [
 export const ScreenProductions = (props) => {
   const location = useLocation();
   const productions = useSelector((state) => state.production.productions);
+  // TODO remove user.id === 3 when CDL is implemented
+  const cdlUser = useSelector((state) => state.user.user.organization === 'CDL' || state.user.user.id === 3);
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
   const expiring = location.state?.expiring;
@@ -89,19 +91,27 @@ export const ScreenProductions = (props) => {
   
 
   const columnsToShow = React.useMemo(() => {
-    if (centerId) {
-      // If center, filter out the centerNumber +sendingAuthorization columns
-      return columns.filter(column => column.field !== 'centerNumber' && column.field !== 'sendingAuthorization');
-    } else {
-      // TODO : If sponsorUser
-      return columns;
-    }
-  }, [centerId]);
+    let filteredColumns = columns;
 
-  const sortedProductionsWithId = sortedProductions.map((production, index) => ({
-    ...production,
-    id: index, 
-  }));
+    if (centerId) {
+      // If center, filter out the centerNumber column
+      filteredColumns = filteredColumns.filter(column => column.field !== 'centerNumber');
+    }
+
+    if (!cdlUser) {
+      // If not cdlUser, filter out the batch, sendingAuthorization, and comment columns
+      filteredColumns = filteredColumns.filter(column => column.field !== 'batchNumber' && column.field !== 'productionDate' && column.field !== 'sendingAuthorization' && column.field !== 'comment');
+    }
+
+    return filteredColumns;
+  }, [centerId, cdlUser]);
+
+  const sortedProductionsWithId = sortedProductions
+    .filter(production => cdlUser || production.status !== 'produced')
+    .map((production, index) => ({
+      ...production,
+      id: index, 
+    }));
 
   return (
     <Grid item xs={12}>

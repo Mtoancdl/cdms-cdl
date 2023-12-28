@@ -25,4 +25,28 @@ let getCenters = (studyId) => {
   };
 };
 
-export { getCenters };
+let getCenter = (centerId) => {
+  return (dispatch) => {
+    dispatch({
+      type: CENTER.CENTER_GET_ONE,
+    });
+    instance({
+      method: "GET",
+      url: `/center/${centerId}`,
+    })
+      .then((results) => {
+        dispatch({
+          type: CENTER.CENTER_GET_ONE_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: CENTER.CENTER_GET_ONE_FAILURE,
+          payload: error,
+        });
+      });
+  };
+}
+
+export { getCenters, getCenter };

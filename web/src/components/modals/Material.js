@@ -25,7 +25,7 @@ export const ModalMaterial = ({ visible, onClose }) => {
   const [errorName, setErrorName] = React.useState(false);
   const [name, setName] = React.useState("");
   const [allCenters, setAllCenter] = React.useState(false);
-  const [excludeCenters, setExcludeCenters] = React.useState([]);
+  const [excludeCenters, ] = React.useState([]);
   const isLoading = useSelector((state) => state.material.isLoadingMaterial);
   const created = useSelector((state) => state.material.createdMaterial);
 
