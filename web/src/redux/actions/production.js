@@ -51,6 +51,30 @@ let getProductions = (studyId) => {
   };
 }
 
+let getExpiringProductions = (centerId) => {
+  return (dispatch) => {
+    dispatch({
+      type: PRODUCTION.PRODUCTION_GET_ALL,
+    });
+    instance({
+      method: "GET",
+      url: `/production/center/${centerId}/expiring`,
+    })
+    .then((results) => {
+      dispatch({
+        type: PRODUCTION.PRODUCTION_GET_ALL_SUCCESS,
+        payload: results.data,
+      });
+    })
+    .catch((error) => {
+      dispatch({
+        type: PRODUCTION.PRODUCTION_GET_ALL_FAILURE,
+        payload: error,
+      });
+    });
+  };
+}
+
 let createProduction = (body) => {
   return (dispatch) => {
     dispatch({
@@ -73,4 +97,4 @@ let createProduction = (body) => {
   };
 };
 
-export { createProduction, getProductions, getProductionsByCenter };
+export { createProduction, getProductions, getProductionsByCenter, getExpiringProductions };

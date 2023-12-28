@@ -56,7 +56,6 @@ module.exports = class RouteUser {
                   as: 'Productions', 
                   attributes: ['id', 'status'],
                   separate: true,
-                  where: { status: 'produced' },
                 }
               ]
             });

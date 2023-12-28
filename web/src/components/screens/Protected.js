@@ -126,7 +126,7 @@ export const Protected = ({ children }) => {
   {centerNumber ? (
   <ListItemButton
     onClick={() => {
-      navigate(`/centers/`, { state: { studyId, studyName }});
+      navigate(`/centers`, { state: { studyId, studyName }});
     }}
   >
     <Box sx={{ p: 2, display: 'flex', alignItems: 'center' }}>

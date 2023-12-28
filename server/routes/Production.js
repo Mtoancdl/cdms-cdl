@@ -71,6 +71,35 @@ module.exports = class RouteUser {
       })
     );
 
+    // get expiring productions for a center
+    router.get(
+      "/center/:id/expiring",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let listProductions = await this.models.Production.findAll({
+          where: { 
+            centerId: req.params.id,
+            status: 'at center',
+            expirationDate: {
+              [Sequelize.Op.lte]: new Date(new Date().getTime() + 30 * 24 * 60 * 60 * 1000)
+            }
+          },
+          include: [
+            {
+              model: this.models.Material,
+              attributes: ['name'],
+            },
+            {
+              model: this.models.Center, 
+              attributes: ['centerNumber'],
+            },
+          ],
+          order: [["expirationDate", "ASC"]],
+        });
+        res.status(200).json(listProductions);
+      })
+    );
+
     // Create a production
     router.post(
       "/",

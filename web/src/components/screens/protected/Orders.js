@@ -22,8 +22,6 @@ export const ScreenOrders = (props) => {
   const isLoading = useSelector((state) => state.order.isLoadingOrders);
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
-  console.log("studyId", studyId);
-  console.log("centerId", centerId);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
   
   const columns = [

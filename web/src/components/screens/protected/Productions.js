@@ -8,7 +8,7 @@ import * as React from "react";
 import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-import { getProductions, getProductionsByCenter } from "../../../redux/actions/production";
+import { getProductions, getProductionsByCenter, getExpiringProductions } from "../../../redux/actions/production";
 import { store } from "../../../store";
 import { useLocation } from "react-router-dom";
 import moment from "moment";
@@ -59,34 +59,49 @@ export const ScreenProductions = (props) => {
   const productions = useSelector((state) => state.production.productions);
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
-  const centerNumber = location.state?.centerNumber;
-  console.log( centerId, centerNumber);
+  const expiring = location.state?.expiring;
   const isLoading = useSelector(
     (state) => state.production.isLoadingProductions
   );
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
-  const [dataFetched, setDataFetched] = React.useState(false);
+  const statusOrder = {
+    'at center': 1,
+    'attributed to patient': 2,
+    'destroyed': 3,
+  };
+  
+  const sortedProductions = [...productions].sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
 
   React.useEffect(() => {
-    if (!dataFetched) {
-      if (centerId) {
-        store.dispatch(getProductionsByCenter(centerId));
+    const fetchData = async () => {
+      if (expiring) {
+        await store.dispatch(getExpiringProductions(centerId));
+      } else if (centerId) {
+        await store.dispatch(getProductionsByCenter(centerId));
       } else if (studyId) {
-        store.dispatch(getProductions(studyId));
+        await store.dispatch(getProductions(studyId));
       }
-      setDataFetched(true);
-    }
-  }, [studyId, centerId, dataFetched]);
+    };
+
+    fetchData();
+  }, [studyId, centerId, expiring]);
+
+  
 
   const columnsToShow = React.useMemo(() => {
     if (centerId) {
-      // If center, filter out the centerNumber sendingAuthorization columns
+      // If center, filter out the centerNumber +sendingAuthorization columns
       return columns.filter(column => column.field !== 'centerNumber' && column.field !== 'sendingAuthorization');
     } else {
       // TODO : If sponsorUser
       return columns;
     }
   }, [centerId]);
+
+  const sortedProductionsWithId = sortedProductions.map((production, index) => ({
+    ...production,
+    id: index, 
+  }));
 
   return (
     <Grid item xs={12}>
@@ -96,22 +111,22 @@ export const ScreenProductions = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", height: "80vh" }}>
+        <div style={{ width: "100%", height: "70vh" }}>
           <DataGrid
             slots={{
               noRowsOverlay: NoRowOverlay,
               loadingOverlay: LinearProgress,
             }}
-            rows={productions}
+            rows={sortedProductionsWithId}
             columns={columnsToShow}
             loading={isLoading}
             getRowId={(row) => row.id}
             initialState={{
               pagination: {
-                paginationModel: { page: 0, pageSize: 10 },
+                paginationModel: { page: 0, pageSize: 20 },
               },
             }}
-            pageSizeOptions={[10, 20]}
+            pageSizeOptions={[20, 50]}
             checkboxSelection
           />
         </div>

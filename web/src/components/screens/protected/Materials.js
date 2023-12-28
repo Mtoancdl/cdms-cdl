@@ -10,13 +10,18 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getMaterials, getMaterialsByCenter } from "../../../redux/actions/material";
 import { store } from "../../../store";
-import { useLocation } from "react-router-dom";
+import { useLocation, Link, useNavigate } from "react-router-dom";
 
 const SPACING = 50;
 
 export const ScreenMaterials = (props) => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const studyName = location.state?.studyName;
+  const centerNumber = location.state?.centerNumber;
   const user = useSelector((state) => state.user.user);
+  // TODO remove user.id === 3 when CDL is implemented
+  const cdlUser = user.organization === 'CDL' || user.id === 3;
   const materials = useSelector((state) => state.material.materials);
   const isLoading = useSelector((state) => state.material.isLoadingMaterials);
   const studyId = location.state?.studyId;
@@ -32,13 +37,20 @@ export const ScreenMaterials = (props) => {
   const columns = React.useMemo(() => {
     if (centerId) {
       return [
-        { field: "name", headerName: "Material Type", width: 400 },
-        { field: "productionCount", headerName: "Stock", width: 100,
-        valueGetter: (params) => params.row.type === 'material' ? params.value : '',
-      },
-        { field: "notes", headerName: "Notes", width: 400 },
+        { field: "name", headerName: "Material Type", width: 500 },
+        { field: "productionCount", headerName: "Stock", width: 100 },
+        { field: "notes", headerName: "Notes", width: 400,
+        renderCell: (params) => (
+          <div 
+            style={{ cursor: 'pointer', textDecoration: 'none' }} 
+            onClick={() => navigate(`/productions`, { state: { centerId: centerId, centerNumber: centerNumber, studyId: studyId, studyName: studyName, materialId: params.row.id, expiring: true }})}
+          >
+            {params.value}
+          </div>
+        ),  
+        },
       ];
-    } else { if (user.organization === 'CDL' || user.id === 3) {
+    } else { if (cdlUser) {
       return [
         { field: "name", headerName: "Material Type", width: 500 },
         { field: "availableCount", headerName: "Available", width: 100 },
@@ -56,7 +68,7 @@ export const ScreenMaterials = (props) => {
       ];
     }
     }
-  }, [centerId, user.organization]);
+  }, [centerId, cdlUser]);
 
   React.useEffect(() => {
     if (centerId) {
@@ -92,7 +104,7 @@ export const ScreenMaterials = (props) => {
             pageSizeOptions={[20, 40]}
           />
           ) : (
-            <div>Loading...</div>
+             <div>Loading...</div>
           )}
         </div>
       </Paper>
