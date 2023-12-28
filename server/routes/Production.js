@@ -47,7 +47,7 @@ module.exports = class RouteUser {
       errorMiddleware(async (req, res) => {
         let listProductions = await this.models.Production.findAll({
           where: { 
-            centerId: req.params.id,
+            centerId: req.params.id, 
             status: {
               [Sequelize.Op.in]: ['at center', 'attributed to patient', 'destroyed']
             }
@@ -56,6 +56,9 @@ module.exports = class RouteUser {
             {
               model: this.models.Material,
               attributes: ['name'],
+              where: {
+                type: 'material'
+              }
             },
             {
               model: this.models.Center, 
@@ -81,7 +84,7 @@ module.exports = class RouteUser {
             centerId: req.params.id,
             status: 'at center',
             expirationDate: {
-              [Sequelize.Op.lte]: new Date(new Date().getTime() + 30 * 24 * 60 * 60 * 1000)
+              [Sequelize.Op.between]: [new Date(), new Date(new Date().getTime() + 30 * 24 * 60 * 60 * 1000)]
             }
           },
           include: [

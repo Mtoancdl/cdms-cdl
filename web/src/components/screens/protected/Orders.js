@@ -22,6 +22,8 @@ export const ScreenOrders = (props) => {
   const isLoading = useSelector((state) => state.order.isLoadingOrders);
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
+  // TODO remove user.id === 3 when CDL is implemented
+  const cdlUser = useSelector((state) => state.user.user.organization === 'CDL' || state.user.user.id === 3);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
   
   const columns = [
@@ -30,11 +32,15 @@ export const ScreenOrders = (props) => {
     { field: "orderDate", headerName: "Order Date", width: 130 },
     { field: "sendingDate", headerName: "Sending Date", width: 130 },
     { field: "deliveryDate", headerName: "Delivery Date", width: 130 },
-    { field: "carrier", headerName: "Carrier", width: 130 },
-    { field: "packingSlip", headerName: "Tracking Number", width: 130 },
     { field: "quantity", headerName: "Total Quantity", width: 130 },
     { field: "comment", headerName: "Comment", width: 130 },
   ];
+  if (cdlUser) {
+    columns.push(
+      { field: "carrier", headerName: "Carrier", width: 130 },
+      { field: "packingSlip", headerName: "Tracking Number", width: 130 }
+    );
+  }
   
   if (!centerId) {
     columns.unshift({ field: "centerNumber", headerName: "Center", width: 100 });

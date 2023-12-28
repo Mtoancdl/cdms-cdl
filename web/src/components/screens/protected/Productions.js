@@ -43,7 +43,11 @@ const columns = [
     headerName: "Expiration date",
     width: 130,
     valueGetter: (params) => {
-      return moment(params.value).format("DD/MM/YYYY");
+      if (params.row.status === 'attributed to patient') {
+        return 'Used';
+      } else {
+        return moment(params.value).format("DD/MM/YYYY");
+      }
     },
   },
   { field: "status", headerName: "Status", width: 170 },

@@ -73,7 +73,6 @@ export const Protected = ({ children }) => {
               <ChevronLeftIcon />
             </IconButton>
           </Toolbar>
-        
           <List>
 
             {/* LIST OF STUDIES */}
@@ -123,6 +122,7 @@ export const Protected = ({ children }) => {
     </ListItemButton>
   )
 )}
+{/* CENTERS TAB OR IF CENTER SELECTED, CENTER NUMBER AND GO BACK ARROW */}
   {centerNumber ? (
   <ListItemButton
     onClick={() => {

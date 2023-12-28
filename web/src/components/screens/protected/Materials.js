@@ -38,7 +38,9 @@ export const ScreenMaterials = (props) => {
     if (centerId) {
       return [
         { field: "name", headerName: "Material Type", width: 500 },
-        { field: "productionCount", headerName: "Stock", width: 100 },
+        { field: "productionCount", headerName: "Stock", width: 100,
+        valueGetter: (params) => params.row.type === 'material' ? params.value : '',
+      },
         { field: "notes", headerName: "Notes", width: 400,
         renderCell: (params) => (
           <div 
