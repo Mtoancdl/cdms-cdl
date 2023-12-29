@@ -29,7 +29,7 @@ module.exports = class RouteUser {
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         let users = await this.models.User.findAll({
-          attributes: { exclude: ['password'] }, // Exclude password from the returned fields
+          attributes: { exclude: ["password"] }, // Exclude password from the returned fields
         });
         res.status(200).json(users);
       })

@@ -12,7 +12,7 @@ module.exports = (sequelize, DataTypes) => {
         status: {
           type: DataTypes.STRING,
           allowNull: false,
-          defaultValue: 'placed',
+          defaultValue: "placed",
         },
         // date of the order from the center
         orderDate: {
@@ -26,17 +26,19 @@ module.exports = (sequelize, DataTypes) => {
           validate: {
             isConfirmed(value) {
               if (value && !this.confirmedById) {
-                throw new Error('Order must be confirmed by a user if a confirmation date is provided');
+                throw new Error(
+                  "Order must be confirmed by a user if a confirmation date is provided"
+                );
               }
-            }
-          }
+            },
+          },
         },
         // the user who placed the order
         UserId: {
           type: DataTypes.INTEGER,
           references: {
-            model: 'users',
-            key: 'id'
+            model: "users",
+            key: "id",
           },
           allowNull: false,
         },
@@ -44,8 +46,8 @@ module.exports = (sequelize, DataTypes) => {
         confirmedById: {
           type: DataTypes.INTEGER,
           references: {
-            model: 'users', 
-            key: 'id'
+            model: "users",
+            key: "id",
           },
           allowNull: true,
         },
@@ -57,9 +59,9 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.INTEGER,
           allowNull: false,
           references: {
-            model: 'centers', 
-            key: 'id'
-          }
+            model: "centers",
+            key: "id",
+          },
         },
         totalQuantity: {
           type: DataTypes.INTEGER,
@@ -71,38 +73,38 @@ module.exports = (sequelize, DataTypes) => {
         underscored: true,
         timestamps: false,
       }
-      ),
-      associate:(models) => {
-        // One order belongs to a center
-        models.Order.belongsTo(models.Center, {
-          foreignKey: 'centerId', 
-          targetKey: 'id'
-        });
-        // One order has one or many shipments
-          models.Order.belongsToMany(models.Shipment, {
-            through: 'OrderShipments', // this is the join table
-            foreignKey: 'orderId',
-            otherKey: 'shipmentId',
-            as: 'shipments'
-        });
-        // One order has one or many supplies
-        models.Order.hasMany(models.Supply, {
-          foreignKey: 'orderId', 
-          sourceKey: 'id' 
-       });
-       // One order is placed by one user
-        models.Order.belongsTo(models.User, {
-        foreignKey: 'UserId',
-        as: 'placedBy'
+    ),
+    associate: (models) => {
+      // One order belongs to a center
+      models.Order.belongsTo(models.Center, {
+        foreignKey: "centerId",
+        targetKey: "id",
+      });
+      // One order has one or many shipments
+      models.Order.belongsToMany(models.Shipment, {
+        through: "OrderShipments", // this is the join table
+        foreignKey: "orderId",
+        otherKey: "shipmentId",
+        as: "shipments",
+      });
+      // One order has one or many supplies
+      models.Order.hasMany(models.Supply, {
+        foreignKey: "orderId",
+        sourceKey: "id",
+      });
+      // One order is placed by one user
+      models.Order.belongsTo(models.User, {
+        foreignKey: "UserId",
+        as: "placedBy",
       });
 
       // One order is confirmed by one user
       models.Order.belongsTo(models.User, {
-        foreignKey: 'confirmedById',
-        as: 'confirmedBy'
+        foreignKey: "confirmedById",
+        as: "confirmedBy",
       });
     },
   };
-  
+
   return Order;
 };

@@ -71,7 +71,7 @@ let getOrdersbyStudy = (studyId) => {
         });
       });
   };
-}
+};
 
 let createOrder = (body) => {
   return (dispatch) => {

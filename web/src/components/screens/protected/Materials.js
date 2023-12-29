@@ -8,7 +8,10 @@ import * as React from "react";
 import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-import { getMaterials, getMaterialsByCenter } from "../../../redux/actions/material";
+import {
+  getMaterials,
+  getMaterialsByCenter,
+} from "../../../redux/actions/material";
 import { store } from "../../../store";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -21,7 +24,7 @@ export const ScreenMaterials = (props) => {
   const centerNumber = location.state?.centerNumber;
   const user = useSelector((state) => state.user.user);
   // TODO remove user.id === 3 when auth is implemented
-  const cdlUser = user.organization === 'CDL' || user.id === 3;
+  const cdlUser = user.organization === "CDL" || user.id === 3;
   const materials = useSelector((state) => state.material.materials);
   const isLoading = useSelector((state) => state.material.isLoadingMaterials);
   const studyId = location.state?.studyId;
@@ -30,45 +33,76 @@ export const ScreenMaterials = (props) => {
 
   // Sort materials by number first, then alphabetically for materials, then sort by other types
   const sortedMaterials = [...materials]
-    .filter(material => material.type === 'material')
-    .sort((a, b) => (isNaN(parseInt(a.name)) ? Infinity : parseInt(a.name.split(' - ')[0])) - (isNaN(parseInt(b.name)) ? Infinity : parseInt(b.name.split(' - ')[0])))
-    .concat(materials.filter(material => material.type !== 'material'));
+    .filter((material) => material.type === "material")
+    .sort(
+      (a, b) =>
+        (isNaN(parseInt(a.name))
+          ? Infinity
+          : parseInt(a.name.split(" - ")[0])) -
+        (isNaN(parseInt(b.name)) ? Infinity : parseInt(b.name.split(" - ")[0]))
+    )
+    .concat(materials.filter((material) => material.type !== "material"));
 
   const columns = React.useMemo(() => {
     if (centerId) {
       return [
         { field: "name", headerName: "Material Type", width: 500 },
-        { field: "productionCount", headerName: "Stock", width: 100,
-        valueGetter: (params) => params.row.type === 'material' ? params.value : '',
-      },
-        { field: "notes", headerName: "Notes", width: 400,
-        renderCell: (params) => (
-          <div 
-            style={{ cursor: 'pointer', textDecoration: 'none' }} 
-            onClick={() => navigate(`/productions`, { state: { centerId: centerId, centerNumber: centerNumber, studyId: studyId, studyName: studyName, materialId: params.row.id, expiring: true }})}
-          >
-            {params.value}
-          </div>
-        ),  
+        {
+          field: "productionCount",
+          headerName: "Stock",
+          width: 100,
+          valueGetter: (params) =>
+            params.row.type === "material" ? params.value : "",
+        },
+        {
+          field: "notes",
+          headerName: "Notes",
+          width: 400,
+          renderCell: (params) => (
+            <div
+              style={{ cursor: "pointer", textDecoration: "none" }}
+              onClick={() =>
+                navigate(`/productions`, {
+                  state: {
+                    centerId: centerId,
+                    centerNumber: centerNumber,
+                    studyId: studyId,
+                    studyName: studyName,
+                    materialId: params.row.id,
+                    expiring: true,
+                  },
+                })
+              }
+            >
+              {params.value}
+            </div>
+          ),
         },
       ];
-    } else { if (cdlUser) {
-      return [
-        { field: "name", headerName: "Material Type", width: 500 },
-        { field: "availableCount", headerName: "Available", width: 100 },
-        { field: "productionCount", headerName: "Total", width: 100 },
-        { field: "destructionCount", headerName: "Destroyed", width: 100,
-        valueGetter: (params) => params.row.type === 'material' ? params.value : '',
-      },
-        { field: "attributedCount", headerName: "Attributed", width: 100,
-        valueGetter: (params) => params.row.type === 'material' ? params.value : '',
-       },
-      ];
     } else {
-      return [
-        { field: "name", headerName: "Material Type", width: 500 },
-      ];
-    }
+      if (cdlUser) {
+        return [
+          { field: "name", headerName: "Material Type", width: 500 },
+          { field: "availableCount", headerName: "Available", width: 100 },
+          { field: "productionCount", headerName: "Total", width: 100 },
+          {
+            field: "destructionCount",
+            headerName: "Destroyed",
+            width: 100,
+            valueGetter: (params) =>
+              params.row.type === "material" ? params.value : "",
+          },
+          {
+            field: "attributedCount",
+            headerName: "Attributed",
+            width: 100,
+            valueGetter: (params) =>
+              params.row.type === "material" ? params.value : "",
+          },
+        ];
+      } else {
+        return [{ field: "name", headerName: "Material Type", width: 500 }];
+      }
     }
   }, [centerId, cdlUser, centerNumber, studyId, studyName, navigate]);
 
@@ -87,26 +121,26 @@ export const ScreenMaterials = (props) => {
           display: "flex",
           flexDirection: "column",
         }}
-        >
+      >
         <div style={{ width: "100%", height: "80vh" }}>
-        {materials ? (
-          <DataGrid
-            slots={{
-              noRowsOverlay: NoRowOverlay,
-              loadingOverlay: LinearProgress,
-            }}
-            rows={sortedMaterials}
-            columns={columns}
-            loading={isLoading}
-            initialState={{
-              pagination: {
-                paginationModel: { page: 0, pageSize: 20 },
-              },
-            }}
-            pageSizeOptions={[20, 40]}
-          />
+          {materials ? (
+            <DataGrid
+              slots={{
+                noRowsOverlay: NoRowOverlay,
+                loadingOverlay: LinearProgress,
+              }}
+              rows={sortedMaterials}
+              columns={columns}
+              loading={isLoading}
+              initialState={{
+                pagination: {
+                  paginationModel: { page: 0, pageSize: 20 },
+                },
+              }}
+              pageSizeOptions={[20, 40]}
+            />
           ) : (
-             <div>Loading...</div>
+            <div>Loading...</div>
           )}
         </div>
       </Paper>
@@ -131,6 +165,5 @@ export const ScreenMaterials = (props) => {
         }}
       ></ModalMaterial>
     </Grid>
-    
   );
 };

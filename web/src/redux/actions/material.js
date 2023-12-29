@@ -25,6 +25,34 @@ let getMaterials = (studyId) => {
   };
 };
 
+let getMaterialsForOrder = (centerId) => {
+  return (dispatch) => {
+    dispatch({
+      type: MATERIAL.MATERIAL_GET_ALL,
+    });
+    instance({
+      method: "GET",
+      url: `/material/center/${centerId}/order`,
+    })
+      .then((results) => {
+        const materialsWithQuantity = results.data.map((material) => ({
+          ...material,
+          quantity: 0, // 0 quantity by default
+        }));
+        dispatch({
+          type: MATERIAL.MATERIAL_GET_ALL_SUCCESS,
+          payload: materialsWithQuantity,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: MATERIAL.MATERIAL_GET_ALL_FAILURE,
+          payload: error,
+        });
+      });
+  };
+};
+
 let getMaterialsByCenter = (centerId) => {
   return (dispatch) => {
     dispatch({
@@ -47,7 +75,7 @@ let getMaterialsByCenter = (centerId) => {
         });
       });
   };
-}
+};
 
 let createMaterial = (body) => {
   return (dispatch) => {
@@ -71,4 +99,9 @@ let createMaterial = (body) => {
   };
 };
 
-export { createMaterial, getMaterials, getMaterialsByCenter };
+export {
+  createMaterial,
+  getMaterials,
+  getMaterialsByCenter,
+  getMaterialsForOrder,
+};

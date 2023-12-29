@@ -45,9 +45,9 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.INTEGER,
           allowNull: false,
           references: {
-            model: 'studies', 
-            key: 'id'
-          }
+            model: "studies",
+            key: "id",
+          },
         },
       },
       {
@@ -56,34 +56,34 @@ module.exports = (sequelize, DataTypes) => {
         timestamps: false,
       }
     ),
-      associate: (models) => {
-        // One center has many productions
-        models.Center.hasMany(models.Production, {
-          foreignKey: 'centerId', 
-          sourceKey: 'id' 
-        }),
+    associate: (models) => {
+      // One center has many productions
+      models.Center.hasMany(models.Production, {
+        foreignKey: "centerId",
+        sourceKey: "id",
+      }),
         // One center belongs to a study
         models.Center.belongsTo(models.Study, {
-          foreignKey: 'studyId',
-          targetKey: 'id' 
+          foreignKey: "studyId",
+          targetKey: "id",
         }),
         // One center has many orders
-      models.Center.hasMany(models.Order, {
-        foreignKey: 'centerId', 
-        sourceKey: 'id' 
-      }),
-      // One center has employees
-      models.Center.hasMany(models.User, {
-        foreignKey: 'centerId', 
-        as: 'employees',
-        sourceKey: 'id' 
-      })
+        models.Center.hasMany(models.Order, {
+          foreignKey: "centerId",
+          sourceKey: "id",
+        }),
+        // One center has employees
+        models.Center.hasMany(models.User, {
+          foreignKey: "centerId",
+          as: "employees",
+          sourceKey: "id",
+        });
       // a center has many monitors
       models.Center.belongsToMany(models.User, {
-        through: 'MonitorCenter', // this is the join table
-        as: 'monitors',
-        foreignKey: 'centerId',
-        otherKey: 'userId', 
+        through: "MonitorCenter", // this is the join table
+        as: "monitors",
+        foreignKey: "centerId",
+        otherKey: "userId",
       });
     },
   };

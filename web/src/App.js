@@ -13,6 +13,7 @@ import { ScreenSponsors } from "./components/screens/protected/Sponsors";
 import { grey } from "@mui/material/colors";
 import { useSelector } from "react-redux";
 import { ScreenProfiles } from "./components/screens/protected/Profiles";
+import { ScreenCreateOrderForm } from "./components/screens/protected/CreateOrderForm";
 
 const defaultTheme = createTheme({
   palette: {
@@ -45,7 +46,7 @@ export default function App() {
     // TODO remove user.id when auth is implemented
     centerUser = user.organization === "center" || user.id === 1;
   }
-  
+
   return (
     <ThemeProvider theme={defaultTheme}>
       <Routes>
@@ -58,18 +59,16 @@ export default function App() {
             <Route path="users" element={<ScreenUsers />} />
             <Route path="studies" element={<ScreenStudies />} />
             <Route path="orders" element={<ScreenOrders />} />
-            <Route
-              path="productions"
-              element={<ScreenProductions />}
-            />
+            <Route path="productions" element={<ScreenProductions />} />
             <Route path="materials" element={<ScreenMaterials />} />
             <Route path="centers" element={<ScreenCenters />} />
             <Route path="sponsors" element={<ScreenSponsors />} />
             <Route path="profile" element={<ScreenProfiles />} />
+            <Route path="orders/new" element={<ScreenCreateOrderForm />} />
           </Route>
-        ) : ( 
+        ) : (
           <Route path="/" element={<Login />} />
-        )} 
+        )}
       </Routes>
     </ThemeProvider>
   );

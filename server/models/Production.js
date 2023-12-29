@@ -14,9 +14,17 @@ module.exports = (sequelize, DataTypes) => {
         },
         status: {
           type: DataTypes.ENUM,
-          values: ['produced', 'shipped', 'at center', 'attributed to patient', 'in transit', 'stored', 'destroyed'],
+          values: [
+            "produced",
+            "shipped",
+            "at center",
+            "attributed to patient",
+            "in transit",
+            "stored",
+            "destroyed",
+          ],
           allowNull: false,
-          defaultValue: 'produced',
+          defaultValue: "produced",
         },
         productionDate: {
           type: DataTypes.DATE,
@@ -28,10 +36,12 @@ module.exports = (sequelize, DataTypes) => {
           validate: {
             isAfterProductionDate(value) {
               if (this.productionDate && value <= this.productionDate) {
-                throw new Error('Expiration date must be after production date');
+                throw new Error(
+                  "Expiration date must be after production date"
+                );
               }
-            }
-          }
+            },
+          },
         },
         batchNumber: {
           type: DataTypes.INTEGER,
@@ -49,23 +59,23 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.INTEGER,
           allowNull: false,
           references: {
-            model: 'materials', 
-            key: 'id'
-          }
+            model: "materials",
+            key: "id",
+          },
         },
         centerId: {
           type: DataTypes.INTEGER,
           references: {
-            model: 'centers', 
-            key: 'id'
-          }
+            model: "centers",
+            key: "id",
+          },
         },
         shipmentId: {
           type: DataTypes.INTEGER,
           references: {
-            model: 'shipments', 
-            key: 'id'
-          }
+            model: "shipments",
+            key: "id",
+          },
         },
       },
       {
@@ -73,22 +83,22 @@ module.exports = (sequelize, DataTypes) => {
         underscored: true,
         timestamps: false,
       }
-      ),
-      associate: (models) => {
-        // One production belongs to one material
+    ),
+    associate: (models) => {
+      // One production belongs to one material
       models.Production.belongsTo(models.Material, {
-        foreignKey: 'materialId', 
-        targetKey: 'id' 
+        foreignKey: "materialId",
+        targetKey: "id",
       });
       // One production belongs to one center
       models.Production.belongsTo(models.Center, {
-        foreignKey: 'centerId', 
-        targetKey: 'id' 
+        foreignKey: "centerId",
+        targetKey: "id",
       });
       // One production has one shipment
       models.Production.belongsTo(models.Shipment, {
-        foreignKey: 'shipmentId', 
-        targetKey: 'id' 
+        foreignKey: "shipmentId",
+        targetKey: "id",
       });
     },
   };

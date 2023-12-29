@@ -13,7 +13,7 @@ module.exports = (sequelize, DataTypes) => {
           allowNull: false,
         },
         type: {
-          type: DataTypes.ENUM('material', 'supply', 'reagent', 'document'),
+          type: DataTypes.ENUM("material", "supply", "reagent", "document"),
           allowNull: false,
         },
         status: {
@@ -26,9 +26,9 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.INTEGER,
           allowNull: false,
           references: {
-            model: 'studies', 
-            key: 'id'
-          }
+            model: "studies",
+            key: "id",
+          },
         },
       },
       {
@@ -36,25 +36,25 @@ module.exports = (sequelize, DataTypes) => {
         underscored: true,
         timestamps: false,
       }
-      ),
-      associate: (models) => {
-        // One material belongs to one study
+    ),
+    associate: (models) => {
+      // One material belongs to one study
       models.Material.belongsTo(models.Study, {
-        foreignKey: 'studyId', 
-        targetKey: 'id' 
+        foreignKey: "studyId",
+        targetKey: "id",
       });
       // One material has many productions
       models.Material.hasMany(models.Production, {
-        foreignKey: 'materialId', 
-        sourceKey: 'id' 
+        foreignKey: "materialId",
+        sourceKey: "id",
       });
       // One material has many supplies
       models.Material.hasMany(models.Supply, {
-        foreignKey: 'materialId', 
-        sourceKey: 'id' 
+        foreignKey: "materialId",
+        sourceKey: "id",
       });
     },
   };
-  
+
   return Material;
 };

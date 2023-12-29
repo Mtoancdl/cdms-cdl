@@ -3,29 +3,36 @@ import Paper from "@mui/material/Paper";
 import { DataGrid } from "@mui/x-data-grid";
 import Fab from "@mui/material/Fab";
 import AddIcon from "@mui/icons-material/Add";
-import { ModalOrder } from "../../modals/Order";
 import * as React from "react";
 import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-import { getOrders, getOrdersbyCenter, getOrdersbyStudy } from "../../../redux/actions/order";
+import {
+  getOrders,
+  getOrdersbyCenter,
+  getOrdersbyStudy,
+} from "../../../redux/actions/order";
 import { store } from "../../../store";
 import moment from "moment";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const SPACING = 50;
 
-
 export const ScreenOrders = (props) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const orders = useSelector((state) => state.order.orders);
   const isLoading = useSelector((state) => state.order.isLoadingOrders);
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
+  const centerNumber = location.state?.centerNumber;
+  const studyName = location.state?.studyName;
   // TODO remove user.id === 3 when CDL is implemented
-  const cdlUser = useSelector((state) => state.user.user.organization === 'CDL' || state.user.user.id === 3);
-  const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
-  
+  const cdlUser = useSelector(
+    (state) =>
+      state.user.user.organization === "CDL" || state.user.user.id === 3
+  );
+
   const columns = [
     { field: "id", headerName: "#Order", width: 100 },
     { field: "status", headerName: "Status", width: 130 },
@@ -41,13 +48,21 @@ export const ScreenOrders = (props) => {
       { field: "packingSlip", headerName: "Tracking Number", width: 130 }
     );
   }
-  
+
   if (!centerId) {
-    columns.unshift({ field: "centerNumber", headerName: "Center", width: 100 });
+    columns.unshift({
+      field: "centerNumber",
+      headerName: "Center",
+      width: 100,
+    });
   }
 
   if (!studyId) {
-    columns.unshift({ field: "studycode", headerName: "Study code", width: 130 });
+    columns.unshift({
+      field: "studycode",
+      headerName: "Study code",
+      width: 130,
+    });
   }
 
   React.useEffect(() => {
@@ -60,18 +75,25 @@ export const ScreenOrders = (props) => {
     }
   }, [studyId, centerId]);
 
-   // Map over the orders and format the dates
-   const ordersWithFormattedDates = orders.map(order => ({
+  // Map over the orders and format the dates
+  const ordersWithFormattedDates = orders.map((order) => ({
     studycode: order.Center?.Study?.cdlStudyCode,
     id: order.id,
     status: order.status,
     orderDate: moment(order.orderDate).format("DD/MM/YYYY"),
     centerNumber: order.Center.centerNumber,
-    sendingDate: order.shipments.length > 0 ? moment(order.shipments[0].sendingDate).format("DD/MM/YYYY") : null,
-    deliveryDate: order.shipments.length > 0 ? moment(order.shipments[0].deliveryDate).format("DD/MM/YYYY") : null,
+    sendingDate:
+      order.shipments.length > 0
+        ? moment(order.shipments[0].sendingDate).format("DD/MM/YYYY")
+        : null,
+    deliveryDate:
+      order.shipments.length > 0
+        ? moment(order.shipments[0].deliveryDate).format("DD/MM/YYYY")
+        : null,
     quantity: order.totalQuantity,
     carrier: order.shipments.length > 0 ? order.shipments[0].carrier : null,
-    packingSlip: order.shipments.length > 0 ? order.shipments[0].packingSlip : null,
+    packingSlip:
+      order.shipments.length > 0 ? order.shipments[0].packingSlip : null,
     comment: order.comment,
   }));
 
@@ -102,26 +124,20 @@ export const ScreenOrders = (props) => {
           />
         </div>
       </Paper>
-      <Fab
-        color="primary"
-        aria-label="add"
-        onClick={() => {
-          setVisibleCreateEdit(true);
-        }}
-        style={{ position: "absolute", right: SPACING, bottom: SPACING }}
-      >
-        <AddIcon />
-      </Fab>
-      <ModalOrder
-        visible={visibleCreateEdit}
-        onClose={(refresh) => {
-          setVisibleCreateEdit(false);
-          if (refresh) {
-            console.log("load orders after closing modal");
-            store.dispatch(getOrders());
-          }
-        }}
-      ></ModalOrder>
+      {centerId && (
+        <Fab
+          color="primary"
+          aria-label="add"
+          onClick={() => {
+            navigate("/orders/new", {
+              state: { centerId, studyId, centerNumber, studyName },
+            });
+          }}
+          style={{ position: "absolute", right: SPACING, bottom: SPACING }}
+        >
+          <AddIcon />
+        </Fab>
+      )}
     </Grid>
   );
 };

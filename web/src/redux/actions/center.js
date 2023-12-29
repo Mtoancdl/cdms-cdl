@@ -47,6 +47,6 @@ let getCenter = (centerId) => {
         });
       });
   };
-}
+};
 
 export { getCenters, getCenter };

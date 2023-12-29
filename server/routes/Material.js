@@ -1,8 +1,8 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
-const Sequelize = require('sequelize');
+const Sequelize = require("sequelize");
 const Op = Sequelize.Op;
-const moment = require('moment');
+const moment = require("moment");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -25,8 +25,12 @@ module.exports = class RouteUser {
           let materials = await this.models.Material.findAll({
             where: { studyId: studyId },
             order: [
-              [Sequelize.literal(`CASE type WHEN 'material' THEN 1 WHEN 'supply' THEN 2 WHEN 'reagent' THEN 3 WHEN 'document' THEN 4 END`)],
-              ["id", "DESC"]
+              [
+                Sequelize.literal(
+                  `CASE type WHEN 'material' THEN 1 WHEN 'supply' THEN 2 WHEN 'reagent' THEN 3 WHEN 'document' THEN 4 END`
+                ),
+              ],
+              ["id", "DESC"],
             ],
           });
           res.status(200).json(materials);
@@ -38,49 +42,59 @@ module.exports = class RouteUser {
     );
 
     // Get all Materials by study - total count, attributed count, destroyed count, available count (cdl view )
-      router.get(
-        "/study/:studyId/stock",
-        global.jsonParser,
-        errorMiddleware(async (req, res, next) => {
-          try {
-            let studyId = req.params.studyId;
-            let materials = await this.models.Material.findAll({
-              where: { studyId: studyId },
-              order: [
-                [Sequelize.literal(`CASE type WHEN 'material' THEN 1 WHEN 'supply' THEN 2 WHEN 'reagent' THEN 3 WHEN 'document' THEN 4 END`)],
-                ["id", "DESC"]
+    router.get(
+      "/study/:studyId/stock",
+      global.jsonParser,
+      errorMiddleware(async (req, res, next) => {
+        try {
+          let studyId = req.params.studyId;
+          let materials = await this.models.Material.findAll({
+            where: { studyId: studyId },
+            order: [
+              [
+                Sequelize.literal(
+                  `CASE type WHEN 'material' THEN 1 WHEN 'supply' THEN 2 WHEN 'reagent' THEN 3 WHEN 'document' THEN 4 END`
+                ),
               ],
-              include: [
-                {
-                  model: this.models.Production,
-                  as: 'Productions', 
-                  attributes: ['id', 'status'],
-                  separate: true,
-                }
-              ]
-            });
-            const materialsWithProductionCount = materials.map(material => {
-              const totalProductions = material.Productions.length;
-              const availableProductions = material.Productions.filter(production => production.status === 'produced').length;
-              const destroyedProductions = material.Productions.filter(production => production.status === 'destroyed').length;
-              const attributedProductions = material.Productions.filter(production => production.status === 'attributed to patient').length;
-              return {
-                ...material.get({ plain: true }),
-                productionCount: totalProductions,
-                availableCount: availableProductions,
-                destructionCount: destroyedProductions,
-                attributedCount: attributedProductions
-              };
-            });
-            res.status(200).json(materialsWithProductionCount);
-          } catch (error) {
-            console.log(error);
-            next(error);
-          }
-        })
-      );
+              ["id", "DESC"],
+            ],
+            include: [
+              {
+                model: this.models.Production,
+                as: "Productions",
+                attributes: ["id", "status"],
+                separate: true,
+              },
+            ],
+          });
+          const materialsWithProductionCount = materials.map((material) => {
+            const totalProductions = material.Productions.length;
+            const availableProductions = material.Productions.filter(
+              (production) => production.status === "produced"
+            ).length;
+            const destroyedProductions = material.Productions.filter(
+              (production) => production.status === "destroyed"
+            ).length;
+            const attributedProductions = material.Productions.filter(
+              (production) => production.status === "attributed to patient"
+            ).length;
+            return {
+              ...material.get({ plain: true }), // get material object without sequelize metadata
+              productionCount: totalProductions,
+              availableCount: availableProductions,
+              destructionCount: destroyedProductions,
+              attributedCount: attributedProductions,
+            };
+          });
+          res.status(200).json(materialsWithProductionCount);
+        } catch (error) {
+          console.log(error);
+          next(error);
+        }
+      })
+    );
 
-    // Get all Materials by center, their stock and expiration note 
+    // Get all Materials by center, their stock and expiration note
     router.get(
       "/center/:centerId",
       global.jsonParser,
@@ -89,7 +103,7 @@ module.exports = class RouteUser {
           let centerId = req.params.centerId;
           let center = await this.models.Center.findByPk(centerId);
           if (!center) {
-            return res.status(404).json({ error: 'Center not found' });
+            return res.status(404).json({ error: "Center not found" });
           }
           let studyId = center.studyId;
 
@@ -98,15 +112,18 @@ module.exports = class RouteUser {
             include: [
               {
                 model: this.models.Production,
-                as: 'Productions',
-                where: { centerId: centerId, status: 'at center' },
+                as: "Productions",
+                where: { centerId: centerId, status: "at center" },
                 required: false,
-                attributes: []
-              }
+                attributes: [],
+              },
             ],
             attributes: {
               include: [
-                [Sequelize.fn('COUNT', Sequelize.col('Productions.id')), 'productionCount'],
+                [
+                  Sequelize.fn("COUNT", Sequelize.col("Productions.id")),
+                  "productionCount",
+                ],
                 [
                   Sequelize.literal(`(
                     SELECT COUNT(*)
@@ -117,39 +134,72 @@ module.exports = class RouteUser {
                       ExpiringProductions.status = 'at center' AND
                       ExpiringProductions.expiration_date BETWEEN UTC_TIMESTAMP() AND DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 MONTH)
                   )`),
-                  'expiringProductionCount'
-                ]
-              ]
+                  "expiringProductionCount",
+                ],
+              ],
             },
-            group: ['Material.id'],
-            order: [ 
-              ["type", "ASC"], 
-              [Sequelize.literal("CASE type WHEN 'material' THEN 1 WHEN 'supply' THEN 2 WHEN 'reagent' THEN 3 WHEN 'document' THEN 4 END"), 'ASC'],
-              ["name", "ASC"]
+            group: ["Material.id"],
+            order: [
+              ["type", "ASC"],
+              [
+                Sequelize.literal(
+                  "CASE type WHEN 'material' THEN 1 WHEN 'supply' THEN 2 WHEN 'reagent' THEN 3 WHEN 'document' THEN 4 END"
+                ),
+                "ASC",
+              ],
+              ["name", "ASC"],
             ],
-            subQuery: false
+            subQuery: false,
           });
 
-          let formattedMaterials = materials.map(material => {
-            const expiringProductionCount = material.getDataValue('expiringProductionCount');
+          let formattedMaterials = materials.map((material) => {
+            const expiringProductionCount = material.getDataValue(
+              "expiringProductionCount"
+            );
             return {
               id: material.id,
               name: material.name,
               type: material.type,
               status: material.status,
               amendment: material.amendment,
-              productionCount: material.getDataValue('productionCount'),
+              productionCount: material.getDataValue("productionCount"),
               expiringProductionCount: expiringProductionCount,
               // note to show if some productions are expiring in the next month
-              notes: expiringProductionCount > 0 
-                ? expiringProductionCount === 1 
-                  ? '1 is expiring in the next month' 
-                  : `${expiringProductionCount} are expiring in the next month` 
-                : ''
-              };
+              notes:
+                expiringProductionCount > 0
+                  ? expiringProductionCount === 1
+                    ? "1 is expiring in the next month"
+                    : `${expiringProductionCount} are expiring in the next month`
+                  : "",
+            };
           });
 
           res.status(200).json(formattedMaterials);
+        } catch (error) {
+          console.log(error);
+          next(error);
+        }
+      })
+    );
+
+    // Get all Materials by center for an order
+    router.get(
+      "/center/:centerId/order",
+      global.jsonParser,
+      errorMiddleware(async (req, res, next) => {
+        try {
+          let centerId = req.params.centerId;
+          let center = await this.models.Center.findByPk(centerId);
+          if (!center) {
+            return res.status(404).json({ error: "Center not found" });
+          }
+          let studyId = center.studyId;
+
+          let materials = await this.models.Material.findAll({
+            where: { studyId: studyId },
+          });
+
+          res.status(200).json(materials);
         } catch (error) {
           console.log(error);
           next(error);
@@ -179,7 +229,7 @@ module.exports = class RouteUser {
           name: req.body.name,
           status: req.body.status,
           stock: req.body.stock,
-          studyId: req.body.studyId
+          studyId: req.body.studyId,
         });
         res.status(200).json(materialCreated);
       })
@@ -208,7 +258,7 @@ module.exports = class RouteUser {
             name: req.body.name,
             status: req.body.status,
             stock: req.body.stock,
-            studyId: req.body.studyId
+            studyId: req.body.studyId,
           },
           {
             where: {
@@ -233,7 +283,6 @@ module.exports = class RouteUser {
         res.status(200).json(materialDeleted);
       })
     );
-    
 
     return router;
   }

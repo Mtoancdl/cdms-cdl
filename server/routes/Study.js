@@ -12,7 +12,7 @@ module.exports = class RouteUser {
   private() {
     let router = express.Router();
 
-    // Get all studies 
+    // Get all studies
     router.get(
       "/",
       global.jsonParser,
@@ -21,8 +21,8 @@ module.exports = class RouteUser {
           include: [
             {
               model: this.models.Sponsor,
-              as: 'sponsor',
-              attributes: ['name'], 
+              as: "sponsor",
+              attributes: ["name"],
             },
           ],
           order: [["id", "DESC"]],
@@ -59,13 +59,13 @@ module.exports = class RouteUser {
           cdlStudyCode: req.body.cdlStudyCode,
           sponsorStudyCode: req.body.sponsorStudyCode,
           status: req.body.status,
-          sponsorId: req.body.sponsorId
+          sponsorId: req.body.sponsorId,
         });
         res.status(200).json(studyCreated);
       })
     );
 
-    // Get a study  
+    // Get a study
     router.get(
       "/:id",
       global.jsonParser,
@@ -88,7 +88,7 @@ module.exports = class RouteUser {
             cdlStudyCode: req.body.cdlStudyCode,
             sponsorStudyCode: req.body.sponsorStudyCode,
             status: req.body.status,
-            sponsorId: req.body.sponsorId
+            sponsorId: req.body.sponsorId,
           },
           { where: { id: req.params.id } }
         );

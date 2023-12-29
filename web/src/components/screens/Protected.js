@@ -28,11 +28,10 @@ import "react-toastify/dist/ReactToastify.css";
 import { useLocation, Outlet, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import CircularProgress from "@mui/material/CircularProgress";
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { Drawer } from '../ui/Drawer';
-import AppBarComponent from '../ui/AppBar';
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { Drawer } from "../ui/Drawer";
+import AppBarComponent from "../ui/AppBar";
 import renderTitle from "./Title";
-
 
 export const Protected = ({ children }) => {
   const [, setStudySelected] = React.useState(false);
@@ -43,22 +42,27 @@ export const Protected = ({ children }) => {
   const studyName = location.state?.studyName;
   const studyId = location.state?.studyId;
   // TODO : remove user.id to const users // check in all files when authentication is done
-  const adminUser = (user.role === 'admin' || user.id === 3);
-  const cdlUser = (user.organization === 'CDL' || user.id === 3);
-  const sponsorUser = (user.organization === 'sponsor' || user.id === 2);
-  const centerUser = (user.organization === 'center' || user.id === 1);
+  const adminUser = user.role === "admin" || user.id === 3;
+  const cdlUser = user.organization === "CDL" || user.id === 3;
+  const sponsorUser = user.organization === "sponsor" || user.id === 2;
+  const centerUser = user.organization === "center" || user.id === 1;
   const centerNumber = location.state?.centerNumber;
   const centerId = centerUser ? user.centerId : location.state?.centerId;
   const showTitle = renderTitle(location, studyName, centerNumber, centerUser);
   const toggleDrawer = () => {
     setOpen(!open);
   };
-  
+
   if (!user) <CircularProgress />;
   return (
     <Box sx={{ display: "flex" }}>
       <CssBaseline />
-      <AppBarComponent open={open} toggleDrawer={toggleDrawer} showTitle={showTitle} user={user} />
+      <AppBarComponent
+        open={open}
+        toggleDrawer={toggleDrawer}
+        showTitle={showTitle}
+        user={user}
+      />
       {!user ? (
         <CircularProgress></CircularProgress>
       ) : (
@@ -76,91 +80,90 @@ export const Protected = ({ children }) => {
             </IconButton>
           </Toolbar>
           <List>
-
             {/* LIST OF STUDIES */}
             {/* IF A STUDY IS SELECTED, STUDY NAME IS DISPLAYED AND ARROW TO GO BACK INSTEAD*/}
-          {studyName ? (
-   <ListItemButton
-   selected={location.pathname === "/studies"}
-   onClick={() => {
-     navigate('/studies');
-     setStudySelected(false);
-   }}
- >
-   <Box sx={{ p: 2, display: 'flex', alignItems: 'center' }}>
-     <IconButton
-       edge="start"
-       color="inherit"
-       aria-label="go back"
-       sx={{
-        backgroundColor: 'darkblue',
-        color: 'white', 
-        borderRadius: '50%', 
-        mr: 2, 
-        '&:hover': {
-          backgroundColor: 'dodgerblue',
-        },
-      }}
-     >
-       <ArrowBackIcon />
-     </IconButton>
-     
-     <Typography variant="h6"> {studyName} </Typography>
-   </Box>
- </ListItemButton>
-) : (
-  (cdlUser || sponsorUser) && (
-    <ListItemButton
-      selected={location.pathname === "/"}
-      onClick={() => {
-        navigate("/studies");
-        setStudySelected(true);
-      }}
-    >
-      <ListItemIcon>
-        <StudiesIcon />
-      </ListItemIcon>
-      <ListItemText primary="Studies" />
-    </ListItemButton>
-  )
-)}
-{/* CENTERS TAB OR IF CENTER SELECTED, CENTER NUMBER AND GO BACK ARROW */}
-  {centerNumber ? (
-  <ListItemButton
-    onClick={() => {
-      navigate(`/centers`, { state: { studyId, studyName }});
-    }}
-  >
-    <Box sx={{ p: 2, display: 'flex', alignItems: 'center' }}>
-      <IconButton
-        edge="start"
-        color="inherit"
-        aria-label="go back"
-        sx={{
-          backgroundColor: 'darkblue',
-          color: 'white', 
-          borderRadius: '50%', 
-          mr: 2, 
-          '&:hover': {
-            backgroundColor: 'dodgerblue',
-          },
-        }}
-      >
-        <ArrowBackIcon />
-      </IconButton>
-      
-      <Typography variant="h6"> Center {centerNumber} </Typography>
-    </Box>
-  </ListItemButton>
-) : null}
+            {studyName ? (
+              <ListItemButton
+                selected={location.pathname === "/studies"}
+                onClick={() => {
+                  navigate("/studies");
+                  setStudySelected(false);
+                }}
+              >
+                <Box sx={{ p: 2, display: "flex", alignItems: "center" }}>
+                  <IconButton
+                    edge="start"
+                    color="inherit"
+                    aria-label="go back"
+                    sx={{
+                      backgroundColor: "darkblue",
+                      color: "white",
+                      borderRadius: "50%",
+                      mr: 2,
+                      "&:hover": {
+                        backgroundColor: "dodgerblue",
+                      },
+                    }}
+                  >
+                    <ArrowBackIcon />
+                  </IconButton>
+
+                  <Typography variant="h6"> {studyName} </Typography>
+                </Box>
+              </ListItemButton>
+            ) : (
+              (cdlUser || sponsorUser) && (
+                <ListItemButton
+                  selected={location.pathname === "/"}
+                  onClick={() => {
+                    navigate("/studies");
+                    setStudySelected(true);
+                  }}
+                >
+                  <ListItemIcon>
+                    <StudiesIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Studies" />
+                </ListItemButton>
+              )
+            )}
+            {/* CENTERS TAB OR IF CENTER SELECTED, CENTER NUMBER AND GO BACK ARROW */}
+            {centerNumber ? (
+              <ListItemButton
+                onClick={() => {
+                  navigate(`/centers`, { state: { studyId, studyName } });
+                }}
+              >
+                <Box sx={{ p: 2, display: "flex", alignItems: "center" }}>
+                  <IconButton
+                    edge="start"
+                    color="inherit"
+                    aria-label="go back"
+                    sx={{
+                      backgroundColor: "darkblue",
+                      color: "white",
+                      borderRadius: "50%",
+                      mr: 2,
+                      "&:hover": {
+                        backgroundColor: "dodgerblue",
+                      },
+                    }}
+                  >
+                    <ArrowBackIcon />
+                  </IconButton>
+
+                  <Typography variant="h6"> Center {centerNumber} </Typography>
+                </Box>
+              </ListItemButton>
+            ) : null}
 
             {studyName && !centerNumber && (adminUser || sponsorUser) && (
               <ListItemButton
-              selected={location.pathname === "/centers"}
-              onClick={() => {
-                navigate(`/centers`, { state: { studyId, studyName }});
-              }}
-              sx={{ paddingLeft: 4 }}
+                selected={location.pathname === "/centers"}
+                onClick={() => {
+                  navigate(`/centers`, { state: { studyId, studyName } });
+                }}
+                sx={{ paddingLeft: 4 }}
               >
                 <ListItemIcon>
                   <CentersIcon />
@@ -171,75 +174,85 @@ export const Protected = ({ children }) => {
             <Divider />
             {(studyName || centerUser) && (
               <>
-              <ListItemButton
-              selected={location.pathname === "/materials"}
-              onClick={() => {
-                navigate("/materials", { state: { studyId, studyName, centerNumber, centerId }});
-              }}
-              sx={{ paddingLeft: 4 }}
-              >
-                <ListItemIcon>
-                  <KitsIcon />
-                </ListItemIcon>
-                <ListItemText primary="Material List" />
-              </ListItemButton>
-              <Divider />
+                <ListItemButton
+                  selected={location.pathname === "/materials"}
+                  onClick={() => {
+                    navigate("/materials", {
+                      state: { studyId, studyName, centerNumber, centerId },
+                    });
+                  }}
+                  sx={{ paddingLeft: 4 }}
+                >
+                  <ListItemIcon>
+                    <KitsIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Material List" />
+                </ListItemButton>
+                <Divider />
               </>
             )}
-            
+
             {(studyName || centerUser) && (
               <>
-              <ListItemButton
-              selected={location.pathname === "/productions"}
-              onClick={() => {
-                navigate("/productions", { state: { studyId, studyName, centerNumber, centerId}});
-              }}
-              sx={{ paddingLeft: 4 }}
-              >
-                <ListItemIcon>
-                  <ProductionsIcon />
-                </ListItemIcon>
-                <ListItemText primary={location.state?.centerId ? "Stock" : "Productions"} />
-              </ListItemButton>
-     
-              <Divider />
-            
-              <ListItemButton 
-              selected={location.pathname === "/orders/"}
-              onClick={() => {
-                  navigate("/orders/", { state: { centerNumber, studyName, studyId, centerId }});
-                }}
-                sx={{ paddingLeft: 4 }}
+                <ListItemButton
+                  selected={location.pathname === "/productions"}
+                  onClick={() => {
+                    navigate("/productions", {
+                      state: { studyId, studyName, centerNumber, centerId },
+                    });
+                  }}
+                  sx={{ paddingLeft: 4 }}
                 >
-                <ListItemIcon>
-                  <OrdersIcon />
-                </ListItemIcon>
-                <ListItemText primary="Orders" />
-              </ListItemButton>
-              
-              {(adminUser && centerNumber) && (
-              <>
-              <Divider />
-              <ListItemButton
-              // TODO: create a center profile page
-              selected={location.pathname === "/profile"}
-              onClick={() => {
-                navigate(`/profile`, { state: { centerNumber, studyName, studyId, centerId }});
-              }}
-              sx={{ paddingLeft: 4 }}
-              >
-                <ListItemIcon>
-                  <CentersIcon />
-                </ListItemIcon>
-                <ListItemText primary="Profile" />
-              </ListItemButton>
+                  <ListItemIcon>
+                    <ProductionsIcon />
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={location.state?.centerId ? "Stock" : "Productions"}
+                  />
+                </ListItemButton>
+
+                <Divider />
+
+                <ListItemButton
+                  selected={location.pathname === "/orders/"}
+                  onClick={() => {
+                    navigate("/orders/", {
+                      state: { centerNumber, studyName, studyId, centerId },
+                    });
+                  }}
+                  sx={{ paddingLeft: 4 }}
+                >
+                  <ListItemIcon>
+                    <OrdersIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Orders" />
+                </ListItemButton>
+
+                {adminUser && centerNumber && (
+                  <>
+                    <Divider />
+                    <ListItemButton
+                      // TODO: create a center profile page
+                      selected={location.pathname === "/profile"}
+                      onClick={() => {
+                        navigate(`/profile`, {
+                          state: { centerNumber, studyName, studyId, centerId },
+                        });
+                      }}
+                      sx={{ paddingLeft: 4 }}
+                    >
+                      <ListItemIcon>
+                        <CentersIcon />
+                      </ListItemIcon>
+                      <ListItemText primary="Profile" />
+                    </ListItemButton>
+                  </>
+                )}
+                <Divider />
               </>
-            )} 
-            <Divider />
-              </>
-              )}
-           
-            {(adminUser) && (
+            )}
+
+            {adminUser && (
               <>
                 <ListItemButton
                   selected={location.pathname === "/sponsors"}
@@ -269,12 +282,13 @@ export const Protected = ({ children }) => {
                 <Divider />
               </>
             )}
-            {(adminUser) && (
-              <ListItemButton 
-              selected={location.pathname === "/orders"}
-              onClick={() => {
-                navigate("/orders");
-              }}>
+            {adminUser && (
+              <ListItemButton
+                selected={location.pathname === "/orders"}
+                onClick={() => {
+                  navigate("/orders");
+                }}
+              >
                 <ListItemIcon>
                   <OrdersIcon />
                 </ListItemIcon>
@@ -293,15 +307,15 @@ export const Protected = ({ children }) => {
               </ListItemIcon>
               <ListItemText primary="Logout" />
             </ListItemButton>
-            </List>
-            </Drawer>
+          </List>
+        </Drawer>
       )}
       <Box
         component="main"
         sx={{
           backgroundColor: (theme) =>
-          theme.palette.mode === "light"
-          ? theme.palette.grey[100]
+            theme.palette.mode === "light"
+              ? theme.palette.grey[100]
               : theme.palette.grey[900],
           flexGrow: 1,
           height: "100vh",

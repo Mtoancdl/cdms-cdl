@@ -20,7 +20,6 @@ export const ScreenCenters = (props) => {
   const location = useLocation();
   const studyId = location.state?.studyId;
   const studyName = location.state?.studyName;
-  console.log("studyId is" + studyId, "studyname is " + studyName);
   const centers = useSelector((state) => state.center.centers);
   const isLoading = useSelector((state) => state.center.isLoadingCenters);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);

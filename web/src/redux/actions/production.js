@@ -22,21 +22,23 @@ let getProductions = (studyId) => {
           payload: error,
         });
       });
-    };
   };
-  
-  let getProductionsByCenter = (centerId) => {
-    return (dispatch) => {
-      dispatch({
-        type: PRODUCTION.PRODUCTION_GET_ALL,
-      });
-      instance({
-        method: "GET",
-        url: `/production/center/${centerId}`,
-      })
+};
+
+let getProductionsByCenter = (centerId) => {
+  return (dispatch) => {
+    dispatch({
+      type: PRODUCTION.PRODUCTION_GET_ALL,
+    });
+    instance({
+      method: "GET",
+      url: `/production/center/${centerId}`,
+    })
       .then((results) => {
         // Sort by expiration date
-        let sortedProductions = results.data.sort((a, b) => new Date(a.expirationDate) - new Date(b.expirationDate));
+        let sortedProductions = results.data.sort(
+          (a, b) => new Date(a.expirationDate) - new Date(b.expirationDate)
+        );
         dispatch({
           type: PRODUCTION.PRODUCTION_GET_ALL_SUCCESS,
           payload: sortedProductions,
@@ -49,7 +51,7 @@ let getProductions = (studyId) => {
         });
       });
   };
-}
+};
 
 let getExpiringProductions = (centerId) => {
   return (dispatch) => {
@@ -60,20 +62,20 @@ let getExpiringProductions = (centerId) => {
       method: "GET",
       url: `/production/center/${centerId}/expiring`,
     })
-    .then((results) => {
-      dispatch({
-        type: PRODUCTION.PRODUCTION_GET_ALL_SUCCESS,
-        payload: results.data,
+      .then((results) => {
+        dispatch({
+          type: PRODUCTION.PRODUCTION_GET_ALL_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: PRODUCTION.PRODUCTION_GET_ALL_FAILURE,
+          payload: error,
+        });
       });
-    })
-    .catch((error) => {
-      dispatch({
-        type: PRODUCTION.PRODUCTION_GET_ALL_FAILURE,
-        payload: error,
-      });
-    });
   };
-}
+};
 
 let createProduction = (body) => {
   return (dispatch) => {
@@ -97,4 +99,9 @@ let createProduction = (body) => {
   };
 };
 
-export { createProduction, getProductions, getProductionsByCenter, getExpiringProductions };
+export {
+  createProduction,
+  getProductions,
+  getProductionsByCenter,
+  getExpiringProductions,
+};

@@ -29,25 +29,25 @@ module.exports = class RouteUser {
           next(error);
         }
       })
-      );
-      
-      // Get all centers
-      router.get(
-        "/",
-        global.jsonParser,
-        errorMiddleware(async (req, res, next) => {
-          try {
-            let listCenters = await this.models.Center.findAll({
-              include: this.includes.center,
-              order: [["id", "DESC"]],
-            });
-            res.status(200).json(listCenters);
-          } catch (error) {
-            console.log(error);
-            next(error);
-          }
-        })
-      );
+    );
+
+    // Get all centers
+    router.get(
+      "/",
+      global.jsonParser,
+      errorMiddleware(async (req, res, next) => {
+        try {
+          let listCenters = await this.models.Center.findAll({
+            include: this.includes.center,
+            order: [["id", "DESC"]],
+          });
+          res.status(200).json(listCenters);
+        } catch (error) {
+          console.log(error);
+          next(error);
+        }
+      })
+    );
 
     // Create a center
     router.post(
@@ -62,13 +62,13 @@ module.exports = class RouteUser {
           contactName: req.body.contactName,
           contactEmail: req.body.contactEmail,
           contactAddress: req.body.contactAddress,
-          studyId: req.body.studyId
+          studyId: req.body.studyId,
         });
         res.status(200).json(centerCreated);
       })
     );
 
-    // Get a center, its employees 
+    // Get a center, its employees
     router.get(
       "/:id",
       global.jsonParser,
@@ -78,7 +78,7 @@ module.exports = class RouteUser {
           include: [
             {
               model: this.models.User,
-              as: 'employees', 
+              as: "employees",
             },
           ],
         });
@@ -86,7 +86,7 @@ module.exports = class RouteUser {
       })
     );
 
-    // Edit a center    
+    // Edit a center
     router.put(
       "/:id",
       global.jsonParser,
@@ -100,7 +100,7 @@ module.exports = class RouteUser {
             contactName: req.body.contactName,
             contactEmail: req.body.contactEmail,
             contactAddress: req.body.contactAddress,
-            studyId: req.body.studyId
+            studyId: req.body.studyId,
           },
           { where: { id: req.params.id } }
         );
@@ -118,7 +118,7 @@ module.exports = class RouteUser {
         });
         res.status(200).json(centerDeleted);
       })
-    );  
+    );
 
     return router;
   }

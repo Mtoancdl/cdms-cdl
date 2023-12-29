@@ -8,7 +8,7 @@ import { ModalCenter } from "../../modals/Center";
 import { getCenter, getCenters } from "../../../redux/actions/center";
 import { store } from "../../../store";
 import { useLocation } from "react-router-dom";
-import { Card, CardContent, Typography } from '@material-ui/core';
+import { Card, CardContent, Typography } from "@material-ui/core";
 
 const SPACING = 50;
 
@@ -24,7 +24,6 @@ export const ScreenProfiles = (props) => {
     }
   }, [centerId]);
 
-
   return (
     <Grid item xs={12}>
       <Paper
@@ -35,27 +34,28 @@ export const ScreenProfiles = (props) => {
       >
         <div style={{ width: "100%", height: "70vh" }}>
           <Card>
-      <CardContent>
-        <Typography variant="h5" component="div">
-          {center?.centerNumber}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Address: {center?.address}, {center?.city}, {center?.country}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Contact: {center?.contactName}, {center?.contactEmail}, {center?.contactPhone}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Office Phone: {center?.officePhone}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Status: {center?.status}
-        </Typography>
-      </CardContent>
-    </Card>
+            <CardContent>
+              <Typography variant="h5" component="div">
+                {center?.centerNumber}
+              </Typography>
+              <Typography variant="body2" color="inherit">
+                Address: {center?.address}, {center?.city}, {center?.country}
+              </Typography>
+              <Typography variant="body2" color="inherit">
+                Contact: {center?.contactName}, {center?.contactEmail},{" "}
+                {center?.contactPhone}
+              </Typography>
+              <Typography variant="body2" color="inherit">
+                Office Phone: {center?.officePhone}
+              </Typography>
+              <Typography variant="body2" color="inherit">
+                Status: {center?.status}
+              </Typography>
+            </CardContent>
+          </Card>
         </div>
       </Paper>
-      
+
       <Fab
         color="primary"
         aria-label="add"

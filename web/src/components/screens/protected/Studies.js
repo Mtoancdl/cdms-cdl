@@ -19,76 +19,83 @@ const SPACING = 50;
 export const ScreenStudies = (props) => {
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
-  const sponsorUser = (user.organization === 'sponsor' || user.id === 2);
+  const sponsorUser = user.organization === "sponsor" || user.id === 2;
   const studies = useSelector((state) => state.study.studies);
   const isLoading = useSelector((state) => state.study.isLoadingStudies);
-  const [visibleStudyCreateEdit, setVisibleStudyCreateEdit] = React.useState(false);
-  const [visibleProductionCreateEdit, setVisibleProductionCreateEdit] = React.useState(false);
+  const [visibleStudyCreateEdit, setVisibleStudyCreateEdit] =
+    React.useState(false);
+  const [visibleProductionCreateEdit, setVisibleProductionCreateEdit] =
+    React.useState(false);
 
-    React.useEffect(() => {
+  React.useEffect(() => {
     if (sponsorUser) {
       store.dispatch(getStudiesBySponsor(user.id));
     } else {
-      store.dispatch(getStudies()); 
+      store.dispatch(getStudies());
     }
-    }, [sponsorUser, user]);
+  }, [sponsorUser, user]);
 
-    // add the sponsor name to each study
-    const studiesWithSponsorName = studies.map(study => ({
-      ...study,
-      sponsorName: study.sponsor ? study.sponsor.name : '',
-    }));
-    
-    // on click, navigate to the centers page
-    const handleCellClick = (params, event) => {
-      if (params.field === 'cdlStudyCode' || params.field === 'sponsorStudyCode') {
-        const study = studies.find(study => study.id === params.row.id);
+  // add the sponsor name to each study
+  const studiesWithSponsorName = studies.map((study) => ({
+    ...study,
+    sponsorName: study.sponsor ? study.sponsor.name : "",
+  }));
 
-        let studyName = study.cdlStudyCode; // by default, use the cdl study code
-    if (sponsorUser) {
-      studyName = study.sponsorStudyCode; // if the user is a sponsor, use the sponsor study code
+  // on click, navigate to the centers page
+  const handleCellClick = (params, event) => {
+    if (
+      params.field === "cdlStudyCode" ||
+      params.field === "sponsorStudyCode"
+    ) {
+      const study = studies.find((study) => study.id === params.row.id);
+
+      let studyName = study.cdlStudyCode; // by default, use the cdl study code
+      if (sponsorUser) {
+        studyName = study.sponsorStudyCode; // if the user is a sponsor, use the sponsor study code
+      }
+      navigate(`/centers`, { state: { studyId: params.row.id, studyName } });
     }
-          navigate(`/centers`, { state: { studyId: params.row.id, studyName }});
-        }
-    };
+  };
 
-    let columns = [
-      { field: "sponsorName", headerName: "Sponsor", width: 100 },
-      {
-        field: "cdlStudyCode",
-        headerName: "CDL study code",
-        width: 150,
-        renderCell: (params) => (
-          <div
-            style={{ cursor: 'pointer'}}
-            onClick={() => store.dispatch(getCenters(params.row.id))}
-          >
-            {params.value}
-          </div>
-        ),
-      },
-      { field: "sponsorStudyCode", headerName: "Sponsor study code", width: 170,
+  let columns = [
+    { field: "sponsorName", headerName: "Sponsor", width: 100 },
+    {
+      field: "cdlStudyCode",
+      headerName: "CDL study code",
+      width: 150,
       renderCell: (params) => (
         <div
-          style={{ cursor: 'pointer'}}
+          style={{ cursor: "pointer" }}
+          onClick={() => store.dispatch(getCenters(params.row.id))}
         >
           {params.value}
-        </div> ) },
+        </div>
+      ),
+    },
+    {
+      field: "sponsorStudyCode",
+      headerName: "Sponsor study code",
+      width: 170,
+      renderCell: (params) => (
+        <div style={{ cursor: "pointer" }}>{params.value}</div>
+      ),
+    },
+    { field: "status", headerName: "Status", width: 130 },
+  ];
+
+  if (sponsorUser) {
+    columns = [
+      {
+        field: "sponsorStudyCode",
+        headerName: "Study code",
+        width: 170,
+        renderCell: (params) => (
+          <div style={{ cursor: "pointer" }}>{params.value}</div>
+        ),
+      },
       { field: "status", headerName: "Status", width: 130 },
     ];
-
-    if (sponsorUser) {
-      columns = [
-        { field: "sponsorStudyCode", headerName: "Study code", width: 170,
-        renderCell: (params) => (
-          <div
-            style={{ cursor: 'pointer'}}
-          >
-            {params.value}
-          </div> )  },
-        { field: "status", headerName: "Status", width: 130 },
-      ];
-    }
+  }
 
   return (
     <Grid item xs={12}>
@@ -108,7 +115,7 @@ export const ScreenStudies = (props) => {
             onCellClick={handleCellClick}
             rows={studiesWithSponsorName}
             columns={columns}
-            sortModel={sponsorUser ? [{ field: 'status', sort: 'asc' }] : []}
+            sortModel={sponsorUser ? [{ field: "status", sort: "asc" }] : []}
             loading={isLoading}
             initialState={{
               pagination: {

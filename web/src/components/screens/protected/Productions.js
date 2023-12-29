@@ -8,27 +8,36 @@ import * as React from "react";
 import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-import { getProductions, getProductionsByCenter, getExpiringProductions } from "../../../redux/actions/production";
+import {
+  getProductions,
+  getProductionsByCenter,
+  getExpiringProductions,
+} from "../../../redux/actions/production";
 import { store } from "../../../store";
 import { useLocation } from "react-router-dom";
 import moment from "moment";
 
 const SPACING = 50;
 const columns = [
-  { 
-    field: "centerNumber", 
-    headerName: "Center", 
+  {
+    field: "centerNumber",
+    headerName: "Center",
     width: 100,
     valueGetter: (params) => {
-      return params.row.Center ? params.row.Center.centerNumber : 'Not assigned';
+      return params.row.Center
+        ? params.row.Center.centerNumber
+        : "Not assigned";
     },
   },
   { field: "batchNumber", headerName: "Batch", width: 70 },
   { field: "reference", headerName: "Reference", width: 100 },
-  { field: "materialName", headerName: "Material type", width: 250,
-  valueGetter: (params) => {
-    return params.row.Material.name;
-  },
+  {
+    field: "materialName",
+    headerName: "Material type",
+    width: 250,
+    valueGetter: (params) => {
+      return params.row.Material.name;
+    },
   },
   {
     field: "productionDate",
@@ -43,26 +52,33 @@ const columns = [
     headerName: "Expiration date",
     width: 130,
     valueGetter: (params) => {
-      if (params.row.status === 'attributed to patient') {
-        return 'Used';
+      if (params.row.status === "attributed to patient") {
+        return "Used";
       } else {
         return moment(params.value).format("DD/MM/YYYY");
       }
     },
   },
   { field: "status", headerName: "Status", width: 170 },
-  { field: "sendingAuthorization", headerName: "Sending Authorization", width: 200, 
-  valueGetter: (params) => {
-    return moment(params.value).format("DD/MM/YYYY");
-  }, },
+  {
+    field: "sendingAuthorization",
+    headerName: "Sending Authorization",
+    width: 200,
+    valueGetter: (params) => {
+      return moment(params.value).format("DD/MM/YYYY");
+    },
+  },
   { field: "comment", headerName: "Comments", width: 200 },
-]
+];
 
 export const ScreenProductions = (props) => {
   const location = useLocation();
   const productions = useSelector((state) => state.production.productions);
   // TODO remove user.id === 3 when CDL is implemented
-  const cdlUser = useSelector((state) => state.user.user.organization === 'CDL' || state.user.user.id === 3);
+  const cdlUser = useSelector(
+    (state) =>
+      state.user.user.organization === "CDL" || state.user.user.id === 3
+  );
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
   const expiring = location.state?.expiring;
@@ -71,12 +87,14 @@ export const ScreenProductions = (props) => {
   );
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
   const statusOrder = {
-    'at center': 1,
-    'attributed to patient': 2,
-    'destroyed': 3,
+    "at center": 1,
+    "attributed to patient": 2,
+    destroyed: 3,
   };
-  
-  const sortedProductions = [...productions].sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
+
+  const sortedProductions = [...productions].sort(
+    (a, b) => statusOrder[a.status] - statusOrder[b.status]
+  );
 
   React.useEffect(() => {
     const fetchData = async () => {
@@ -92,29 +110,35 @@ export const ScreenProductions = (props) => {
     fetchData();
   }, [studyId, centerId, expiring]);
 
-  
-
   const columnsToShow = React.useMemo(() => {
     let filteredColumns = columns;
 
     if (centerId) {
       // If center, filter out the centerNumber column
-      filteredColumns = filteredColumns.filter(column => column.field !== 'centerNumber');
+      filteredColumns = filteredColumns.filter(
+        (column) => column.field !== "centerNumber"
+      );
     }
 
     if (!cdlUser) {
       // If not cdlUser, filter out the batch, sendingAuthorization, and comment columns
-      filteredColumns = filteredColumns.filter(column => column.field !== 'batchNumber' && column.field !== 'productionDate' && column.field !== 'sendingAuthorization' && column.field !== 'comment');
+      filteredColumns = filteredColumns.filter(
+        (column) =>
+          column.field !== "batchNumber" &&
+          column.field !== "productionDate" &&
+          column.field !== "sendingAuthorization" &&
+          column.field !== "comment"
+      );
     }
 
     return filteredColumns;
   }, [centerId, cdlUser]);
 
   const sortedProductionsWithId = sortedProductions
-    .filter(production => cdlUser || production.status !== 'produced')
+    .filter((production) => cdlUser || production.status !== "produced")
     .map((production, index) => ({
       ...production,
-      id: index, 
+      id: index,
     }));
 
   return (

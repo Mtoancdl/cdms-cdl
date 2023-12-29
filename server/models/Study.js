@@ -8,7 +8,7 @@ module.exports = (sequelize, DataTypes) => {
           autoIncrement: true,
           primaryKey: true,
         },
-         cdlStudyCode: {
+        cdlStudyCode: {
           type: DataTypes.STRING,
           allowNull: false,
         },
@@ -18,16 +18,16 @@ module.exports = (sequelize, DataTypes) => {
         },
         status: {
           type: DataTypes.ENUM,
-          values: ['active', 'planned', 'completed', 'cancelled'],
+          values: ["active", "planned", "completed", "cancelled"],
           allowNull: false,
         },
         sponsorId: {
           type: DataTypes.INTEGER,
           allowNull: false,
           references: {
-            model: 'sponsors', 
-            key: 'id'
-          }
+            model: "sponsors",
+            key: "id",
+          },
         },
       },
       {
@@ -35,26 +35,26 @@ module.exports = (sequelize, DataTypes) => {
         underscored: true,
         timestamps: false,
       }
-      ),
-      associate: (models) => {
-        // One study belongs to a sponsor 
-        models.Study.belongsTo(models.Sponsor, {
-          foreignKey: 'sponsorId', 
-          targetKey: 'id',
-          as: 'sponsor'
-        }),
+    ),
+    associate: (models) => {
+      // One study belongs to a sponsor
+      models.Study.belongsTo(models.Sponsor, {
+        foreignKey: "sponsorId",
+        targetKey: "id",
+        as: "sponsor",
+      }),
         // One study has many centers
-      models.Study.hasMany(models.Center, {
-        foreignKey: 'studyId', 
-        sourceKey: 'id' 
-      })
+        models.Study.hasMany(models.Center, {
+          foreignKey: "studyId",
+          sourceKey: "id",
+        });
       // One study has many materials
       models.Study.hasMany(models.Material, {
-        foreignKey: 'studyId', 
-        sourceKey: 'id' 
-      })
+        foreignKey: "studyId",
+        sourceKey: "id",
+      });
     },
   };
-    
+
   return Study;
 };

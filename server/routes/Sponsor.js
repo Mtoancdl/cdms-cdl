@@ -8,10 +8,10 @@ module.exports = class RouteUser {
       sponsor: [],
     };
   }
-  
+
   private() {
     let router = express.Router();
-    
+
     // Get all sponsors
     router.get(
       "/",
@@ -34,12 +34,12 @@ module.exports = class RouteUser {
           name: req.body.name,
           address: req.body.address,
           city: req.body.city,
-          country: req.body.country
+          country: req.body.country,
         });
         res.status(200).json(sponsorCreated);
       })
     );
-    
+
     // Get a sponsor
     router.get(
       "/:id",
@@ -60,8 +60,8 @@ module.exports = class RouteUser {
       errorMiddleware(async (req, res) => {
         let sponsorStudies = await this.models.Study.findAll({
           where: {
-            sponsorId: req.params.id
-          }
+            sponsorId: req.params.id,
+          },
         });
         res.status(200).json(sponsorStudies);
       })
@@ -77,7 +77,7 @@ module.exports = class RouteUser {
             name: req.body.name,
             address: req.body.address,
             city: req.body.city,
-            country: req.body.country
+            country: req.body.country,
           },
           {
             where: {
@@ -102,7 +102,6 @@ module.exports = class RouteUser {
         res.status(200).json(sponsorDeleted);
       })
     );
-    
 
     return router;
   }

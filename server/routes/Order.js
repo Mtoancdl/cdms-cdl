@@ -22,19 +22,24 @@ module.exports = class RouteUser {
             ...this.includes.order,
             {
               model: this.models.Shipment,
-              as: 'shipments' ,
-              attributes: ['sendingDate', 'deliveryDate', 'carrier', 'packingSlip']            
+              as: "shipments",
+              attributes: [
+                "sendingDate",
+                "deliveryDate",
+                "carrier",
+                "packingSlip",
+              ],
             },
             {
               model: this.models.Center,
-              attributes: ['centerNumber'], // get the 'centerNumber'
+              attributes: ["centerNumber"], // get the 'centerNumber'
               include: [
                 {
                   model: this.models.Study,
-                  attributes: ['cdlStudyCode'], // get the 'name' of the study
-                }
-              ]
-            }
+                  attributes: ["cdlStudyCode"], // get the 'name' of the study
+                },
+              ],
+            },
           ],
           order: [["id", "DESC"]],
         });
@@ -55,19 +60,24 @@ module.exports = class RouteUser {
               ...this.includes.order,
               {
                 model: this.models.Shipment,
-                as: 'shipments',
-                attributes: ['sendingDate', 'deliveryDate', 'carrier', 'packingSlip']
+                as: "shipments",
+                attributes: [
+                  "sendingDate",
+                  "deliveryDate",
+                  "carrier",
+                  "packingSlip",
+                ],
               },
               {
                 model: this.models.Center,
-                attributes: ['centerNumber'], // get the 'centerNumber'
+                attributes: ["centerNumber"], // get the 'centerNumber'
                 include: [
                   {
                     model: this.models.Study,
-                    attributes: ['cdlStudyCode'], // get the 'name' of the study
-                  }
-                ]
-              }
+                    attributes: ["cdlStudyCode"], // get the 'name' of the study
+                  },
+                ],
+              },
             ],
             order: [["id", "DESC"]],
           });
@@ -92,19 +102,24 @@ module.exports = class RouteUser {
               {
                 model: this.models.Center,
                 where: { studyId: studyId },
-                attributes: ['centerNumber'], // get the 'centerNumber'
+                attributes: ["centerNumber"], // get the 'centerNumber'
                 include: [
                   {
                     model: this.models.Study,
-                    attributes: ['cdlStudyCode'], // get the 'name' of the study
-                  }
-                ]
+                    attributes: ["cdlStudyCode"], // get the 'name' of the study
+                  },
+                ],
               },
               {
                 model: this.models.Shipment,
-                as: 'shipments',
-                attributes: ['sendingDate', 'deliveryDate', 'carrier', 'packingSlip']
-              }
+                as: "shipments",
+                attributes: [
+                  "sendingDate",
+                  "deliveryDate",
+                  "carrier",
+                  "packingSlip",
+                ],
+              },
             ],
             order: [["id", "DESC"]],
           });
@@ -116,7 +131,7 @@ module.exports = class RouteUser {
       })
     );
 
-    // Create a order 
+    // Create a order
     router.post(
       "/",
       global.jsonParser,
@@ -126,7 +141,7 @@ module.exports = class RouteUser {
           orderDate: req.body.orderDate,
           sendingDate: req.body.sendingDate,
           comment: req.body.comment,
-          centerId: req.body.centerId
+          centerId: req.body.centerId,
         });
         res.status(200).json(orderCreated);
       })
@@ -156,7 +171,7 @@ module.exports = class RouteUser {
             orderDate: req.body.orderDate,
             sendingDate: req.body.sendingDate,
             comment: req.body.comment,
-            centerId: req.body.centerId
+            centerId: req.body.centerId,
           },
           { where: { id: req.params.id } }
         );
@@ -175,7 +190,6 @@ module.exports = class RouteUser {
         res.status(200).json(orderDeleted);
       })
     );
-    
 
     return router;
   }

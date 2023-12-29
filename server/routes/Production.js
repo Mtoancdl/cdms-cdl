@@ -1,6 +1,6 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
-const Sequelize = require('sequelize');
+const Sequelize = require("sequelize");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -22,15 +22,15 @@ module.exports = class RouteUser {
           include: [
             {
               model: this.models.Material,
-              where: { 
+              where: {
                 studyId: req.params.id,
-                type: 'material' // Only include materials with type 'material'
+                type: "material", // Only include materials with type 'material'
               },
-              attributes: ['name'], // get the 'name' of material
+              attributes: ["name"], // get the 'name' of material
             },
             {
-              model: this.models.Center, 
-              attributes: ['centerNumber'], // get the 'centerNumber' 
+              model: this.models.Center,
+              attributes: ["centerNumber"], // get the 'centerNumber'
             },
             ...this.includes.production,
           ],
@@ -40,34 +40,42 @@ module.exports = class RouteUser {
       })
     );
 
-    // get productions for a center 
+    // get productions for a center
     router.get(
       "/center/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         let listProductions = await this.models.Production.findAll({
-          where: { 
-            centerId: req.params.id, 
+          where: {
+            centerId: req.params.id,
             status: {
-              [Sequelize.Op.in]: ['at center', 'attributed to patient', 'destroyed']
-            }
+              [Sequelize.Op.in]: [
+                "at center",
+                "attributed to patient",
+                "destroyed",
+              ],
+            },
           },
           include: [
             {
               model: this.models.Material,
-              attributes: ['name'],
+              attributes: ["name"],
               where: {
-                type: 'material'
-              }
+                type: "material",
+              },
             },
             {
-              model: this.models.Center, 
-              attributes: ['centerNumber'],
+              model: this.models.Center,
+              attributes: ["centerNumber"],
             },
           ],
           order: [
-            [Sequelize.literal(`FIELD(Production.status, 'at center', 'attributed to patient', 'destroyed')`)], 
-            ["id", "DESC"]
+            [
+              Sequelize.literal(
+                `FIELD(Production.status, 'at center', 'attributed to patient', 'destroyed')`
+              ),
+            ],
+            ["id", "DESC"],
           ],
         });
         res.status(200).json(listProductions);
@@ -80,21 +88,24 @@ module.exports = class RouteUser {
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         let listProductions = await this.models.Production.findAll({
-          where: { 
+          where: {
             centerId: req.params.id,
-            status: 'at center',
+            status: "at center",
             expirationDate: {
-              [Sequelize.Op.between]: [new Date(), new Date(new Date().getTime() + 30 * 24 * 60 * 60 * 1000)]
-            }
+              [Sequelize.Op.between]: [
+                new Date(),
+                new Date(new Date().getTime() + 30 * 24 * 60 * 60 * 1000),
+              ],
+            },
           },
           include: [
             {
               model: this.models.Material,
-              attributes: ['name'],
+              attributes: ["name"],
             },
             {
-              model: this.models.Center, 
-              attributes: ['centerNumber'],
+              model: this.models.Center,
+              attributes: ["centerNumber"],
             },
           ],
           order: [["expirationDate", "ASC"]],
@@ -119,7 +130,7 @@ module.exports = class RouteUser {
           sendingDate: req.body.sendingDate,
           comment: req.body.comment,
           materialId: req.body.materialId,
-          centerId: req.body.centerId
+          centerId: req.body.centerId,
         });
         res.status(200).json(productionCreated);
       })
@@ -155,7 +166,7 @@ module.exports = class RouteUser {
             sendingDate: req.body.sendingDate,
             comment: req.body.comment,
             materialId: req.body.materialId,
-            centerId: req.body.centerId
+            centerId: req.body.centerId,
           },
           { where: { id: req.params.id } }
         );
@@ -174,7 +185,6 @@ module.exports = class RouteUser {
         res.status(200).json(productionDeleted);
       })
     );
-    
 
     return router;
   }
