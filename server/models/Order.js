@@ -51,6 +51,10 @@ module.exports = (sequelize, DataTypes) => {
           },
           allowNull: true,
         },
+        shippingAddress: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
         comment: {
           type: DataTypes.STRING,
           defaultValue: "",
