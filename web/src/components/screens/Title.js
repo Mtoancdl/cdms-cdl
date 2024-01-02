@@ -27,7 +27,7 @@ const renderTitle = (location, studyName, centerNumber, centerUser) => {
       title = "Create a new order";
       break;
     case "/productions":
-      title = centerNumber ? "Stock" : "Productions";
+      title = (centerNumber || centerUser) ? "Stock" : "Productions";
       break;
     case "/sponsors":
       title = "Sponsors";

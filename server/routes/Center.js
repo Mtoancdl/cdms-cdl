@@ -86,6 +86,29 @@ module.exports = class RouteUser {
       })
     );
 
+    // get center data for center user
+    router.get(
+      "/:id/data",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let center = await this.models.Center.findOne({
+          where: { id: req.params.id },
+          include: [
+            {
+              model: this.models.Study,
+              as: "Study", 
+              attributes: ["sponsorStudyCode"], // get the sponsorStudyCode from the studies table
+            },
+          ],
+        });
+        if (center) {
+          res.status(200).json(center);
+        } else {
+          res.status(404).json({ message: 'Center not found' });
+        }
+      })
+    );
+
     // Edit a center
     router.put(
       "/:id",

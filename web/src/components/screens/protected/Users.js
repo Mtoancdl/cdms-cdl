@@ -17,7 +17,6 @@ export const ScreenUsers = (props) => {
   const isLoading = useSelector((state) => state.user.isLoadingUsers);
 
   const columns = [
-    { field: "id", headerName: "ID", width: 70 },
     { field: "name", headerName: "Name", width: 130 },
     { field: "firstname", headerName: "First name", width: 130 },
     { field: "organization", headerName: "Organization", width: 130 },

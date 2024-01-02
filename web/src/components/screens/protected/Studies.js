@@ -19,7 +19,7 @@ const SPACING = 50;
 export const ScreenStudies = (props) => {
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
-  const sponsorUser = user.organization === "sponsor" || user.id === 2;
+  const sponsorUser = user.organization === "Sponsor";
   const studies = useSelector((state) => state.study.studies);
   const isLoading = useSelector((state) => state.study.isLoadingStudies);
   const [visibleStudyCreateEdit, setVisibleStudyCreateEdit] =
@@ -29,7 +29,7 @@ export const ScreenStudies = (props) => {
 
   React.useEffect(() => {
     if (sponsorUser) {
-      store.dispatch(getStudiesBySponsor(user.id));
+      store.dispatch(getStudiesBySponsor(user.sponsorId));
     } else {
       store.dispatch(getStudies());
     }

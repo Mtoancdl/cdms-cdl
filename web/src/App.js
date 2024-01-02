@@ -1,6 +1,6 @@
 import * as React from "react";
 import Login from "./components/screens/Login";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { Protected } from "./components/screens/Protected";
 import { ScreenUsers } from "./components/screens/protected/Users";
@@ -14,6 +14,7 @@ import { grey } from "@mui/material/colors";
 import { useSelector } from "react-redux";
 import { ScreenProfiles } from "./components/screens/protected/Profiles";
 import { ScreenCreateOrderForm } from "./components/screens/protected/CreateOrderForm";
+import { ScreenConfirmOrderForm } from "./components/screens/protected/ConfirmOrderForm";
 
 const defaultTheme = createTheme({
   palette: {
@@ -40,10 +41,12 @@ const defaultTheme = createTheme({
 export default function App() {
   const tokenAccess = useSelector((state) => state.root.tokenAccess);
   const user = useSelector((state) => state.user.user);
+  let isAdmin = false;
   let centerUser = false;
 
   if (tokenAccess) {
     centerUser = user.organization === "Center";
+    isAdmin = user.role === "admin";
   }
 
   return (
@@ -55,15 +58,31 @@ export default function App() {
               path="/"
               element={centerUser ? <ScreenProductions /> : <ScreenStudies />}
             />
-            <Route path="users" element={<ScreenUsers />} />
-            <Route path="studies" element={<ScreenStudies />} />
+            <Route
+              path="users"
+              element={isAdmin ? <ScreenUsers /> : <Navigate to="/" />}
+            />
+            <Route
+              path="studies"
+              element={!centerUser ? <ScreenStudies /> : <Navigate to="/" />}
+            />
             <Route path="orders" element={<ScreenOrders />} />
             <Route path="productions" element={<ScreenProductions />} />
             <Route path="materials" element={<ScreenMaterials />} />
-            <Route path="centers" element={<ScreenCenters />} />
-            <Route path="sponsors" element={<ScreenSponsors />} />
-            <Route path="profile" element={<ScreenProfiles />} />
+            <Route
+              path="centers"
+              element={!centerUser ? <ScreenCenters /> : <Navigate to="/" />}
+            />
+            <Route
+              path="profile"
+              element={isAdmin ? <ScreenProfiles /> : <Navigate to="/" />}
+            />
+            <Route
+              path="sponsors"
+              element={isAdmin ? <ScreenSponsors /> : <Navigate to="/" />}
+            />
             <Route path="orders/new" element={<ScreenCreateOrderForm />} />
+            <Route path="confirm-order" element={<ScreenConfirmOrderForm />} />
           </Route>
         ) : (
           <Route path="/" element={<Login />} />

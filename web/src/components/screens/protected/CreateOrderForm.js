@@ -22,8 +22,15 @@ export const ScreenCreateOrderForm = (props) => {
     state.center.centers.find((center) => center.id === centerId)
   );
   const materials = useSelector((state) => state.material.materials);
-
-  const [supplies, setSupplies] = React.useState([]);
+  const [hospital, setHospital] = React.useState("");
+  const [ward, setWard] = React.useState("");
+  const [building, setBuilding] = React.useState("");
+  const [street, setStreet] = React.useState("");
+  const [floor, setFloor] = React.useState("");
+  const [zipcode, setZipcode] = React.useState("");
+  const [phone, setPhone] = React.useState("");
+// TODO: Test materials array for next screen (ConfirmOrderForm)
+  const [updatedMaterials, setUpdatedMaterials] = React.useState([]);
   const [comment, setComment] = React.useState("");
 
   const materialsWithId = materials.map((material, index) => ({
@@ -53,13 +60,15 @@ export const ScreenCreateOrderForm = (props) => {
         editable: true,
         renderCell: (params) => (
           <TextField
-            value={params.value}
-            onChange={(e) => {
-              if (!isNaN(e.target.value)) {
-                params.setValue(e.target.value);
+            type="number"
+            defaultValue={params.value || 0}
+            onBlur={(e) => {
+              let value = parseInt(e.target.value, 10);
+              if (isNaN(value) || value < 0) {
+                value = 0;
               }
+              params.api.setEditCellValue(params.id, params.field, value);
             }}
-            inputProps={{ pattern: "\\d*" }} // Only allow digits
           />
         ),
       },
@@ -88,22 +97,16 @@ export const ScreenCreateOrderForm = (props) => {
         autoHeight
         onEditCellChangeCommitted={(params) => {
           if (params.field === "quantity") {
-            setSupplies((prevSupplies) => {
-              const existingSupplyIndex = prevSupplies.findIndex(
-                (supply) => supply.materialId === params.id
+            setUpdatedMaterials((prevMaterials) => {
+              const existingMaterialIndex = prevMaterials.findIndex(
+                (material) => material.id === params.id
               );
-              if (existingSupplyIndex !== -1) {
-                // Update quantity of existing supply
-                const newSupplies = [...prevSupplies];
-                newSupplies[existingSupplyIndex].quantity = params.props.value;
-                return newSupplies;
+              if (existingMaterialIndex !== -1) {
+                const newMaterials = [...prevMaterials];
+                newMaterials[existingMaterialIndex].quantity = params.props.value;
+                return newMaterials;
               } else {
-                // Create a new supply
-                const newSupply = {
-                  materialId: params.id,
-                  quantity: params.props.value,
-                };
-                return [...prevSupplies, newSupply];
+                return [...prevMaterials, { ...params.row, quantity: params.props.value }];
               }
             });
           }
@@ -113,13 +116,26 @@ export const ScreenCreateOrderForm = (props) => {
   };
 
   const handleNewOrder = () => {
+    const { centerNumber, city, country } = center;
+
     const orderData = {
       centerId,
       centerNumber,
+      //shipping address
+      hospital,
+      ward,
+      building,
+      street,
+      floor,
+      zipcode,
+      city,
+      country,
+      phone,
       comment,
-      supplies,
-      // TODO : Check if i need to add something else
-    };
+      // materials with quantity > 0
+      materials: updatedMaterials.filter((material) => material.quantity > 0),    };
+
+    console.log(orderData);
 
     navigate("/confirm-order", { state: { orderData } });
   };
@@ -146,12 +162,14 @@ export const ScreenCreateOrderForm = (props) => {
               name="centerNumber"
               label="N° Site"
               defaultValue={centerNumber}
+              disabled
             />
             <CustomTextField
               id="hospital"
               name="hospital"
               label="Hospital"
               autoComplete="hospital"
+              onChange={(e) => setHospital(e.target.value)}
             />
             <CustomTextField
               id="ward"
@@ -159,6 +177,7 @@ export const ScreenCreateOrderForm = (props) => {
               label="Ward"
               autoComplete="ward"
               required={false}
+              onChange={(e) => setWard(e.target.value)}
             />
             <CustomTextField
               id="building"
@@ -166,12 +185,14 @@ export const ScreenCreateOrderForm = (props) => {
               label="Building"
               autoComplete="building"
               required={false}
+              onChange={(e) => setBuilding(e.target.value)}
             />
             <CustomTextField
               id="street"
               name="street"
               label="Street"
               autoComplete="street"
+              onChange={(e) => setStreet(e.target.value)}
             />
             <CustomTextField
               id="floor"
@@ -179,12 +200,14 @@ export const ScreenCreateOrderForm = (props) => {
               label="Floor"
               autoComplete="floor"
               required={false}
+              onChange={(e) => setFloor(e.target.value)}
             />
             <CustomTextField
               id="zipcode"
               name="zipcode"
               label="Zipcode"
               autoComplete="zipcode"
+              onChange={(e) => setZipcode(e.target.value)}
             />
             <CustomTextField
               id="city"
@@ -192,6 +215,7 @@ export const ScreenCreateOrderForm = (props) => {
               label="City"
               autoComplete="city"
               defaultValue={center.city}
+              disabled
             />
             <CustomTextField
               id="country"
@@ -199,6 +223,7 @@ export const ScreenCreateOrderForm = (props) => {
               label="Country"
               autoComplete="country"
               defaultValue={center.country}
+              disabled
             />
             <CustomTextField
               id="phone"
@@ -206,6 +231,7 @@ export const ScreenCreateOrderForm = (props) => {
               label="Phone"
               autoComplete="phone"
               defaultValue={center.officePhone}
+              onChange={(e) => setPhone(e.target.value)}
             />
           </Grid>
         </Box>
@@ -235,11 +261,17 @@ export const ScreenCreateOrderForm = (props) => {
             value={comment}
             onChange={(e) => setComment(e.target.value)}
           />
-          <Grid item xs={12} justifyContent="flex-end">
+          <Grid
+            item
+            xs={12}
+            style={{ display: "flex", justifyContent: "flex-end" }}
+          >
             <Button
               variant="contained"
               color="primary"
+              size="large"
               onClick={handleNewOrder}
+              style={{ paddingLeft: 115, paddingRight: 115 }}
             >
               Create Order
             </Button>

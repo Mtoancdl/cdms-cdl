@@ -47,7 +47,9 @@ export const Protected = ({ children }) => {
   const centerUser = user.organization === "Center";
   const centerNumber = location.state?.centerNumber;
   const centerId = centerUser ? user.centerId : location.state?.centerId;
-  const showTitle = renderTitle(location, studyName, centerNumber, centerUser);
+
+  const showTitle = renderTitle(location, studyName, centerNumber, centerUser, centerId);
+
   const toggleDrawer = () => {
     setOpen(!open);
   };
@@ -206,7 +208,7 @@ export const Protected = ({ children }) => {
                     <ProductionsIcon />
                   </ListItemIcon>
                   <ListItemText
-                    primary={location.state?.centerId ? "Stock" : "Productions"}
+                    primary={(centerUser || location.state?.centerId ) ? "Stock" : "Productions"}
                   />
                 </ListItemButton>
 
