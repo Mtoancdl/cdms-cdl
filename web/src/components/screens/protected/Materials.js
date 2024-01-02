@@ -31,7 +31,7 @@ export const ScreenMaterials = (props) => {
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
 
   // Sort materials by number first, then alphabetically for materials, then sort by other types
-  const sortedMaterials = [...materials]
+  const sortedMaterials = Array.isArray(materials) ? [...materials]
     .filter((material) => material.type === "material")
     .sort(
       (a, b) =>
@@ -40,7 +40,8 @@ export const ScreenMaterials = (props) => {
           : parseInt(a.name.split(" - ")[0])) -
         (isNaN(parseInt(b.name)) ? Infinity : parseInt(b.name.split(" - ")[0]))
     )
-    .concat(materials.filter((material) => material.type !== "material"));
+    .concat(materials.filter((material) => material.type !== "material"))
+    : [];
 
   const columns = React.useMemo(() => {
     if (centerId) {
