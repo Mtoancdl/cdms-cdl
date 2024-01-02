@@ -7,6 +7,8 @@ import { DataGrid } from "@mui/x-data-grid";
 import Fab from "@mui/material/Fab";
 import LinearProgress from "@mui/material/LinearProgress";
 import AddIcon from "@mui/icons-material/Add";
+import { getUsers } from "../../../redux/actions/user";
+import { store } from "../../../store";
 
 const SPACING = 50;
 
@@ -22,6 +24,11 @@ export const ScreenUsers = (props) => {
     { field: "role", headerName: "Role", width: 130 },
     { field: "email", headerName: "Mail", width: 200 },
   ];
+
+  React.useEffect(() => {
+    store.dispatch(getUsers());
+  }
+  , []);
 
   return (
     <Grid item xs={12}>

@@ -72,8 +72,8 @@ const AppBarComponent = ({ open, toggleDrawer, showTitle, user }) => {
           </IconButton>
           {user && (
             <Avatar sx={{ bgcolor: deepPurple[500] }}>
-              {user.surname.charAt(0).toUpperCase() +
-                user.name.charAt(0).toUpperCase()}
+              {/* {user.firstname.charAt(0).toUpperCase() +
+                user.name.charAt(0).toUpperCase()} */}
             </Avatar>
           )}
         </Stack>

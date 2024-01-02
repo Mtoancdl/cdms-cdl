@@ -43,8 +43,7 @@ export default function App() {
   let centerUser = false;
 
   if (tokenAccess) {
-    // TODO remove user.id when auth is implemented
-    centerUser = user.organization === "center" || user.id === 1;
+    centerUser = user.organization === "Center";
   }
 
   return (

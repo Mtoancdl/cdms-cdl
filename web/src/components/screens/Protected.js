@@ -41,11 +41,10 @@ export const Protected = ({ children }) => {
   const location = useLocation();
   const studyName = location.state?.studyName;
   const studyId = location.state?.studyId;
-  // TODO : remove user.id to const users // check in all files when authentication is done
-  const adminUser = user.role === "admin" || user.id === 3;
-  const cdlUser = user.organization === "CDL" || user.id === 3;
-  const sponsorUser = user.organization === "sponsor" || user.id === 2;
-  const centerUser = user.organization === "center" || user.id === 1;
+  const adminUser = user.role === "admin" ;
+  const cdlUser = user.organization === "CDL";
+  const sponsorUser = user.organization === "Sponsor";
+  const centerUser = user.organization === "Center";
   const centerNumber = location.state?.centerNumber;
   const centerId = centerUser ? user.centerId : location.state?.centerId;
   const showTitle = renderTitle(location, studyName, centerNumber, centerUser);

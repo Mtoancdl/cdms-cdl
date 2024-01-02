@@ -74,10 +74,9 @@ const columns = [
 export const ScreenProductions = (props) => {
   const location = useLocation();
   const productions = useSelector((state) => state.production.productions);
-  // TODO remove user.id === 3 when CDL is implemented
   const cdlUser = useSelector(
     (state) =>
-      state.user.user.organization === "CDL" || state.user.user.id === 3
+      state.user.user.organization === "CDL" 
   );
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;

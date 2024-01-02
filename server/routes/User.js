@@ -1,5 +1,6 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
+const crypto = require('crypto');
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -24,29 +25,58 @@ module.exports = class RouteUser {
       })
     );
 
+    // Get all users without their password
     router.get(
       "/users",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         let users = await this.models.User.findAll({
-          attributes: { exclude: ["password"] }, // Exclude password from the returned fields
+          attributes: { exclude: ["password"] },
         });
         res.status(200).json(users);
       })
     );
 
+    // Create user
     router.post(
+      "/",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let hash = crypto.createHash("sha512");
+        let data = hash.update(req.body.password, "utf-8");
+        let gen_hash = data.digest("hex");
+
+        let newUser = await this.models.User.create({
+          ...req.body,
+          password: gen_hash
+        });
+
+        res.status(201).json(newUser);
+      })
+    );
+
+
+    // Update user password
+    router.put(
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let userInstance = await this.models.User.findOne({
-          where: {
-            id: req.params.id,
-          },
-          include: this.includes.user,
-        });
-        let userInstanceUpdated = await userInstance.update(req.body);
-        res.status(200).json(userInstanceUpdated);
+        let hash = crypto.createHash("sha512");
+        let data = hash.update(req.body.password, "utf-8");
+        let gen_hash = data.digest("hex");
+
+        await this.models.User.update(
+          { password: gen_hash },
+          { where: { id: req.params.id } }
+        );
+
+        let updatedUser = await this.models.User.findOne({ where: { id: req.params.id } });
+
+        if (updatedUser) {
+          res.status(200).json(updatedUser);
+        } else {
+          res.status(404).json({ message: "User not found" });
+        }
       })
     );
 
@@ -65,6 +95,7 @@ module.exports = class RouteUser {
       })
     );
 
+    // Get user by id
     router.get(
       "/:id",
       global.jsonParser,
