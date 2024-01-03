@@ -18,10 +18,14 @@ export const ScreenCreateOrderForm = (props) => {
   const navigate = useNavigate();
   const centerId = location.state?.centerId;
   const centerNumber = location.state?.centerNumber;
+  const studyId = location.state?.studyId;
+  const studyName = location.state?.studyName;
   const center = useSelector((state) =>
     state.center.centers.find((center) => center.id === centerId)
   );
   const materials = useSelector((state) => state.material.materials);
+  const [quantities, setQuantities] = React.useState({});
+
   const [hospital, setHospital] = React.useState("");
   const [ward, setWard] = React.useState("");
   const [building, setBuilding] = React.useState("");
@@ -29,12 +33,22 @@ export const ScreenCreateOrderForm = (props) => {
   const [floor, setFloor] = React.useState("");
   const [zipcode, setZipcode] = React.useState("");
   const [phone, setPhone] = React.useState("");
-// TODO: Test materials array for next screen (ConfirmOrderForm)
-  const [updatedMaterials, setUpdatedMaterials] = React.useState([]);
   const [comment, setComment] = React.useState("");
 
+  const [scrollPosition, setScrollPosition] = React.useState(0);
+
+  React.useEffect(() => {
+    window.scrollTo(0, scrollPosition);
+  }, [scrollPosition]);
+
+  const handleScroll = () => {
+    setScrollPosition(window.pageYOffset);
+  };
+
+  window.addEventListener("scroll", handleScroll);
+
   const materialsWithId = materials.map((material, index) => ({
-    id: index,
+    id: material.id,
     ...material,
   }));
   const materialsTypeMaterial = materialsWithId.filter(
@@ -52,22 +66,33 @@ export const ScreenCreateOrderForm = (props) => {
 
   const CustomDataGrid = ({ rows, headerName }) => {
     const columns = [
-      { field: "name", headerName: headerName, flex: 0.8 },
+      {
+        field: "name",
+        headerName: headerName,
+        flex: 0.8,
+        sortable: false,
+        filterable: false,
+        hideable: false,
+      },
       {
         field: "quantity",
-        headerName: "Quantity",
+        headerName: "QUANTITY",
         flex: 0.2,
         editable: true,
+        sortable: false,
+        filterable: false,
+        hideable: false,
         renderCell: (params) => (
           <TextField
             type="number"
-            defaultValue={params.value || 0}
-            onBlur={(e) => {
+            value={quantities[params.id] || 0}
+            onChange={(e) => {
               let value = parseInt(e.target.value, 10);
               if (isNaN(value) || value < 0) {
                 value = 0;
               }
               params.api.setEditCellValue(params.id, params.field, value);
+              setQuantities((prev) => ({ ...prev, [params.id]: value })); // update quantities
             }}
           />
         ),
@@ -95,28 +120,18 @@ export const ScreenCreateOrderForm = (props) => {
         disableSelectionOnClick
         hideFooter
         autoHeight
-        onEditCellChangeCommitted={(params) => {
-          if (params.field === "quantity") {
-            setUpdatedMaterials((prevMaterials) => {
-              const existingMaterialIndex = prevMaterials.findIndex(
-                (material) => material.id === params.id
-              );
-              if (existingMaterialIndex !== -1) {
-                const newMaterials = [...prevMaterials];
-                newMaterials[existingMaterialIndex].quantity = params.props.value;
-                return newMaterials;
-              } else {
-                return [...prevMaterials, { ...params.row, quantity: params.props.value }];
-              }
-            });
-          }
-        }}
       />
     );
   };
 
   const handleNewOrder = () => {
     const { centerNumber, city, country } = center;
+    const materialsWithQuantity = materials
+      .filter((material) => quantities[material.id] > 0)
+      .map((material) => ({
+        ...material,
+        quantity: quantities[material.id],
+      }));
 
     const orderData = {
       centerId,
@@ -132,12 +147,21 @@ export const ScreenCreateOrderForm = (props) => {
       country,
       phone,
       comment,
-      // materials with quantity > 0
-      materials: updatedMaterials.filter((material) => material.quantity > 0),    };
+    };
 
     console.log(orderData);
 
-    navigate("/confirm-order", { state: { orderData } });
+    navigate("/confirm-order", {
+      state: {
+        orderData,
+        materials: materialsWithQuantity,
+        centerId,
+        studyId,
+        centerNumber,
+        studyName,
+      },
+    });
+    window.removeEventListener("scroll", handleScroll);
   };
 
   React.useEffect(() => {
@@ -239,13 +263,13 @@ export const ScreenCreateOrderForm = (props) => {
           <div style={{ width: "100%" }}>
             <CustomDataGrid
               rows={materialsTypeMaterial}
-              headerName="Material"
+              headerName="MATERIALS"
             />
-            <CustomDataGrid rows={materialsTypeSupply} headerName="Supply" />
-            <CustomDataGrid rows={materialsTypeReagent} headerName="Reagent" />
+            <CustomDataGrid rows={materialsTypeSupply} headerName="SUPPLIES" />
+            <CustomDataGrid rows={materialsTypeReagent} headerName="REAGENTS" />
             <CustomDataGrid
               rows={materialsTypeDocuments}
-              headerName="Document"
+              headerName="DOCUMENTS"
             />
           </div>
         </Box>

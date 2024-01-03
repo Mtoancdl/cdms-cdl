@@ -132,7 +132,7 @@ module.exports = class RouteUser {
                       ExpiringProductions.material_id = Material.id AND
                       ExpiringProductions.center_id = ${centerId} AND
                       ExpiringProductions.status = 'at center' AND
-                      ExpiringProductions.expiration_date BETWEEN UTC_TIMESTAMP() AND DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 MONTH)
+                      DATE(ExpiringProductions.expiration_date) BETWEEN DATE(UTC_TIMESTAMP()) AND DATE_ADD(DATE(UTC_TIMESTAMP()), INTERVAL 1 MONTH)
                   )`),
                   "expiringProductionCount",
                 ],

@@ -40,12 +40,12 @@ export const ScreenOrders = (props) => {
     { field: "sendingDate", headerName: "Sending Date", width: 130 },
     { field: "deliveryDate", headerName: "Delivery Date", width: 130 },
     { field: "quantity", headerName: "Total Quantity", width: 130 },
-    { field: "comment", headerName: "Comment", width: 130 },
   ];
   if (cdlUser) {
     columns.push(
       { field: "carrier", headerName: "Carrier", width: 130 },
-      { field: "packingSlip", headerName: "Tracking Number", width: 130 }
+      { field: "packingSlip", headerName: "Tracking Number", width: 130 },
+      { field: "comment", headerName: "Comment", width: 130 },
     );
   }
 

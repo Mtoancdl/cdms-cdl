@@ -149,6 +149,31 @@ module.exports = class RouteUser {
       })
     );
 
+    // Edit production status to 'destroyed' with a date in comment
+    router.put(
+      "/destroy",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        const { ids } = req.body; // array of productions
+
+        await this.models.Production.update(
+          {
+            status: 'destroyed',
+            comment: `destroyed on ${new Date().toISOString().split('T')[0]}`, // 'YYYY-MM-DD'
+          },
+          {
+            where: {
+              id: {
+                [Sequelize.Op.in]: ids,
+              },
+            },
+          }
+        );
+
+        res.status(200).json({ message: 'Productions destroyed successfully' });
+      })
+    );
+
     // Edit a production
     router.put(
       "/:id",
