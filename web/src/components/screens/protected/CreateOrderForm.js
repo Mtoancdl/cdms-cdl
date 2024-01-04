@@ -34,8 +34,19 @@ export const ScreenCreateOrderForm = (props) => {
   const [zipcode, setZipcode] = React.useState("");
   const [phone, setPhone] = React.useState("");
   const [comment, setComment] = React.useState("");
+  const [errors, setErrors] = React.useState({});
 
   const [scrollPosition, setScrollPosition] = React.useState(0);
+
+  const validateFields = () => {
+    const newErrors = {};
+
+    if (!hospital) newErrors.hospital = true;
+    if (!ward) newErrors.ward = true;
+
+    setErrors(newErrors);
+    return !Object.keys(newErrors).length;
+  };
 
   React.useEffect(() => {
     window.scrollTo(0, scrollPosition);
@@ -125,6 +136,8 @@ export const ScreenCreateOrderForm = (props) => {
   };
 
   const handleNewOrder = () => {
+    if (!validateFields()) return;
+
     const { centerNumber, city, country } = center;
     const materialsWithQuantity = materials
       .filter((material) => quantities[material.id] > 0)
@@ -185,7 +198,7 @@ export const ScreenCreateOrderForm = (props) => {
               id="centerNumber"
               name="centerNumber"
               label="N° Site"
-              defaultValue={centerNumber}
+              value={centerNumber}
               disabled
             />
             <CustomTextField
@@ -193,7 +206,9 @@ export const ScreenCreateOrderForm = (props) => {
               name="hospital"
               label="Hospital"
               autoComplete="hospital"
+              value={hospital}
               onChange={(e) => setHospital(e.target.value)}
+              error={errors.hospital}
             />
             <CustomTextField
               id="ward"
@@ -238,7 +253,7 @@ export const ScreenCreateOrderForm = (props) => {
               name="city"
               label="City"
               autoComplete="city"
-              defaultValue={center.city}
+              value={center.city}
               disabled
             />
             <CustomTextField
@@ -246,7 +261,7 @@ export const ScreenCreateOrderForm = (props) => {
               name="country"
               label="Country"
               autoComplete="country"
-              defaultValue={center.country}
+              value={center.country}
               disabled
             />
             <CustomTextField

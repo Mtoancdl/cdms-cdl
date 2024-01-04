@@ -168,8 +168,8 @@ module.exports = class RouteUser {
               notes:
                 expiringProductionCount > 0
                   ? expiringProductionCount === 1
-                    ? "1 is expiring in the next month"
-                    : `${expiringProductionCount} are expiring in the next month`
+                    ? "1 is expiring in the next 30 days"
+                    : `${expiringProductionCount} are expiring in the next 30 days`
                   : "",
             };
           });

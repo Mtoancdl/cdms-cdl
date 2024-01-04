@@ -12,7 +12,7 @@ import { ScreenCenters } from "./components/screens/protected/Centers";
 import { ScreenSponsors } from "./components/screens/protected/Sponsors";
 import { grey } from "@mui/material/colors";
 import { useSelector } from "react-redux";
-import { ScreenProfiles } from "./components/screens/protected/Profiles";
+import { ScreenCenterProfile } from "./components/screens/protected/CenterProfiles";
 import { ScreenCreateOrderForm } from "./components/screens/protected/CreateOrderForm";
 import { ScreenConfirmOrderForm } from "./components/screens/protected/ConfirmOrderForm";
 
@@ -75,7 +75,7 @@ export default function App() {
             />
             <Route
               path="profile"
-              element={isAdmin ? <ScreenProfiles /> : <Navigate to="/" />}
+              element={isAdmin ? <ScreenCenterProfile /> : <Navigate to="/" />}
             />
             <Route
               path="sponsors"

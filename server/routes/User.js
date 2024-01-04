@@ -1,6 +1,6 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
-const crypto = require('crypto');
+const crypto = require("crypto");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -37,6 +37,31 @@ module.exports = class RouteUser {
       })
     );
 
+    // Get all center users and monitors
+    router.get(
+      "/center/:centerId",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let employees = await this.models.User.findAll({
+          where: {
+            centerId: req.params.centerId,
+            organization: "Center",
+          },
+          include: this.includes.user,
+        });
+
+        let monitors = await this.models.User.findAll({
+          where: {
+            centerId: req.params.centerId,
+            organization: "Sponsor",
+          },
+          include: this.includes.user,
+        });
+
+        res.status(200).json({ employees, monitors });
+      })
+    );
+
     // Create user
     router.post(
       "/",
@@ -48,13 +73,12 @@ module.exports = class RouteUser {
 
         let newUser = await this.models.User.create({
           ...req.body,
-          password: gen_hash
+          password: gen_hash,
         });
 
         res.status(201).json(newUser);
       })
     );
-
 
     // Update user password
     router.put(
@@ -70,7 +94,9 @@ module.exports = class RouteUser {
           { where: { id: req.params.id } }
         );
 
-        let updatedUser = await this.models.User.findOne({ where: { id: req.params.id } });
+        let updatedUser = await this.models.User.findOne({
+          where: { id: req.params.id },
+        });
 
         if (updatedUser) {
           res.status(200).json(updatedUser);

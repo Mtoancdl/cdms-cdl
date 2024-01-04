@@ -87,15 +87,16 @@ module.exports = class RouteUser {
       "/center/:id/expiring",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
+        let today = new Date();
+        today.setHours(0, 0, 0, 0); // set time to 00:00:00.000 to include earlier hours of today
+        let inOneMonth = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+
         let listProductions = await this.models.Production.findAll({
           where: {
             centerId: req.params.id,
             status: "at center",
             expirationDate: {
-              [Sequelize.Op.between]: [
-                new Date(),
-                new Date(new Date().getTime() + 30 * 24 * 60 * 60 * 1000),
-              ],
+              [Sequelize.Op.between]: [today, inOneMonth],
             },
           },
           include: [

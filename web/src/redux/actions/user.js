@@ -25,6 +25,33 @@ let getUsers = () => {
   };
 };
 
+let getCenterUsers = (centerId) => {
+  return (dispatch) => {
+    dispatch({
+      type: USER.USER_GET_ALL,
+    });
+    instance({
+      method: "GET",
+      url: `/user/center/${centerId}`,
+    })
+      .then((results) => {
+        dispatch({
+          type: USER.USER_GET_ALL_SUCCESS,
+          payload: {
+            employees: results.data.employees,
+            monitors: results.data.monitors,
+          },
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: USER.USER_GET_ALL_FAILURE,
+          payload: error,
+        });
+      });
+  };
+};
+
 let setUserAction = (user) => {
   return (dispatch) => {
     dispatch({
@@ -42,4 +69,4 @@ let cleanUserAction = () => {
   };
 };
 
-export { setUserAction, cleanUserAction, getUsers };
+export { setUserAction, cleanUserAction, getUsers, getCenterUsers };

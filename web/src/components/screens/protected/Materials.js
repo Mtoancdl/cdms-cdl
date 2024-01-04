@@ -56,7 +56,7 @@ export const ScreenMaterials = (props) => {
         },
         {
           field: "notes",
-          headerName: "Notes",
+          headerName: "",
           width: 400,
           renderCell: (params) => (
             <div

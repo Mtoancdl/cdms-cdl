@@ -22,6 +22,7 @@ export const ScreenUsers = (props) => {
     { field: "organization", headerName: "Organization", width: 130 },
     { field: "role", headerName: "Role", width: 130 },
     { field: "email", headerName: "Mail", width: 200 },
+    { field: "phoneNumber", headerName: "Phone", width: 130 },
   ];
 
   React.useEffect(() => {

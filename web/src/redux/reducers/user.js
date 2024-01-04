@@ -26,13 +26,22 @@ const userReducer = (state = initialState, action = {}) => {
         error: action.payload,
       };
     case USER.USER_GET_ALL_SUCCESS:
-      return {
-        ...state,
-        isLoadingUsers: false,
-        users: action.payload,
-        createdUser: false,
-        error: null,
-      };
+      if (action.payload.employees && action.payload.monitors) {
+        return {
+          ...state,
+          employees: action.payload.employees,
+          monitors: action.payload.monitors,
+          isLoadingUsers: false,
+          error: null,
+        };
+      } else {
+        return {
+          ...state,
+          users: action.payload,
+          isLoadingUsers: false,
+          error: null,
+        };
+      }
     case USER.SET_USER:
       return {
         ...state,
