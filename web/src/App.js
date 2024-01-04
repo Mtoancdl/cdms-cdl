@@ -82,7 +82,7 @@ export default function App() {
               element={isAdmin ? <ScreenSponsors /> : <Navigate to="/" />}
             />
             <Route path="orders/new" element={<ScreenCreateOrderForm />} />
-            <Route path="confirm-order" element={<ScreenConfirmOrderForm />} />
+            <Route path="/orders/confirm" element={<ScreenConfirmOrderForm />} />
           </Route>
         ) : (
           <Route path="/" element={<Login />} />

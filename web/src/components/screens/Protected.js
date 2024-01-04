@@ -32,23 +32,32 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { Drawer } from "../ui/Drawer";
 import AppBarComponent from "../ui/AppBar";
 import renderTitle from "./Title";
+import { getCenterData } from "../../redux/actions/center";
 
 export const Protected = ({ children }) => {
   const [, setStudySelected] = React.useState(false);
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
-  const [open, setOpen] = React.useState(true);
-  const location = useLocation();
-  const studyName = location.state?.studyName;
-  const studyId = location.state?.studyId;
   const adminUser = user.role === "admin" ;
   const cdlUser = user.organization === "CDL";
   const sponsorUser = user.organization === "Sponsor";
   const centerUser = user.organization === "Center";
-  const centerNumber = location.state?.centerNumber;
+  const center = useSelector((state) => state.center.center);
+  const [open, setOpen] = React.useState(true);
+  const location = useLocation();
+  const studyName = centerUser ? center.Study.sponsorStudyCode : location.state?.studyName;
+  const studyId = location.state?.studyId;
+  const centerNumber = centerUser ? center.centerNumber : location.state?.centerNumber;
   const centerId = centerUser ? user.centerId : location.state?.centerId;
+  console.log("center", center);
 
   const showTitle = renderTitle(location, studyName, centerNumber, centerUser, centerId);
+
+  React.useEffect(() => {
+    if (centerUser) {
+      store.dispatch(getCenterData(user.centerId));
+    }
+  }, [centerUser, user.centerId]);
 
   const toggleDrawer = () => {
     setOpen(!open);
@@ -83,7 +92,7 @@ export const Protected = ({ children }) => {
           <List>
             {/* LIST OF STUDIES */}
             {/* IF A STUDY IS SELECTED, STUDY NAME IS DISPLAYED AND ARROW TO GO BACK INSTEAD*/}
-            {studyName ? (
+            {(studyName && !centerUser) ? (
               <ListItemButton
                 selected={location.pathname === "/studies"}
                 onClick={() => {
@@ -129,7 +138,7 @@ export const Protected = ({ children }) => {
               )
             )}
             {/* CENTERS TAB OR IF CENTER SELECTED, CENTER NUMBER AND GO BACK ARROW */}
-            {centerNumber ? (
+            {(centerNumber && !centerUser) ? (
               <ListItemButton
                 onClick={() => {
                   navigate(`/centers`, { state: { studyId, studyName } });

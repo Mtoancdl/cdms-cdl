@@ -32,9 +32,6 @@ module.exports = (sequelize, DataTypes) => {
         contactEmail: {
           type: DataTypes.STRING,
         },
-        contactAddress: {
-          type: DataTypes.STRING,
-        },
         contactPhone: {
           type: DataTypes.STRING,
         },

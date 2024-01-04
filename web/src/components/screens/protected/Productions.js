@@ -75,8 +75,7 @@ export const ScreenProductions = (props) => {
   const location = useLocation();
   const productions = useSelector((state) => state.production.productions);
   const cdlUser = useSelector(
-    (state) =>
-      state.user.user.organization === "CDL" 
+    (state) => state.user.user.organization === "CDL"
   );
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;

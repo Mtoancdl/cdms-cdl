@@ -89,6 +89,7 @@ export const ScreenConfirmOrderForm = (props) => {
           p: 2,
         }}
       >
+         <Box sx={{ p: 2 }}>
         <Grid container spacing={3}>
           {Object.entries(orderData).map(([key, value]) => {
             if (["centerId", "comment"].includes(key)) {
@@ -101,16 +102,25 @@ export const ScreenConfirmOrderForm = (props) => {
                 id={key}
                 name={key}
                 label={key.charAt(0).toUpperCase() + key.slice(1)}
-                autoComplete={key}
                 defaultValue={value}
-                disabled
+                readOnly
               />
             );
           })}
-        </Grid>
+        </Grid></Box>
         {/* ADD the materials */}
         <Box sx={{ p: 2 }}>
           <div style={{ width: "100%" }}>
+          <TextField
+                  value="MATERIAL ORDER"
+                  InputProps={{
+                    readOnly: true,
+                  }}
+                  inputProps={{
+                    style: { textAlign: 'center' },
+                  }}
+                  fullWidth
+                />
             <CustomDataGrid
               rows={materialsTypeMaterial}
               headerName="Material"
@@ -135,7 +145,7 @@ export const ScreenConfirmOrderForm = (props) => {
               rows={4}
               sx={{ mb: 2 }}
               value={orderData.comment}
-              disabled
+              readOnly
             />
           )}
           <Grid container item xs={12} justifyContent={"space-between"}>
@@ -144,7 +154,7 @@ export const ScreenConfirmOrderForm = (props) => {
               color="secondary"
               onClick={handleEditOrder}
               size="large"
-              style={{ paddingLeft: 115, paddingRight: 115 }}
+              style={{ padding: '16px 88px' }}
             >
               Edit Order
             </Button>
@@ -153,7 +163,7 @@ export const ScreenConfirmOrderForm = (props) => {
               variant="contained"
               size="large"
               color="primary"
-              style={{ paddingLeft: 115, paddingRight: 115 }}
+              style={{ padding: '16px 88px' }}
             >
               Confirm Order
             </Button>

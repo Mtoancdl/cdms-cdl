@@ -46,7 +46,7 @@ export const ScreenMaterials = (props) => {
   const columns = React.useMemo(() => {
     if (centerId) {
       return [
-        { field: "name", headerName: "Material Type", width: 500 },
+        { field: "name", headerName: "MATERIAL", width: 500 },
         {
           field: "productionCount",
           headerName: "Stock",
@@ -101,7 +101,7 @@ export const ScreenMaterials = (props) => {
           },
         ];
       } else {
-        return [{ field: "name", headerName: "Material Type", width: 500 }];
+        return [{ field: "name", headerName: "MATERIAL", width: 500 }];
       }
     }
   }, [centerId, cdlUser, centerNumber, studyId, studyName, navigate]);
@@ -120,9 +120,11 @@ export const ScreenMaterials = (props) => {
         sx={{
           display: "flex",
           flexDirection: "column",
+
         }}
       >
         <div style={{ width: "100%", height: "80vh" }}>
+          
           {materials ? (
             <DataGrid
               slots={{
@@ -138,6 +140,7 @@ export const ScreenMaterials = (props) => {
                 },
               }}
               pageSizeOptions={[20, 40]}
+              style={{ paddingLeft: '20px' }}
             />
           ) : (
             <div>Loading...</div>
