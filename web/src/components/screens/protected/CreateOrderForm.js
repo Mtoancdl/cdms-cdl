@@ -35,24 +35,20 @@ export const ScreenCreateOrderForm = (props) => {
   const [phone, setPhone] = React.useState("");
   const [comment, setComment] = React.useState("");
   const [scrollPosition, setScrollPosition] = React.useState(0);
-  const [errorMessage, setErrorMessage] = React.useState(''); // error if no material ordered
+  const [errorMessage, setErrorMessage] = React.useState(""); // error if no material ordered
   const [fieldErrors, setFieldErrors] = React.useState({}); // error if fields are empty
 
-    const validateFields = () => {
+  const validateFields = () => {
     const errors = {};
-    if (hospital.trim() === '') {
-      errors.hospital = 'This field cannot be empty';
-    }
-    if (street.trim() === '') {
-      errors.street = 'This field cannot be empty';
-    }
-    if (zipcode.trim() === '') {
-      errors.zipcode = 'This field cannot be empty';
-    }
-    if (phone.trim() === '') {
-      errors.phone = 'This field cannot be empty';
+    const fields = {hospital, street, zipcode, phone};
+
+    Object.keys(fields).forEach((field) => {
+      if (fields[field].trim() === "") {
+        errors[field] = "This field cannot be empty";
       }
-        setFieldErrors(errors);
+    });
+
+    setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
@@ -90,17 +86,13 @@ export const ScreenCreateOrderForm = (props) => {
         headerName: headerName,
         flex: 0.8,
         sortable: false,
-        filterable: false,
-        hideable: false,
-              },
+      },
       {
         field: "quantity",
         headerName: "QUANTITY",
         flex: 0.2,
         editable: true,
         sortable: false,
-        filterable: false,
-        hideable: false,
         renderCell: (params) => (
           <TextField
             type="number"
@@ -128,6 +120,7 @@ export const ScreenCreateOrderForm = (props) => {
           noRowsOverlay: NoRowOverlay,
           loadingOverlay: LinearProgress,
         }}
+        disableColumnMenu
         rows={rows}
         columns={columns}
         initialState={{
@@ -143,8 +136,8 @@ export const ScreenCreateOrderForm = (props) => {
     );
   };
 
-    const handleNewOrder = () => {
-        const { centerNumber, city, country } = center;
+  const handleNewOrder = () => {
+    const { centerNumber, city, country } = center;
     const materialsWithQuantity = materials
       .filter((material) => quantities[material.id] > 0)
       .map((material) => ({
@@ -152,12 +145,14 @@ export const ScreenCreateOrderForm = (props) => {
         quantity: quantities[material.id],
       }));
 
-   if (!validateFields()) {
-        return;
-      }
+    if (!validateFields()) {
+      return;
+    }
 
     if (materialsWithQuantity.length === 0) {
-      setErrorMessage('You need add a quantity to at least one item to order');
+      setErrorMessage(
+        "You need to add a quantity to at least one item to order"
+      );
       return;
     }
 
@@ -189,10 +184,10 @@ export const ScreenCreateOrderForm = (props) => {
         studyName,
       },
     });
-window.removeEventListener("scroll", handleScroll);
+    window.removeEventListener("scroll", handleScroll);
   };
 
-    React.useEffect(() => {
+  React.useEffect(() => {
     if (centerId) {
       store.dispatch(getMaterialsForOrder(centerId));
     }
@@ -215,95 +210,59 @@ window.removeEventListener("scroll", handleScroll);
                 readOnly: true,
               }}
               inputProps={{
-                style: { textAlign: 'center' },
+                style: { textAlign: "center" },
               }}
               fullWidth
               sx={{ mt: 1, ml: 3 }}
             />
             <CustomTextField
-id="centerNumber"
               name="centerNumber"
               label="N° Site"
               value={centerNumber}
               readOnly
             />
-                          <CustomTextField
-                id="hospital"
+            <CustomTextField
               name="hospital"
-              label="Hospital"
-              autoComplete="hospital"
               value={hospital}
               onChange={(e) => setHospital(e.target.value)}
               error={!!fieldErrors.hospital}
-  helperText={fieldErrors.hospital}
+              helperText={fieldErrors.hospital}
             />
             <CustomTextField
-              id="ward"
               name="ward"
-              label="Ward"
-              autoComplete="ward"
               required={false}
               onChange={(e) => setWard(e.target.value)}
             />
             <CustomTextField
-              id="building"
               name="building"
-              label="Building"
-              autoComplete="building"
               required={false}
               onChange={(e) => setBuilding(e.target.value)}
             />
             <CustomTextField
-              id="street"
               name="street"
-              label="Street"
-              autoComplete="street"
               onChange={(e) => setStreet(e.target.value)}
               error={!!fieldErrors.street}
-                helperText={fieldErrors.street}
+              helperText={fieldErrors.street}
             />
             <CustomTextField
-              id="floor"
               name="floor"
-              label="Floor"
-              autoComplete="floor"
               required={false}
               onChange={(e) => setFloor(e.target.value)}
             />
             <CustomTextField
-              id="zipcode"
               name="zipcode"
-              label="Zipcode"
-              autoComplete="zipcode"
               onChange={(e) => setZipcode(e.target.value)}
               error={!!fieldErrors.zipcode}
-  helperText={fieldErrors.zipcode}
+              helperText={fieldErrors.zipcode}
             />
+            <CustomTextField name="city" value={center.city} readOnly />
+            <CustomTextField name="country" value={center.country} readOnly />
             <CustomTextField
-              id="city"
-              name="city"
-              label="City"
-              autoComplete="city"
-              value={center.city}
-              readOnly
-            />
-            <CustomTextField
-              id="country"
-              name="country"
-              label="Country"
-              autoComplete="country"
-              value={center.country}
-              readOnly
-            />
-            <CustomTextField
-              id="phone"
               name="phone"
-              label="Phone"
-              autoComplete="phone"
               defaultValue={center.officePhone}
               onChange={(e) => setPhone(e.target.value)}
               error={!!fieldErrors.phone}
-  helperText={fieldErrors.phone}
+              helperText={fieldErrors.phone}
             />
           </Grid>
         </Box>
@@ -353,24 +312,26 @@ id="centerNumber"
               color="primary"
               size="large"
               onClick={handleNewOrder}
-              style={{ padding: '16px 88px' }}
+              style={{ padding: "16px 88px" }}
             >
               Create Order
             </Button>
           </Grid>
-          {errorMessage &&
-            <div style={{
-                color: '#721c24',
-                backgroundColor: '#f8d7da',
-                borderColor: '#f5c6cb',
-                padding: '10px',
-                margin: '15px',
-                border: '1px solid transparent',
-                borderRadius: '4px'
-              }}>
+          {errorMessage && (
+            <div
+              style={{
+                color: "#721c24",
+                backgroundColor: "#f8d7da",
+                borderColor: "#f5c6cb",
+                padding: "10px",
+                margin: "15px",
+                border: "1px solid transparent",
+                borderRadius: "4px",
+              }}
+            >
               {errorMessage}
             </div>
-          }
+          )}
         </Box>
       </Paper>
     </Grid>

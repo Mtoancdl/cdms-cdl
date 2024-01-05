@@ -9,6 +9,7 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { useSelector } from "react-redux";
 import { instance } from "../../../axios";
+import Swal from 'sweetalert2';
 
 export const ScreenConfirmOrderForm = (props) => {
   const location = useLocation();
@@ -61,12 +62,8 @@ export const ScreenConfirmOrderForm = (props) => {
         },
       });
 
-      // Get the created order's id
+      // Get the created order's id to link the supplies
       const orderId = orderResponse.data.id;
-      console.log("orderId", orderId);
-      console.log(orderResponse.data);
-
-      // Create the supplies linked to the order
       for (const material of materials) {
         const supplyResponse = await instance({
           method: "POST",
@@ -78,10 +75,17 @@ export const ScreenConfirmOrderForm = (props) => {
           },
         });
 
-        console.log("Supply created:", supplyResponse.data);
       }
-      console.log("Order created");
-      // navigate(`/orders/${orderId}`);
+       // Display a popup message
+       Swal.fire({
+        title: 'Success!',
+        text: 'Your order was successfully created',
+        icon: 'success',
+        timer: 2000,
+        timerProgressBar: true,
+        confirmButtonColor: '#1e3179',
+      });
+     navigate(`/orders/`);
     } catch (error) {
       console.error("An error occurred while creating the order:", error);
     }

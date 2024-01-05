@@ -24,7 +24,6 @@ module.exports = class RouteUser {
       comment: Joi.string().allow(''),
       centerId: Joi.number().integer().required(),
       totalQuantity: Joi.number().integer().min(1)
-      
     });
 
     // Get all orders
@@ -109,40 +108,35 @@ module.exports = class RouteUser {
       "/study/:studyId",
       global.jsonParser,
       errorMiddleware(async (req, res, next) => {
-        try {
-          let studyId = req.params.studyId;
-          let orders = await this.models.Order.findAll({
-            include: [
-              ...this.includes.order,
-              {
-                model: this.models.Center,
-                where: { studyId: studyId },
-                attributes: ["centerNumber"], // get the 'centerNumber'
-                include: [
-                  {
-                    model: this.models.Study,
-                    attributes: ["cdlStudyCode"], // get the 'name' of the study
-                  },
-                ],
-              },
-              {
-                model: this.models.Shipment,
-                as: "shipments",
-                attributes: [
-                  "sendingDate",
-                  "deliveryDate",
-                  "carrier",
-                  "packingSlip",
-                ],
-              },
-            ],
-            order: [["id", "DESC"]],
-          });
-          res.status(200).json(orders);
-        } catch (error) {
-          console.log(error);
-          next(error);
-        }
+        let studyId = req.params.studyId;
+        let orders = await this.models.Order.findAll({
+          include: [
+            ...this.includes.order,
+            {
+              model: this.models.Center,
+              where: { studyId: studyId },
+              attributes: ["centerNumber"], // get the 'centerNumber'
+              include: [
+                {
+                  model: this.models.Study,
+                  attributes: ["cdlStudyCode"], // get the 'name' of the study
+                },
+              ],
+            },
+            {
+              model: this.models.Shipment,
+              as: "shipments",
+              attributes: [
+                "sendingDate",
+                "deliveryDate",
+                "carrier",
+                "packingSlip",
+              ],
+            },
+          ],
+          order: [["id", "DESC"]],
+        });
+        res.status(200).json(orders);
       })
     );
 
@@ -155,20 +149,45 @@ module.exports = class RouteUser {
         if (error) {
           return res.status(400).json({ error: error.details[0].message });
         }
-    
-        let orderCreated = await this.models.Order.create(req.body);
+
+        let orderCreated = await this.models.Order.create(req.body);   // Create the order
+
+        // Get the current date and format it as YYMMDD
+        let date = new Date();
+        let yymmdd = date.getFullYear().toString().slice(-2) +
+          ('0' + (date.getMonth() + 1)).slice(-2) +
+          ('0' + date.getDate()).slice(-2);
+
+        let orderNumber = yymmdd + orderCreated.id.toString(); //orderNumber is date + id
+
+        orderCreated = await this.models.Order.update(
+          { orderNumber: orderNumber },
+          { where: { id: orderCreated.id } }
+        );
         res.status(200).json(orderCreated);
       })
     );
 
-    // Get an order
+    // Get an order and its supplies
     router.get(
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         let order = await this.models.Order.findOne({
           where: { id: req.params.id },
-          include: this.includes.order,
+          include: [
+            ...this.includes.order,
+            { 
+              model: this.models.Supply,
+              attributes: ['id', 'quantity'], // only include id and quantity of supply
+              include: [
+                { 
+                  model: this.models.Material,
+                  attributes: ['name', 'type'] // only include name and type of material
+                }
+              ]
+            }
+          ],
         });
         res.status(200).json(order);
       })

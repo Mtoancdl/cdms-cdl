@@ -13,7 +13,6 @@ module.exports = (sequelize, DataTypes) => {
           values: [
             "programmed",
             "shipped",
-            "in transit",
             "delivered",
             "received",
             "lost",

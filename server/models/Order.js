@@ -8,7 +8,11 @@ module.exports = (sequelize, DataTypes) => {
           autoIncrement: true,
           primaryKey: true,
         },
-        // 'placed', 'confirmed', 'sent', 'delivered', 'received', 'half shipped half delivered', 'half shipped', 'half delivered', 'lost'
+        // 'placed', 'cancelled', 'confirmed', 'sent', 'delivered', 'received', 'half shipped half delivered', 'half shipped', 'half delivered', 'lost'
+        orderNumber: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
         status: {
           type: DataTypes.STRING,
           allowNull: false,
@@ -95,6 +99,7 @@ module.exports = (sequelize, DataTypes) => {
       models.Order.hasMany(models.Supply, {
         foreignKey: "orderId",
         sourceKey: "id",
+        onDelete: "CASCADE",
       });
       // One order is placed by one user
       models.Order.belongsTo(models.User, {
