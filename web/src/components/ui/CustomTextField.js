@@ -2,21 +2,28 @@ import React from "react";
 import { Grid, TextField } from "@mui/material";
 
 export const CustomTextField = ({
+  name,
   readOnly = false,
   value,
   onChange,
   ...props
 }) => {
+  const label = name.charAt(0).toUpperCase() + name.slice(1);
+
   return (
     <Grid item xs={12} sm={6}>
-      <TextField 
-        fullWidth 
+      <TextField
+        fullWidth
+        id={name}
+        name={name}
+        label={label}
+        autoComplete={name}
         InputProps={{
           readOnly: readOnly,
         }}
-        value={value} 
-        onChange={onChange} 
-        {...props} 
+        value={value}
+        onChange={onChange}
+        {...props}
       />
     </Grid>
   );

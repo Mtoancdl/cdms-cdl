@@ -38,7 +38,7 @@ export const ScreenCreateOrderForm = (props) => {
   const [errorMessage, setErrorMessage] = React.useState(''); // error if no material ordered
   const [fieldErrors, setFieldErrors] = React.useState({}); // error if fields are empty
 
-  const validateFields = () => {
+    const validateFields = () => {
     const errors = {};
     if (hospital.trim() === '') {
       errors.hospital = 'This field cannot be empty';
@@ -51,8 +51,8 @@ export const ScreenCreateOrderForm = (props) => {
     }
     if (phone.trim() === '') {
       errors.phone = 'This field cannot be empty';
-    }
-    setFieldErrors(errors);
+      }
+        setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
@@ -92,7 +92,7 @@ export const ScreenCreateOrderForm = (props) => {
         sortable: false,
         filterable: false,
         hideable: false,
-      },
+              },
       {
         field: "quantity",
         headerName: "QUANTITY",
@@ -143,8 +143,8 @@ export const ScreenCreateOrderForm = (props) => {
     );
   };
 
-  const handleNewOrder = () => {
-    const { centerNumber, city, country } = center;
+    const handleNewOrder = () => {
+        const { centerNumber, city, country } = center;
     const materialsWithQuantity = materials
       .filter((material) => quantities[material.id] > 0)
       .map((material) => ({
@@ -152,14 +152,14 @@ export const ScreenCreateOrderForm = (props) => {
         quantity: quantities[material.id],
       }));
 
-      if (!validateFields()) {
+   if (!validateFields()) {
         return;
       }
 
-      if (materialsWithQuantity.length === 0) {
-        setErrorMessage('You need add a quantity to at least one item to order');
-        return;
-      }
+    if (materialsWithQuantity.length === 0) {
+      setErrorMessage('You need add a quantity to at least one item to order');
+      return;
+    }
 
     const orderData = {
       centerId,
@@ -189,10 +189,10 @@ export const ScreenCreateOrderForm = (props) => {
         studyName,
       },
     });
-    window.removeEventListener("scroll", handleScroll);
+window.removeEventListener("scroll", handleScroll);
   };
 
-  React.useEffect(() => {
+    React.useEffect(() => {
     if (centerId) {
       store.dispatch(getMaterialsForOrder(centerId));
     }
@@ -209,26 +209,26 @@ export const ScreenCreateOrderForm = (props) => {
       >
         <Box sx={{ p: 2 }}>
           <Grid container spacing={3}>
-          <TextField
-                  value="SHIPPING ADDRESS"
-                  InputProps={{
-                    readOnly: true,
-                  }}
-                  inputProps={{
-                    style: { textAlign: 'center' },
-                  }}
-                  fullWidth
-  sx={{ mt: 1, ml: 3 }}
-                />
+            <TextField
+              value="SHIPPING ADDRESS"
+              InputProps={{
+                readOnly: true,
+              }}
+              inputProps={{
+                style: { textAlign: 'center' },
+              }}
+              fullWidth
+              sx={{ mt: 1, ml: 3 }}
+            />
             <CustomTextField
-              id="centerNumber"
+id="centerNumber"
               name="centerNumber"
               label="N° Site"
               value={centerNumber}
               readOnly
             />
-            <CustomTextField
-              id="hospital"
+                          <CustomTextField
+                id="hospital"
               name="hospital"
               label="Hospital"
               autoComplete="hospital"
@@ -260,7 +260,7 @@ export const ScreenCreateOrderForm = (props) => {
               autoComplete="street"
               onChange={(e) => setStreet(e.target.value)}
               error={!!fieldErrors.street}
-  helperText={fieldErrors.street}
+                helperText={fieldErrors.street}
             />
             <CustomTextField
               id="floor"
@@ -309,16 +309,16 @@ export const ScreenCreateOrderForm = (props) => {
         </Box>
         <Box sx={{ p: 2 }}>
           <div style={{ width: "100%" }}>
-          <TextField
-                  value="MATERIAL ORDER"
-                  InputProps={{
-                    readOnly: true,
-                  }}
-                  inputProps={{
-                    style: { textAlign: 'center' },
-                  }}
-                  fullWidth
-                />
+            <TextField
+              value="MATERIAL ORDER"
+              InputProps={{
+                readOnly: true,
+              }}
+              inputProps={{
+                style: { textAlign: "center" },
+              }}
+              fullWidth
+            />
             <CustomDataGrid
               rows={materialsTypeMaterial}
               headerName="MATERIALS"
@@ -358,19 +358,19 @@ export const ScreenCreateOrderForm = (props) => {
               Create Order
             </Button>
           </Grid>
-            {errorMessage && 
-              <div style={{ 
-                color: '#721c24', 
-                backgroundColor: '#f8d7da', 
-                borderColor: '#f5c6cb', 
-                padding: '10px', 
-                margin: '15px', 
-                border: '1px solid transparent', 
-                borderRadius: '4px' 
+          {errorMessage &&
+            <div style={{
+                color: '#721c24',
+                backgroundColor: '#f8d7da',
+                borderColor: '#f5c6cb',
+                padding: '10px',
+                margin: '15px',
+                border: '1px solid transparent',
+                borderRadius: '4px'
               }}>
-                {errorMessage}
-              </div>
-            }
+              {errorMessage}
+            </div>
+          }
         </Box>
       </Paper>
     </Grid>

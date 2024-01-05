@@ -7,17 +7,26 @@ import TextField from "@mui/material/TextField";
 import { DataGrid } from "@mui/x-data-grid";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
+import { useSelector } from "react-redux";
+import { instance } from "../../../axios";
 
 export const ScreenConfirmOrderForm = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const user = useSelector((state) => state.user.user);
   const orderData = location.state?.orderData;
   const materials = location.state.materials;
   const centerId = location.state?.centerId;
   const studyId = location.state?.studyId;
   const centerNumber = location.state?.centerNumber;
   const studyName = location.state?.studyName;
-  console.log(materials);
+  const shippingAddress = `${orderData.ward ? orderData.ward + ", " : ""}${
+    orderData.floor ? "Floor: " + orderData.floor + ", " : ""
+  }${orderData.building ? "Building: " + orderData.building + ", " : ""}${
+    orderData.hospital
+  }, ${orderData.street}, ${orderData.city}, ${orderData.zipcode}, ${
+    orderData.country
+  }`;
 
   const handleEditOrder = () => {
     navigate("/orders/new", {
@@ -30,6 +39,52 @@ export const ScreenConfirmOrderForm = (props) => {
         studyName,
       },
     });
+  };
+
+  const handleConfirmOrder = async () => {
+    try {
+      // Create the order
+      const orderResponse = await instance({
+        method: "POST",
+        url: "/order",
+        data: {
+          status: "placed",
+          orderDate: new Date(),
+          UserId: user.id,
+          centerId: centerId,
+          totalQuantity: materials.reduce(
+            (total, material) => total + material.quantity,
+            0
+          ),
+          shippingAddress: shippingAddress,
+          comment: orderData.comment,
+        },
+      });
+
+      // Get the created order's id
+      const orderId = orderResponse.data.id;
+      console.log("orderId", orderId);
+      console.log(orderResponse.data);
+
+      // Create the supplies linked to the order
+      for (const material of materials) {
+        const supplyResponse = await instance({
+          method: "POST",
+          url: "/supply",
+          data: {
+            materialId: material.id,
+            quantity: material.quantity,
+            orderId: orderId,
+          },
+        });
+
+        console.log("Supply created:", supplyResponse.data);
+      }
+      console.log("Order created");
+      // navigate(`/orders/${orderId}`);
+    } catch (error) {
+      console.error("An error occurred while creating the order:", error);
+    }
   };
 
   const materialsTypeMaterial = materials.filter(
@@ -47,11 +102,21 @@ export const ScreenConfirmOrderForm = (props) => {
 
   const CustomDataGrid = ({ rows, headerName }) => {
     const columns = [
-      { field: "name", headerName: headerName, flex: 0.8 },
+      {
+        field: "name",
+        headerName: headerName,
+        flex: 0.8,
+        sortable: false,
+        filterable: false,
+        disableColumnMenu: true,
+      },
       {
         field: "quantity",
         headerName: "Quantity",
         flex: 0.2,
+        sortable: false,
+        filterable: false,
+        disableColumnMenu: true,
       },
     ];
 
@@ -89,38 +154,49 @@ export const ScreenConfirmOrderForm = (props) => {
           p: 2,
         }}
       >
-         <Box sx={{ p: 2 }}>
-        <Grid container spacing={3}>
-          {Object.entries(orderData).map(([key, value]) => {
-            if (["centerId", "comment"].includes(key)) {
-              return null;
-            }
+        <Box sx={{ p: 2 }}>
+          <TextField
+            value="SHIPPING ADDRESS"
+            InputProps={{
+              readOnly: true,
+            }}
+            inputProps={{
+              style: { textAlign: "center" },
+            }}
+            fullWidth
+            style={{ marginBottom: "16px" }}
+          />
 
-            return (
-              <CustomTextField
-                key={key}
-                id={key}
-                name={key}
-                label={key.charAt(0).toUpperCase() + key.slice(1)}
-                defaultValue={value}
-                readOnly
-              />
-            );
-          })}
-        </Grid></Box>
+          <Grid container spacing={3}>
+            {Object.entries(orderData).map(([key, value]) => {
+              if (["centerId", "comment"].includes(key)) {
+                return null;
+              }
+
+              return (
+                <CustomTextField
+                  key={key}
+                  name={key}
+                  defaultValue={value}
+                  readOnly
+                />
+              );
+            })}
+          </Grid>
+        </Box>
         {/* ADD the materials */}
         <Box sx={{ p: 2 }}>
           <div style={{ width: "100%" }}>
-          <TextField
-                  value="MATERIAL ORDER"
-                  InputProps={{
-                    readOnly: true,
-                  }}
-                  inputProps={{
-                    style: { textAlign: 'center' },
-                  }}
-                  fullWidth
-                />
+            <TextField
+              value="MATERIAL ORDER"
+              InputProps={{
+                readOnly: true,
+              }}
+              inputProps={{
+                style: { textAlign: "center" },
+              }}
+              fullWidth
+            />
             <CustomDataGrid
               rows={materialsTypeMaterial}
               headerName="Material"
@@ -148,13 +224,69 @@ export const ScreenConfirmOrderForm = (props) => {
               readOnly
             />
           )}
+
+          <Box mb={4}>
+            <TextField
+              value="PERSON PLACING THIS ORDER"
+              InputProps={{
+                readOnly: true,
+              }}
+              inputProps={{
+                style: { textAlign: "center" },
+              }}
+              fullWidth
+              style={{ marginBottom: "16px" }}
+            />
+            <Grid container spacing={2}>
+              <Grid item xs={4}>
+                <TextField
+                  label="Name"
+                  value={user.firstname + " " + user.name}
+                  InputProps={{
+                    readOnly: true,
+                  }}
+                  inputProps={{
+                    style: { textAlign: "center" },
+                  }}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={4}>
+                <TextField
+                  label="Email"
+                  value={user.email}
+                  InputProps={{
+                    readOnly: true,
+                  }}
+                  inputProps={{
+                    style: { textAlign: "center" },
+                  }}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={4}>
+                <TextField
+                  label="Date"
+                  value={new Date().toLocaleDateString()}
+                  InputProps={{
+                    readOnly: true,
+                  }}
+                  inputProps={{
+                    style: { textAlign: "center" },
+                  }}
+                  fullWidth
+                />
+              </Grid>
+            </Grid>
+          </Box>
+
           <Grid container item xs={12} justifyContent={"space-between"}>
             <Button
               variant="contained"
               color="secondary"
               onClick={handleEditOrder}
               size="large"
-              style={{ padding: '16px 88px' }}
+              style={{ padding: "16px 88px" }}
             >
               Edit Order
             </Button>
@@ -163,7 +295,8 @@ export const ScreenConfirmOrderForm = (props) => {
               variant="contained"
               size="large"
               color="primary"
-              style={{ padding: '16px 88px' }}
+              style={{ padding: "16px 88px" }}
+              onClick={handleConfirmOrder}
             >
               Confirm Order
             </Button>

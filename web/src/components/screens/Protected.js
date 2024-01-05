@@ -45,9 +45,9 @@ export const Protected = ({ children }) => {
   const center = useSelector((state) => state.center.center);
   const [open, setOpen] = React.useState(true);
   const location = useLocation();
-  const studyName = centerUser ? center.Study.sponsorStudyCode : location.state?.studyName;
+  const studyName = centerUser ? center?.Study?.sponsorStudyCode : location.state?.studyName;
   const studyId = location.state?.studyId;
-  const centerNumber = centerUser ? center.centerNumber : location.state?.centerNumber;
+  const centerNumber = centerUser ? center?.centerNumber : location.state?.centerNumber;
   const centerId = centerUser ? user.centerId : location.state?.centerId;
   console.log("center", center);
 

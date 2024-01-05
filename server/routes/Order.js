@@ -1,5 +1,6 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
+const Joi = require("joi");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -11,6 +12,20 @@ module.exports = class RouteUser {
 
   private() {
     let router = express.Router();
+
+    // Joi schema for validation
+    const orderSchema = Joi.object({
+      status: Joi.string().required(),
+      orderDate: Joi.date().required(),
+      confirmationDate: Joi.date().allow(null),
+      UserId: Joi.number().integer().required(),
+      confirmedById: Joi.number().integer().allow(null),
+      shippingAddress: Joi.string().required(),
+      comment: Joi.string().allow(''),
+      centerId: Joi.number().integer().required(),
+      totalQuantity: Joi.number().integer().min(1)
+      
+    });
 
     // Get all orders
     router.get(
@@ -135,14 +150,13 @@ module.exports = class RouteUser {
     router.post(
       "/",
       global.jsonParser,
-      errorMiddleware(async (req, res) => {
-        let orderCreated = await this.models.Order.create({
-          status: req.body.status,
-          orderDate: req.body.orderDate,
-          sendingDate: req.body.sendingDate,
-          comment: req.body.comment,
-          centerId: req.body.centerId,
-        });
+      errorMiddleware(async (req, res, next) => {
+        const { error } = orderSchema.validate(req.body);
+        if (error) {
+          return res.status(400).json({ error: error.details[0].message });
+        }
+    
+        let orderCreated = await this.models.Order.create(req.body);
         res.status(200).json(orderCreated);
       })
     );

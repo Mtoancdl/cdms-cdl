@@ -97,4 +97,4 @@ server.listen(config.port, () => {
   );
 });
 
-console.log(expressListEndpoints(app));
+// console.log(expressListEndpoints(app));
