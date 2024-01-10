@@ -188,6 +188,16 @@ module.exports = class RouteUser {
                   attributes: ['name', 'type'] // only include name and type of material
                 }
               ]
+            },
+            {
+              model: this.models.User, // include User model for the user who placed the order
+              as: 'placedBy', // alias to match the association alias in your Order model
+              attributes: ['firstname', 'name', 'email'], // only include firstname, name, and email of user
+            },
+            {
+              model: this.models.User, // include User model for the user who confirmed the order
+              as: 'confirmedBy', // alias to match the association alias in your Order model
+              attributes: ['firstname', 'name', 'email'], // only include firstname, name, and email of user
             }
           ],
         });

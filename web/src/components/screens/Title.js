@@ -35,8 +35,11 @@ const renderTitle = (location, studyName, centerNumber, centerUser) => {
     case "/sponsors":
       title = "Sponsors";
       break;
-    case "/centerinfo":
+    case "/center-info":
       title = "Profile";
+      break;
+    case "/order-info":
+      title = "Order Info";
       break;
     default:
       title = "Dashboard";

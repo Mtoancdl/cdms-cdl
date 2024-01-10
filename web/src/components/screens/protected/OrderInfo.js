@@ -1,71 +1,123 @@
 import Grid from "@mui/material/Grid";
 import Paper from "@mui/material/Paper";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableRow from "@mui/material/TableRow";
+import Box from "@mui/material/Box";
+import TextField from "@mui/material/TextField";
 import { DataGrid } from "@mui/x-data-grid";
-import * as React from "react";
-import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-
+import Button from "@mui/material/Button";
+import { format } from "date-fns";
+import * as React from "react";
+import { useSelector } from "react-redux";
 import { store } from "../../../store";
-import moment from "moment";
-import { useLocation, useNavigate } from "react-router-dom";
+import { getOrder } from "../../../redux/actions/order";
+import { useLocation } from "react-router-dom";
 
 const SPACING = 50;
 
-const columns = [
-    { field: "orderNumber", headerName: "#Order", width: 100 },
-    { field: "status", headerName: "Status", width: 100 },
-    { field: "orderDate", headerName: "Order Date", width: 110 },
-    { field: "sendingDate", headerName: "Sending Date", width: 110 },
-    { field: "deliveryDate", headerName: "Delivery Date", width: 110 },
-    { field: "quantity", headerName: "Total Quantity", width: 100 },
-  ];
-  if (cdlUser) {
-    columns.push(
-      { field: "carrier", headerName: "Carrier", width: 130 },
-      { field: "packingSlip", headerName: "Tracking Number", width: 130 },
-      { field: "comment", headerName: "Comment", width: 130 },
-    );
-  }
-
-export const ScreenOrders = (props) => {
+export const ScreenOrderInfo = (props) => {
   const location = useLocation();
-  const navigate = useNavigate();
-  const studyId = location.state?.studyId;
-  const centerId = location.state?.centerId;
-  const centerNumber = location.state?.centerNumber;
-  const studyName = location.state?.studyName;
-  const cdlUser = useSelector(
-    (state) =>
-      state.user.user.organization === "CDL"
+  const orderId = location.state?.orderId;
+  const order = useSelector((state) => state.order.order);
+  const user = useSelector((state) => state.user.user);
+  const adminUser = user.role === "admin";
+  const centerUser = user.organization === "Center";
+  const [isLoading, setIsLoading] = React.useState(true);
+  console.log("order :", order);
+  console.log("adminUser :", adminUser);
+
+  const getStatusMessage = (status) => {
+    switch (status) {
+      case "placed":
+        return "CDL has been notified of your order and will confirm it as soon as possible.";
+      case "confirmed":
+        return "Your order has been confirmed and will be sent shortly.";
+      case "shipped":
+        return "Your order has been shipped. Allow 3 working days for delivery.";
+      case "delivered":
+        //TODO : Add link to confirm reception
+        return "Your order has been delivered. Please confirm reception.";
+      default:
+        return null;
+    }
+  };
+
+  const formatDate = (dateString) => {
+    const options = { year: "numeric", month: "2-digit", day: "2-digit" };
+    return new Date(dateString).toLocaleDateString(undefined, options);
+  };
+
+  const materialsTypeMaterial = order.Supplies.filter(
+    (supply) => supply.Material.type === "material"
+  );
+  const materialsTypeSupply = order.Supplies.filter(
+    (supply) => supply.Material.type === "supply"
+  );
+  const materialsTypeReagent = order.Supplies.filter(
+    (supply) => supply.Material.type === "reagent"
+  );
+  const materialsTypeDocuments = order.Supplies.filter(
+    (supply) => supply.Material.type === "documents"
   );
 
+  const CustomDataGrid = ({ rows, headerName }) => {
+    const columns = [
+      {
+        field: "materialName",
+        headerName: headerName,
+        flex: 0.8,
+        sortable: false,
+        filterable: false,
+        disableColumnMenu: true,
+        valueGetter: (params) => params.row.Material.name,
+      },
+      {
+        field: "quantity",
+        headerName: "Quantity",
+        flex: 0.2,
+        sortable: false,
+        filterable: false,
+        disableColumnMenu: true,
+      },
+    ];
+
+    if (rows.length === 0) {
+      return <div></div>;
+    }
+
+    return (
+      <DataGrid
+        slots={{
+          noRowsOverlay: NoRowOverlay,
+          loadingOverlay: LinearProgress,
+        }}
+        rows={rows}
+        columns={columns}
+        initialState={{
+          pagination: {
+            paginationModel: { page: 0, pageSize: 30 },
+          },
+        }}
+        pageSizeOptions={[30, 50]}
+        disableSelectionOnClick
+        hideFooter
+        autoHeight
+      />
+    );
+  };
+
   React.useEffect(() => {
-      store.dispatch(getOrder(orderId));
+    store.dispatch(getOrder(orderId)).then(() => setIsLoading(false));
   }, [orderId]);
 
-  // Map over the orders and format the dates
-  const orderWithFormattedDates = (order) => ({
-    studycode: order.Center?.Study?.cdlStudyCode,
-    id: order.id,
-    orderNumber: order.orderNumber,
-    status: order.status,
-    orderDate: moment(order.orderDate).format("DD/MM/YYYY"),
-    centerNumber: order.Center.centerNumber,
-    sendingDate:
-      order.shipments.length > 0
-        ? moment(order.shipments[0].sendingDate).format("DD/MM/YYYY")
-        : null,
-    deliveryDate:
-      order.shipments.length > 0
-        ? moment(order.shipments[0].deliveryDate).format("DD/MM/YYYY")
-        : null,
-    quantity: order.totalQuantity,
-    carrier: order.shipments.length > 0 ? order.shipments[0].carrier : null,
-    packingSlip:
-      order.shipments.length > 0 ? order.shipments[0].packingSlip : null,
-    comment: order.comment,
-  });
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <Grid item xs={12}>
@@ -75,23 +127,268 @@ export const ScreenOrders = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", height: "80vh" }}>
-          <DataGrid
-            slots={{
-              noRowsOverlay: NoRowOverlay,
-              loadingOverlay: LinearProgress,
-            }}
-            rows={orderWithFormattedDates}
-            columns={columns}
-            loading={isLoading}
-            initialState={{
-              pagination: {
-                paginationModel: { page: 0, pageSize: 20 },
-              },
-            }}
-            pageSizeOptions={[10, 20]}
-            checkboxSelection
-          />
+        <div style={{ width: "100%", height: "auto" }}>
+          <TableContainer component={Paper}>
+            <Table sx={{ minWidth: 650 }} aria-label="simple table">
+              <TableBody>
+                <TableRow>
+                  <TableCell>Order Number</TableCell>
+                  <TableCell>Status</TableCell>
+                  <TableCell>Order Date</TableCell>
+                  <TableCell>Material Quantity</TableCell>
+                  {order.status === "confirmed" && (
+                    <TableCell>Confirmation Date</TableCell>
+                  )}
+                  {order.status === "sent" && (
+                    <TableCell>Sending Date</TableCell>
+                  )}
+                  {(order.status === "delivered" ||
+                    order.status === "received") && (
+                    <TableCell>Delivery Date</TableCell>
+                  )}
+                  {order.comment && <TableCell>Comment</TableCell>}
+                </TableRow>
+                <TableRow>
+                  <TableCell>{order.orderNumber}</TableCell>
+                  <TableCell>{order.status}</TableCell>
+                  <TableCell>
+                    {format(new Date(order.orderDate), "dd/MM/yyyy")}
+                  </TableCell>
+                  <TableCell>{order.totalQuantity}</TableCell>
+                  {order.status === "confirmed" && (
+                    <TableCell>
+                      {order.confirmationDate
+                        ? format(new Date(order.confirmationDate), "dd/MM/yyyy")
+                        : ""}
+                    </TableCell>
+                  )}
+                  {order.status === "sent" && (
+                    <TableCell>
+                      {order.sendingDate
+                        ? format(new Date(order.sendingDate), "dd/MM/yyyy")
+                        : ""}
+                    </TableCell>
+                  )}
+                  {(order.status === "delivered" ||
+                    order.status === "received") && (
+                    <TableCell>
+                      {order.deliveryDate
+                        ? format(new Date(order.deliveryDate), "dd/MM/yyyy")
+                        : ""}
+                    </TableCell>
+                  )}
+                  {order.comment && <TableCell>{order.comment}</TableCell>}
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TableContainer>
+          {centerUser && getStatusMessage(order.status) && (
+            <div
+              style={{
+                color: "#0c5460",
+                backgroundColor: "#d1ecf1",
+                borderColor: "#bee5eb",
+                padding: "10px",
+                margin: "15px",
+                border: "1px solid transparent",
+                borderRadius: "4px",
+                textAlign: "center",
+              }}
+            >
+              {getStatusMessage(order.status)}
+            </div>
+          )}
+          <Box sx={{ p: 2 }}>
+            <TextField
+              value="SHIPPING ADDRESS"
+              InputProps={{
+                readOnly: true,
+              }}
+              inputProps={{
+                style: { textAlign: "center" },
+              }}
+              fullWidth
+            />
+
+            <TextField
+              value={order.shippingAddress}
+              InputProps={{
+                readOnly: true,
+              }}
+              inputProps={{
+                style: { textAlign: "center" },
+              }}
+              fullWidth
+              multiline
+              maxRows={4}
+            />
+          </Box>
+
+          <Box sx={{ p: 2 }}>
+            <div style={{ width: "100%" }}>
+              <TextField
+                value="MATERIAL ORDER"
+                InputProps={{
+                  readOnly: true,
+                }}
+                inputProps={{
+                  style: { textAlign: "center" },
+                }}
+                fullWidth
+              />
+              <CustomDataGrid
+                rows={materialsTypeMaterial}
+                headerName="Material"
+              />
+              <CustomDataGrid rows={materialsTypeSupply} headerName="Supply" />
+              <CustomDataGrid
+                rows={materialsTypeReagent}
+                headerName="Reagent"
+              />
+              <CustomDataGrid
+                rows={materialsTypeDocuments}
+                headerName="Document"
+              />
+            </div>
+          </Box>
+
+          <Box sx={{ p: 2 }}>
+            <Box mb={4}>
+              <TextField
+                value="PERSON WHO PLACED THIS ORDER"
+                InputProps={{
+                  readOnly: true,
+                }}
+                inputProps={{
+                  style: { textAlign: "center" },
+                }}
+                fullWidth
+                style={{ marginBottom: "8px" }}
+              />
+              <Grid container spacing={2}>
+                <Grid item xs={4}>
+                  <TextField
+                    label="Name"
+                    value={order.placedBy.firstname + " " + order.placedBy.name}
+                    InputProps={{
+                      readOnly: true,
+                    }}
+                    inputProps={{
+                      style: { textAlign: "center" },
+                    }}
+                    fullWidth
+                  />
+                </Grid>
+                <Grid item xs={4}>
+                  <TextField
+                    label="Email"
+                    value={order.placedBy.email}
+                    InputProps={{
+                      readOnly: true,
+                    }}
+                    inputProps={{
+                      style: { textAlign: "center" },
+                    }}
+                    fullWidth
+                  />
+                </Grid>
+                <Grid item xs={4}>
+                  <TextField
+                    label="Date"
+                    value={formatDate(order.orderDate)}
+                    InputProps={{
+                      readOnly: true,
+                    }}
+                    inputProps={{
+                      style: { textAlign: "center" },
+                    }}
+                    fullWidth
+                  />
+                </Grid>
+              </Grid>
+            </Box>
+            {order.confirmedById && (
+              <Box mb={4}>
+                <TextField
+                  value="PERSON WHO CONFIRMED THIS ORDER"
+                  InputProps={{
+                    readOnly: true,
+                  }}
+                  inputProps={{
+                    style: { textAlign: "center" },
+                  }}
+                  fullWidth
+                  style={{ marginBottom: "8px" }}
+                />
+                <Grid container spacing={2}>
+                  <Grid item xs={4}>
+                    <TextField
+                      label="Name"
+                      value={
+                        order.confirmedBy?.firstname +
+                        " " +
+                        order.confirmedBy?.name
+                      }
+                      InputProps={{
+                        readOnly: true,
+                      }}
+                      inputProps={{
+                        style: { textAlign: "center" },
+                      }}
+                      fullWidth
+                    />
+                  </Grid>
+                  <Grid item xs={4}>
+                    <TextField
+                      label="Email"
+                      value={order.confirmedBy?.email}
+                      InputProps={{
+                        readOnly: true,
+                      }}
+                      inputProps={{
+                        style: { textAlign: "center" },
+                      }}
+                      fullWidth
+                    />
+                  </Grid>
+                  <Grid item xs={4}>
+                    <TextField
+                      label="Date"
+                      value={formatDate(order.confirmationDate)}
+                      InputProps={{
+                        readOnly: true,
+                      }}
+                      inputProps={{
+                        style: { textAlign: "center" },
+                      }}
+                      fullWidth
+                    />
+                  </Grid>
+                </Grid>
+              </Box>
+            )}
+            {adminUser && (
+              <Grid container item xs={12} justifyContent={"space-between"}>
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  size="large"
+                  style={{ padding: "16px 88px" }}
+                >
+                  ASK FOR CHANGES
+                </Button>
+
+                <Button
+                  variant="contained"
+                  size="large"
+                  color="primary"
+                  style={{ padding: "16px 88px" }}
+                >
+                  Confirm Order
+                </Button>
+              </Grid>
+            )}
+          </Box>
         </div>
       </Paper>
     </Grid>

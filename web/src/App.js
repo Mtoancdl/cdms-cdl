@@ -15,6 +15,7 @@ import { useSelector } from "react-redux";
 import { ScreenCreateOrderForm } from "./components/screens/protected/CreateOrderForm";
 import { ScreenConfirmOrderForm } from "./components/screens/protected/ConfirmOrderForm";
 import { ScreenCenterInfo } from "./components/screens/protected/CenterInfo";
+import { ScreenOrderInfo } from "./components/screens/protected/OrderInfo";
 
 const defaultTheme = createTheme({
   palette: {
@@ -67,6 +68,7 @@ export default function App() {
               element={!centerUser ? <ScreenStudies /> : <Navigate to="/" />}
             />
             <Route path="orders" element={<ScreenOrders />} />
+            <Route path="order-info" element={<ScreenOrderInfo />} />
             <Route path="productions" element={<ScreenProductions />} />
             <Route path="materials" element={<ScreenMaterials />} />
             <Route
@@ -74,7 +76,7 @@ export default function App() {
               element={!centerUser ? <ScreenCenters /> : <Navigate to="/" />}
             />
             <Route
-              path="centerinfo"
+              path="center-info"
               element={isAdmin ? <ScreenCenterInfo /> : <Navigate to="/" />}
             />
             <Route

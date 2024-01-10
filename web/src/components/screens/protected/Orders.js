@@ -33,7 +33,16 @@ export const ScreenOrders = (props) => {
   );
 
   const columns = [
-    { field: "orderNumber", headerName: "#Order", width: 100 },
+    { field: "orderNumber", headerName: "#Order", width: 100,
+    renderCell: (params) => (
+      <div
+        style={{ cursor: 'pointer', textDecoration: 'none', color: 'inherit' }}
+        onClick={() => navigate('/order-info', { state: { orderId: params.row.id } })}
+      >
+        {params.value}
+      </div>
+    ),
+  },
     { field: "status", headerName: "Status", width: 100 },
     { field: "orderDate", headerName: "Order Date", width: 110 },
     { field: "sendingDate", headerName: "Sending Date", width: 110 },

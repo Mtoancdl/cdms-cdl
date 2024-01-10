@@ -4,9 +4,9 @@ import { instance } from "../../axios";
 let getOrder = (orderId) => {
   return (dispatch) => {
     dispatch({
-      type: ORDER.ORDER_GET,
+      type: ORDER.ORDER_GET_ONE,
     });
-    instance({
+    return instance({
       method: "GET",
       url: `/order/${orderId}`,
     })
@@ -23,7 +23,7 @@ let getOrder = (orderId) => {
         });
       });
   };
-}
+};
 
 let getOrders = () => {
   return (dispatch) => {

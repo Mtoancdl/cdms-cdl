@@ -241,9 +241,9 @@ export const Protected = ({ children }) => {
                   <>
                     <Divider />
                     <ListItemButton
-                      selected={location.pathname === "/centerinfo"}
+                      selected={location.pathname === "/center-info"}
                       onClick={() => {
-                        navigate(`/centerinfo`, {
+                        navigate(`/center-info`, {
                           state: { centerNumber, studyName, studyId, centerId },
                         });
                       }}

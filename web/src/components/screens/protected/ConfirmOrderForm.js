@@ -21,13 +21,17 @@ export const ScreenConfirmOrderForm = (props) => {
   const studyId = location.state?.studyId;
   const centerNumber = location.state?.centerNumber;
   const studyName = location.state?.studyName;
-  const shippingAddress = `${orderData.ward ? orderData.ward + ", " : ""}${
-    orderData.floor ? "Floor: " + orderData.floor + ", " : ""
-  }${orderData.building ? "Building: " + orderData.building + ", " : ""}${
-    orderData.hospital
-  }, ${orderData.street}, ${orderData.city}, ${orderData.zipcode}, ${
-    orderData.country
-  }`;
+  const shippingAddress = [
+      orderData.ward && `Ward: ${orderData.ward.replace(/,/g, '')}`,
+      orderData.floor && `Floor: ${orderData.floor.replace(/,/g, '')}`,
+      orderData.building && `Building: ${orderData.building.replace(/,/g, '')}`,
+      orderData.hospital.replace(/,/g, ''),
+      orderData.street.replace(/,/g, ''),
+      orderData.city.replace(/,/g, ''),
+      orderData.zipcode.replace(/,/g, ''),
+      orderData.country.replace(/,/g, '')
+    ].filter(Boolean).join(', ');
+
 
   const handleEditOrder = () => {
     navigate("/orders/new", {
@@ -86,7 +90,7 @@ export const ScreenConfirmOrderForm = (props) => {
         timerProgressBar: true,
         confirmButtonColor: '#1e3179',
       });
-     navigate(`/orders/`);
+    navigate(`/order-info`, { state: { orderId: orderId } });
     } catch (error) {
       Swal.fire({
         title: 'Error!',
