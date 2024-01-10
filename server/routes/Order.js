@@ -190,14 +190,14 @@ module.exports = class RouteUser {
               ]
             },
             {
-              model: this.models.User, // include User model for the user who placed the order
-              as: 'placedBy', // alias to match the association alias in your Order model
-              attributes: ['firstname', 'name', 'email'], // only include firstname, name, and email of user
+              model: this.models.User, 
+              as: 'placedBy', // user who placed the order
+              attributes: ['firstname', 'name', 'email'],
             },
             {
-              model: this.models.User, // include User model for the user who confirmed the order
-              as: 'confirmedBy', // alias to match the association alias in your Order model
-              attributes: ['firstname', 'name', 'email'], // only include firstname, name, and email of user
+              model: this.models.User, 
+              as: 'confirmedBy', // user who confirmed the order
+              attributes: ['firstname', 'name', 'email'], 
             }
           ],
         });
@@ -210,17 +210,19 @@ module.exports = class RouteUser {
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let orderUpdated = await this.models.Order.update(
-          {
-            status: req.body.status,
-            orderDate: req.body.orderDate,
-            sendingDate: req.body.sendingDate,
-            comment: req.body.comment,
-            centerId: req.body.centerId,
-          },
-          { where: { id: req.params.id } }
+        let updateCount = await this.models.Order.update(
+          req.body,
+          { 
+            where: { id: req.params.id }
+          }
         );
-        res.status(200).json(orderUpdated);
+
+        if (updateCount[0] === 1) {
+          let orderUpdated = await this.models.Order.findOne({ where: { id: req.params.id } });
+          res.status(200).json(orderUpdated);
+        } else {
+          res.status(404).json({ message: 'Order not found' });
+        }
       })
     );
 

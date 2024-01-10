@@ -17,8 +17,7 @@ import { useSelector } from "react-redux";
 import { store } from "../../../store";
 import { getOrder } from "../../../redux/actions/order";
 import { useLocation } from "react-router-dom";
-
-const SPACING = 50;
+import { instance } from "../../../axios";
 
 export const ScreenOrderInfo = (props) => {
   const location = useLocation();
@@ -26,6 +25,7 @@ export const ScreenOrderInfo = (props) => {
   const order = useSelector((state) => state.order.order);
   const user = useSelector((state) => state.user.user);
   const adminUser = user.role === "admin";
+  const cdlUser = user.organization === "CDL";
   const centerUser = user.organization === "Center";
   const [isLoading, setIsLoading] = React.useState(true);
   console.log("order :", order);
@@ -111,6 +111,31 @@ export const ScreenOrderInfo = (props) => {
     );
   };
 
+  const confirmOrder = async () => {
+    const confirmationDate = new Date();
+    const confirmedById = user.id;
+
+    try {
+      const response = await instance({
+        method: "PUT",
+        url: `/order/${orderId}`,
+        data: {
+          status: "confirmed",
+          confirmedById,
+          confirmationDate,
+        },
+      });
+
+      if (response.status === 200) {
+        window.location.reload();
+      } else {
+        console.error("Failed to update order");
+      }
+    } catch (error) {
+      console.error("An error occurred while updating the order:", error);
+    }
+  };
+
   React.useEffect(() => {
     store.dispatch(getOrder(orderId)).then(() => setIsLoading(false));
   }, [orderId]);
@@ -135,17 +160,17 @@ export const ScreenOrderInfo = (props) => {
                   <TableCell>Order Number</TableCell>
                   <TableCell>Status</TableCell>
                   <TableCell>Order Date</TableCell>
-                  <TableCell>Material Quantity</TableCell>
                   {order.status === "confirmed" && (
-                    <TableCell>Confirmation Date</TableCell>
-                  )}
+                      <TableCell>Confirmation Date</TableCell>
+                      )}
                   {order.status === "sent" && (
-                    <TableCell>Sending Date</TableCell>
-                  )}
+                      <TableCell>Sending Date</TableCell>
+                      )}
                   {(order.status === "delivered" ||
                     order.status === "received") && (
-                    <TableCell>Delivery Date</TableCell>
-                  )}
+                        <TableCell>Delivery Date</TableCell>
+                        )}
+                        <TableCell>Material Quantity</TableCell>
                   {order.comment && <TableCell>Comment</TableCell>}
                 </TableRow>
                 <TableRow>
@@ -154,16 +179,15 @@ export const ScreenOrderInfo = (props) => {
                   <TableCell>
                     {format(new Date(order.orderDate), "dd/MM/yyyy")}
                   </TableCell>
-                  <TableCell>{order.totalQuantity}</TableCell>
                   {order.status === "confirmed" && (
-                    <TableCell>
+                      <TableCell>
                       {order.confirmationDate
                         ? format(new Date(order.confirmationDate), "dd/MM/yyyy")
                         : ""}
                     </TableCell>
                   )}
                   {order.status === "sent" && (
-                    <TableCell>
+                      <TableCell>
                       {order.sendingDate
                         ? format(new Date(order.sendingDate), "dd/MM/yyyy")
                         : ""}
@@ -171,12 +195,13 @@ export const ScreenOrderInfo = (props) => {
                   )}
                   {(order.status === "delivered" ||
                     order.status === "received") && (
-                    <TableCell>
+                        <TableCell>
                       {order.deliveryDate
                         ? format(new Date(order.deliveryDate), "dd/MM/yyyy")
                         : ""}
                     </TableCell>
                   )}
+                  <TableCell>{order.totalQuantity}</TableCell>
                   {order.comment && <TableCell>{order.comment}</TableCell>}
                 </TableRow>
               </TableBody>
@@ -198,6 +223,25 @@ export const ScreenOrderInfo = (props) => {
               {getStatusMessage(order.status)}
             </div>
           )}
+
+          { cdlUser && (order.status === 'confirmed') && (
+                <Button
+                    variant="contained"
+                    size="large"
+                    color="primary"
+                    style={{ 
+                        padding: "16px 88px", 
+                        marginTop: '1rem', 
+                        display: 'block', 
+                        marginLeft: 'auto', 
+                        marginRight: 'auto' 
+                    }}
+                    onClick={confirmOrder}
+                >
+                    Edit shipping information
+                </Button>
+          )
+            }
           <Box sx={{ p: 2 }}>
             <TextField
               value="SHIPPING ADDRESS"
@@ -383,6 +427,7 @@ export const ScreenOrderInfo = (props) => {
                   size="large"
                   color="primary"
                   style={{ padding: "16px 88px" }}
+                  onClick={confirmOrder}
                 >
                   Confirm Order
                 </Button>
