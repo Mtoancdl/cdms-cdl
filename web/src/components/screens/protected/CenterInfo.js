@@ -24,7 +24,7 @@ const columns = [
 ];
 
 
-export const ScreenCenterProfile = (props) => {
+export const ScreenCenterInfo = (props) => {
   const location = useLocation();
   const centerId = location.state?.centerId;
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);

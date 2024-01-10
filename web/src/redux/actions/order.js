@@ -1,6 +1,30 @@
 import { ORDER } from "../constants";
 import { instance } from "../../axios";
 
+let getOrder = (orderId) => {
+  return (dispatch) => {
+    dispatch({
+      type: ORDER.ORDER_GET,
+    });
+    instance({
+      method: "GET",
+      url: `/order/${orderId}`,
+    })
+      .then((results) => {
+        dispatch({
+          type: ORDER.ORDER_GET_ONE_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: ORDER.ORDER_GET_ONE_FAILURE,
+          payload: error,
+        });
+      });
+  };
+}
+
 let getOrders = () => {
   return (dispatch) => {
     dispatch({
@@ -95,4 +119,4 @@ let createOrder = (body) => {
   };
 };
 
-export { createOrder, getOrders, getOrdersbyCenter, getOrdersbyStudy };
+export { createOrder, getOrder, getOrders, getOrdersbyCenter, getOrdersbyStudy };

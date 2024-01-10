@@ -26,7 +26,7 @@ const columns = [
     valueGetter: (params) => {
       return params.row.Center
         ? params.row.Center.centerNumber
-        : "Not assigned";
+        : "At CDL";
     },
   },
   { field: "batchNumber", headerName: "Batch", width: 70 },
@@ -147,7 +147,7 @@ export const ScreenProductions = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", height: "70vh" }}>
+        <div style={{ width: "100%", height: "80vh" }}>
           <DataGrid
             slots={{
               noRowsOverlay: NoRowOverlay,

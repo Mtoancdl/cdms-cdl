@@ -49,7 +49,6 @@ export const Protected = ({ children }) => {
   const studyId = location.state?.studyId;
   const centerNumber = centerUser ? center?.centerNumber : location.state?.centerNumber;
   const centerId = centerUser ? user.centerId : location.state?.centerId;
-  console.log("center", center);
 
   const showTitle = renderTitle(location, studyName, centerNumber, centerUser, centerId);
 
@@ -242,10 +241,9 @@ export const Protected = ({ children }) => {
                   <>
                     <Divider />
                     <ListItemButton
-                      // TODO: create a center profile page
-                      selected={location.pathname === "/profile"}
+                      selected={location.pathname === "/centerinfo"}
                       onClick={() => {
-                        navigate(`/profile`, {
+                        navigate(`/centerinfo`, {
                           state: { centerNumber, studyName, studyId, centerId },
                         });
                       }}

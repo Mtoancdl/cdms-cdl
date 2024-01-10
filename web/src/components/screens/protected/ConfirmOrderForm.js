@@ -74,6 +74,7 @@ export const ScreenConfirmOrderForm = (props) => {
             orderId: orderId,
           },
         });
+        console.log("supplyResponse", supplyResponse);
 
       }
        // Display a popup message
@@ -87,7 +88,14 @@ export const ScreenConfirmOrderForm = (props) => {
       });
      navigate(`/orders/`);
     } catch (error) {
+      Swal.fire({
+        title: 'Error!',
+        text: 'An error occurred while creating the order',
+        icon: 'error',
+        confirmButtonColor: '#1e3179',
+      });
       console.error("An error occurred while creating the order:", error);
+      navigate(`/orders/`);
     }
   };
 

@@ -12,9 +12,9 @@ import { ScreenCenters } from "./components/screens/protected/Centers";
 import { ScreenSponsors } from "./components/screens/protected/Sponsors";
 import { grey } from "@mui/material/colors";
 import { useSelector } from "react-redux";
-import { ScreenCenterProfile } from "./components/screens/protected/CenterProfiles";
 import { ScreenCreateOrderForm } from "./components/screens/protected/CreateOrderForm";
 import { ScreenConfirmOrderForm } from "./components/screens/protected/ConfirmOrderForm";
+import { ScreenCenterInfo } from "./components/screens/protected/CenterInfo";
 
 const defaultTheme = createTheme({
   palette: {
@@ -74,8 +74,8 @@ export default function App() {
               element={!centerUser ? <ScreenCenters /> : <Navigate to="/" />}
             />
             <Route
-              path="profile"
-              element={isAdmin ? <ScreenCenterProfile /> : <Navigate to="/" />}
+              path="centerinfo"
+              element={isAdmin ? <ScreenCenterInfo /> : <Navigate to="/" />}
             />
             <Route
               path="sponsors"

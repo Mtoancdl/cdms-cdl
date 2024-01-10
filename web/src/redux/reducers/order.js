@@ -11,6 +11,28 @@ const initialState = {
 
 const orderReducer = (state = initialState, action = {}) => {
   switch (action.type) {
+    case ORDER.ORDER_GET_ONE:
+      return {
+        ...state,
+        tokenAccess: null,
+        isLoadingOrder: true,
+        createdOrder: false,
+      };
+    case ORDER.ORDER_GET_ONE_FAILURE:
+      return {
+        ...state,
+        isLoadingOrder: false,
+        createdOrder: false,
+        error: action.payload,
+      };
+    case ORDER.ORDER_GET_ONE_SUCCESS:
+      return {
+        ...state,
+        isLoadingOrder: false,
+        order: action.payload,
+        createdOrder: false,
+        error: null,
+      };
     case ORDER.ORDER_GET_ALL:
       return {
         ...state,

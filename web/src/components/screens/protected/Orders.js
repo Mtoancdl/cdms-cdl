@@ -27,19 +27,18 @@ export const ScreenOrders = (props) => {
   const centerId = location.state?.centerId;
   const centerNumber = location.state?.centerNumber;
   const studyName = location.state?.studyName;
-  console.log( centerId, studyId, centerNumber, studyName)
   const cdlUser = useSelector(
     (state) =>
       state.user.user.organization === "CDL"
   );
 
   const columns = [
-    { field: "id", headerName: "#Order", width: 100 },
-    { field: "status", headerName: "Status", width: 130 },
-    { field: "orderDate", headerName: "Order Date", width: 130 },
-    { field: "sendingDate", headerName: "Sending Date", width: 130 },
-    { field: "deliveryDate", headerName: "Delivery Date", width: 130 },
-    { field: "quantity", headerName: "Total Quantity", width: 130 },
+    { field: "orderNumber", headerName: "#Order", width: 100 },
+    { field: "status", headerName: "Status", width: 100 },
+    { field: "orderDate", headerName: "Order Date", width: 110 },
+    { field: "sendingDate", headerName: "Sending Date", width: 110 },
+    { field: "deliveryDate", headerName: "Delivery Date", width: 110 },
+    { field: "quantity", headerName: "Total Quantity", width: 100 },
   ];
   if (cdlUser) {
     columns.push(
@@ -79,6 +78,7 @@ export const ScreenOrders = (props) => {
   const ordersWithFormattedDates = orders.map((order) => ({
     studycode: order.Center?.Study?.cdlStudyCode,
     id: order.id,
+    orderNumber: order.orderNumber,
     status: order.status,
     orderDate: moment(order.orderDate).format("DD/MM/YYYY"),
     centerNumber: order.Center.centerNumber,
@@ -116,7 +116,7 @@ export const ScreenOrders = (props) => {
             loading={isLoading}
             initialState={{
               pagination: {
-                paginationModel: { page: 0, pageSize: 10 },
+                paginationModel: { page: 0, pageSize: 20 },
               },
             }}
             pageSizeOptions={[10, 20]}

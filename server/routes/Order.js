@@ -140,7 +140,7 @@ module.exports = class RouteUser {
       })
     );
 
-    // Create a order
+    // Create an order
     router.post(
       "/",
       global.jsonParser,
@@ -160,10 +160,12 @@ module.exports = class RouteUser {
 
         let orderNumber = yymmdd + orderCreated.id.toString(); //orderNumber is date + id
 
-        orderCreated = await this.models.Order.update(
+        await this.models.Order.update(
           { orderNumber: orderNumber },
           { where: { id: orderCreated.id } }
         );
+
+        orderCreated = await this.models.Order.findOne({ where: { id: orderCreated.id } });
         res.status(200).json(orderCreated);
       })
     );

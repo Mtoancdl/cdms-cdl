@@ -35,7 +35,7 @@ const renderTitle = (location, studyName, centerNumber, centerUser) => {
     case "/sponsors":
       title = "Sponsors";
       break;
-    case "/profile":
+    case "/centerinfo":
       title = "Profile";
       break;
     default:
