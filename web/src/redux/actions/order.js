@@ -10,9 +10,11 @@ let getOrder = (orderId) => {
       method: "GET",
       url: `/order/${orderId}`,
     })
-      .then((results) => {
+      .then((results) => { 
+        // set studycode + 
         dispatch({
           type: ORDER.ORDER_GET_ONE_SUCCESS,
+         
           payload: results.data,
         });
       })

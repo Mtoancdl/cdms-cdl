@@ -23,14 +23,13 @@ const columns = [
   { field: "phoneNumber", headerName: "Phone", width: 130 },
 ];
 
-
 export const ScreenCenterInfo = (props) => {
   const location = useLocation();
   const centerId = location.state?.centerId;
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
   const center = useSelector((state) => state.center.center);
   const employees = useSelector((state) => state.user.employees);
-const monitors = useSelector((state) => state.user.monitors);
+  const monitors = useSelector((state) => state.user.monitors);
 
   const isLoading = useSelector((state) => state.user.isLoadingUsers);
 
@@ -45,10 +44,10 @@ const monitors = useSelector((state) => state.user.monitors);
         sx={{
           display: "flex",
           flexDirection: "column",
-          height: 'auto',
+          height: "auto",
         }}
       >
-        <div style={{ width: "100%"}}>
+        <div style={{ width: "100%" }}>
           <Box m={4}>
             <Grid container spacing={2}>
               <Grid item xs={4}>
@@ -59,7 +58,7 @@ const monitors = useSelector((state) => state.user.monitors);
                     readOnly: true,
                   }}
                   inputProps={{
-                    style: { textAlign: 'center' },
+                    style: { textAlign: "center" },
                   }}
                   fullWidth
                 />
@@ -72,7 +71,7 @@ const monitors = useSelector((state) => state.user.monitors);
                     readOnly: true,
                   }}
                   inputProps={{
-                    style: { textAlign: 'center' },
+                    style: { textAlign: "center" },
                   }}
                   fullWidth
                 />
@@ -85,7 +84,7 @@ const monitors = useSelector((state) => state.user.monitors);
                     readOnly: true,
                   }}
                   inputProps={{
-                    style: { textAlign: 'center' },
+                    style: { textAlign: "center" },
                   }}
                   fullWidth
                 />
@@ -100,7 +99,7 @@ const monitors = useSelector((state) => state.user.monitors);
                 readOnly: true,
               }}
               inputProps={{
-                style: { textAlign: 'center' },
+                style: { textAlign: "center" },
               }}
               fullWidth
               multiline
@@ -118,7 +117,7 @@ const monitors = useSelector((state) => state.user.monitors);
                     readOnly: true,
                   }}
                   inputProps={{
-                    style: { textAlign: 'center' },
+                    style: { textAlign: "center" },
                   }}
                   fullWidth
                 />
@@ -131,7 +130,7 @@ const monitors = useSelector((state) => state.user.monitors);
                     readOnly: true,
                   }}
                   inputProps={{
-                    style: { textAlign: 'center' },
+                    style: { textAlign: "center" },
                   }}
                   fullWidth
                 />
@@ -144,84 +143,87 @@ const monitors = useSelector((state) => state.user.monitors);
                     readOnly: true,
                   }}
                   inputProps={{
-    style: { textAlign: 'center' },
-  }}
+                    style: { textAlign: "center" },
+                  }}
                   fullWidth
                 />
               </Grid>
             </Grid>
           </Box>
           <Box mx={4} mt={8}>
-          <TextField
-                  value="CENTER EMPLOYEES"
-                  InputProps={{
-                    readOnly: true,
-                  }}
-                  inputProps={{
-                    style: { textAlign: 'center' },
-                  }}
-                  fullWidth
-                />
-                 {employees.length > 0 ? (
-          <DataGrid
-            disableRowSelectionOnClick
-            slots={{
-              noRowsOverlay: NoRowOverlay,
-              loadingOverlay: LinearProgress,
-            }}
-            rows={employees}
-            columns={columns}
-            loading={isLoading}
-            initialState={{
-              pagination: {
-                paginationModel: { page: 0, pageSize: 10 },
-              },
-            }}
-            pageSizeOptions={[10, 20]}
-            checkboxSelection
-            hideFooter
-          />
-          ) : (
-            <div style={{ display: 'flex', justifyContent: 'center'}}>There are no center employees for this center yet</div>
+            <TextField
+              value="CENTER EMPLOYEES"
+              InputProps={{
+                readOnly: true,
+              }}
+              inputProps={{
+                style: { textAlign: "center" },
+              }}
+              fullWidth
+            />
+            {employees.length > 0 ? (
+              <DataGrid
+                disableRowSelectionOnClick
+                slots={{
+                  noRowsOverlay: NoRowOverlay,
+                  loadingOverlay: LinearProgress,
+                }}
+                rows={employees}
+                columns={columns}
+                loading={isLoading}
+                initialState={{
+                  pagination: {
+                    paginationModel: { page: 0, pageSize: 10 },
+                  },
+                }}
+                pageSizeOptions={[10, 20]}
+                checkboxSelection
+                hideFooter
+              />
+            ) : (
+              <div style={{ display: "flex", justifyContent: "center" }}>
+                There are no center employees for this center yet
+              </div>
             )}
           </Box>
-          
-          <Box m={4} >
-          <TextField
-                  value="MONITORS"
-                  InputProps={{
-                    readOnly: true,
-                  }}
-                  inputProps={{
-                    style: { textAlign: 'center' },
-                  }}
-                  fullWidth
-                />
-                 {monitors.length > 0 ? (
-          <DataGrid
-            disableRowSelectionOnClick
-            slots={{
-              noRowsOverlay: NoRowOverlay,
-              loadingOverlay: LinearProgress,
-            }}
-            rows={monitors}
-            columns={columns}
-            loading={isLoading}
-            initialState={{
-              pagination: {
-                paginationModel: { page: 0, pageSize: 10 },
-              },
-            }}
-            pageSizeOptions={[10, 20]}
-            checkboxSelection
-            hideFooter
-          />
-          ) : (
-            <div style={{ display: 'flex', justifyContent: 'center'}}>There are no monitors for this center yet</div>
+
+          <Box m={4}>
+            <TextField
+              value="MONITORS"
+              InputProps={{
+                readOnly: true,
+              }}
+              inputProps={{
+                style: { textAlign: "center" },
+              }}
+              fullWidth
+            />
+            {monitors.length > 0 ? (
+              <DataGrid
+                disableRowSelectionOnClick
+                slots={{
+                  noRowsOverlay: NoRowOverlay,
+                  loadingOverlay: LinearProgress,
+                }}
+                rows={monitors}
+                columns={columns}
+                loading={isLoading}
+                initialState={{
+                  pagination: {
+                    paginationModel: { page: 0, pageSize: 10 },
+                  },
+                }}
+                pageSizeOptions={[10, 20]}
+                checkboxSelection
+                hideFooter
+              />
+            ) : (
+              <div style={{ display: "flex", justifyContent: "center" }}>
+                There are no monitors for this center yet
+              </div>
             )}
           </Box>
         </div>
-
       </Paper>
 
       <Fab

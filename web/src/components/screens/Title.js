@@ -1,57 +1,82 @@
-const renderTitle = (location, studyName, centerNumber, centerUser) => {
+import StudiesIcon from "@mui/icons-material/QueryStats";
+import KitsIcon from "@mui/icons-material/Science";
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import CentersIcon from "@mui/icons-material/Store";
+import SponsorsIcon from "@mui/icons-material/Apartment";
+import UsersIcon from "@mui/icons-material/People";
+import ProductionsIcon from "@mui/icons-material/Biotech";
+
+const renderTitle = (location, studyCode, centerNumber, centerUser) => {
   let title;
 
   switch (location.pathname) {
     case "/":
-      title = centerUser ? "Stock" : "Studies";
+      title = centerUser ? [
+        <ProductionsIcon key="icon" />, "Stock"] : [<StudiesIcon key="icon" style={{ marginRight: '8px' }}/>, " Studies"];
       break;
     case "/centers":
-      title = "Centers";
+      title = [<CentersIcon key="icon"/>, " Centers"];
       break;
     case "/users":
-      title = "Users";
+      title = <div style={{ display: "flex", alignItems: "center" }}><UsersIcon key="icon" style={{ marginRight: '8px' }}/> Users</div>;
       break;
     case "/studies":
-      title = "Studies";
+      title = <div style={{ display: "flex", alignItems: "center" }}><StudiesIcon key="icon" style={{ marginRight: '8px' }}/> Studies </div>;
       break;
     case "/materials":
-      title = "Material List";
+      title = [<KitsIcon key="icon" style={{ marginRight: '4px' }}/>, " Material List"];
       break;
     case "/orders":
-      title = "Orders";
+      title = <div style={{ display: "flex", alignItems: "center" }}><ShoppingCartIcon key="icon" style={{ marginRight: '4px' }}/> Orders</div>;
       break;
     case "/orders/":
-      title = "Orders";
+      title = [<ShoppingCartIcon key="icon" style={{ marginRight: '4px' }}/>, " Orders"];
       break;
     case "/orders/new":
-      title = "Create a new order";
+      title = [<ShoppingCartIcon key="icon" style={{ marginRight: '4px' }}/>, " Create an order"];
       break;
     case "/orders/confirm":
-      title = "Confirm order";
+      title = [<ShoppingCartIcon key="icon" style={{ marginRight: '4px' }}/>, " Confirm your order"];
       break;
     case "/productions":
-      title = (centerNumber || centerUser) ? "Stock" : "Productions";
+      title = [
+        <ProductionsIcon key="icon" />,
+        centerNumber || centerUser ? " Stock" : " Productions",
+      ];
       break;
     case "/sponsors":
-      title = "Sponsors";
+      title = <div style={{ display: "flex", alignItems: "center" }}><SponsorsIcon key="icon" style={{ marginRight: '8px' }}/> Sponsors</div>;
       break;
     case "/center-info":
-      title = "Profile";
+      title = "";
       break;
     case "/order-info":
-      title = "Order Info";
+      title = [<ShoppingCartIcon key="icon" />, " Order Info"];
       break;
     default:
       title = "Dashboard";
   }
 
-  // If a center is selected, display studyname + centerNumber + title
-  if (studyName && centerNumber) {
-    title = `${studyName} | Center ${centerNumber} | ${title}`;
+  // If a center is selected, display studyCode + centerNumber + title
+  if (studyCode && centerNumber) {
+    title = (
+      <div style={{ display: "flex", alignItems: "center" }}>
+        <StudiesIcon style={{ marginRight: '8px' }} />
+        <span style={{ marginRight: '20px' }} >{studyCode}</span> <CentersIcon style={{ marginRight: '4px' }}/>
+        <span style={{ marginRight: '20px' }} > {`Center ${centerNumber} `}</span>
+        {title}
+      </div>
+    );
   }
-  // If only a study is selected, display studyname + title
-  else if (studyName) {
-    title = `${studyName} | ${title}`;
+  // If only a study is selected, display studyCode + title
+  else if (studyCode) {
+    title = (
+      <div style={{ display: "flex", alignItems: "center" }}>
+        <StudiesIcon style={{ marginRight: '8px' }}/>
+        <span style={{ marginRight: '20px' }}>{` ${studyCode} `}</span>
+        {title}
+      </div>
+    );
   }
   return title;
 };

@@ -19,26 +19,38 @@ export const ScreenCenters = (props) => {
   const navigate = useNavigate();
   const location = useLocation();
   const studyId = location.state?.studyId;
-  const studyName = location.state?.studyName;
+  const studyCode = location.state?.studyCode;
   const centers = useSelector((state) => state.center.centers);
   const isLoading = useSelector((state) => state.center.isLoadingCenters);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
 
   const columns = [
-    { field: "centerNumber", headerName: "Center number", width: 130,
-    renderCell: (params) => (
-      <div 
-        style={{ cursor: 'pointer' }} 
-        onClick={() => navigate(`/productions`, { state: { centerId: params.row.id, centerNumber: params.row.centerNumber, studyId: studyId, studyName: studyName }})}
-      >
-        {params.value}
-      </div>
-    ),
+    {
+      field: "centerNumber",
+      headerName: "Center number",
+      width: 130,
+      renderCell: (params) => (
+        <div
+          style={{ cursor: "pointer" }}
+          onClick={() =>
+            navigate(`/productions`, {
+              state: {
+                centerId: params.row.id,
+                centerNumber: params.row.centerNumber,
+                studyId: studyId,
+                studyCode: studyCode,
+              },
+            })
+          }
+        >
+          {params.value}
+        </div>
+      ),
     },
     { field: "country", headerName: "Country", width: 130 },
     { field: "city", headerName: "City", width: 100 },
     { field: "status", headerName: "Status", width: 100 },
-    { field: "contactName", headerName: "Contact", width: 200}
+    { field: "contactName", headerName: "Contact", width: 200 },
   ];
 
   React.useEffect(() => {

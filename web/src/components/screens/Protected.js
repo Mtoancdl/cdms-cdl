@@ -17,7 +17,6 @@ import UsersIcon from "@mui/icons-material/People";
 import ProductionsIcon from "@mui/icons-material/Biotech";
 import StudiesIcon from "@mui/icons-material/QueryStats";
 import KitsIcon from "@mui/icons-material/Science";
-import OrdersIcon from "@mui/icons-material/Euro";
 import CentersIcon from "@mui/icons-material/Store";
 import SponsorsIcon from "@mui/icons-material/Apartment";
 import { Copyright } from "../Copyright";
@@ -29,6 +28,7 @@ import { useLocation, Outlet, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import CircularProgress from "@mui/material/CircularProgress";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import { Drawer } from "../ui/Drawer";
 import AppBarComponent from "../ui/AppBar";
 import renderTitle from "./Title";
@@ -38,19 +38,29 @@ export const Protected = ({ children }) => {
   const [, setStudySelected] = React.useState(false);
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
-  const adminUser = user.role === "admin" ;
+  const adminUser = user.role === "admin";
   const cdlUser = user.organization === "CDL";
   const sponsorUser = user.organization === "Sponsor";
   const centerUser = user.organization === "Center";
   const center = useSelector((state) => state.center.center);
   const [open, setOpen] = React.useState(true);
   const location = useLocation();
-  const studyName = centerUser ? center?.Study?.sponsorStudyCode : location.state?.studyName;
+  const studyCode = centerUser
+    ? center?.Study?.sponsorStudyCode
+    : location.state?.studyCode;
   const studyId = location.state?.studyId;
-  const centerNumber = centerUser ? center?.centerNumber : location.state?.centerNumber;
+  const centerNumber = centerUser
+    ? center?.centerNumber
+    : location.state?.centerNumber;
   const centerId = centerUser ? user.centerId : location.state?.centerId;
 
-  const showTitle = renderTitle(location, studyName, centerNumber, centerUser, centerId);
+  const showTitle = renderTitle(
+    location,
+    studyCode,
+    centerNumber,
+    centerUser,
+    centerId
+  );
 
   React.useEffect(() => {
     if (centerUser) {
@@ -91,7 +101,7 @@ export const Protected = ({ children }) => {
           <List>
             {/* LIST OF STUDIES */}
             {/* IF A STUDY IS SELECTED, STUDY NAME IS DISPLAYED AND ARROW TO GO BACK INSTEAD*/}
-            {(studyName && !centerUser) ? (
+            {studyCode && !centerUser ? (
               <ListItemButton
                 selected={location.pathname === "/studies"}
                 onClick={() => {
@@ -117,7 +127,7 @@ export const Protected = ({ children }) => {
                     <ArrowBackIcon />
                   </IconButton>
 
-                  <Typography variant="h6"> {studyName} </Typography>
+                  <Typography variant="h6"> {studyCode} </Typography>
                 </Box>
               </ListItemButton>
             ) : (
@@ -137,10 +147,10 @@ export const Protected = ({ children }) => {
               )
             )}
             {/* CENTERS TAB OR IF CENTER SELECTED, CENTER NUMBER AND GO BACK ARROW */}
-            {(centerNumber && !centerUser) ? (
+            {centerNumber && !centerUser ? (
               <ListItemButton
                 onClick={() => {
-                  navigate(`/centers`, { state: { studyId, studyName } });
+                  navigate(`/centers`, { state: { studyId, studyCode } });
                 }}
               >
                 <Box sx={{ p: 2, display: "flex", alignItems: "center" }}>
@@ -166,11 +176,11 @@ export const Protected = ({ children }) => {
               </ListItemButton>
             ) : null}
 
-            {studyName && !centerNumber && (adminUser || sponsorUser) && (
+            {studyCode && !centerNumber && (adminUser || sponsorUser) && (
               <ListItemButton
                 selected={location.pathname === "/centers"}
                 onClick={() => {
-                  navigate(`/centers`, { state: { studyId, studyName } });
+                  navigate(`/centers`, { state: { studyId, studyCode } });
                 }}
                 sx={{ paddingLeft: 4 }}
               >
@@ -181,13 +191,13 @@ export const Protected = ({ children }) => {
               </ListItemButton>
             )}
             <Divider />
-            {(studyName || centerUser) && (
+            {(studyCode || centerUser) && (
               <>
                 <ListItemButton
                   selected={location.pathname === "/materials"}
                   onClick={() => {
                     navigate("/materials", {
-                      state: { studyId, studyName, centerNumber, centerId },
+                      state: { studyId, studyCode, centerNumber, centerId },
                     });
                   }}
                   sx={{ paddingLeft: 4 }}
@@ -201,13 +211,13 @@ export const Protected = ({ children }) => {
               </>
             )}
 
-            {(studyName || centerUser) && (
+            {(studyCode || centerUser) && (
               <>
                 <ListItemButton
-                  selected={location.pathname === "/productions"}
+                  selected={centerUser ? (location.pathname === "/productions" || location.pathname === "/") : location.pathname === "/productions"}
                   onClick={() => {
                     navigate("/productions", {
-                      state: { studyId, studyName, centerNumber, centerId },
+                      state: { studyId, studyCode, centerNumber, centerId },
                     });
                   }}
                   sx={{ paddingLeft: 4 }}
@@ -216,23 +226,30 @@ export const Protected = ({ children }) => {
                     <ProductionsIcon />
                   </ListItemIcon>
                   <ListItemText
-                    primary={(centerUser || location.state?.centerId ) ? "Stock" : "Productions"}
+                    primary={
+                      centerUser || location.state?.centerId
+                        ? "Stock"
+                        : "Productions"
+                    }
                   />
                 </ListItemButton>
 
                 <Divider />
 
                 <ListItemButton
-                  selected={location.pathname === "/orders/"}
+                  selected={
+                    location.pathname === "/orders/" ||
+                    location.pathname === "/order-info"
+                  }
                   onClick={() => {
                     navigate("/orders/", {
-                      state: { centerNumber, studyName, studyId, centerId },
+                      state: { centerNumber, studyCode, studyId, centerId },
                     });
                   }}
                   sx={{ paddingLeft: 4 }}
                 >
                   <ListItemIcon>
-                    <OrdersIcon />
+                    <ShoppingCartIcon />
                   </ListItemIcon>
                   <ListItemText primary="Orders" />
                 </ListItemButton>
@@ -244,7 +261,7 @@ export const Protected = ({ children }) => {
                       selected={location.pathname === "/center-info"}
                       onClick={() => {
                         navigate(`/center-info`, {
-                          state: { centerNumber, studyName, studyId, centerId },
+                          state: { centerNumber, studyCode, studyId, centerId },
                         });
                       }}
                       sx={{ paddingLeft: 4 }}
@@ -252,7 +269,7 @@ export const Protected = ({ children }) => {
                       <ListItemIcon>
                         <CentersIcon />
                       </ListItemIcon>
-                      <ListItemText primary="Profile" />
+                      <ListItemText primary="Information" />
                     </ListItemButton>
                   </>
                 )}
@@ -298,7 +315,7 @@ export const Protected = ({ children }) => {
                 }}
               >
                 <ListItemIcon>
-                  <OrdersIcon />
+                  <ShoppingCartIcon />
                 </ListItemIcon>
                 <ListItemText primary="Orders" />
               </ListItemButton>

@@ -20,7 +20,7 @@ const SPACING = 50;
 export const ScreenMaterials = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const studyName = location.state?.studyName;
+  const studyCode = location.state?.studyCode;
   const centerNumber = location.state?.centerNumber;
   const user = useSelector((state) => state.user.user);
   const cdlUser = user.organization === "CDL";
@@ -67,7 +67,7 @@ export const ScreenMaterials = (props) => {
                     centerId: centerId,
                     centerNumber: centerNumber,
                     studyId: studyId,
-                    studyName: studyName,
+                    studyCode: studyCode,
                     materialId: params.row.id,
                     expiring: true,
                   },
@@ -104,7 +104,7 @@ export const ScreenMaterials = (props) => {
         return [{ field: "name", headerName: "MATERIAL", width: 500 }];
       }
     }
-  }, [centerId, cdlUser, centerNumber, studyId, studyName, navigate]);
+  }, [centerId, cdlUser, centerNumber, studyId, studyCode, navigate]);
 
   React.useEffect(() => {
     if (centerId) {

@@ -24,10 +24,6 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.DATE,
           allowNull: false,
         },
-        estimatedDeliveryDate: {
-          type: DataTypes.DATE,
-          default: null,
-        },
         deliveryDate: {
           type: DataTypes.DATE,
           default: null,

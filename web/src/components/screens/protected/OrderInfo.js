@@ -16,11 +16,13 @@ import * as React from "react";
 import { useSelector } from "react-redux";
 import { store } from "../../../store";
 import { getOrder } from "../../../redux/actions/order";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { instance } from "../../../axios";
+import Swal from "sweetalert2";
 
 export const ScreenOrderInfo = (props) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const orderId = location.state?.orderId;
   const order = useSelector((state) => state.order.order);
   const user = useSelector((state) => state.user.user);
@@ -28,8 +30,12 @@ export const ScreenOrderInfo = (props) => {
   const cdlUser = user.organization === "CDL";
   const centerUser = user.organization === "Center";
   const [isLoading, setIsLoading] = React.useState(true);
-  console.log("order :", order);
-  console.log("adminUser :", adminUser);
+  const centerNumber = order?.Center?.centerNumber;
+  const studyCode = cdlUser ? order?.Center?.Study?.cdlStudyCode : order?.Center?.Study?.sponsorStudyCode;
+
+  const handleShipment = () => {
+    navigate('/shipping/new', { state: { order, orderId, centerNumber, studyCode } });
+  };
 
   const getStatusMessage = (status) => {
     switch (status) {
@@ -38,9 +44,9 @@ export const ScreenOrderInfo = (props) => {
       case "confirmed":
         return "Your order has been confirmed and will be sent shortly.";
       case "shipped":
-        return "Your order has been shipped. Allow 3 working days for delivery.";
+        return "Your order has been shipped. Please allow 3 working days for delivery.";
       case "delivered":
-        //TODO : Add link to confirm reception
+        //TODO : Add link to confirm reception (AOR)
         return "Your order has been delivered. Please confirm reception.";
       default:
         return null;
@@ -52,16 +58,16 @@ export const ScreenOrderInfo = (props) => {
     return new Date(dateString).toLocaleDateString(undefined, options);
   };
 
-  const materialsTypeMaterial = order.Supplies.filter(
+  const materialsTypeMaterial = order?.Supplies.filter(
     (supply) => supply.Material.type === "material"
   );
-  const materialsTypeSupply = order.Supplies.filter(
+  const materialsTypeSupply = order?.Supplies.filter(
     (supply) => supply.Material.type === "supply"
   );
-  const materialsTypeReagent = order.Supplies.filter(
+  const materialsTypeReagent = order?.Supplies.filter(
     (supply) => supply.Material.type === "reagent"
   );
-  const materialsTypeDocuments = order.Supplies.filter(
+  const materialsTypeDocuments = order?.Supplies.filter(
     (supply) => supply.Material.type === "documents"
   );
 
@@ -127,6 +133,14 @@ export const ScreenOrderInfo = (props) => {
       });
 
       if (response.status === 200) {
+        Swal.fire({
+          title: "Success!",
+          text: "The order was successfully confirmed",
+          icon: "success",
+          timer: 3000,
+          timerProgressBar: true,
+          confirmButtonColor: "#1e3179",
+        });
         window.location.reload();
       } else {
         console.error("Failed to update order");
@@ -157,37 +171,41 @@ export const ScreenOrderInfo = (props) => {
             <Table sx={{ minWidth: 650 }} aria-label="simple table">
               <TableBody>
                 <TableRow>
+                <TableCell>Study</TableCell> 
+    <TableCell>Center Number</TableCell>
                   <TableCell>Order Number</TableCell>
                   <TableCell>Status</TableCell>
                   <TableCell>Order Date</TableCell>
                   {order.status === "confirmed" && (
-                      <TableCell>Confirmation Date</TableCell>
-                      )}
+                    <TableCell>Confirmation Date</TableCell>
+                  )}
                   {order.status === "sent" && (
-                      <TableCell>Sending Date</TableCell>
-                      )}
+                    <TableCell>Sending Date</TableCell>
+                  )}
                   {(order.status === "delivered" ||
                     order.status === "received") && (
-                        <TableCell>Delivery Date</TableCell>
-                        )}
-                        <TableCell>Material Quantity</TableCell>
+                    <TableCell>Delivery Date</TableCell>
+                  )}
+                  <TableCell>Material Quantity</TableCell>
                   {order.comment && <TableCell>Comment</TableCell>}
                 </TableRow>
                 <TableRow>
+                <TableCell>{studyCode}</TableCell> 
+    <TableCell>{centerNumber}</TableCell> 
                   <TableCell>{order.orderNumber}</TableCell>
                   <TableCell>{order.status}</TableCell>
                   <TableCell>
                     {format(new Date(order.orderDate), "dd/MM/yyyy")}
                   </TableCell>
                   {order.status === "confirmed" && (
-                      <TableCell>
+                    <TableCell>
                       {order.confirmationDate
                         ? format(new Date(order.confirmationDate), "dd/MM/yyyy")
                         : ""}
                     </TableCell>
                   )}
                   {order.status === "sent" && (
-                      <TableCell>
+                    <TableCell>
                       {order.sendingDate
                         ? format(new Date(order.sendingDate), "dd/MM/yyyy")
                         : ""}
@@ -195,7 +213,8 @@ export const ScreenOrderInfo = (props) => {
                   )}
                   {(order.status === "delivered" ||
                     order.status === "received") && (
-                        <TableCell>
+                    <TableCell>
+                      {/* TODO : DELIVERY DATE IS SHIPMENT.DELIVERYDATE  */}
                       {order.deliveryDate
                         ? format(new Date(order.deliveryDate), "dd/MM/yyyy")
                         : ""}
@@ -224,24 +243,23 @@ export const ScreenOrderInfo = (props) => {
             </div>
           )}
 
-          { cdlUser && (order.status === 'confirmed') && (
-                <Button
-                    variant="contained"
-                    size="large"
-                    color="primary"
-                    style={{ 
-                        padding: "16px 88px", 
-                        marginTop: '1rem', 
-                        display: 'block', 
-                        marginLeft: 'auto', 
-                        marginRight: 'auto' 
-                    }}
-                    onClick={confirmOrder}
-                >
-                    Edit shipping information
-                </Button>
-          )
-            }
+          {cdlUser && order.status === "confirmed" && (
+            <Button
+              variant="contained"
+              size="large"
+              color="primary"
+              style={{
+                padding: "16px 88px",
+                marginTop: "1rem",
+                display: "block",
+                marginLeft: "auto",
+                marginRight: "auto",
+              }}
+              onClick={handleShipment}
+            >
+              Add shipping information
+            </Button>
+          )}
           <Box sx={{ p: 2 }}>
             <TextField
               value="SHIPPING ADDRESS"
@@ -411,7 +429,7 @@ export const ScreenOrderInfo = (props) => {
                 </Grid>
               </Box>
             )}
-            {adminUser && (
+            {adminUser && order.status === "placed" && (
               <Grid container item xs={12} justifyContent={"space-between"}>
                 <Button
                   variant="contained"

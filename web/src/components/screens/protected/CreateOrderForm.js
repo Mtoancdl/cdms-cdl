@@ -12,17 +12,21 @@ import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
 import { CustomTextField } from "../../ui/CustomTextField";
+import { getCenter } from "../../../redux/actions/center";
 
 export const ScreenCreateOrderForm = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const centerId = location.state?.centerId;
+  const user = useSelector((state) => state.user.user);
+  const centerId =
+    user.organization === "Center" ? user.centerId : location.state?.centerId;
   const centerNumber = location.state?.centerNumber;
   const studyId = location.state?.studyId;
-  const studyName = location.state?.studyName;
+  const studyCode = location.state?.studyCode;
   const center = useSelector((state) =>
     state.center.centers.find((center) => center.id === centerId)
   );
+
   const materials = useSelector((state) => state.material.materials);
   const [quantities, setQuantities] = React.useState({});
 
@@ -40,7 +44,7 @@ export const ScreenCreateOrderForm = (props) => {
 
   const validateFields = () => {
     const errors = {};
-    const fields = {hospital, street, zipcode, phone};
+    const fields = { hospital, street, zipcode, phone };
 
     Object.keys(fields).forEach((field) => {
       if (fields[field].trim() === "") {
@@ -181,7 +185,7 @@ export const ScreenCreateOrderForm = (props) => {
         centerId,
         studyId,
         centerNumber,
-        studyName,
+        studyCode,
       },
     });
     window.removeEventListener("scroll", handleScroll);
@@ -190,6 +194,7 @@ export const ScreenCreateOrderForm = (props) => {
   React.useEffect(() => {
     if (centerId) {
       store.dispatch(getMaterialsForOrder(centerId));
+      store.dispatch(getCenter(centerId));
     }
   }, [centerId]);
 
@@ -255,11 +260,11 @@ export const ScreenCreateOrderForm = (props) => {
               error={!!fieldErrors.zipcode}
               helperText={fieldErrors.zipcode}
             />
-            <CustomTextField name="city" value={center.city} readOnly />
-            <CustomTextField name="country" value={center.country} readOnly />
+            <CustomTextField name="city" value={center?.city} readOnly />
+            <CustomTextField name="country" value={center?.country} readOnly />
             <CustomTextField
               name="phone"
-              defaultValue={center.officePhone}
+              defaultValue={center?.officePhone}
               onChange={(e) => setPhone(e.target.value)}
               error={!!fieldErrors.phone}
               helperText={fieldErrors.phone}

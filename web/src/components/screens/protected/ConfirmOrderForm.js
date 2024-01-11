@@ -9,7 +9,7 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { useSelector } from "react-redux";
 import { instance } from "../../../axios";
-import Swal from 'sweetalert2';
+import Swal from "sweetalert2";
 
 export const ScreenConfirmOrderForm = (props) => {
   const location = useLocation();
@@ -20,18 +20,19 @@ export const ScreenConfirmOrderForm = (props) => {
   const centerId = location.state?.centerId;
   const studyId = location.state?.studyId;
   const centerNumber = location.state?.centerNumber;
-  const studyName = location.state?.studyName;
+  const studyCode = location.state?.studyCode;
   const shippingAddress = [
-      orderData.ward && `Ward: ${orderData.ward.replace(/,/g, '')}`,
-      orderData.floor && `Floor: ${orderData.floor.replace(/,/g, '')}`,
-      orderData.building && `Building: ${orderData.building.replace(/,/g, '')}`,
-      orderData.hospital.replace(/,/g, ''),
-      orderData.street.replace(/,/g, ''),
-      orderData.city.replace(/,/g, ''),
-      orderData.zipcode.replace(/,/g, ''),
-      orderData.country.replace(/,/g, '')
-    ].filter(Boolean).join(', ');
-
+    orderData.ward && `Ward: ${orderData.ward.replace(/,/g, "")}`,
+    orderData.floor && `Floor: ${orderData.floor.replace(/,/g, "")}`,
+    orderData.building && `Building: ${orderData.building.replace(/,/g, "")}`,
+    orderData.hospital.replace(/,/g, ""),
+    orderData.street.replace(/,/g, ""),
+    orderData.city.replace(/,/g, ""),
+    orderData.zipcode.replace(/,/g, ""),
+    orderData.country.replace(/,/g, ""),
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   const handleEditOrder = () => {
     navigate("/orders/new", {
@@ -41,7 +42,7 @@ export const ScreenConfirmOrderForm = (props) => {
         centerId,
         studyId,
         centerNumber,
-        studyName,
+        studyCode,
       },
     });
   };
@@ -79,24 +80,23 @@ export const ScreenConfirmOrderForm = (props) => {
           },
         });
         console.log("supplyResponse", supplyResponse);
-
       }
-       // Display a popup message
-       Swal.fire({
-        title: 'Success!',
-        text: 'Your order was successfully created',
-        icon: 'success',
+      // Display a popup message
+      Swal.fire({
+        title: "Success!",
+        text: "Your order was successfully created",
+        icon: "success",
         timer: 2000,
         timerProgressBar: true,
-        confirmButtonColor: '#1e3179',
+        confirmButtonColor: "#1e3179",
       });
-    navigate(`/order-info`, { state: { orderId: orderId } });
+      navigate(`/order-info`, { state: { orderId: orderId } });
     } catch (error) {
       Swal.fire({
-        title: 'Error!',
-        text: 'An error occurred while creating the order',
-        icon: 'error',
-        confirmButtonColor: '#1e3179',
+        title: "Error!",
+        text: "An error occurred while creating the order",
+        icon: "error",
+        confirmButtonColor: "#1e3179",
       });
       console.error("An error occurred while creating the order:", error);
       navigate(`/orders/`);

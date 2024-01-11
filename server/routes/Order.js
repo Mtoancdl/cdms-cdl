@@ -198,6 +198,18 @@ module.exports = class RouteUser {
               model: this.models.User, 
               as: 'confirmedBy', // user who confirmed the order
               attributes: ['firstname', 'name', 'email'], 
+            },
+            {
+              model: this.models.Center, 
+              as: 'Center', // center associated with the order
+              attributes: ['centerNumber'], // only include centerNumber of center
+              include: [
+                {
+                  model: this.models.Study,
+                  as: 'Study', // study associated with the center
+                  attributes: ['cdlStudyCode', 'sponsorStudyCode'], // only include cdlStudyCode and sponsorStudyCode of study
+                }
+              ]
             }
           ],
         });

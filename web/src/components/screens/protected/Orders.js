@@ -26,7 +26,7 @@ export const ScreenOrders = (props) => {
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
   const centerNumber = location.state?.centerNumber;
-  const studyName = location.state?.studyName;
+  const studyCode = location.state?.studyCode;
   const cdlUser = useSelector(
     (state) =>
       state.user.user.organization === "CDL"
@@ -45,8 +45,8 @@ export const ScreenOrders = (props) => {
   },
     { field: "status", headerName: "Status", width: 100 },
     { field: "orderDate", headerName: "Order Date", width: 110 },
-    { field: "sendingDate", headerName: "Sending Date", width: 110 },
-    { field: "deliveryDate", headerName: "Delivery Date", width: 110 },
+    { field: "sendingDate", headerName: "Sending Date", width: 130 },
+    { field: "deliveryDate", headerName: "Delivery Date", width: 130 },
     { field: "quantity", headerName: "Total Quantity", width: 100 },
   ];
   if (cdlUser) {
@@ -94,11 +94,11 @@ export const ScreenOrders = (props) => {
     sendingDate:
       order.shipments.length > 0
         ? moment(order.shipments[0].sendingDate).format("DD/MM/YYYY")
-        : null,
+        : "Not sent yet",
     deliveryDate:
       order.shipments.length > 0
         ? moment(order.shipments[0].deliveryDate).format("DD/MM/YYYY")
-        : null,
+        : "Not delivered yet",
     quantity: order.totalQuantity,
     carrier: order.shipments.length > 0 ? order.shipments[0].carrier : null,
     packingSlip:
@@ -139,7 +139,7 @@ export const ScreenOrders = (props) => {
           aria-label="add"
           onClick={() => {
             navigate("/orders/new", {
-              state: { centerId, studyId, centerNumber, studyName },
+              state: { centerId, studyId, centerNumber, studyCode },
             });
           }}
           style={{ position: "absolute", right: SPACING, bottom: SPACING }}

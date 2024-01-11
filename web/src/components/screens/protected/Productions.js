@@ -24,9 +24,7 @@ const columns = [
     headerName: "Center",
     width: 100,
     valueGetter: (params) => {
-      return params.row.Center
-        ? params.row.Center.centerNumber
-        : "At CDL";
+      return params.row.Center ? params.row.Center.centerNumber : "At CDL";
     },
   },
   { field: "batchNumber", headerName: "Batch", width: 70 },

@@ -49,11 +49,11 @@ export const ScreenStudies = (props) => {
     ) {
       const study = studies.find((study) => study.id === params.row.id);
 
-      let studyName = study.cdlStudyCode; // by default, use the cdl study code
+      let studyCode = study.cdlStudyCode; // by default, use the cdl study code
       if (sponsorUser) {
-        studyName = study.sponsorStudyCode; // if the user is a sponsor, use the sponsor study code
+        studyCode = study.sponsorStudyCode; // if the user is a sponsor, use the sponsor study code
       }
-      navigate(`/centers`, { state: { studyId: params.row.id, studyName } });
+      navigate(`/centers`, { state: { studyId: params.row.id, studyCode } });
     }
   };
 
