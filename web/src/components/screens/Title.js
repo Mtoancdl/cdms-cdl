@@ -11,8 +11,8 @@ const renderTitle = (location, studyCode, centerNumber, centerUser) => {
 
   switch (location.pathname) {
     case "/":
-      title = centerUser ? [
-        <ProductionsIcon key="icon" />, "Stock"] : [<StudiesIcon key="icon" style={{ marginRight: '8px' }}/>, " Studies"];
+      title = centerUser ? 
+        <div style={{ display: "flex", alignItems: "center" }}><ProductionsIcon key="icon" /> Inventory</div> : <div style={{ display: "flex", alignItems: "center" }}><StudiesIcon key="icon" style={{ marginRight: '8px' }}/> Studies</div>;
       break;
     case "/centers":
       title = [<CentersIcon key="icon"/>, " Centers"];
@@ -41,7 +41,7 @@ const renderTitle = (location, studyCode, centerNumber, centerUser) => {
     case "/productions":
       title = [
         <ProductionsIcon key="icon" />,
-        centerNumber || centerUser ? " Stock" : " Productions",
+        centerNumber || centerUser ? " Inventory" : " Productions",
       ];
       break;
     case "/sponsors":

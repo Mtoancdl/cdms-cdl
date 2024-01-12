@@ -140,7 +140,7 @@ export const ScreenMaterials = (props) => {
                 },
               }}
               pageSizeOptions={[20, 40]}
-              style={{ paddingLeft: '20px' }}
+             
             />
           ) : (
             <div>Loading...</div>

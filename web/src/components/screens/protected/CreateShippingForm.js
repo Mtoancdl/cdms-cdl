@@ -17,6 +17,7 @@ import { store } from "../../../store";
 import { getOrder } from "../../../redux/actions/order";
 import { useLocation } from "react-router-dom";
 
+
 export const ScreenCreateShippingForm = (props) => {
   const location = useLocation();
   const orderId = location.state?.orderId;
@@ -24,8 +25,6 @@ export const ScreenCreateShippingForm = (props) => {
   const [isLoading, setIsLoading] = React.useState(true);
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
-
-  const [editRowsModel, setEditRowsModel] = React.useState({});
 
   const materialsTypeMaterial = order.Supplies.filter(
     (supply) => supply.Material.type === "material"
@@ -66,21 +65,14 @@ export const ScreenCreateShippingForm = (props) => {
         sortable: false,
         filterable: false,
         disableColumnMenu: true,
-        editable: true,
-        renderCell: (params) => (
-          <div
-            onDoubleClick={(event) => {
-              event.stopPropagation();
-              params.api.setCellMode(params.id, params.field, "edit");
-            }}
-          >
-            {params.isEditable ? (
-              <NumericInputCell {...params} />
-            ) : (
-              params.value
-            )}
-          </div>
-        ),
+      },
+      {
+        field: "references",
+        headerName: "References",
+        flex: 0.3,
+        sortable: false,
+        filterable: false,
+        disableColumnMenu: true,
       },
     ];
 
@@ -93,24 +85,6 @@ export const ScreenCreateShippingForm = (props) => {
         slots={{
           noRowsOverlay: NoRowOverlay,
           loadingOverlay: LinearProgress,
-        }}
-        editRowsModel={editRowsModel}
-        onEditCellChange={(id, field, props) => {
-          setEditRowsModel((state) => {
-            return { ...state, [id]: { ...state[id], [field]: { ...props } } };
-          });
-        }}
-        onCellDoubleClick={(params, event) => {
-          event.defaultMuiPrevented = true;
-          setEditRowsModel((state) => {
-            return {
-              ...state,
-              [params.id]: {
-                ...state[params.id],
-                [params.field]: { value: params.value, isEditing: true },
-              },
-            };
-          });
         }}
         rows={rows}
         columns={columns}
@@ -126,25 +100,6 @@ export const ScreenCreateShippingForm = (props) => {
       />
     );
   };
-
-  // Cell editor for numeric input
-  function NumericInputCell(props) {
-    const { id, value, api, field } = props;
-
-    const handleChange = (event) => {
-      api.setEditCellValue({ id, field, value: event.target.value }, event);
-    };
-
-    return (
-      <TextField
-        type="number"
-        defaultValue={value}
-        onBlur={handleChange}
-        autoFocus
-        fullWidth
-      />
-    );
-  }
 
   React.useEffect(() => {
     store.dispatch(getOrder(orderId)).then(() => setIsLoading(false));

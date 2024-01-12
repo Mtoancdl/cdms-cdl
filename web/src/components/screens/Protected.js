@@ -100,7 +100,7 @@ export const Protected = ({ children }) => {
           </Toolbar>
           <List>
             {/* LIST OF STUDIES */}
-            {/* IF A STUDY IS SELECTED, STUDY NAME IS DISPLAYED AND ARROW TO GO BACK INSTEAD*/}
+            {/* IF A STUDY IS SELECTED, STUDY CODE IS DISPLAYED AND ARROW TO GO BACK INSTEAD*/}
             {studyCode && !centerUser ? (
               <ListItemButton
                 selected={location.pathname === "/studies"}
@@ -228,7 +228,7 @@ export const Protected = ({ children }) => {
                   <ListItemText
                     primary={
                       centerUser || location.state?.centerId
-                        ? "Stock"
+                        ? "Inventory"
                         : "Productions"
                     }
                   />
@@ -307,7 +307,7 @@ export const Protected = ({ children }) => {
                 <Divider />
               </>
             )}
-            {adminUser && (
+            {cdlUser && (
               <ListItemButton
                 selected={location.pathname === "/orders"}
                 onClick={() => {

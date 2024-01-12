@@ -12,57 +12,53 @@ import MenuItem from "@mui/material/MenuItem";
 import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import { store } from "../../store";
-import { toast } from "react-toastify";
 import Grid from "@mui/material/Grid";
-import Checkbox from "@mui/material/Checkbox";
-import OutlinedInput from "@mui/material/OutlinedInput";
-import ListItemText from "@mui/material/ListItemText";
-
+import { getSponsors } from "../../redux/actions/sponsor";
 import * as React from "react";
+import Swal from "sweetalert2";
 
-const ITEM_HEIGHT = 48;
-const ITEM_PADDING_TOP = 8;
-const MenuProps = {
-  PaperProps: {
-    style: {
-      maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
-      width: 250,
-    },
-  },
-};
 export const ModalStudy = ({ visible, onClose }) => {
-  const [errorName, setErrorName] = React.useState(false);
-  const [name, setName] = React.useState("");
+  const [cdlStudyCode, setCdlStudyCode] = React.useState("");
+  const [sponsorStudyCode, setSponsorStudyCode] = React.useState("");
+  const [status, setStatus] = React.useState("active");
+  const [sponsorId, setSponsorId] = React.useState(null);
   const isLoading = useSelector((state) => state.study.isLoadingStudy);
   const created = useSelector((state) => state.study.createdStudy);
+  const sponsors = useSelector((state) => state.sponsor.sponsors);
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (!name) setErrorName(true);
-    else setErrorName(false);
-    if (name) {
-      setName("");
+    if (cdlStudyCode && sponsorStudyCode && status && sponsorId) {
+      setCdlStudyCode("");
+      setSponsorStudyCode("");
+      setStatus("");
+      setSponsorId(null);
       onClose(true);
       store.dispatch(
         createStudy({
-          name: name,
+          cdlStudyCode: cdlStudyCode,
+          sponsorStudyCode: sponsorStudyCode,
+          status: status,
+          sponsorId: sponsorId,
         })
       );
     }
   };
 
   React.useEffect(() => {
+    store.dispatch(getSponsors());
+  }, []);
+
+  React.useEffect(() => {
     if (created) {
-      toast.success("Successfully added study", {
-        position: "bottom-center",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "colored",
-      });
+      Swal.fire({
+        title: "Success!",
+        text: "The study was successfully created",
+        icon: "success",
+        timer: 2000,
+        timerProgressBar: true,
+        confirmButtonColor: "#1e3179",
+      })
     }
   }, [created]);
 
@@ -104,61 +100,54 @@ export const ModalStudy = ({ visible, onClose }) => {
           </Grid>
           <Grid item xs={12}>
             <Typography variant="body1" gutterBottom>
-              Please indicate following field to create a study
+              Please indicate the following fields to create a study
             </Typography>
           </Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
               <TextField
                 required
-                error={errorName}
-                name="input-name"
-                value={name}
+                name="input-ref-sponsor"
+                value={sponsorStudyCode}
                 onChange={(event) => {
-                  setName(event.target.value);
+                  setSponsorStudyCode(event.target.value);
                 }}
                 id="outlined-required"
-                label="Name"
-                helperText="Name field is mandatory"
-              />
-            </FormControl>
-          </Grid>
-          <Grid item xs={6}>
-            <FormControl fullWidth>
-              <TextField
-                required
-                name="input-ref-sponsor"
-                id="outlined-required"
-                label="Ref. sponsor"
-              />
-            </FormControl>
-          </Grid>
-          <Grid item xs={6}>
-            <FormControl fullWidth>
-              <TextField
-                required
-                name="input-ref-cdl"
-                id="outlined-required"
-                label="Ref. CDL"
+                label="Ref. sponsor code"
               />
             </FormControl>
           </Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <InputLabel id="select-kit">Status of the study</InputLabel>
+              <TextField
+                required
+                name="input-ref-cdl"
+                value={cdlStudyCode}
+                onChange={(event) => {
+                  setCdlStudyCode(event.target.value);
+                }}
+                id="outlined-required"
+                label="Ref. CDL code"
+              />
+            </FormControl>
+          </Grid>
+          <Grid item xs={12}>
+            <FormControl fullWidth>
+              <InputLabel id="select-status">Status of the study</InputLabel>
               <Select
-                labelId="select-kit"
-                id="select-kit"
-                value={0}
+                labelId="select-status"
+                id="select-status"
+                value={status}
                 name="selectfield"
                 label="Status of the study"
-                onChange={(item) => {
-                  console.log(item.target.value);
-                  console.log("changed");
+                onChange={(event) => {
+                  setStatus(event.target.value);
                 }}
               >
-                <MenuItem value={0}>Frozen</MenuItem>
-                <MenuItem value={1}>On going</MenuItem>
+                <MenuItem value="active">Active</MenuItem>
+                <MenuItem value="planned">Planned</MenuItem>
+                <MenuItem value="completed">Completed</MenuItem>
+                <MenuItem value="cancelled">Cancelled</MenuItem>
               </Select>
             </FormControl>
           </Grid>
@@ -168,35 +157,16 @@ export const ModalStudy = ({ visible, onClose }) => {
               <Select
                 labelId="select-sponsor"
                 id="select-sponsor"
-                value={null}
+                value={sponsorId}
                 name="select-sponsor"
                 label="Sponsor"
-                onChange={(item) => {
-                  console.log(item.target.value);
-                  console.log("changed");
+                onChange={(event) => {
+                  setSponsorId(event.target.value);
                 }}
               >
-                <MenuItem value={0}>Select sponsor</MenuItem>
-                <MenuItem value={1}>Servier</MenuItem>
-                <MenuItem value={2}>IRIS</MenuItem>
-              </Select>
-            </FormControl>
-          </Grid>
-          <Grid item xs={12}>
-            <FormControl fullWidth>
-              <InputLabel id="demo-multiple-checkbox-label">Centers</InputLabel>
-              <Select
-                labelId="demo-multiple-checkbox-label"
-                id="demo-multiple-checkbox"
-                multiple
-                value={[]}
-                input={<OutlinedInput label="Center(s)" />}
-                MenuProps={MenuProps}
-              >
-                {["Center 1", "Center 2", "Center 3"].map((center, index) => (
-                  <MenuItem key={index} value={center}>
-                    <Checkbox />
-                    <ListItemText primary={center} />
+                {sponsors.map((sponsor) => (
+                  <MenuItem key={sponsor.id} value={sponsor.id}>
+                    {sponsor.name}
                   </MenuItem>
                 ))}
               </Select>

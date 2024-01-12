@@ -115,6 +115,45 @@ module.exports = class RouteUser {
       })
     );
 
+    // Get productions status "produced" to assign to an order from material_id 
+    router.get(
+      "/produced/material/:materialId",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let listProductions = await this.models.Production.findAll({
+          where: {
+            status: "produced",
+            materialId: req.params.materialId,
+          },
+          include: [
+            {
+              model: this.models.Material,
+              attributes: ["name"],
+            },
+            {
+              model: this.models.Center,
+              attributes: ["centerNumber"],
+            },
+          ],
+          order: [["id", "DESC"]],
+        });
+        res.status(200).json(listProductions);
+      })
+    );
+    
+    // Get a production
+    router.get(
+      "/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let production = await this.models.Production.findOne({
+          where: { id: req.params.id },
+          include: this.includes.production,
+        });
+        res.status(200).json(production);
+      })
+    );
+
     // Create a production
     router.post(
       "/",
@@ -134,19 +173,6 @@ module.exports = class RouteUser {
           centerId: req.body.centerId,
         });
         res.status(200).json(productionCreated);
-      })
-    );
-
-    // Get a production
-    router.get(
-      "/:id",
-      global.jsonParser,
-      errorMiddleware(async (req, res) => {
-        let production = await this.models.Production.findOne({
-          where: { id: req.params.id },
-          include: this.includes.production,
-        });
-        res.status(200).json(production);
       })
     );
 
@@ -174,6 +200,7 @@ module.exports = class RouteUser {
         res.status(200).json({ message: 'Productions destroyed successfully' });
       })
     );
+
 
     // Edit a production
     router.put(

@@ -116,7 +116,7 @@ export const ScreenConfirmOrderForm = (props) => {
     (material) => material.type === "documents"
   );
 
-  const CustomDataGrid = ({ rows, headerName }) => {
+  const CustomDataGrid = ({ rows, headerName, disabled }) => {
     const columns = [
       {
         field: "name",
@@ -133,6 +133,7 @@ export const ScreenConfirmOrderForm = (props) => {
         sortable: false,
         filterable: false,
         disableColumnMenu: true,
+        editable: !disabled,
       },
     ];
 
@@ -157,6 +158,9 @@ export const ScreenConfirmOrderForm = (props) => {
         disableSelectionOnClick
         hideFooter
         autoHeight
+
+        disableColumnMenu
+        isRowSelectable={() => !disabled}
       />
     );
   };
@@ -194,7 +198,7 @@ export const ScreenConfirmOrderForm = (props) => {
                   key={key}
                   name={key}
                   defaultValue={value}
-                  readOnly
+                  disabled
                 />
               );
             })}
@@ -216,12 +220,14 @@ export const ScreenConfirmOrderForm = (props) => {
             <CustomDataGrid
               rows={materialsTypeMaterial}
               headerName="Material"
+              disabled
             />
-            <CustomDataGrid rows={materialsTypeSupply} headerName="Supply" />
-            <CustomDataGrid rows={materialsTypeReagent} headerName="Reagent" />
+            <CustomDataGrid rows={materialsTypeSupply} headerName="Supply" disabled />
+            <CustomDataGrid rows={materialsTypeReagent} headerName="Reagent" disabled />
             <CustomDataGrid
               rows={materialsTypeDocuments}
               headerName="Document"
+              disabled
             />
           </div>
         </Box>
@@ -265,6 +271,7 @@ export const ScreenConfirmOrderForm = (props) => {
                     style: { textAlign: "center" },
                   }}
                   fullWidth
+                  disabled
                 />
               </Grid>
               <Grid item xs={4}>
@@ -278,6 +285,7 @@ export const ScreenConfirmOrderForm = (props) => {
                     style: { textAlign: "center" },
                   }}
                   fullWidth
+                  disabled
                 />
               </Grid>
               <Grid item xs={4}>
@@ -291,6 +299,7 @@ export const ScreenConfirmOrderForm = (props) => {
                     style: { textAlign: "center" },
                   }}
                   fullWidth
+                  disabled
                 />
               </Grid>
             </Grid>

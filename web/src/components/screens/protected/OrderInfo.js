@@ -137,11 +137,12 @@ export const ScreenOrderInfo = (props) => {
           title: "Success!",
           text: "The order was successfully confirmed",
           icon: "success",
-          timer: 3000,
+          timer: 2000,
           timerProgressBar: true,
           confirmButtonColor: "#1e3179",
+        }).then(() => {
+          window.location.reload();
         });
-        window.location.reload();
       } else {
         console.error("Failed to update order");
       }
