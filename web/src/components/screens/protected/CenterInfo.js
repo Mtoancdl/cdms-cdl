@@ -225,27 +225,6 @@ export const ScreenCenterInfo = (props) => {
           </Box>
         </div>
       </Paper>
-
-      <Fab
-        color="primary"
-        aria-label="add"
-        onClick={() => {
-          setVisibleCreateEdit(true);
-        }}
-        style={{ position: "absolute", right: SPACING, bottom: SPACING }}
-      >
-        <AddIcon />
-      </Fab>
-      <ModalCenter
-        visible={visibleCreateEdit}
-        onClose={(refresh) => {
-          setVisibleCreateEdit(false);
-          if (refresh) {
-            console.log("load centers after closing modal");
-            store.dispatch(getCenters());
-          }
-        }}
-      ></ModalCenter>
     </Grid>
   );
 };

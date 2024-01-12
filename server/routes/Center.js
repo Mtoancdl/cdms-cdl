@@ -54,16 +54,7 @@ module.exports = class RouteUser {
       "/",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let centerCreated = await this.models.Center.create({
-          centerNumber: req.body.centerNumber,
-          address: req.body.address,
-          city: req.body.city,
-          country: req.body.country,
-          contactName: req.body.contactName,
-          contactEmail: req.body.contactEmail,
-          contactAddress: req.body.contactAddress,
-          studyId: req.body.studyId,
-        });
+        let centerCreated = await this.models.Center.create(req.body);
         res.status(200).json(centerCreated);
       })
     );

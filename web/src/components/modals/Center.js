@@ -16,6 +16,8 @@ import ListItemText from "@mui/material/ListItemText";
 import Grid from "@mui/material/Grid";
 import Checkbox from "@mui/material/Checkbox";
 import * as React from "react";
+import { createCenter } from "../../redux/actions/center";
+import { store } from "../../store";
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -29,24 +31,36 @@ const MenuProps = {
 };
 
 export const ModalCenter = ({ visible, onClose }) => {
-  const [errorName, setErrorName] = React.useState(false);
-  const [name, setName] = React.useState("");
+  const [centerNumber, setCenterNumber] = React.useState("");
+  const [address, setAddress] = React.useState("");
+  const [city, setCity] = React.useState("");
+  const [country, setCountry] = React.useState("");
+  const [status, setStatus] = React.useState("");
+  const [contactName, setContactName] = React.useState("");
+  const [contactEmail, setContactEmail] = React.useState("");
+  const [contactPhone, setContactPhone] = React.useState("");
+  const [officePhone, setOfficePhone] = React.useState("");
+  const [studyId, setStudyId] = React.useState("");
   const isLoading = useSelector((state) => state.center.isLoadingCenter);
   const created = useSelector((state) => state.center.createdCenter);
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (!name) setErrorName(true);
-    else setErrorName(false);
-    if (name) {
-      setName("");
-      onClose(true);
-      /*store.dispatch(
-        createCenter({
-          name: name,
-        })
-      );*/
-    }
+    onClose(true);
+    store.dispatch(
+      createCenter({
+        centerNumber: centerNumber,
+        address: address,
+        city: city,
+        country: country,
+        status: status,
+        contactName: contactName,
+        contactEmail: contactEmail,
+        contactPhone: contactPhone,
+        officePhone: officePhone,
+        studyId: studyId,
+      })
+    );
   };
 
   React.useEffect(() => {
@@ -105,18 +119,18 @@ export const ModalCenter = ({ visible, onClose }) => {
           </Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <TextField
-                required
-                error={errorName}
-                name="name"
-                value={name}
-                onChange={(event) => {
-                  setName(event.target.value);
-                }}
-                id="input-name"
-                label="Name"
-                helperText="Name field is mandatory"
-              />
+              <FormControl fullWidth>
+                <TextField
+                  required
+                  name="centerNumber"
+                  value={centerNumber}
+                  onChange={(event) => {
+                    setCenterNumber(event.target.value);
+                  }}
+                  id="input-centerNumber"
+                  label="Center Number"
+                />
+              </FormControl>
             </FormControl>
           </Grid>
           <Grid item xs={12}>
@@ -137,12 +151,7 @@ export const ModalCenter = ({ visible, onClose }) => {
           </Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <TextField
-                name="city"
-                value={name}
-                id="input-city"
-                label="City"
-              />
+              
             </FormControl>
           </Grid>
           <Grid item xs={12}>

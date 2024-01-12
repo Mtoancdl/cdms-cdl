@@ -24,6 +24,7 @@ export const ScreenMaterials = (props) => {
   const centerNumber = location.state?.centerNumber;
   const user = useSelector((state) => state.user.user);
   const cdlUser = user.organization === "CDL";
+  const adminUser = user.role === "admin";
   const materials = useSelector((state) => state.material.materials);
   const isLoading = useSelector((state) => state.material.isLoadingMaterials);
   const studyId = location.state?.studyId;
@@ -147,6 +148,8 @@ export const ScreenMaterials = (props) => {
           )}
         </div>
       </Paper>
+      {adminUser && (
+        <>
       <Fab
         color="primary"
         aria-label="add"
@@ -167,6 +170,8 @@ export const ScreenMaterials = (props) => {
           }
         }}
       ></ModalMaterial>
+       </>
+      )}
     </Grid>
   );
 };

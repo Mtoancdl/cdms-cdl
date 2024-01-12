@@ -165,6 +165,8 @@ export const ScreenProductions = (props) => {
           />
         </div>
       </Paper>
+      {cdlUser && (
+        <>
       <Fab
         color="primary"
         aria-label="add"
@@ -185,6 +187,8 @@ export const ScreenProductions = (props) => {
           }
         }}
       ></ModalProduction>
+      </>
+      )}
     </Grid>
   );
 };

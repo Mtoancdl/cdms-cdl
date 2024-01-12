@@ -18,9 +18,11 @@ module.exports = (sequelize, DataTypes) => {
         },
         city: {
           type: DataTypes.STRING,
+          allowNull: false,
         },
         country: {
           type: DataTypes.STRING,
+          allowNull: false,
         },
         status: {
           type: DataTypes.STRING,

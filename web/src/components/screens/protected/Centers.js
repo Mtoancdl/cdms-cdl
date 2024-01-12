@@ -18,6 +18,8 @@ const SPACING = 50;
 export const ScreenCenters = (props) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const user = useSelector((state) => state.user.user);
+  const adminUser = user.role === "admin";
   const studyId = location.state?.studyId;
   const studyCode = location.state?.studyCode;
   const centers = useSelector((state) => state.center.centers);
@@ -88,6 +90,8 @@ export const ScreenCenters = (props) => {
           />
         </div>
       </Paper>
+      {adminUser && (
+        <>
       <Fab
         color="primary"
         aria-label="add"
@@ -108,6 +112,8 @@ export const ScreenCenters = (props) => {
           }
         }}
       ></ModalCenter>
+      </>
+      )}
     </Grid>
   );
 };

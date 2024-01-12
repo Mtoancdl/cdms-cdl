@@ -25,6 +25,7 @@ let getCenters = (studyId) => {
   };
 };
 
+// Get one center
 let getCenter = (centerId) => {
   return (dispatch) => {
     dispatch({
@@ -49,6 +50,7 @@ let getCenter = (centerId) => {
   };
 };
 
+// Get the center data for the center page with employees and monitors
 let getCenterData = (centerId) => {
   return (dispatch) => {
     dispatch({
@@ -73,4 +75,26 @@ let getCenterData = (centerId) => {
   };
 };
 
-export { getCenters, getCenter, getCenterData };
+let createCenter = (body) => {
+  return (dispatch) => {
+    dispatch({
+      type: CENTER.CENTER_CREATE,
+    });
+    instance
+      .post("/study", body)
+      .then((results) => {
+        dispatch({
+          type: CENTER.CENTER_CREATE_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: CENTER.CENTER_CREATE_FAILURE,
+          payload: error,
+        });
+      });
+  };
+};
+
+export { getCenters, getCenter, getCenterData, createCenter };

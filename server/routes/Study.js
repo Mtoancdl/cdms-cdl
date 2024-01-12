@@ -55,12 +55,9 @@ module.exports = class RouteUser {
       "/",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let studyCreated = await this.models.Study.create({
-          cdlStudyCode: req.body.cdlStudyCode,
-          sponsorStudyCode: req.body.sponsorStudyCode,
-          status: req.body.status,
-          sponsorId: req.body.sponsorId,
-        });
+        let studyCreated = await this.models.Study.create(
+          req.body
+        );
         res.status(200).json(studyCreated);
       })
     );

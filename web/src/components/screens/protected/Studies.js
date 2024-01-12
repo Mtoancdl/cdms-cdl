@@ -4,7 +4,6 @@ import { DataGrid } from "@mui/x-data-grid";
 import Fab from "@mui/material/Fab";
 import AddIcon from "@mui/icons-material/Add";
 import { ModalStudy } from "../../modals/Study";
-import { ModalProduction } from "../../modals/Production";
 import * as React from "react";
 import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
@@ -20,11 +19,10 @@ export const ScreenStudies = (props) => {
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
   const sponsorUser = user.organization === "Sponsor";
+  const adminUser = user.role === "admin";
   const studies = useSelector((state) => state.study.studies);
   const isLoading = useSelector((state) => state.study.isLoadingStudies);
   const [visibleStudyCreateEdit, setVisibleStudyCreateEdit] =
-    React.useState(false);
-  const [visibleProductionCreateEdit, setVisibleProductionCreateEdit] =
     React.useState(false);
 
   React.useEffect(() => {
@@ -127,35 +125,30 @@ export const ScreenStudies = (props) => {
           />
         </div>
       </Paper>
-      <Fab
-        color="primary"
-        aria-label="add"
-        onClick={() => {
-          setVisibleStudyCreateEdit(true);
-        }}
-        style={{ position: "absolute", right: SPACING, bottom: SPACING }}
-      >
-        <AddIcon />
-      </Fab>
-      <ModalStudy
-        visible={visibleStudyCreateEdit}
-        onClose={(refresh) => {
-          setVisibleStudyCreateEdit(false);
-          if (refresh) {
-            console.log("load productions after closing modal");
-            store.dispatch(getStudies());
-          }
-        }}
-      ></ModalStudy>
-      <ModalProduction
-        visible={visibleProductionCreateEdit}
-        onClose={(refresh) => {
-          setVisibleProductionCreateEdit(false);
-          if (refresh) {
-            navigate("/productions");
-          }
-        }}
-      ></ModalProduction>
+      {adminUser && (
+        <>
+          <Fab
+            color="primary"
+            aria-label="add"
+            onClick={() => {
+              setVisibleStudyCreateEdit(true);
+            }}
+            style={{ position: "absolute", right: SPACING, bottom: SPACING }}
+          >
+            <AddIcon />
+          </Fab>
+          <ModalStudy
+            visible={visibleStudyCreateEdit}
+            onClose={(refresh) => {
+              setVisibleStudyCreateEdit(false);
+              if (refresh) {
+                console.log("load productions after closing modal");
+                store.dispatch(getStudies());
+              }
+            }}
+          ></ModalStudy>
+        </>
+      )}
     </Grid>
   );
 };
