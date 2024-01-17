@@ -20,6 +20,7 @@
     - "/var/opt/cdms_cdl/sources"
     - "/var/opt/cdms_cdl/database"
   when: inventory_hostname != "local"
+  become : true
 
 - name: Retrieve version
   git:
