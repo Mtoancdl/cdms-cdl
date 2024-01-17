@@ -3,10 +3,7 @@ import { getCenterUsers } from "../../../redux/actions/user";
 import Paper from "@mui/material/Paper";
 import { useSelector } from "react-redux";
 import * as React from "react";
-import Fab from "@mui/material/Fab";
-import AddIcon from "@mui/icons-material/Add";
-import { ModalCenter } from "../../modals/Center";
-import { getCenter, getCenters } from "../../../redux/actions/center";
+import { getCenter } from "../../../redux/actions/center";
 import { store } from "../../../store";
 import { useLocation } from "react-router-dom";
 import { TextField } from "@mui/material";
@@ -15,7 +12,6 @@ import { DataGrid } from "@mui/x-data-grid";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import LinearProgress from "@mui/material/LinearProgress";
 
-const SPACING = 50;
 const columns = [
   { field: "name", headerName: "Name", width: 130 },
   { field: "firstname", headerName: "First name", width: 130 },
@@ -26,10 +22,9 @@ const columns = [
 export const ScreenCenterInfo = (props) => {
   const location = useLocation();
   const centerId = location.state?.centerId;
-  const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
-  const center = useSelector((state) => state.center.center);
-  const employees = useSelector((state) => state.user.employees);
-  const monitors = useSelector((state) => state.user.monitors);
+    const center = useSelector((state) => state.center.center);
+  const employees = useSelector((state) => state.center?.employees);
+  const monitors = useSelector((state) => state.center.monitors);
 
   const isLoading = useSelector((state) => state.user.isLoadingUsers);
 
@@ -161,7 +156,7 @@ export const ScreenCenterInfo = (props) => {
               }}
               fullWidth
             />
-            {employees.length > 0 ? (
+            {employees && employees?.length > 0 ? (
               <DataGrid
                 disableRowSelectionOnClick
                 slots={{
@@ -198,7 +193,7 @@ export const ScreenCenterInfo = (props) => {
               }}
               fullWidth
             />
-            {monitors.length > 0 ? (
+            {monitors && monitors?.length > 0 ? (
               <DataGrid
                 disableRowSelectionOnClick
                 slots={{

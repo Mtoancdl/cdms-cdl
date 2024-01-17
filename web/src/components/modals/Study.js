@@ -21,7 +21,7 @@ export const ModalStudy = ({ visible, onClose }) => {
   const [cdlStudyCode, setCdlStudyCode] = React.useState("");
   const [sponsorStudyCode, setSponsorStudyCode] = React.useState("");
   const [status, setStatus] = React.useState("active");
-  const [sponsorId, setSponsorId] = React.useState(null);
+  const [sponsorId, setSponsorId] = React.useState("");
   const isLoading = useSelector((state) => state.study.isLoadingStudy);
   const created = useSelector((state) => state.study.createdStudy);
   const sponsors = useSelector((state) => state.sponsor.sponsors);

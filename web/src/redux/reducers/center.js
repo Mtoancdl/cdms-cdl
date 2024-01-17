@@ -53,6 +53,26 @@ const userReducer = (state = initialState, action = {}) => {
         center: null,
         error: action.payload,
       };
+    case CENTER.CENTER_CREATE:
+      return {
+        ...state,
+        isLoadingCenter: true,
+        error: null,
+      };
+    case CENTER.CENTER_CREATE_SUCCESS:
+      return {
+        ...state,
+        isLoadingCenter: false,
+        createdCenter: true,
+        error: null,
+      };
+    case CENTER.CENTER_CREATE_FAILURE:
+      return {
+        ...state,
+        isLoadingCenter: false,
+        createdCenter: false,
+        error: action.payload,
+      };
 
     default:
       return state;

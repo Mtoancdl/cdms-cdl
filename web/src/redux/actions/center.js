@@ -81,7 +81,7 @@ let createCenter = (body) => {
       type: CENTER.CENTER_CREATE,
     });
     instance
-      .post("/study", body)
+      .post("/center", body)
       .then((results) => {
         dispatch({
           type: CENTER.CENTER_CREATE_SUCCESS,

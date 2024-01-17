@@ -52,7 +52,7 @@ export const ScreenCenters = (props) => {
     { field: "country", headerName: "Country", width: 130 },
     { field: "city", headerName: "City", width: 100 },
     { field: "status", headerName: "Status", width: 100 },
-    { field: "contactName", headerName: "Contact", width: 200 },
+    { field: "contactName", headerName: "Investigator", width: 200 },
   ];
 
   React.useEffect(() => {
@@ -104,11 +104,13 @@ export const ScreenCenters = (props) => {
       </Fab>
       <ModalCenter
         visible={visibleCreateEdit}
+        studyId={studyId}
+        studyCode={studyCode}
         onClose={(refresh) => {
           setVisibleCreateEdit(false);
           if (refresh) {
             console.log("load centers after closing modal");
-            store.dispatch(getCenters());
+            store.dispatch(getCenters(studyId));
           }
         }}
       ></ModalCenter>
