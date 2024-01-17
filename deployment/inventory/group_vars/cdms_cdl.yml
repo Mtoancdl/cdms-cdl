@@ -1,4 +1,3 @@
-cdms_cdl_versions: release-candidate-1.0
 api_protocol: https
 api_hostname: localhost
 api_port: 5001

@@ -1,3 +1,11 @@
 [cdms_cdl]
+[cdms_cdl:children]
+cdms_cdl_testing
+cdms_cdl_production
+
+[cdms_cdl_testing]
 local
+cdms-cdl-testing
+
+[cdms_cdl_production]
 cdms-cdl

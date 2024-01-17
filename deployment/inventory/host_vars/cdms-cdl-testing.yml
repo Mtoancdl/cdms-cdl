@@ -1,0 +1,11 @@
+api_protocol: http
+database_user: "cdms_cdl"
+database_password: "changeme"
+crypt_secret: "Abl2023$"
+ansible_host: cdms-cdl-testing.int.ablsa.com
+ansible_user: angie.duhard
+sources_path: "/var/opt/cdms_cdl/sources"
+database_path: "/var/opt/cdms_cdl/sources/database"
+database_port: 3310
+api_port: 3004
+ansible_python_interpreter: /usr/bin/python3
