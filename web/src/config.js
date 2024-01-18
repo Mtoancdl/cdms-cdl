@@ -3,7 +3,7 @@ const getConfig = () => {
     GOOGLE_WEB_CLIENT_ID: "",
     PROTOCOL: "https://",
     SERVER: "cdms-cdl-testing-api.ablsa.com",
-    PORT: "3005",
+    PORT: "443",
     // PROTOCOL: "http://",
     // SERVER: "localhost",
     // PORT: "3004",

@@ -34,10 +34,10 @@ export const ScreenStudies = (props) => {
   }, [sponsorUser, user]);
 
   // add the sponsor name to each study
-  const studiesWithSponsorName = studies? studies.map((study) => ({
+  const studiesWithSponsorName = studies.map((study) => ({
     ...study,
     sponsorName: study.sponsor ? study.sponsor.name : "",
-  }));
+  })) ;
 
   // on click, navigate to the centers page
   const handleCellClick = (params, event) => {
