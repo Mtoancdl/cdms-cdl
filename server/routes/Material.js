@@ -127,7 +127,7 @@ module.exports = class RouteUser {
                 [
                   Sequelize.literal(`(
                     SELECT COUNT(*)
-                    FROM Productions AS ExpiringProductions
+                    FROM productions AS ExpiringProductions
                     WHERE 
                       ExpiringProductions.material_id = Material.id AND
                       ExpiringProductions.center_id = ${centerId} AND
