@@ -1,7 +1,7 @@
 import { STUDY } from "../constants";
 
 const initialState = {
-  studies: null,
+  studies: [],
   study: null,
   isLoadingStudies: false,
   isLoadingStudy: false,
