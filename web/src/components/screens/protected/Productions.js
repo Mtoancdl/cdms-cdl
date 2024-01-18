@@ -72,7 +72,8 @@ const columns = [
 export const ScreenProductions = (props) => {
   const location = useLocation();
   const productions = useSelector((state) => state.production.productions);
-  const cdlUser = useSelector(
+  console.log(productions);
+    const cdlUser = useSelector(
     (state) => state.user.user.organization === "CDL"
   );
   const studyId = location.state?.studyId;
@@ -82,15 +83,31 @@ export const ScreenProductions = (props) => {
     (state) => state.production.isLoadingProductions
   );
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
-  const statusOrder = {
-    "at center": 1,
-    "attributed to patient": 2,
-    destroyed: 3,
-  };
 
-  const sortedProductions = [...productions].sort(
-    (a, b) => statusOrder[a.status] - statusOrder[b.status]
-  );
+  let [sortedProductions, setSortedProductions] = React.useState([]);
+
+  React.useEffect(() => {
+    const statusOrder = {
+      "at center": 1,
+      "attributed to patient": 2,
+      destroyed: 3,
+    };
+
+    if (productions && cdlUser) {
+      let test = [...productions].sort(
+        (a, b) => statusOrder[a.status] - statusOrder[b.status]
+      ).filter((production) => cdlUser || production.status !== "produced")
+      .map((production, index) => ({
+        ...production,
+        id: index,
+      }))
+      setSortedProductions(test)
+    }
+    else {
+      console.log("je suis vide")
+    }
+    console.log(productions)
+  }, [productions, cdlUser]);
 
   React.useEffect(() => {
     const fetchData = async () => {
@@ -102,8 +119,7 @@ export const ScreenProductions = (props) => {
         await store.dispatch(getProductions(studyId));
       }
     };
-
-    fetchData();
+     fetchData();
   }, [studyId, centerId, expiring]);
 
   const columnsToShow = React.useMemo(() => {
@@ -130,13 +146,6 @@ export const ScreenProductions = (props) => {
     return filteredColumns;
   }, [centerId, cdlUser]);
 
-  const sortedProductionsWithId = sortedProductions
-    .filter((production) => cdlUser || production.status !== "produced")
-    .map((production, index) => ({
-      ...production,
-      id: index,
-    }));
-
   return (
     <Grid item xs={12}>
       <Paper
@@ -151,7 +160,7 @@ export const ScreenProductions = (props) => {
               noRowsOverlay: NoRowOverlay,
               loadingOverlay: LinearProgress,
             }}
-            rows={sortedProductionsWithId}
+            rows={sortedProductions}
             columns={columnsToShow}
             loading={isLoading}
             getRowId={(row) => row.id}
@@ -167,27 +176,27 @@ export const ScreenProductions = (props) => {
       </Paper>
       {cdlUser && (
         <>
-      <Fab
-        color="primary"
-        aria-label="add"
-        onClick={() => {
-          setVisibleCreateEdit(true);
-        }}
-        style={{ position: "absolute", right: SPACING, bottom: SPACING }}
-      >
-        <AddIcon />
-      </Fab>
-      <ModalProduction
-        visible={visibleCreateEdit}
-        onClose={(refresh) => {
-          setVisibleCreateEdit(false);
-          if (refresh) {
-            console.log("load productions after closing modal");
-            store.dispatch(getProductions(studyId));
-          }
-        }}
-      ></ModalProduction>
-      </>
+          <Fab
+            color="primary"
+            aria-label="add"
+            onClick={() => {
+              setVisibleCreateEdit(true);
+            }}
+            style={{ position: "absolute", right: SPACING, bottom: SPACING }}
+          >
+            <AddIcon />
+          </Fab>
+          <ModalProduction
+            visible={visibleCreateEdit}
+            onClose={(refresh) => {
+              setVisibleCreateEdit(false);
+              if (refresh) {
+                console.log("load productions after closing modal");
+                store.dispatch(getProductions(studyId));
+              }
+            }}
+          ></ModalProduction>
+        </>
       )}
     </Grid>
   );

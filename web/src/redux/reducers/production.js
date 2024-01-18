@@ -1,7 +1,7 @@
 import { PRODUCTION } from "../constants";
 
 const initialState = {
-  productions: null,
+  productions: [],
   production: null,
   isLoadingProductions: false,
   isLoadingProduction: false,
