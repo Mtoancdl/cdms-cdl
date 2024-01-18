@@ -46,10 +46,18 @@ export default function App() {
   let isAdmin = false;
   let centerUser = false;
 
-  if (tokenAccess) {
-    centerUser = user.organization === "Center";
-    isAdmin = user.role === "admin";
-  }
+
+
+  React.useEffect(() => {
+    console.log('user')
+    console.log(user)
+    if (user) {
+      if (tokenAccess) {
+        centerUser = user.organization === "Center";
+        isAdmin = user.role === "admin";
+      }
+    }
+  }, [user]);
 
   return (
     <ThemeProvider theme={defaultTheme}>
@@ -64,6 +72,10 @@ export default function App() {
               path="users"
               element={isAdmin ? <ScreenUsers /> : <Navigate to="/" />}
             />
+            {!centerUser && <Route
+              path="studies"
+              element={<ScreenStudies/>}
+            /> }
             <Route
               path="studies"
               element={!centerUser ? <ScreenStudies /> : <Navigate to="/" />}

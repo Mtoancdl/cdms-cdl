@@ -72,7 +72,6 @@ const columns = [
 export const ScreenProductions = (props) => {
   const location = useLocation();
   const productions = useSelector((state) => state.production.productions);
-  console.log(productions);
     const cdlUser = useSelector(
     (state) => state.user.user.organization === "CDL"
   );
@@ -93,11 +92,11 @@ export const ScreenProductions = (props) => {
       destroyed: 3,
     };
 
-    if (productions && cdlUser) {
+    if (productions.length) {
+      console.log('hey')
       let test = [...productions].sort(
         (a, b) => statusOrder[a.status] - statusOrder[b.status]
-      ).filter((production) => cdlUser || production.status !== "produced")
-      .map((production, index) => ({
+      ).map((production, index) => ({
         ...production,
         id: index,
       }))
@@ -107,15 +106,25 @@ export const ScreenProductions = (props) => {
       console.log("je suis vide")
     }
     console.log(productions)
-  }, [productions, cdlUser]);
+  }, [productions]);
+
+  React.useEffect(() => {
+    if (sortedProductions && cdlUser) {
+      console.log("with cdl user")
+     setSortedProductions(sortedProductions.filter((production) => cdlUser || production.status !== "produced"))
+    }
+  }, [cdlUser, sortedProductions]);
 
   React.useEffect(() => {
     const fetchData = async () => {
       if (expiring) {
+        console.log('here')
         await store.dispatch(getExpiringProductions(centerId));
       } else if (centerId) {
+        console.log('here2')
         await store.dispatch(getProductionsByCenter(centerId));
       } else if (studyId) {
+        console.log('here3')
         await store.dispatch(getProductions(studyId));
       }
     };
