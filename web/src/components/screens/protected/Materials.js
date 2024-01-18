@@ -108,11 +108,14 @@ export const ScreenMaterials = (props) => {
   }, [centerId, cdlUser, centerNumber, studyId, studyCode, navigate]);
 
   React.useEffect(() => {
-    if (centerId) {
-      store.dispatch(getMaterialsByCenter(centerId));
-    } else if (studyId) {
-      store.dispatch(getMaterials(studyId));
-    }
+    const fetchData = async () => {
+      if (centerId) {
+        await store.dispatch(getMaterialsByCenter(centerId));
+      } else if (studyId) {
+       await store.dispatch(getMaterials(studyId));
+      }
+    };
+    fetchData();
   }, [studyId, centerId]);
 
   return (

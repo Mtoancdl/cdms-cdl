@@ -72,7 +72,7 @@ const columns = [
 export const ScreenProductions = (props) => {
   const location = useLocation();
   const productions = useSelector((state) => state.production.productions);
-    const cdlUser = useSelector(
+  const cdlUser = useSelector(
     (state) => state.user.user.organization === "CDL"
   );
   const studyId = location.state?.studyId;
@@ -82,54 +82,33 @@ export const ScreenProductions = (props) => {
     (state) => state.production.isLoadingProductions
   );
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
-
-  let [sortedProductions, setSortedProductions] = React.useState([]);
-
-  React.useEffect(() => {
-    const statusOrder = {
-      "at center": 1,
-      "attributed to patient": 2,
-      destroyed: 3,
-    };
-
-    if (productions.length) {
-      console.log('hey')
-      let test = [...productions].sort(
-        (a, b) => statusOrder[a.status] - statusOrder[b.status]
-      ).map((production, index) => ({
-        ...production,
-        id: index,
-      }))
-      setSortedProductions(test)
-    }
-    else {
-      console.log("je suis vide")
-    }
-    console.log(productions)
-  }, [productions]);
-
-  React.useEffect(() => {
-    if (sortedProductions && cdlUser) {
-      console.log("with cdl user")
-     setSortedProductions(sortedProductions.filter((production) => cdlUser || production.status !== "produced"))
-    }
-  }, [cdlUser, sortedProductions]);
+  const [sortedProductions, setSortedProductions] = React.useState([]);
 
   React.useEffect(() => {
     const fetchData = async () => {
       if (expiring) {
-        console.log('here')
         await store.dispatch(getExpiringProductions(centerId));
       } else if (centerId) {
-        console.log('here2')
         await store.dispatch(getProductionsByCenter(centerId));
       } else if (studyId) {
-        console.log('here3')
         await store.dispatch(getProductions(studyId));
       }
     };
-     fetchData();
+    fetchData();
   }, [studyId, centerId, expiring]);
+
+  React.useEffect(() => {
+    if (productions) {
+      // if not cdlUser, remove from productions all that have centerId null
+      if (!cdlUser) {
+        setSortedProductions(
+          productions.filter((production) => production.centerId !== null)
+        );
+      } else {
+        setSortedProductions(productions);
+      }
+    }
+  }, [cdlUser, productions]);
 
   const columnsToShow = React.useMemo(() => {
     let filteredColumns = columns;
@@ -177,6 +156,12 @@ export const ScreenProductions = (props) => {
               pagination: {
                 paginationModel: { page: 0, pageSize: 20 },
               },
+              sortModel: [
+                {
+                  field: "status", // sort productions initially by status
+                  sort: "asc",
+                },
+              ],
             }}
             pageSizeOptions={[20, 50]}
             checkboxSelection
