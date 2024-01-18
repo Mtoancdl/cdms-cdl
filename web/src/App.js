@@ -57,7 +57,7 @@ export default function App() {
     <ThemeProvider theme={defaultTheme}>
       <Routes>
         {tokenAccess ? (
-          <>
+          <Route path="/" element={<Protected />}>
             <Route path="/" element={centerUser ? <Navigate to="/productions" /> : <Navigate to="/studies" />} />
             <Route path="users" element={isAdmin ? <ScreenUsers /> : <Navigate to={centerUser ? "/productions" : "/studies"} />} />
             <Route path="studies" element={!centerUser ? <ScreenStudies /> : <Navigate to="/productions" />} />
@@ -71,7 +71,7 @@ export default function App() {
             <Route path="sponsors" element={isAdmin ? <ScreenSponsors /> : <Navigate to={centerUser ? "/productions" : "/studies"} />} />
             <Route path="orders/new" element={<ScreenCreateOrderForm />} />
             <Route path="/orders/confirm" element={<ScreenConfirmOrderForm />} />
-          </>
+          </Route>
         ) : (
           <Route path="/" element={<Login />} />
         )}
