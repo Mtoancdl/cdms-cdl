@@ -1,7 +1,7 @@
 import { MATERIAL } from "../constants";
 
 const initialState = {
-  materials: null,
+  materials: [],
   material: null,
   isLoadingMaterials: false,
   isLoadingMaterial: false,

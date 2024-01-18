@@ -1,7 +1,7 @@
 import { ORDER } from "../constants";
 
 const initialState = {
-  orders: null,
+  orders: [],
   order: null,
   isLoadingOrders: false,
   isLoadingOrder: false,

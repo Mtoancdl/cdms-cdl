@@ -2,7 +2,7 @@ import { SPONSOR } from "../constants";
 
 const initialState = {
   sponsor: null,
-  sponsors: null,
+  sponsors: [],
   isLoadingSponsors: false,
   createdSponsor: false,
   isLoadingSponsor: false,

@@ -2,7 +2,7 @@ import { USER } from "../constants";
 
 const initialState = {
   user: null,
-  users: null,
+  users: [],
   isLoadingUsers: false,
   createdUser: false,
   isLoadingUser: true,

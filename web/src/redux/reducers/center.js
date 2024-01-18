@@ -2,7 +2,7 @@ import { CENTER } from "../constants";
 
 const initialState = {
   center: null,
-  centers: null,
+  centers: [],
   isLoadingCenters: false,
   createdCenter: false,
   isLoadingCenter: false,
