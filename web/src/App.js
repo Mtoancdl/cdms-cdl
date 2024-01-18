@@ -43,10 +43,10 @@ const defaultTheme = createTheme({
 export default function App() {
   const tokenAccess = useSelector((state) => state.root.tokenAccess);
   const user = useSelector((state) => state.user.user);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [centerUser, setCenterUser] = useState(false);
+  const [isAdmin, setIsAdmin] = React.useState(false);
+  const [centerUser, setCenterUser] = React.useState(false);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (user && tokenAccess) {
       setCenterUser(user.organization === "Center");
       setIsAdmin(user.role === "admin");
