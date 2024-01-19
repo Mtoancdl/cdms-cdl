@@ -158,7 +158,6 @@ export const ScreenConfirmOrderForm = (props) => {
         disableSelectionOnClick
         hideFooter
         autoHeight
-
         disableColumnMenu
         isRowSelectable={() => !disabled}
       />
@@ -222,8 +221,16 @@ export const ScreenConfirmOrderForm = (props) => {
               headerName="Material"
               disabled
             />
-            <CustomDataGrid rows={materialsTypeSupply} headerName="Supply" disabled />
-            <CustomDataGrid rows={materialsTypeReagent} headerName="Reagent" disabled />
+            <CustomDataGrid
+              rows={materialsTypeSupply}
+              headerName="Supply"
+              disabled
+            />
+            <CustomDataGrid
+              rows={materialsTypeReagent}
+              headerName="Reagent"
+              disabled
+            />
             <CustomDataGrid
               rows={materialsTypeDocuments}
               headerName="Document"

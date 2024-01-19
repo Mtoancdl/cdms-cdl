@@ -214,7 +214,12 @@ export const Protected = ({ children }) => {
             {(studyCode || centerUser) && (
               <>
                 <ListItemButton
-                  selected={centerUser ? (location.pathname === "/productions" || location.pathname === "/") : location.pathname === "/productions"}
+                  selected={
+                    centerUser
+                      ? location.pathname === "/productions" ||
+                        location.pathname === "/"
+                      : location.pathname === "/productions"
+                  }
                   onClick={() => {
                     navigate("/productions", {
                       state: { studyId, studyCode, centerNumber, centerId },

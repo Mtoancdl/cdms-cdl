@@ -32,16 +32,19 @@ export const ScreenMaterials = (props) => {
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
 
   // Sort materials by number first, then alphabetically for materials, then sort by other types
-  const sortedMaterials = Array.isArray(materials) ? [...materials]
-    .filter((material) => material.type === "material")
-    .sort(
-      (a, b) =>
-        (isNaN(parseInt(a.name))
-          ? Infinity
-          : parseInt(a.name.split(" - ")[0])) -
-        (isNaN(parseInt(b.name)) ? Infinity : parseInt(b.name.split(" - ")[0]))
-    )
-    .concat(materials.filter((material) => material.type !== "material"))
+  const sortedMaterials = Array.isArray(materials)
+    ? [...materials]
+        .filter((material) => material.type === "material")
+        .sort(
+          (a, b) =>
+            (isNaN(parseInt(a.name))
+              ? Infinity
+              : parseInt(a.name.split(" - ")[0])) -
+            (isNaN(parseInt(b.name))
+              ? Infinity
+              : parseInt(b.name.split(" - ")[0]))
+        )
+        .concat(materials.filter((material) => material.type !== "material"))
     : [];
 
   const columns = React.useMemo(() => {
@@ -90,21 +93,21 @@ export const ScreenMaterials = (props) => {
             headerName: "At Center",
             width: 100,
             valueGetter: (params) =>
-            params.row.type === "material" ? params.value : "",
+              params.row.type === "material" ? params.value : "",
           },
           {
             field: "attributedCount",
             headerName: "Attributed",
             width: 100,
             valueGetter: (params) =>
-            params.row.type === "material" ? params.value : "",
+              params.row.type === "material" ? params.value : "",
           },
           {
             field: "destructionCount",
             headerName: "Destroyed",
             width: 100,
             valueGetter: (params) =>
-            params.row.type === "material" ? params.value : "",
+              params.row.type === "material" ? params.value : "",
           },
           { field: "productionCount", headerName: "Total", width: 100 },
         ];
@@ -119,7 +122,7 @@ export const ScreenMaterials = (props) => {
       if (centerId) {
         await store.dispatch(getMaterialsByCenter(centerId));
       } else if (studyId) {
-       await store.dispatch(getMaterials(studyId));
+        await store.dispatch(getMaterials(studyId));
       }
     };
     fetchData();
@@ -131,11 +134,9 @@ export const ScreenMaterials = (props) => {
         sx={{
           display: "flex",
           flexDirection: "column",
-
         }}
       >
         <div style={{ width: "100%", height: "80vh" }}>
-          
           {materials ? (
             <DataGrid
               slots={{
@@ -151,7 +152,6 @@ export const ScreenMaterials = (props) => {
                 },
               }}
               pageSizeOptions={[20, 40]}
-             
             />
           ) : (
             <div>Loading...</div>
@@ -160,27 +160,27 @@ export const ScreenMaterials = (props) => {
       </Paper>
       {adminUser && (
         <>
-      <Fab
-        color="primary"
-        aria-label="add"
-        onClick={() => {
-          setVisibleCreateEdit(true);
-        }}
-        style={{ position: "absolute", right: SPACING, bottom: SPACING }}
-      >
-        <AddIcon />
-      </Fab>
-      <ModalMaterial
-        visible={visibleCreateEdit}
-        onClose={(refresh) => {
-          setVisibleCreateEdit(false);
-          if (refresh) {
-            console.log("load materials after closing modal");
-            store.dispatch(getMaterials(studyId));
-          }
-        }}
-      ></ModalMaterial>
-       </>
+          <Fab
+            color="primary"
+            aria-label="add"
+            onClick={() => {
+              setVisibleCreateEdit(true);
+            }}
+            style={{ position: "absolute", right: SPACING, bottom: SPACING }}
+          >
+            <AddIcon />
+          </Fab>
+          <ModalMaterial
+            visible={visibleCreateEdit}
+            onClose={(refresh) => {
+              setVisibleCreateEdit(false);
+              if (refresh) {
+                console.log("load materials after closing modal");
+                store.dispatch(getMaterials(studyId));
+              }
+            }}
+          ></ModalMaterial>
+        </>
       )}
     </Grid>
   );

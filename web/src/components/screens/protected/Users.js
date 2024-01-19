@@ -27,8 +27,7 @@ export const ScreenUsers = (props) => {
 
   React.useEffect(() => {
     store.dispatch(getUsers());
-  }
-  , []);
+  }, []);
 
   return (
     <Grid item xs={12}>

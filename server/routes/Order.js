@@ -21,9 +21,9 @@ module.exports = class RouteUser {
       UserId: Joi.number().integer().required(),
       confirmedById: Joi.number().integer().allow(null),
       shippingAddress: Joi.string().required(),
-      comment: Joi.string().allow(''),
+      comment: Joi.string().allow(""),
       centerId: Joi.number().integer().required(),
-      totalQuantity: Joi.number().integer().min(1)
+      totalQuantity: Joi.number().integer().min(1),
     });
 
     // Get all orders
@@ -150,13 +150,14 @@ module.exports = class RouteUser {
           return res.status(400).json({ error: error.details[0].message });
         }
 
-        let orderCreated = await this.models.Order.create(req.body);   // Create the order
+        let orderCreated = await this.models.Order.create(req.body); // Create the order
 
         // Get the current date and format it as YYMMDD
         let date = new Date();
-        let yymmdd = date.getFullYear().toString().slice(-2) +
-          ('0' + (date.getMonth() + 1)).slice(-2) +
-          ('0' + date.getDate()).slice(-2);
+        let yymmdd =
+          date.getFullYear().toString().slice(-2) +
+          ("0" + (date.getMonth() + 1)).slice(-2) +
+          ("0" + date.getDate()).slice(-2);
 
         let orderNumber = yymmdd + orderCreated.id.toString(); //orderNumber is date + id
 
@@ -165,7 +166,9 @@ module.exports = class RouteUser {
           { where: { id: orderCreated.id } }
         );
 
-        orderCreated = await this.models.Order.findOne({ where: { id: orderCreated.id } });
+        orderCreated = await this.models.Order.findOne({
+          where: { id: orderCreated.id },
+        });
         res.status(200).json(orderCreated);
       })
     );
@@ -179,38 +182,64 @@ module.exports = class RouteUser {
           where: { id: req.params.id },
           include: [
             ...this.includes.order,
-            { 
+            {
               model: this.models.Supply,
-              attributes: ['id', 'quantity'], // only include id and quantity of supply
+              attributes: ["id", "quantity"], // only include id and quantity of supply
               include: [
-                { 
+                {
                   model: this.models.Material,
-                  attributes: ['name', 'type'] // only include name and type of material
-                }
-              ]
+                  attributes: ["name", "type"], // only include name and type of material
+                },
+              ],
             },
             {
-              model: this.models.User, 
-              as: 'placedBy', // user who placed the order
-              attributes: ['firstname', 'name', 'email'],
+              model: this.models.User,
+              as: "placedBy", // user who placed the order
+              attributes: ["firstname", "name", "email"],
             },
             {
-              model: this.models.User, 
-              as: 'confirmedBy', // user who confirmed the order
-              attributes: ['firstname', 'name', 'email'], 
+              model: this.models.User,
+              as: "confirmedBy", // user who confirmed the order
+              attributes: ["firstname", "name", "email"],
             },
             {
-              model: this.models.Center, 
-              as: 'Center', // center associated with the order
-              attributes: ['centerNumber'], // only include centerNumber of center
+              model: this.models.Center,
+              as: "Center", // center associated with the order
+              attributes: ["centerNumber"], // only include centerNumber of center
               include: [
                 {
                   model: this.models.Study,
-                  as: 'Study', // study associated with the center
-                  attributes: ['cdlStudyCode', 'sponsorStudyCode'], // only include cdlStudyCode and sponsorStudyCode of study
-                }
-              ]
-            }
+                  as: "Study", // study associated with the center
+                  attributes: ["cdlStudyCode", "sponsorStudyCode"], // only include cdlStudyCode and sponsorStudyCode of study
+                },
+              ],
+            },
+            {
+              model: this.models.Shipment, // include shipment details
+              as: "shipments",
+              through: { attributes: [] }, // exclude all attributes from OrderShipments join table
+              // TODO : include receivedById once it is implemented in the model and the db
+              // attributes: ['id', 'status', 'sendingDate', 'deliveryDate', 'confirmedDeliveryDate', 'packingSlip', 'carrier', 'shipedQuantity', 'shipedById', 'receivedById', 'comment'],
+              attributes: [
+                "id",
+                "status",
+                "sendingDate",
+                "deliveryDate",
+                "confirmedDeliveryDate",
+                "packingSlip",
+                "carrier",
+                "shipedQuantity",
+                "shipedById",
+                "comment",
+              ],
+              include: [
+                {
+                  model: this.models.User,
+                  as: 'shipedBy', // use the alias you've defined
+                  attributes: ["firstname", "name", "email"], // only include firstname, name, and email of user
+                },
+              ],
+            },
           ],
         });
         res.status(200).json(order);
@@ -222,18 +251,17 @@ module.exports = class RouteUser {
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let updateCount = await this.models.Order.update(
-          req.body,
-          { 
-            where: { id: req.params.id }
-          }
-        );
+        let updateCount = await this.models.Order.update(req.body, {
+          where: { id: req.params.id },
+        });
 
         if (updateCount[0] === 1) {
-          let orderUpdated = await this.models.Order.findOne({ where: { id: req.params.id } });
+          let orderUpdated = await this.models.Order.findOne({
+            where: { id: req.params.id },
+          });
           res.status(200).json(orderUpdated);
         } else {
-          res.status(404).json({ message: 'Order not found' });
+          res.status(404).json({ message: "Order not found" });
         }
       })
     );

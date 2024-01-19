@@ -17,7 +17,6 @@ import { store } from "../../../store";
 import { getOrder } from "../../../redux/actions/order";
 import { useLocation } from "react-router-dom";
 
-
 export const ScreenCreateShippingForm = (props) => {
   const location = useLocation();
   const orderId = location.state?.orderId;

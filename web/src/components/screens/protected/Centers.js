@@ -92,29 +92,29 @@ export const ScreenCenters = (props) => {
       </Paper>
       {adminUser && (
         <>
-      <Fab
-        color="primary"
-        aria-label="add"
-        onClick={() => {
-          setVisibleCreateEdit(true);
-        }}
-        style={{ position: "absolute", right: SPACING, bottom: SPACING }}
-      >
-        <AddIcon />
-      </Fab>
-      <ModalCenter
-        visible={visibleCreateEdit}
-        studyId={studyId}
-        studyCode={studyCode}
-        onClose={(refresh) => {
-          setVisibleCreateEdit(false);
-          if (refresh) {
-            console.log("load centers after closing modal");
-            store.dispatch(getCenters(studyId));
-          }
-        }}
-      ></ModalCenter>
-      </>
+          <Fab
+            color="primary"
+            aria-label="add"
+            onClick={() => {
+              setVisibleCreateEdit(true);
+            }}
+            style={{ position: "absolute", right: SPACING, bottom: SPACING }}
+          >
+            <AddIcon />
+          </Fab>
+          <ModalCenter
+            visible={visibleCreateEdit}
+            studyId={studyId}
+            studyCode={studyCode}
+            onClose={(refresh) => {
+              setVisibleCreateEdit(false);
+              if (refresh) {
+                console.log("load centers after closing modal");
+                store.dispatch(getCenters(studyId));
+              }
+            }}
+          ></ModalCenter>
+        </>
       )}
     </Grid>
   );

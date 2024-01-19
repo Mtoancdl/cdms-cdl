@@ -32,6 +32,8 @@ export const ScreenOrderInfo = (props) => {
   const centerUser = user.organization === "Center";
   const [isLoading, setIsLoading] = React.useState(true);
   const centerNumber = order?.Center?.centerNumber;
+  const centerId = order?.centerId;
+  console.log(centerId);
   const studyCode = cdlUser ? order?.Center?.Study?.cdlStudyCode : order?.Center?.Study?.sponsorStudyCode;
 
   const handleShipment = () => {
@@ -419,6 +421,127 @@ export const ScreenOrderInfo = (props) => {
                     <TextField
                       label="Date"
                       value={formatDate(order.confirmationDate)}
+                      InputProps={{
+                        readOnly: true,
+                      }}
+                      inputProps={{
+                        style: { textAlign: "center" },
+                      }}
+                      fullWidth
+                    />
+                  </Grid>
+                </Grid>
+              </Box>
+            )}
+            {/* If order has a shipment & cdlUser */}
+            {order.shipments && order.shipments.length > 0 && cdlUser && (
+              <Box mb={4}>
+                <TextField
+                  value="PERSON WHO SENT THIS ORDER"
+                  InputProps={{
+                    readOnly: true,
+                  }}
+                  inputProps={{
+                    style: { textAlign: "center" },
+                  }}
+                  fullWidth
+                  style={{ marginBottom: "8px" }}
+                />
+                <Grid container spacing={2}>
+                  <Grid item xs={4}>
+                    <TextField
+                      label="Name"
+                      value={
+                        order.shipments[0].shipedBy?.firstname +
+                        " " +
+                        order.shipments[0].shipedBy?.name
+                      }
+                      InputProps={{
+                        readOnly: true,
+                      }}
+                      inputProps={{
+                        style: { textAlign: "center" },
+                      }}
+                      fullWidth
+                    />
+                  </Grid>
+                  <Grid item xs={4}>
+                    <TextField
+                      label="Email"
+                      value={order.shipments[0].shipedBy?.email}
+                      InputProps={{
+                        readOnly: true,
+                      }}
+                      inputProps={{
+                        style: { textAlign: "center" },
+                      }}
+                      fullWidth
+                    />
+                  </Grid>
+                  <Grid item xs={4}>
+                    <TextField
+                      label="Date"
+                      value={formatDate(order.shipments[0].sendingDate)}
+                      InputProps={{
+                        readOnly: true,
+                      }}
+                      inputProps={{
+                        style: { textAlign: "center" },
+                      }}
+                      fullWidth
+                    />
+                  </Grid>
+                </Grid>
+              </Box>
+            )}
+            {order.deliveryDate && cdlUser && (
+              <Box mb={4}>
+                <TextField
+                  value="PERSON WHO RECEIVED THIS ORDER"
+                  InputProps={{
+                    readOnly: true,
+                  }}
+                  inputProps={{
+                    style: { textAlign: "center" },
+                  }}
+                  fullWidth
+                  style={{ marginBottom: "8px" }}
+                />
+                <Grid container spacing={2}>
+                  <Grid item xs={4}>
+                    <TextField
+                      label="Name"
+                      value={
+                        order.sentBy?.firstname +
+                        " " +
+                        order.sentBy?.name
+                      }
+                      InputProps={{
+                        readOnly: true,
+                      }}
+                      inputProps={{
+                        style: { textAlign: "center" },
+                      }}
+                      fullWidth
+                    />
+                  </Grid>
+                  <Grid item xs={4}>
+                    <TextField
+                      label="Email"
+                      value={order.sentBy?.email}
+                      InputProps={{
+                        readOnly: true,
+                      }}
+                      inputProps={{
+                        style: { textAlign: "center" },
+                      }}
+                      fullWidth
+                    />
+                  </Grid>
+                  <Grid item xs={4}>
+                    <TextField
+                      label="Date"
+                      value={formatDate(order.shippedDate)}
                       InputProps={{
                         readOnly: true,
                       }}

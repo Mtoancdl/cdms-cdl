@@ -28,21 +28,35 @@ export const ScreenOrders = (props) => {
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
   const cdlUser = useSelector(
-    (state) =>
-      state.user.user.organization === "CDL"
+    (state) => state.user.user.organization === "CDL"
   );
 
   const columns = [
-    { field: "orderNumber", headerName: "#Order", width: 100,
-    renderCell: (params) => (
-      <div
-        style={{ cursor: 'pointer', textDecoration: 'none', color: 'inherit' }}
-        onClick={() => navigate('/order-info', { state: { orderId: params.row.id } })}
-      >
-        {params.value}
-      </div>
-    ),
-  },
+    {
+      field: "orderNumber",
+      headerName: "#Order",
+      width: 100,
+      renderCell: (params) => (
+        <div
+          style={{
+            cursor: "pointer",
+            textDecoration: "none",
+            color: "inherit",
+          }}
+          onClick={() =>
+            navigate("/order-info", {
+              state: {
+                orderId: params.row.id,
+                centerNumber: params.row.centerNumber,
+                studyCode: params.row.studycode,
+              },
+            })
+          }
+        >
+          {params.value}
+        </div>
+      ),
+    },
     { field: "status", headerName: "Status", width: 100 },
     { field: "orderDate", headerName: "Order Date", width: 110 },
     { field: "sendingDate", headerName: "Sending Date", width: 130 },
@@ -53,7 +67,7 @@ export const ScreenOrders = (props) => {
     columns.push(
       { field: "carrier", headerName: "Carrier", width: 130 },
       { field: "packingSlip", headerName: "Tracking Number", width: 130 },
-      { field: "comment", headerName: "Comment", width: 130 },
+      { field: "comment", headerName: "Comment", width: 130 }
     );
   }
 
