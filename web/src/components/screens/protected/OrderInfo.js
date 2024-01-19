@@ -25,6 +25,7 @@ export const ScreenOrderInfo = (props) => {
   const navigate = useNavigate();
   const orderId = location.state?.orderId;
   const order = useSelector((state) => state.order.order);
+  console.log(order);
   const user = useSelector((state) => state.user.user);
   const adminUser = user.role === "admin";
   const cdlUser = user.organization === "CDL";
@@ -435,6 +436,14 @@ export const ScreenOrderInfo = (props) => {
                 <Button
                   variant="contained"
                   color="secondary"
+                  size="large"
+                  style={{ padding: "16px 88px" }}
+                >
+                  CANCEL ORDER
+                </Button>
+                <Button
+                  variant="contained"
+                  color="primary"
                   size="large"
                   style={{ padding: "16px 88px" }}
                 >

@@ -20,7 +20,6 @@ export default function Login() {
   const tokenAccess = useSelector((state) => state.root.tokenAccess);
   const handleSubmit = (event) => {
     event.preventDefault();
-    //navigate("/protected/dashboard");
     const data = new FormData(event.currentTarget);
     store.dispatch(
       loginAction({

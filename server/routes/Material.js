@@ -69,6 +69,9 @@ module.exports = class RouteUser {
           });
           const materialsWithProductionCount = materials.map((material) => {
             const totalProductions = material.Productions.length;
+            const atCenterProductions = material.Productions.filter(
+              (production) => production.status === "at center"
+            ).length;
             const availableProductions = material.Productions.filter(
               (production) => production.status === "produced"
             ).length;
@@ -82,6 +85,7 @@ module.exports = class RouteUser {
               ...material.get({ plain: true }), // get material object without sequelize metadata
               productionCount: totalProductions,
               availableCount: availableProductions,
+              atCenterCount: atCenterProductions,
               destructionCount: destroyedProductions,
               attributedCount: attributedProductions,
             };
@@ -175,8 +179,8 @@ module.exports = class RouteUser {
             if (expiredProductionCount > 0) {
               notes +=
                 expiredProductionCount === 1
-                  ? "1 has expired"
-                  : `${expiredProductionCount} have expired`;
+                  ? "⚠️ 1 has expired"
+                  : `⚠️ ${expiredProductionCount} have expired`;
             }
             if (expiringProductionCount > 0) {
               if (notes) notes += " and ";

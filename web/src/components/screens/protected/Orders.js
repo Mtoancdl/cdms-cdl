@@ -65,7 +65,7 @@ export const ScreenOrders = (props) => {
     });
   }
 
-  if (!studyId) {
+  if (!studyId && cdlUser) {
     columns.unshift({
       field: "studycode",
       headerName: "Study code",

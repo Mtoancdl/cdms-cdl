@@ -85,21 +85,28 @@ export const ScreenMaterials = (props) => {
         return [
           { field: "name", headerName: "Material Type", width: 500 },
           { field: "availableCount", headerName: "Available", width: 100 },
-          { field: "productionCount", headerName: "Total", width: 100 },
           {
-            field: "destructionCount",
-            headerName: "Destroyed",
+            field: "atCenterCount",
+            headerName: "At Center",
             width: 100,
             valueGetter: (params) =>
-              params.row.type === "material" ? params.value : "",
+            params.row.type === "material" ? params.value : "",
           },
           {
             field: "attributedCount",
             headerName: "Attributed",
             width: 100,
             valueGetter: (params) =>
-              params.row.type === "material" ? params.value : "",
+            params.row.type === "material" ? params.value : "",
           },
+          {
+            field: "destructionCount",
+            headerName: "Destroyed",
+            width: 100,
+            valueGetter: (params) =>
+            params.row.type === "material" ? params.value : "",
+          },
+          { field: "productionCount", headerName: "Total", width: 100 },
         ];
       } else {
         return [{ field: "name", headerName: "MATERIAL", width: 500 }];

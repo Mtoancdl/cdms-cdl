@@ -27,7 +27,7 @@ const columns = [
       return params.row.Center ? params.row.Center.centerNumber : "At CDL";
     },
   },
-  { field: "batchNumber", headerName: "Batch", width: 70 },
+  { field: "batchNumber", headerName: "Batch", width: 100 },
   { field: "reference", headerName: "Reference", width: 100 },
   {
     field: "materialName",
@@ -40,7 +40,7 @@ const columns = [
   {
     field: "productionDate",
     headerName: "Production date",
-    width: 130,
+    width: 150,
     valueGetter: (params) => {
       return moment(params.value).format("DD/MM/YYYY");
     },
@@ -48,7 +48,7 @@ const columns = [
   {
     field: "expirationDate",
     headerName: "Expiration date",
-    width: 130,
+    width: 150,
     valueGetter: (params) => {
       if (params.row.status === "attributed to patient") {
         return "Used";

@@ -48,10 +48,15 @@ export default function App() {
 
   React.useEffect(() => {
     if (user && tokenAccess) {
+      console.log(user);
       setCenterUser(user.organization === "Center");
       setIsAdmin(user.role === "admin");
     }
   }, [user, tokenAccess]);
+  console.log("isAdmin", isAdmin);
+  console.log("centerUser", centerUser);
+
+
 
   return (
     <ThemeProvider theme={defaultTheme}>
