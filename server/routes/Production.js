@@ -82,21 +82,20 @@ module.exports = class RouteUser {
       })
     );
 
-    // get expiring productions for a center
+    // get expired and expiring productions for a center
     router.get(
       "/center/:id/expiring",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         let today = new Date();
-        today.setHours(0, 0, 0, 0); // set time to 00:00:00.000 to include earlier hours of today
-        let inOneMonth = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+        let inOneMonth = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000); // 30 days
 
         let listProductions = await this.models.Production.findAll({
           where: {
             centerId: req.params.id,
             status: "at center",
             expirationDate: {
-              [Sequelize.Op.between]: [today, inOneMonth],
+              [Sequelize.Op.lte]: inOneMonth, // all that expired or will expire in less than 30 days
             },
           },
           include: [
