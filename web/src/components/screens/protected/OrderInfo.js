@@ -34,10 +34,14 @@ export const ScreenOrderInfo = (props) => {
   const centerNumber = order?.Center?.centerNumber;
   const centerId = order?.centerId;
   console.log(centerId);
-  const studyCode = cdlUser ? order?.Center?.Study?.cdlStudyCode : order?.Center?.Study?.sponsorStudyCode;
+  const studyCode = cdlUser
+    ? order?.Center?.Study?.cdlStudyCode
+    : order?.Center?.Study?.sponsorStudyCode;
 
   const handleShipment = () => {
-    navigate('/shipping/new', { state: { order, orderId, centerNumber, studyCode } });
+    navigate("/shipping/new", {
+      state: { order, orderId, centerNumber, studyCode },
+    });
   };
 
   const getStatusMessage = (status) => {
@@ -175,8 +179,8 @@ export const ScreenOrderInfo = (props) => {
             <Table sx={{ minWidth: 650 }} aria-label="simple table">
               <TableBody>
                 <TableRow>
-                <TableCell>Study</TableCell> 
-    <TableCell>Center Number</TableCell>
+                  <TableCell>Study</TableCell>
+                  <TableCell>Center Number</TableCell>
                   <TableCell>Order Number</TableCell>
                   <TableCell>Status</TableCell>
                   <TableCell>Order Date</TableCell>
@@ -194,8 +198,8 @@ export const ScreenOrderInfo = (props) => {
                   {order.comment && <TableCell>Comment</TableCell>}
                 </TableRow>
                 <TableRow>
-                <TableCell>{studyCode}</TableCell> 
-    <TableCell>{centerNumber}</TableCell> 
+                  <TableCell>{studyCode}</TableCell>
+                  <TableCell>{centerNumber}</TableCell>
                   <TableCell>{order.orderNumber}</TableCell>
                   <TableCell>{order.status}</TableCell>
                   <TableCell>
@@ -215,12 +219,10 @@ export const ScreenOrderInfo = (props) => {
                         : ""}
                     </TableCell>
                   )}
-                  {(order.status === "delivered" ||
-                    order.status === "received") && (
+                  {(order.status === "delivered" || order.status === "received") && (
                     <TableCell>
-                      {/* TODO : DELIVERY DATE IS SHIPMENT.DELIVERYDATE  */}
-                      {order.deliveryDate
-                        ? format(new Date(order.deliveryDate), "dd/MM/yyyy")
+                      {order.shipments && order.shipments.length > 0 && order.shipments[0].deliveryDate
+                        ? format(new Date(order.shipments[0].deliveryDate), "dd/MM/yyyy")
                         : ""}
                     </TableCell>
                   )}
@@ -511,11 +513,7 @@ export const ScreenOrderInfo = (props) => {
                   <Grid item xs={4}>
                     <TextField
                       label="Name"
-                      value={
-                        order.sentBy?.firstname +
-                        " " +
-                        order.sentBy?.name
-                      }
+                      value={order.sentBy?.firstname + " " + order.sentBy?.name}
                       InputProps={{
                         readOnly: true,
                       }}
