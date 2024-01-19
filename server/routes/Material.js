@@ -136,6 +136,18 @@ module.exports = class RouteUser {
                   )`),
                   "expiringProductionCount",
                 ],
+                [
+                  Sequelize.literal(`(
+                    SELECT COUNT(*)
+                    FROM productions AS ExpiredProductions
+                    WHERE 
+                      ExpiredProductions.material_id = Material.id AND
+                      ExpiredProductions.center_id = ${centerId} AND
+                      ExpiredProductions.status = 'at center' AND
+                      DATE(ExpiredProductions.expiration_date) < DATE(UTC_TIMESTAMP())
+                  )`),
+                  "expiredProductionCount",
+                ],
               ],
             },
             group: ["Material.id"],
@@ -156,6 +168,23 @@ module.exports = class RouteUser {
             const expiringProductionCount = material.getDataValue(
               "expiringProductionCount"
             );
+            const expiredProductionCount = material.getDataValue(
+              "expiredProductionCount"
+            );
+            let notes = "";
+            if (expiredProductionCount > 0) {
+              notes +=
+                expiredProductionCount === 1
+                  ? "1 has expired"
+                  : `${expiredProductionCount} have expired`;
+            }
+            if (expiringProductionCount > 0) {
+              if (notes) notes += " and ";
+              notes +=
+                expiringProductionCount === 1
+                  ? "1 is expiring in the next 30 days"
+                  : `${expiringProductionCount} are expiring in the next 30 days`;
+            }
             return {
               id: material.id,
               name: material.name,
@@ -164,13 +193,8 @@ module.exports = class RouteUser {
               amendment: material.amendment,
               productionCount: material.getDataValue("productionCount"),
               expiringProductionCount: expiringProductionCount,
-              // note to show if some productions are expiring in the next month
-              notes:
-                expiringProductionCount > 0
-                  ? expiringProductionCount === 1
-                    ? "1 is expiring in the next 30 days"
-                    : `${expiringProductionCount} are expiring in the next 30 days`
-                  : "",
+              expiredProductionCount: expiredProductionCount,
+              notes: notes,
             };
           });
 

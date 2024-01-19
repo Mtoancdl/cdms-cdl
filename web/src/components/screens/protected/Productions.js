@@ -56,6 +56,14 @@ const columns = [
         return moment(params.value).format("DD/MM/YYYY");
       }
     },
+    renderCell: (params) => {
+      const isExpired = params.row.status === 'at center' && moment(params.value, "DD/MM/YYYY").isBefore(moment());
+      return (
+        <div style={isExpired ? { color: 'red' } : {}}>
+          {params.value}
+        </div>
+      );
+    },
   },
   { field: "status", headerName: "Status", width: 170 },
   {
@@ -83,6 +91,7 @@ export const ScreenProductions = (props) => {
   );
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
   const [sortedProductions, setSortedProductions] = React.useState([]);
+  const [selectedRows, setSelectedRows] = React.useState([]);
 
   React.useEffect(() => {
     const fetchData = async () => {
@@ -100,13 +109,17 @@ export const ScreenProductions = (props) => {
   React.useEffect(() => {
     if (productions) {
       // if not cdlUser, remove from productions all that have centerId null
+      let sorted;
       if (!cdlUser) {
-        setSortedProductions(
-          productions.filter((production) => production.centerId !== null)
-        );
+        sorted = productions.filter((production) => production.centerId !== null);
       } else {
-        setSortedProductions(productions);
+        sorted = [...productions];
       }
+
+      // Sort the productions so that those with status "at center" appear first
+      sorted.sort((a, b) => (a.status === 'at center' && b.status !== 'at center' ? -1 : 1));
+
+      setSortedProductions(sorted);
     }
   }, [cdlUser, productions]);
 
@@ -140,9 +153,12 @@ export const ScreenProductions = (props) => {
         sx={{
           display: "flex",
           flexDirection: "column",
+          flexWrap: "wrap",
+          height: "100%",
+          overflow: "auto",
         }}
       >
-        <div style={{ width: "100%", height: "80vh" }}>
+        <div style={{ width: "100%", height: "75vh" }}>
           <DataGrid
             slots={{
               noRowsOverlay: NoRowOverlay,
@@ -154,19 +170,20 @@ export const ScreenProductions = (props) => {
             getRowId={(row) => row.id}
             initialState={{
               pagination: {
-                paginationModel: { page: 0, pageSize: 20 },
+                paginationModel: { page: 0, pageSize: 50 },
               },
-              sortModel: [
-                {
-                  field: "status", // sort productions initially by status
-                  sort: "asc",
-                },
-              ],
             }}
             pageSizeOptions={[20, 50]}
             checkboxSelection
+            onSelectionModelChange={(newSelection) => {
+              setSelectedRows(newSelection);
+              console.log(newSelection);
+            }}
           />
         </div>
+        {selectedRows.length > 0 && (
+          <button style={{ display: 'block', margin: '10px auto', padding: '10px', backgroundColor: '#007BFF', color: 'white' }}>Perform Action</button>
+        )}
       </Paper>
       {cdlUser && (
         <>
