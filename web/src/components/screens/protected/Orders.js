@@ -48,7 +48,7 @@ export const ScreenOrders = (props) => {
               state: {
                 orderId: params.row.id,
                 centerNumber: params.row.centerNumber,
-                studyCode: params.row.studycode,
+                studyCode: params.row.sponsorCode,
               },
             })
           }
@@ -99,7 +99,8 @@ export const ScreenOrders = (props) => {
 
   // Map over the orders and format the dates
   const ordersWithFormattedDates = orders.map((order) => ({
-    studyCode: cdlUser ? order.Center?.Study?.sponsorStudyCode : order.Center?.Study?.cdlStudyCode,
+    studyCode: order.Center?.Study?.cdlStudyCode,
+    sponsorCode: order.Center?.Study?.sponsorStudyCode,
     id: order.id,
     orderNumber: order.orderNumber,
     status: order.status,
