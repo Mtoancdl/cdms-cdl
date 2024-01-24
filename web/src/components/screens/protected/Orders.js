@@ -30,7 +30,7 @@ export const ScreenOrders = (props) => {
   const cdlUser = useSelector(
     (state) => state.user.user.organization === "CDL"
   );
-  console.log(orders)
+  console.log("centerId: " + centerId)
 
   const columns = [
     {
@@ -49,6 +49,7 @@ export const ScreenOrders = (props) => {
               state: {
                 orderId: params.row.id,
                 centerNumber: params.row.centerNumber,
+                centerId: params.row.centerId,
                 studyCode: cdlUser ? params.row.studyCode : params.row.sponsorCode
               },
             })

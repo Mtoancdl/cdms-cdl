@@ -85,6 +85,7 @@ export const ScreenProductions = (props) => {
   );
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
+  console.log("centerId: " + centerId);
   const expiring = location.state?.expiring;
   const isLoading = useSelector(
     (state) => state.production.isLoadingProductions

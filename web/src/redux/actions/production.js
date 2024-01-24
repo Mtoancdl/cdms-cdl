@@ -77,6 +77,33 @@ let getExpiringProductions = (centerId) => {
   };
 };
 
+// get productions available for an order
+let getProductionsByMaterial = (materialId) => {
+  return (dispatch) => {
+    dispatch({
+      type: PRODUCTION.PRODUCTION_GET_ALL,
+    });
+    return instance({
+      method: "GET",
+      url: `/production/produced/material/${materialId}`,
+    })
+      .then((results) => {
+        dispatch({
+          type: PRODUCTION.PRODUCTION_GET_ALL_SUCCESS,
+          payload: results.data,
+        });
+        return results.data; // return the fetched productions
+      })
+      .catch((error) => {
+        dispatch({
+          type: PRODUCTION.PRODUCTION_GET_ALL_FAILURE,
+          payload: error,
+        });
+        throw error; // propagate the error
+      });
+  };
+};
+
 let createProduction = (body) => {
   return (dispatch) => {
     dispatch({
@@ -103,5 +130,6 @@ export {
   createProduction,
   getProductions,
   getProductionsByCenter,
+  getProductionsByMaterial,
   getExpiringProductions,
 };

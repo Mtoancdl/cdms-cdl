@@ -27,8 +27,9 @@ export const ScreenOrderInfo = (props) => {
   const centerUser = user.organization === "Center";
   const [isLoading, setIsLoading] = React.useState(true);
   const centerNumber = order?.Center?.centerNumber;
+  console.log("centerNumber:" + centerNumber);
   const centerId = order?.centerId;
-  console.log(centerId);
+  console.log("centerId:" + centerId);
   const studyCode = cdlUser
     ? order?.Center?.Study?.cdlStudyCode
     : order?.Center?.Study?.sponsorStudyCode;

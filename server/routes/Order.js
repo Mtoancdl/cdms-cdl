@@ -188,7 +188,7 @@ module.exports = class RouteUser {
               include: [
                 {
                   model: this.models.Material,
-                  attributes: ["name", "type"], // only include name and type of material
+                  attributes: ["id", "name", "type"], // only include name and type of material
                 },
               ],
             },
