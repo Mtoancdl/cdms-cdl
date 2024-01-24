@@ -97,7 +97,17 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: 'userId', 
         otherKey: 'centerId', 
       });
+      // a user can ship many shipments
+      models.User.hasMany(models.Shipment, {
+        foreignKey: "shippedById",
+        as: "shippedShipments",
+      });
 
+      // a user can receive many shipments
+      models.User.hasMany(models.Shipment, {
+        foreignKey: "receivedById",
+        as: "receivedShipments",
+      });
     
     },
   };

@@ -219,7 +219,7 @@ module.exports = class RouteUser {
               as: "shipments",
               through: { attributes: [] }, // exclude all attributes from OrderShipments join table
               // TODO : include receivedById once it is implemented in the model and the db
-              // attributes: ['id', 'status', 'sendingDate', 'deliveryDate', 'confirmedDeliveryDate', 'packingSlip', 'carrier', 'shipedQuantity', 'shipedById', 'receivedById', 'comment'],
+              // attributes: ['id', 'status', 'sendingDate', 'deliveryDate', 'confirmedDeliveryDate', 'packingSlip', 'carrier', 'shippedQuantity', 'shippedById', 'receivedById', 'comment'],
               attributes: [
                 "id",
                 "status",
@@ -228,14 +228,14 @@ module.exports = class RouteUser {
                 "confirmedDeliveryDate",
                 "packingSlip",
                 "carrier",
-                "shipedQuantity",
-                "shipedById",
+                "shippedQuantity",
+                "shippedById",
                 "comment",
               ],
               include: [
                 {
                   model: this.models.User,
-                  as: 'shipedBy', // use the alias you've defined
+                  as: 'shippedBy', // use the alias you've defined
                   attributes: ["firstname", "name", "email"], // only include firstname, name, and email of user
                 },
               ],

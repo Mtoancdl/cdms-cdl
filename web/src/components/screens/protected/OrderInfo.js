@@ -1,22 +1,17 @@
 import Grid from "@mui/material/Grid";
 import Paper from "@mui/material/Paper";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableRow from "@mui/material/TableRow";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
 import { DataGrid } from "@mui/x-data-grid";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import Button from "@mui/material/Button";
-import { format } from "date-fns";
 import * as React from "react";
 import { useSelector } from "react-redux";
 import { store } from "../../../store";
 import { getOrder } from "../../../redux/actions/order";
 import { useLocation, useNavigate } from "react-router-dom";
+import OrderTable from "../../ui/OrderTable";
 import { instance } from "../../../axios";
 import Swal from "sweetalert2";
 
@@ -175,63 +170,7 @@ export const ScreenOrderInfo = (props) => {
         }}
       >
         <div style={{ width: "100%", height: "auto" }}>
-          <TableContainer component={Paper}>
-            <Table sx={{ minWidth: 650 }} aria-label="simple table">
-              <TableBody>
-                <TableRow>
-                  <TableCell>Study</TableCell>
-                  <TableCell>Center Number</TableCell>
-                  <TableCell>Order Number</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell>Order Date</TableCell>
-                  {order.status === "confirmed" && (
-                    <TableCell>Confirmation Date</TableCell>
-                  )}
-                  {order.status === "sent" && (
-                    <TableCell>Sending Date</TableCell>
-                  )}
-                  {(order.status === "delivered" ||
-                    order.status === "received") && (
-                    <TableCell>Delivery Date</TableCell>
-                  )}
-                  <TableCell>Material Quantity</TableCell>
-                  {order.comment && <TableCell>Comment</TableCell>}
-                </TableRow>
-                <TableRow>
-                  <TableCell>{studyCode}</TableCell>
-                  <TableCell>{centerNumber}</TableCell>
-                  <TableCell>{order.orderNumber}</TableCell>
-                  <TableCell>{order.status}</TableCell>
-                  <TableCell>
-                    {format(new Date(order.orderDate), "dd/MM/yyyy")}
-                  </TableCell>
-                  {order.status === "confirmed" && (
-                    <TableCell>
-                      {order.confirmationDate
-                        ? format(new Date(order.confirmationDate), "dd/MM/yyyy")
-                        : ""}
-                    </TableCell>
-                  )}
-                  {order.status === "sent" && (
-                    <TableCell>
-                      {order.sendingDate
-                        ? format(new Date(order.sendingDate), "dd/MM/yyyy")
-                        : ""}
-                    </TableCell>
-                  )}
-                  {(order.status === "delivered" || order.status === "received") && (
-                    <TableCell>
-                      {order.shipments && order.shipments.length > 0 && order.shipments[0].deliveryDate
-                        ? format(new Date(order.shipments[0].deliveryDate), "dd/MM/yyyy")
-                        : ""}
-                    </TableCell>
-                  )}
-                  <TableCell>{order.totalQuantity}</TableCell>
-                  {order.comment && <TableCell>{order.comment}</TableCell>}
-                </TableRow>
-              </TableBody>
-            </Table>
-          </TableContainer>
+        <OrderTable order={order} studyCode={studyCode} centerNumber={centerNumber} />
           {centerUser && getStatusMessage(order.status) && (
             <div
               style={{
@@ -454,9 +393,9 @@ export const ScreenOrderInfo = (props) => {
                     <TextField
                       label="Name"
                       value={
-                        order.shipments[0].shipedBy?.firstname +
+                        order.shipments[0].shippedBy?.firstname +
                         " " +
-                        order.shipments[0].shipedBy?.name
+                        order.shipments[0].shippedBy?.name
                       }
                       InputProps={{
                         readOnly: true,
@@ -470,7 +409,7 @@ export const ScreenOrderInfo = (props) => {
                   <Grid item xs={4}>
                     <TextField
                       label="Email"
-                      value={order.shipments[0].shipedBy?.email}
+                      value={order.shipments[0].shippedBy?.email}
                       InputProps={{
                         readOnly: true,
                       }}

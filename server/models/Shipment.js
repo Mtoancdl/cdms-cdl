@@ -16,6 +16,7 @@ module.exports = (sequelize, DataTypes) => {
             "delivered",
             "received",
             "lost",
+            "cancelled"
           ],
           allowNull: false,
           defaultValue: "shipped",
@@ -40,11 +41,11 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.STRING,
           allowNull: false,
         },
-        shipedQuantity: {
+        shippedQuantity: {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
-        shipedById: {
+        shippedById: {
           type: DataTypes.INTEGER,
           allowNull: false,
           references: {
@@ -85,8 +86,13 @@ module.exports = (sequelize, DataTypes) => {
       });
       // a shipment is shipped by a user
       models.Shipment.belongsTo(models.User, {
-        foreignKey: "shipedById",
-        as: "shipedBy",
+        foreignKey: "shippedById",
+        as: "shippedBy",
+      });
+      // a shipment is received by a user
+      models.Shipment.belongsTo(models.User, {
+        foreignKey: "receivedById",
+        as: "receivedBy",
       });
     },
   };

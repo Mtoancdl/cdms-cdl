@@ -30,6 +30,7 @@ export const ScreenOrders = (props) => {
   const cdlUser = useSelector(
     (state) => state.user.user.organization === "CDL"
   );
+  console.log(orders)
 
   const columns = [
     {
@@ -48,7 +49,7 @@ export const ScreenOrders = (props) => {
               state: {
                 orderId: params.row.id,
                 centerNumber: params.row.centerNumber,
-                studyCode: params.row.sponsorCode,
+                studyCode: cdlUser ? params.row.studyCode : params.row.sponsorCode
               },
             })
           }
@@ -81,7 +82,7 @@ export const ScreenOrders = (props) => {
 
   if (!studyId && cdlUser) {
     columns.unshift({
-      field: "studycode",
+      field: "studyCode",
       headerName: "Study code",
       width: 130,
     });

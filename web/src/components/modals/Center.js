@@ -1,18 +1,6 @@
-import FormControl from "@mui/material/FormControl";
-import TextField from "@mui/material/TextField";
-import FormHelperText from "@mui/material/FormHelperText";
-import Button from "@mui/material/Button";
-import CloseIcon from "@mui/icons-material/Close";
-import Modal from "@mui/material/Modal";
-import Box from "@mui/material/Box";
-import IconButton from "@mui/material/IconButton";
-import Typography from "@mui/material/Typography";
+import { FormControl, TextField, FormHelperText, Button, Modal, Box, IconButton, Typography, InputLabel, Select, MenuItem, OutlinedInput, Grid } from "@mui/material";
+import { Close as CloseIcon } from "@mui/icons-material";
 import { useSelector } from "react-redux";
-import InputLabel from "@mui/material/InputLabel";
-import Select from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
-import OutlinedInput from "@mui/material/OutlinedInput";
-import Grid from "@mui/material/Grid";
 import * as React from "react";
 import { createCenter } from "../../redux/actions/center";
 import { store } from "../../store";
@@ -20,7 +8,6 @@ import Swal from "sweetalert2";
 import countries from "i18n-iso-countries";
 
 countries.registerLocale(require("i18n-iso-countries/langs/en.json"));
-
 const countryList = countries.getNames("en", { select: "official" });
 
 export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
