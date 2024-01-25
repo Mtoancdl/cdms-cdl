@@ -24,20 +24,7 @@ export const ScreenCreateShippingForm = (props) => {
   const [isLoading, setIsLoading] = React.useState(true);
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
-  const [shippingQuantities, setShippingQuantities] = React.useState({});
 
-  // Select component for quantity sent
-  const QuantitySelect = ({ options, onChange, value = 0 }) => {
-    return (
-      <Select value={value} onChange={onChange} input={<OutlinedInput />}>
-        {options.map((option, index) => (
-          <MenuItem key={index} value={option}>
-            {option}
-          </MenuItem>
-        ))}
-      </Select>
-    );
-  };
 
   // action for sending shipment button
   const handleNewShipment = () => {
@@ -104,16 +91,19 @@ export const ScreenCreateShippingForm = (props) => {
       // References field to pick productions from the stock to select to send
       {
         field: "productions",
-        headerName: "Productions Sent",
-        flex: 0.2,
-        sortable: false,
-        filterable: false,
-        disableColumnMenu: true,
-        renderCell: (params) => {
-          const options = productions[params.row.Material.id] || [];
-          if (options.length === 0) {
-            return <div>No production available at CDL</div>;
-          }
+  headerName: "Productions Sent",
+  flex: 0.2,
+  sortable: false,
+  filterable: false,
+  disableColumnMenu: true,
+  renderCell: (params) => {
+    const selectedProductions = productionsSent[params.row.Material.id] || [];
+    const options = (productions[params.row.Material.id] || []).filter((option) => 
+      !selectedProductions.find((selected) => selected.id === option.id)
+    );
+    if (options.length === 0) {
+      return <div>No production available at CDL</div>;
+    }
           return (
             <Select
               value=""
@@ -147,24 +137,23 @@ export const ScreenCreateShippingForm = (props) => {
         filterable: false,
         disableColumnMenu: true,
         renderCell: (params) => {
+          const selectedProductions = (productionsSent[params.row.Material.id] || []).map((production) => production.reference).join(', ');
           return (
-            <div>
-              {(productionsSent[params.row.Material.id] || []).map((production, index) => (
-                <div key={index} style={{ display: 'flex', alignItems: 'center', marginBottom: '0.5rem' }}>
-                  <div style={{ marginRight: '0.5rem' }}>{production.reference}</div>
-                  <CloseIcon
-                    onClick={() => {
-                      setProductionsSent({
-                        ...productionsSent,
-                        [params.row.Material.id]: productionsSent[params.row.Material.id].filter(
-                          (prod) => prod.id !== production.id
-                        ),
-                      });
-                    }}
-                    style={{ cursor: 'pointer', color: 'white', backgroundColor: 'darkblue', borderRadius: '50%' }}
-                  />
-                </div>
-              ))}
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <div style={{ flex: 1, marginRight: '0.5rem' }}>
+                {selectedProductions}
+              </div>
+              {(productionsSent[params.row.Material.id] || []).length > 0 && (
+                <CloseIcon
+                  onClick={() => {
+                    setProductionsSent({
+                      ...productionsSent,
+                      [params.row.Material.id]: [],
+                    });
+                  }}
+                  style={{ cursor: 'pointer', color: 'white', backgroundColor: 'darkblue', borderRadius: '50%' }}
+                />
+              )}
             </div>
           );
         },
