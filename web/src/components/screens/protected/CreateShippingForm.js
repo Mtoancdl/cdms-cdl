@@ -13,9 +13,11 @@ import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
 import { getProductionsByMaterial } from "../../../redux/actions/production";
+import { useNavigate } from 'react-router-dom';
 
 export const ScreenCreateShippingForm = (props) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const orderId = location.state?.orderId;
   const order = useSelector((state) => state.order.order);
   const [productions, setProductions] = React.useState({});
@@ -32,7 +34,6 @@ export const ScreenCreateShippingForm = (props) => {
   const [packages, setPackages] = React.useState([]);
   const [packingSlip, setPackingSlip] = React.useState("");
   const [carrier, setCarrier] = React.useState("");
-  const [packageDetails, setPackageDetails] = React.useState("");
   const [comment, setComment] = React.useState("");
   const [shippedQuantity, setShippedQuantity] = React.useState(0);
 
@@ -44,7 +45,7 @@ export const ScreenCreateShippingForm = (props) => {
     }
     setShippedQuantity(total);
   }, [productionsSent]);
-  
+
   // function to have the dimensions of the packages
   const handleDimensionChange = (index, dimension, value) => {
     const newPackages = [...packages];
@@ -70,15 +71,6 @@ export const ScreenCreateShippingForm = (props) => {
     setNumPackages(event.target.value);
   };
 
-  // function to update the package details string
-  React.useEffect(() => {
-    let details = `${numPackages} nb of pkg, `;
-    packages.forEach((pkg, index) => {
-      details += `pkg ${index + 1}: ${pkg.length} l, ${pkg.height} h, ${pkg.width} w, ${pkg.volumetricWeight} vw; `;
-    });
-    setPackageDetails(details);
-  }, [numPackages, packages]);
-
   // action for sending shipment button
   const handleNewShipment = () => {
     const newShipment = {
@@ -88,13 +80,15 @@ export const ScreenCreateShippingForm = (props) => {
       carrier: carrier,
       carrierOrderDate: carrierOrderDate,
       preparationDate: preparationDate,
-      packageDetails: packageDetails, 
-      shippedQuantity: shippedQuantity, // = SUM OF ALL PRODUCTIONS SENT
+      numPackages: numPackages,
+      packages: packages, 
+      shippedQuantity: shippedQuantity,
       comment: comment,
       orderId: orderId,
     };
     console.log(newShipment);
-    // store.dispatch(createShipment(newShipment));
+    
+    navigate('/shipping/confirm', { state: { newShipment, orderId, studyCode, centerNumber } });
   };
 
   const materialsTypeMaterial = order.Supplies.filter(
@@ -443,6 +437,7 @@ export const ScreenCreateShippingForm = (props) => {
                 <Grid item xs={2}>
                   <TextField
                     label="Length"
+                    name="length"
                     type="number"
                     onChange={(e) =>
                       handleDimensionChange(index, "length", e.target.value)
@@ -458,6 +453,7 @@ export const ScreenCreateShippingForm = (props) => {
                 <Grid item xs={2}>
                   <TextField
                     label="Height"
+                    name="height"
                     type="number"
                     onChange={(e) =>
                       handleDimensionChange(index, "height", e.target.value)
@@ -473,6 +469,7 @@ export const ScreenCreateShippingForm = (props) => {
                 <Grid item xs={2}>
                   <TextField
                     label="Width"
+                    name="width"
                     type="number"
                     onChange={(e) =>
                       handleDimensionChange(index, "width", e.target.value)
@@ -488,6 +485,7 @@ export const ScreenCreateShippingForm = (props) => {
                 <Grid item xs={2}>
                   <TextField
                     label="Volumetric Weight"
+                    name="volumetricWeight"
                     value={
                       (packages[index] && packages[index].volumetricWeight) || 0
                     }
@@ -499,6 +497,7 @@ export const ScreenCreateShippingForm = (props) => {
                       ),
                     }}
                     fullWidth
+                    disabled
                   />
                 </Grid>
               </React.Fragment>
@@ -529,7 +528,7 @@ export const ScreenCreateShippingForm = (props) => {
             onClick={handleNewShipment}
             style={{ padding: "16px 88px", margin: "16px" }}
           >
-            Send shipment information
+            Send shipping information
           </Button>
         </Grid>
       </Paper>

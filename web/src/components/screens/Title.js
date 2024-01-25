@@ -5,6 +5,7 @@ import CentersIcon from "@mui/icons-material/Store";
 import SponsorsIcon from "@mui/icons-material/Apartment";
 import UsersIcon from "@mui/icons-material/People";
 import ProductionsIcon from "@mui/icons-material/Biotech";
+import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 
 const renderTitle = (location, studyCode, centerNumber, centerUser) => {
   let title;
@@ -37,6 +38,12 @@ const renderTitle = (location, studyCode, centerNumber, centerUser) => {
       break;
     case "/orders/confirm":
       title = [<ShoppingCartIcon key="icon" style={{ marginRight: '4px' }}/>, " Confirm your order"];
+      break;
+    case "/shipping/new":
+      title = [<LocalShippingIcon key="icon" style={{ marginRight: '4px' }}/>, "Provide shipping information"];
+      break;
+    case "/shipping/confirm":
+      title = [<LocalShippingIcon key="icon" style={{ marginRight: '4px' }}/>, "Confirm shipping information"];
       break;
     case "/productions":
       title = [

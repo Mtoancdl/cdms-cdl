@@ -21,15 +21,20 @@ export const ScreenConfirmOrderForm = (props) => {
   const studyId = location.state?.studyId;
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
+
+  if (!orderData) {
+    return null; 
+  }
+
   const shippingAddress = [
-    orderData.ward && `Ward: ${orderData.ward.replace(/,/g, "")}`,
-    orderData.floor && `Floor: ${orderData.floor.replace(/,/g, "")}`,
-    orderData.building && `Building: ${orderData.building.replace(/,/g, "")}`,
-    orderData.hospital.replace(/,/g, ""),
-    orderData.street.replace(/,/g, ""),
-    orderData.city.replace(/,/g, ""),
-    orderData.zipcode.replace(/,/g, ""),
-    orderData.country.replace(/,/g, ""),
+    orderData?.ward && `Ward: ${orderData.ward.replace(/,/g, "")}`,
+    orderData?.floor && `Floor: ${orderData.floor.replace(/,/g, "")}`,
+    orderData?.building && `Building: ${orderData.building.replace(/,/g, "")}`,
+    orderData?.hospital.replace(/,/g, ""),
+    orderData?.street.replace(/,/g, ""),
+    orderData?.city.replace(/,/g, ""),
+    orderData?.zipcode.replace(/,/g, ""),
+    orderData?.country.replace(/,/g, ""),
   ]
     .filter(Boolean)
     .join(", ");

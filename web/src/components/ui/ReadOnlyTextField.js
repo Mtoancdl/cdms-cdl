@@ -7,6 +7,7 @@ const ReadOnlyTextField = ({ title, value, multiline, maxRows }) => (
     <Box sx={{ p: 2 }}>
         <TextField
             value={title}
+            name={title}
             InputProps={{
                 readOnly: true,
             }}
@@ -14,10 +15,12 @@ const ReadOnlyTextField = ({ title, value, multiline, maxRows }) => (
                 style: { textAlign: "center" },
             }}
             fullWidth
+            
         />
 
         <TextField
             value={value}
+            name={value}
             InputProps={{
                 readOnly: true,
             }}
