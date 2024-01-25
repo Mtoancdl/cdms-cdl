@@ -14,6 +14,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import OrderTable from "../../ui/OrderTable";
 import { instance } from "../../../axios";
 import Swal from "sweetalert2";
+import ReadOnlyTextField from "../../ui/ReadOnlyTextField";
 
 export const ScreenOrderInfo = (props) => {
   const location = useLocation();
@@ -206,31 +207,8 @@ export const ScreenOrderInfo = (props) => {
               Add shipping information
             </Button>
           )}
-          <Box sx={{ p: 2 }}>
-            <TextField
-              value="SHIPPING ADDRESS"
-              InputProps={{
-                readOnly: true,
-              }}
-              inputProps={{
-                style: { textAlign: "center" },
-              }}
-              fullWidth
-            />
-
-            <TextField
-              value={order.shippingAddress}
-              InputProps={{
-                readOnly: true,
-              }}
-              inputProps={{
-                style: { textAlign: "center" },
-              }}
-              fullWidth
-              multiline
-              maxRows={4}
-            />
-          </Box>
+          
+          <ReadOnlyTextField title="SHIPPING ADDRESS" value={order.shippingAddress} multiline maxRows={4} />
 
           <Box sx={{ p: 2 }}>
             <div style={{ width: "100%" }}>

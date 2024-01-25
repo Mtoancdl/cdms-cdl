@@ -41,6 +41,18 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.STRING,
           allowNull: false,
         },
+        carrierOrderDate: {
+          type: DataTypes.DATE,
+          allowNull: false,
+        },
+        preparationDate: {
+          type: DataTypes.DATE,
+          allowNull: false,
+        },
+        packageDetails: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
         shippedQuantity: {
           type: DataTypes.INTEGER,
           allowNull: false,

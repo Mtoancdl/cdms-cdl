@@ -1,0 +1,34 @@
+import React from 'react';
+import { TextField, Box } from '@mui/material';
+
+// USED IN ORDER AND SHIPMENT TO HAVE SHIPPING ADDRESS DISPLAYED
+
+const ReadOnlyTextField = ({ title, value, multiline, maxRows }) => (
+    <Box sx={{ p: 2 }}>
+        <TextField
+            value={title}
+            InputProps={{
+                readOnly: true,
+            }}
+            inputProps={{
+                style: { textAlign: "center" },
+            }}
+            fullWidth
+        />
+
+        <TextField
+            value={value}
+            InputProps={{
+                readOnly: true,
+            }}
+            inputProps={{
+                style: { textAlign: "center" },
+            }}
+            fullWidth
+            multiline={multiline}
+            maxRows={maxRows}
+        />
+    </Box>
+);
+
+export default ReadOnlyTextField;

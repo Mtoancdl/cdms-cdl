@@ -1,18 +1,17 @@
 import { Grid, Paper, Box, TextField } from "@mui/material";
+import { Select, MenuItem, OutlinedInput } from "@mui/material";
+import { LinearProgress, Button, InputAdornment } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import { DataGrid } from "@mui/x-data-grid";
-import CloseIcon from '@mui/icons-material/Close';
-import LinearProgress from "@mui/material/LinearProgress";
-import { NoRowOverlay } from "../../table/NoRowOverlay";
+import { Typography } from "@material-ui/core";
 import * as React from "react";
 import { useSelector } from "react-redux";
-import { store } from "../../../store";
-import { getOrder } from "../../../redux/actions/order";
 import { useLocation } from "react-router-dom";
+import ReadOnlyTextField from "../../ui/ReadOnlyTextField";
+import { store } from "../../../store";
+import { NoRowOverlay } from "../../table/NoRowOverlay";
+import { getOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
-import Select from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
-import OutlinedInput from "@mui/material/OutlinedInput";
-import Button from "@mui/material/Button";
 import { getProductionsByMaterial } from "../../../redux/actions/production";
 
 export const ScreenCreateShippingForm = (props) => {
@@ -24,21 +23,78 @@ export const ScreenCreateShippingForm = (props) => {
   const [isLoading, setIsLoading] = React.useState(true);
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
+  const today = new Date().toISOString().split("T")[0];
 
+  const [carrierOrderDate, setCarrierOrderDate] = React.useState(today);
+  const [sendingDate, setSendingDate] = React.useState(today);
+  const [preparationDate, setPreparationDate] = React.useState(today);
+  const [numPackages, setNumPackages] = React.useState("");
+  const [packages, setPackages] = React.useState([]);
+  const [packingSlip, setPackingSlip] = React.useState("");
+  const [carrier, setCarrier] = React.useState("");
+  const [packageDetails, setPackageDetails] = React.useState("");
+  const [comment, setComment] = React.useState("");
+  const [shippedQuantity, setShippedQuantity] = React.useState(0);
+
+  // function to calculate the total quantity of productions sent
+  React.useEffect(() => {
+    let total = 0;
+    for (let key in productionsSent) {
+      total += productionsSent[key].length;
+    }
+    setShippedQuantity(total);
+  }, [productionsSent]);
+  
+  // function to have the dimensions of the packages
+  const handleDimensionChange = (index, dimension, value) => {
+    const newPackages = [...packages];
+    newPackages[index] = {
+      ...newPackages[index],
+      [dimension]: value,
+    };
+    if (
+      newPackages[index].length &&
+      newPackages[index].height &&
+      newPackages[index].width
+    ) {
+      newPackages[index].volumetricWeight =
+        (newPackages[index].length *
+          newPackages[index].height *
+          newPackages[index].width) /
+        5000;
+    }
+    setPackages(newPackages);
+  };
+
+  const handleNumPackagesChange = (event) => {
+    setNumPackages(event.target.value);
+  };
+
+  // function to update the package details string
+  React.useEffect(() => {
+    let details = `${numPackages} nb of pkg, `;
+    packages.forEach((pkg, index) => {
+      details += `pkg ${index + 1}: ${pkg.length} l, ${pkg.height} h, ${pkg.width} w, ${pkg.volumetricWeight} vw; `;
+    });
+    setPackageDetails(details);
+  }, [numPackages, packages]);
 
   // action for sending shipment button
   const handleNewShipment = () => {
-    // const supplies = order.Supplies.map(supply => {
-    //   return {
-    //     supplyId: supply.id,
-    //     shippingQuantity: supply.shippingQuantity
-    //   }
-    // });
-    // const shipment = {
-    //   orderId: orderId,
-    //   supplies: supplies
-    // }
-    // store.dispatch(createShipment(shipment));
+    const newShipment = {
+      productionsSent: productionsSent,
+      sendingDate: sendingDate,
+      packingSlip: packingSlip,
+      carrier: carrier,
+      carrierOrderDate: carrierOrderDate,
+      preparationDate: preparationDate,
+      packageDetails: packageDetails, 
+      shippedQuantity: shippedQuantity, // = SUM OF ALL PRODUCTIONS SENT
+      comment: comment,
+      orderId: orderId,
+    };
+    console.log(newShipment);
+    // store.dispatch(createShipment(newShipment));
   };
 
   const materialsTypeMaterial = order.Supplies.filter(
@@ -67,7 +123,7 @@ export const ScreenCreateShippingForm = (props) => {
       },
       {
         field: "quantity",
-        headerName: "Quantity Needed",
+        headerName: "Needed Quantity",
         flex: 0.1,
         sortable: false,
         filterable: false,
@@ -75,35 +131,35 @@ export const ScreenCreateShippingForm = (props) => {
       },
       {
         field: "shippingQuantity",
-        headerName: "Quantity Sent",
+        headerName: "Sent Quantity",
         flex: 0.1,
         sortable: false,
         filterable: false,
         disableColumnMenu: true,
         renderCell: (params) => {
           return (
-            <div>
-              {(productionsSent[params.row.Material.id] || []).length}
-            </div>
+            <div>{(productionsSent[params.row.Material.id] || []).length}</div>
           );
         },
       },
       // References field to pick productions from the stock to select to send
       {
         field: "productions",
-  headerName: "Productions Sent",
-  flex: 0.2,
-  sortable: false,
-  filterable: false,
-  disableColumnMenu: true,
-  renderCell: (params) => {
-    const selectedProductions = productionsSent[params.row.Material.id] || [];
-    const options = (productions[params.row.Material.id] || []).filter((option) => 
-      !selectedProductions.find((selected) => selected.id === option.id)
-    );
-    if (options.length === 0) {
-      return <div>No production available at CDL</div>;
-    }
+        headerName: "Available Productions",
+        flex: 0.1,
+        sortable: false,
+        filterable: false,
+        disableColumnMenu: true,
+        renderCell: (params) => {
+          const selectedProductions =
+            productionsSent[params.row.Material.id] || [];
+          const options = (productions[params.row.Material.id] || []).filter(
+            (option) =>
+              !selectedProductions.find((selected) => selected.id === option.id)
+          );
+          if (options.length === 0) {
+            return <div>No production available at CDL</div>;
+          }
           return (
             <Select
               value=""
@@ -117,12 +173,20 @@ export const ScreenCreateShippingForm = (props) => {
                 });
               }}
               input={<OutlinedInput />}
-              style={{ width: '100%' }}
-              disabled={(productionsSent[params.row.Material.id] || []).length >= params.row.quantity}
+              style={{ width: "100%" }}
+              disabled={
+                (productionsSent[params.row.Material.id] || []).length >=
+                params.row.quantity
+              }
             >
               {options.map((option, index) => (
-                <MenuItem key={index} value={option.id} style={{ height: '2rem' }}> 
-                  {option.reference} 
+                <MenuItem
+                  key={index}
+                  value={option.id}
+                  style={{ height: "2rem" }}
+                >
+                  {option.reference}{" "}
+                  {/*   Display the reference of the production*/}
                 </MenuItem>
               ))}
             </Select>
@@ -137,10 +201,14 @@ export const ScreenCreateShippingForm = (props) => {
         filterable: false,
         disableColumnMenu: true,
         renderCell: (params) => {
-          const selectedProductions = (productionsSent[params.row.Material.id] || []).map((production) => production.reference).join(', ');
+          const selectedProductions = (
+            productionsSent[params.row.Material.id] || []
+          )
+            .map((production) => production.reference)
+            .join(", ");
           return (
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <div style={{ flex: 1, marginRight: '0.5rem' }}>
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <div style={{ flex: 1, marginRight: "0.5rem" }}>
                 {selectedProductions}
               </div>
               {(productionsSent[params.row.Material.id] || []).length > 0 && (
@@ -151,7 +219,12 @@ export const ScreenCreateShippingForm = (props) => {
                       [params.row.Material.id]: [],
                     });
                   }}
-                  style={{ cursor: 'pointer', color: 'white', backgroundColor: 'darkblue', borderRadius: '50%' }}
+                  style={{
+                    cursor: "pointer",
+                    color: "white",
+                    backgroundColor: "darkblue",
+                    borderRadius: "50%",
+                  }}
                 />
               )}
             </div>
@@ -205,7 +278,6 @@ export const ScreenCreateShippingForm = (props) => {
         store
           .dispatch(getProductionsByMaterial(supply.Material.id))
           .then((productions) => {
-            console.log(`Productions for material ${supply.Material.id}:`, productions); 
             setProductions((prevProductions) => ({
               ...prevProductions,
               [supply.Material.id]: productions,
@@ -233,31 +305,12 @@ export const ScreenCreateShippingForm = (props) => {
             studyCode={studyCode}
             centerNumber={centerNumber}
           />
-          <Box sx={{ p: 2 }}>
-            <TextField
-              value="SHIPPING ADDRESS"
-              InputProps={{
-                readOnly: true,
-              }}
-              inputProps={{
-                style: { textAlign: "center" },
-              }}
-              fullWidth
-            />
-
-            <TextField
-              value={order.shippingAddress}
-              InputProps={{
-                readOnly: true,
-              }}
-              inputProps={{
-                style: { textAlign: "center" },
-              }}
-              fullWidth
-              multiline
-              maxRows={4}
-            />
-          </Box>
+          <ReadOnlyTextField
+            title="SHIPPING ADDRESS"
+            value={order.shippingAddress}
+            multiline
+            maxRows={4}
+          />
 
           <Box sx={{ p: 2 }}>
             <div style={{ width: "100%" }}>
@@ -287,6 +340,183 @@ export const ScreenCreateShippingForm = (props) => {
             </div>
           </Box>
         </div>
+
+        <Box sx={{ p: 2 }}>
+          <TextField
+            value="SHIPPING INFORMATION"
+            InputProps={{
+              readOnly: true,
+            }}
+            inputProps={{
+              style: { textAlign: "center" },
+            }}
+            fullWidth
+          />
+
+          <Grid container spacing={2} style={{ marginTop: "12px" }}>
+            <Grid item xs={4}>
+              <TextField
+                label="Preparation Date"
+                type="date"
+                name="preparationDate"
+                value={preparationDate}
+                onChange={(e) => setPreparationDate(e.target.value)}
+                InputLabelProps={{
+                  shrink: true,
+                }}
+                onClick={(event) => {
+                  event.currentTarget.querySelector("input").focus();
+                }}
+                fullWidth
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <TextField
+                label="Sending Date"
+                type="date"
+                name="sendingDate"
+                value={sendingDate}
+                onChange={(e) => setSendingDate(e.target.value)}
+                InputLabelProps={{
+                  shrink: true,
+                }}
+                onClick={(event) => {
+                  event.currentTarget.querySelector("input").focus();
+                }}
+                fullWidth
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <TextField
+                label="Carrier Order Date"
+                type="date"
+                name="carrierOrderDate"
+                value={carrierOrderDate}
+                onChange={(e) => setCarrierOrderDate(e.target.value)}
+                InputLabelProps={{
+                  shrink: true,
+                }}
+                onClick={(event) => {
+                  event.currentTarget.querySelector("input").focus();
+                }}
+                fullWidth
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <TextField
+                label="Carrier Name"
+                fullWidth
+                name="carrier"
+                value={carrier}
+                onChange={(e) => setCarrier(e.target.value)}
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <TextField label="Packing Slip" 
+              name="packingSlip"
+              value={packingSlip}
+              onChange={(e) => setPackingSlip(e.target.value)}
+              fullWidth />
+            </Grid>
+            <Grid item xs={4}>
+              <TextField
+                label="Number of Packages"
+                type="number"
+                name="numPackages"
+                value={numPackages}
+                onChange={handleNumPackagesChange}
+                fullWidth
+              />
+            </Grid>
+          </Grid>
+          <Grid
+            container
+            spacing={2}
+            alignItems="center"
+            style={{ marginTop: "8px" }}
+          >
+            {Array.from({ length: numPackages }, (_, index) => (
+              <React.Fragment key={index}>
+                <Grid item xs={3}>
+                  <Typography variant="body1">Package {index + 1}:</Typography>
+                </Grid>
+                <Grid item xs={2}>
+                  <TextField
+                    label="Length"
+                    type="number"
+                    onChange={(e) =>
+                      handleDimensionChange(index, "length", e.target.value)
+                    }
+                    InputProps={{
+                      endAdornment: (
+                        <InputAdornment position="end">cm</InputAdornment>
+                      ),
+                    }}
+                    fullWidth
+                  />
+                </Grid>
+                <Grid item xs={2}>
+                  <TextField
+                    label="Height"
+                    type="number"
+                    onChange={(e) =>
+                      handleDimensionChange(index, "height", e.target.value)
+                    }
+                    InputProps={{
+                      endAdornment: (
+                        <InputAdornment position="end">cm</InputAdornment>
+                      ),
+                    }}
+                    fullWidth
+                  />
+                </Grid>
+                <Grid item xs={2}>
+                  <TextField
+                    label="Width"
+                    type="number"
+                    onChange={(e) =>
+                      handleDimensionChange(index, "width", e.target.value)
+                    }
+                    InputProps={{
+                      endAdornment: (
+                        <InputAdornment position="end">cm</InputAdornment>
+                      ),
+                    }}
+                    fullWidth
+                  />
+                </Grid>
+                <Grid item xs={2}>
+                  <TextField
+                    label="Volumetric Weight"
+                    value={
+                      (packages[index] && packages[index].volumetricWeight) || 0
+                    }
+                    type="number"
+                    InputProps={{
+                      readOnly: true,
+                      endAdornment: (
+                        <InputAdornment position="end">kg</InputAdornment>
+                      ),
+                    }}
+                    fullWidth
+                  />
+                </Grid>
+              </React.Fragment>
+            ))}
+          </Grid>
+        </Box>
+
+        <TextField
+          id="comment"
+          name="comment"
+          label="Comment"
+          multiline
+          rows={3}
+          sx={{ m: 2 }}
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+        />
+
         <Grid
           item
           xs={12}
