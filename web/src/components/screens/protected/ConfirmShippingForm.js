@@ -19,17 +19,15 @@ export const ScreenConfirmShippingForm = (props) => {
   const order = useSelector((state) => state.order.order);
   const orderId = location.state?.orderId;
   const [isLoading, setIsLoading] = React.useState(true);
-  const [packageDetails, setPackageDetails] = React.useState("");
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
 
-   // function to update the package details string
-    // let details = `${newShipment?.numPackages} nb of pkg, `;
-    // newShipment?.packages.forEach((pkg, index) => {
-    //   details += `pkg ${index + 1}: ${pkg.length} l, ${pkg.height} h, ${pkg.width} w, ${pkg.volumetricWeight} vw; `;
-    // });
-    // setPackageDetails(details);
-
+  // function to update the package details string
+  // let details = `${newShipment?.numPackages} nb of pkg, `;
+  // newShipment?.packages.forEach((pkg, index) => {
+  //   details += `pkg ${index + 1}: ${pkg.length} l, ${pkg.height} h, ${pkg.width} w, ${pkg.volumetricWeight} vw; `;
+  // });
+  // setPackageDetails(details);
 
   const materialsTypeMaterial = order.Supplies.filter(
     (supply) => supply.Material.type === "material"
@@ -72,11 +70,16 @@ export const ScreenConfirmShippingForm = (props) => {
         disableColumnMenu: true,
         renderCell: (params) => {
           return (
-            <div>{(newShipment?.productionsSent[params.row.Material.id] || []).length}</div>
+            <div>
+              {
+                (newShipment?.productionsSent[params.row.Material.id] || [])
+                  .length
+              }
+            </div>
           );
         },
       },
-    {
+      {
         field: "productionsSent",
         headerName: "Selected Productions",
         flex: 0.2,
@@ -84,11 +87,14 @@ export const ScreenConfirmShippingForm = (props) => {
         filterable: false,
         disableColumnMenu: true,
         valueGetter: (params) => {
-            const productionsSent = newShipment?.productionsSent[params.row.Material.id] || [];
-            const references = productionsSent.map(production => production.reference);
-            return references.join(', ');
+          const productionsSent =
+            newShipment?.productionsSent[params.row.Material.id] || [];
+          const references = productionsSent.map(
+            (production) => production.reference
+          );
+          return references.join(", ");
         },
-    },
+      },
     ];
 
     if (rows.length === 0) {
@@ -96,24 +102,23 @@ export const ScreenConfirmShippingForm = (props) => {
     }
 
     return (
-    <DataGrid
+      <DataGrid
         slots={{
-            noRowsOverlay: NoRowOverlay,
-            loadingOverlay: LinearProgress,
+          noRowsOverlay: NoRowOverlay,
+          loadingOverlay: LinearProgress,
         }}
         rows={rows}
         columns={columns}
         initialState={{
-            pagination: {
-                paginationModel: { page: 0, pageSize: 30 },
-            },
+          pagination: {
+            paginationModel: { page: 0, pageSize: 30 },
+          },
         }}
         pageSizeOptions={[30, 50]}
         disableSelectionOnClick
         hideFooter
         autoHeight
-       
-    />
+      />
     );
   };
 
@@ -121,7 +126,6 @@ export const ScreenConfirmShippingForm = (props) => {
   React.useEffect(() => {
     store.dispatch(getOrder(orderId)).then(() => setIsLoading(false));
   }, [orderId]);
-
 
   if (isLoading) {
     return <div>Loading...</div>;
@@ -236,14 +240,16 @@ export const ScreenConfirmShippingForm = (props) => {
                 name="carrier"
                 value={newShipment?.carrier}
                 disabled
-                              />
+              />
             </Grid>
             <Grid item xs={4}>
-              <TextField label="Packing Slip" 
-              name="packingSlip"
-              value={newShipment?.packingSlip}
-              fullWidth 
-              disabled/>
+              <TextField
+                label="Packing Slip"
+                name="packingSlip"
+                value={newShipment?.packingSlip}
+                fullWidth
+                disabled
+              />
             </Grid>
             <Grid item xs={4}>
               <TextField
@@ -271,7 +277,7 @@ export const ScreenConfirmShippingForm = (props) => {
                   <TextField
                     label="Length"
                     type="number"
-                    value={newShipment?.packages[index]?.length || ''}
+                    value={newShipment?.packages[index]?.length || ""}
                     InputProps={{
                       endAdornment: (
                         <InputAdornment position="end">cm</InputAdornment>
@@ -284,7 +290,7 @@ export const ScreenConfirmShippingForm = (props) => {
                   <TextField
                     label="Height"
                     type="number"
-                    value={newShipment?.packages[index]?.height || ''}
+                    value={newShipment?.packages[index]?.height || ""}
                     InputProps={{
                       endAdornment: (
                         <InputAdornment position="end">cm</InputAdornment>
@@ -297,7 +303,7 @@ export const ScreenConfirmShippingForm = (props) => {
                   <TextField
                     label="Width"
                     type="number"
-                    value={newShipment?.packages[index]?.width || ''}
+                    value={newShipment?.packages[index]?.width || ""}
                     InputProps={{
                       endAdornment: (
                         <InputAdornment position="end">cm</InputAdornment>
@@ -310,7 +316,9 @@ export const ScreenConfirmShippingForm = (props) => {
                   <TextField
                     label="Volumetric Weight"
                     value={
-                      (newShipment?.packages[index] && newShipment?.packages[index].volumetricWeight) || 0
+                      (newShipment?.packages[index] &&
+                        newShipment?.packages[index].volumetricWeight) ||
+                      0
                     }
                     type="number"
                     InputProps={{
@@ -325,78 +333,77 @@ export const ScreenConfirmShippingForm = (props) => {
               </React.Fragment>
             ))}
           </Grid>
-      
-        {newShipment?.comment && (
-            <TextField
-                id="comment"
-                name="comment"
-                label="Comment"
-                multiline
-                rows={3}
-                fullWidth
-                sx={{ m: 2 }}
-                value={newShipment?.comment}
-                disabled
-            />
-        )}
 
+          {newShipment?.comment && (
             <TextField
-              value="PERSON IN CHARGE OF SHIPPING"
-              InputProps={{
+              id="comment"
+              name="comment"
+              label="Comment"
+              multiline
+              rows={3}
+              fullWidth
+              sx={{ m: 2 }}
+              value={newShipment?.comment}
+              disabled
+            />
+          )}
+
+          <TextField
+            value="PERSON IN CHARGE OF SHIPPING"
+            InputProps={{
+              readOnly: true,
+            }}
+            inputProps={{
+              style: { textAlign: "center" },
+            }}
+            fullWidth
+            style={{ marginBottom: "16px", marginTop: "16px" }}
+          />
+          <Grid container spacing={2}>
+            <Grid item xs={4}>
+              <TextField
+                label="Name"
+                value={user.firstname + " " + user.name}
+                InputProps={{
                   readOnly: true,
                 }}
                 inputProps={{
-                    style: { textAlign: "center" },
+                  style: { textAlign: "center" },
                 }}
                 fullWidth
-                style={{ marginBottom: "16px", marginTop: "16px"}}
-                />
-            <Grid container spacing={2}>
-              <Grid item xs={4}>
-                <TextField
-                  label="Name"
-                  value={user.firstname + " " + user.name}
-                  InputProps={{
-                      readOnly: true,
-                    }}
-                    inputProps={{
-                        style: { textAlign: "center" },
-                    }}
-                    fullWidth
-                    disabled
-                    />
-              </Grid>
-              <Grid item xs={4}>
-                <TextField
-                  label="Email"
-                  value={user.email}
-                  InputProps={{
-                      readOnly: true,
-                    }}
-                    inputProps={{
-                        style: { textAlign: "center" },
-                    }}
-                    fullWidth
-                    disabled
-                    />
-              </Grid>
-              <Grid item xs={4}>
-                <TextField
-                  label="Date"
-                  value={new Date().toLocaleDateString()}
-                  InputProps={{
-                      readOnly: true,
-                    }}
-                    inputProps={{
-                        style: { textAlign: "center" },
-                    }}
-                    fullWidth
-                    disabled
-                    />
-              </Grid>
+                disabled
+              />
             </Grid>
-          
-          </Box>
+            <Grid item xs={4}>
+              <TextField
+                label="Email"
+                value={user.email}
+                InputProps={{
+                  readOnly: true,
+                }}
+                inputProps={{
+                  style: { textAlign: "center" },
+                }}
+                fullWidth
+                disabled
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <TextField
+                label="Date"
+                value={new Date().toLocaleDateString()}
+                InputProps={{
+                  readOnly: true,
+                }}
+                inputProps={{
+                  style: { textAlign: "center" },
+                }}
+                fullWidth
+                disabled
+              />
+            </Grid>
+          </Grid>
+        </Box>
         <Grid
           item
           xs={12}

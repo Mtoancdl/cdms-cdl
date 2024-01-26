@@ -30,7 +30,6 @@ export const ScreenOrders = (props) => {
   const cdlUser = useSelector(
     (state) => state.user.user.organization === "CDL"
   );
-  console.log("centerId: " + centerId)
 
   const columns = [
     {
@@ -44,16 +43,19 @@ export const ScreenOrders = (props) => {
             textDecoration: "none",
             color: "inherit",
           }}
-          onClick={() =>
+          onClick={() => {
+            console.log("Center ID:", params.row.centerId);
             navigate("/order-info", {
               state: {
                 orderId: params.row.id,
                 centerNumber: params.row.centerNumber,
                 centerId: params.row.centerId,
-                studyCode: cdlUser ? params.row.studyCode : params.row.sponsorCode
+                studyCode: cdlUser
+                  ? params.row.studyCode
+                  : params.row.sponsorCode,
               },
-            })
-          }
+            });
+          }}
         >
           {params.value}
         </div>
@@ -104,6 +106,7 @@ export const ScreenOrders = (props) => {
     studyCode: order.Center?.Study?.cdlStudyCode,
     sponsorCode: order.Center?.Study?.sponsorStudyCode,
     id: order.id,
+    centerId: order.centerId,
     orderNumber: order.orderNumber,
     status: order.status,
     orderDate: moment(order.orderDate).format("DD/MM/YYYY"),

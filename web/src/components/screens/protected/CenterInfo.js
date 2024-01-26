@@ -22,10 +22,9 @@ const columns = [
 export const ScreenCenterInfo = (props) => {
   const location = useLocation();
   const centerId = location.state?.centerId;
-    const center = useSelector((state) => state.center.center);
-  const employees = useSelector((state) => state.center?.employees);
-  const monitors = useSelector((state) => state.center.monitors);
-
+  const center = useSelector((state) => state.center.center);
+  const employees = useSelector((state) => state.user?.employees);
+  const monitors = useSelector((state) => state.user?.monitors);
   const isLoading = useSelector((state) => state.user.isLoadingUsers);
 
   React.useEffect(() => {

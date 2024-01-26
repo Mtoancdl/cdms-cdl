@@ -13,7 +13,7 @@ import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
 import { getProductionsByMaterial } from "../../../redux/actions/production";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
 
 export const ScreenCreateShippingForm = (props) => {
   const location = useLocation();
@@ -81,14 +81,16 @@ export const ScreenCreateShippingForm = (props) => {
       carrierOrderDate: carrierOrderDate,
       preparationDate: preparationDate,
       numPackages: numPackages,
-      packages: packages, 
+      packages: packages,
       shippedQuantity: shippedQuantity,
       comment: comment,
       orderId: orderId,
     };
     console.log(newShipment);
-    
-    navigate('/shipping/confirm', { state: { newShipment, orderId, studyCode, centerNumber } });
+
+    navigate("/shipping/confirm", {
+      state: { newShipment, orderId, studyCode, centerNumber },
+    });
   };
 
   const materialsTypeMaterial = order.Supplies.filter(
@@ -406,11 +408,13 @@ export const ScreenCreateShippingForm = (props) => {
               />
             </Grid>
             <Grid item xs={4}>
-              <TextField label="Packing Slip" 
-              name="packingSlip"
-              value={packingSlip}
-              onChange={(e) => setPackingSlip(e.target.value)}
-              fullWidth />
+              <TextField
+                label="Packing Slip"
+                name="packingSlip"
+                value={packingSlip}
+                onChange={(e) => setPackingSlip(e.target.value)}
+                fullWidth
+              />
             </Grid>
             <Grid item xs={4}>
               <TextField

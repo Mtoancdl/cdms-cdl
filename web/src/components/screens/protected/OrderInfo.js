@@ -21,16 +21,12 @@ export const ScreenOrderInfo = (props) => {
   const navigate = useNavigate();
   const orderId = location.state?.orderId;
   const order = useSelector((state) => state.order.order);
-  console.log(order);
   const user = useSelector((state) => state.user.user);
   const adminUser = user.role === "admin";
   const cdlUser = user.organization === "CDL";
   const centerUser = user.organization === "Center";
   const [isLoading, setIsLoading] = React.useState(true);
   const centerNumber = order?.Center?.centerNumber;
-  console.log("centerNumber:" + centerNumber);
-  const centerId = order?.centerId;
-  console.log("centerId:" + centerId);
   const studyCode = cdlUser
     ? order?.Center?.Study?.cdlStudyCode
     : order?.Center?.Study?.sponsorStudyCode;
@@ -172,7 +168,11 @@ export const ScreenOrderInfo = (props) => {
         }}
       >
         <div style={{ width: "100%", height: "auto" }}>
-        <OrderTable order={order} studyCode={studyCode} centerNumber={centerNumber} />
+          <OrderTable
+            order={order}
+            studyCode={studyCode}
+            centerNumber={centerNumber}
+          />
           {centerUser && getStatusMessage(order.status) && (
             <div
               style={{
@@ -207,8 +207,13 @@ export const ScreenOrderInfo = (props) => {
               Add shipping information
             </Button>
           )}
-          
-          <ReadOnlyTextField title="SHIPPING ADDRESS" value={order.shippingAddress} multiline maxRows={4} />
+
+          <ReadOnlyTextField
+            title="SHIPPING ADDRESS"
+            value={order.shippingAddress}
+            multiline
+            maxRows={4}
+          />
 
           <Box sx={{ p: 2 }}>
             <div style={{ width: "100%" }}>
