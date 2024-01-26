@@ -172,6 +172,8 @@ export const ScreenMaterials = (props) => {
           </Fab>
           <ModalMaterial
             visible={visibleCreateEdit}
+            studyId={studyId}
+            studyCode={studyCode}
             onClose={(refresh) => {
               setVisibleCreateEdit(false);
               if (refresh) {

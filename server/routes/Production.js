@@ -200,26 +200,13 @@ module.exports = class RouteUser {
       })
     );
 
-
     // Edit a production
     router.put(
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         let productionUpdated = await this.models.Production.update(
-          {
-            reference: req.body.reference,
-            status: req.body.status,
-            productionDate: req.body.productionDate,
-            expirationDate: req.body.expirationDate,
-            batchNumber: req.body.batchNumber,
-            materialType: req.body.materialType,
-            sendingAuthorization: req.body.sendingAuthorization,
-            sendingDate: req.body.sendingDate,
-            comment: req.body.comment,
-            materialId: req.body.materialId,
-            centerId: req.body.centerId,
-          },
+          req.body,
           { where: { id: req.params.id } }
         );
         res.status(200).json(productionUpdated);

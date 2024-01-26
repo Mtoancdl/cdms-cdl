@@ -1,7 +1,4 @@
-import Grid from "@mui/material/Grid";
-import Paper from "@mui/material/Paper";
-import Box from "@mui/material/Box";
-import TextField from "@mui/material/TextField";
+import { Grid, Paper, Box, TextField } from '@mui/material';
 import { DataGrid } from "@mui/x-data-grid";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
@@ -21,6 +18,7 @@ export const ScreenOrderInfo = (props) => {
   const navigate = useNavigate();
   const orderId = location.state?.orderId;
   const order = useSelector((state) => state.order.order);
+  console.log(order);
   const user = useSelector((state) => state.user.user);
   const adminUser = user.role === "admin";
   const cdlUser = user.organization === "CDL";
@@ -242,7 +240,6 @@ export const ScreenOrderInfo = (props) => {
               />
             </div>
           </Box>
-
           <Box sx={{ p: 2 }}>
             <Box mb={4}>
               <TextField

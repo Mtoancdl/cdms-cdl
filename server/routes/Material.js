@@ -253,12 +253,7 @@ module.exports = class RouteUser {
       "/",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let materialCreated = await this.models.Material.create({
-          name: req.body.name,
-          status: req.body.status,
-          stock: req.body.stock,
-          studyId: req.body.studyId,
-        });
+        let materialCreated = await this.models.Material.create(req.body);
         res.status(200).json(materialCreated);
       })
     );
@@ -282,12 +277,7 @@ module.exports = class RouteUser {
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         let materialUpdated = await this.models.Material.update(
-          {
-            name: req.body.name,
-            status: req.body.status,
-            stock: req.body.stock,
-            studyId: req.body.studyId,
-          },
+          req.body,
           {
             where: {
               id: req.params.id,

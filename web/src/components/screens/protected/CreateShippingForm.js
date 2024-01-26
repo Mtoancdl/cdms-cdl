@@ -175,14 +175,15 @@ export const ScreenCreateShippingForm = (props) => {
                 params.row.quantity
               }
             >
-              {options.map((option, index) => (
+              {options.sort((a, b) => a.reference - b.reference) // sort options in ascending order
+              .map((option, index) => (
                 <MenuItem
                   key={index}
                   value={option.id}
                   style={{ height: "2rem" }}
                 >
-                  {option.reference}{" "}
                   {/*   Display the reference of the production*/}
+                  {option.reference}{" "}
                 </MenuItem>
               ))}
             </Select>

@@ -104,7 +104,6 @@ export const ScreenConfirmOrderForm = (props) => {
         confirmButtonColor: "#1e3179",
       });
       console.error("An error occurred while creating the order:", error);
-      navigate(`/orders/`);
     }
   };
 

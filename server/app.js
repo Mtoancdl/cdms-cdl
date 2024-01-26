@@ -97,4 +97,24 @@ server.listen(config.port, () => {
   );
 });
 
+// Cron job to schedule tasks
+const cron = require('node-cron');
+
+// Shipment will be marked as shipped at 4PM every day
+cron.schedule('0 16 * * *', async () => {
+  try {
+    // Update status of all shipments with a sendingDate of today or earlier
+    const [result, metadata] = await modelAutoloaderApi.sequelize.query(`
+      UPDATE shipments
+      SET status = 'shipped'
+      WHERE sendingDate <= CURDATE()
+        AND status = 'programmed'
+    `);
+
+    console.log(`Updated ${metadata.affectedRows} shipment statuses`);
+  } catch (err) {
+    console.error('Failed to update shipment statuses:', err);
+  }
+});
+
 // console.log(expressListEndpoints(app));

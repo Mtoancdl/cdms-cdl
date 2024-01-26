@@ -12,16 +12,28 @@ module.exports = class RouteUser {
   private() {
     let router = express.Router();
 
-// Create a supply for an order
+// Create a shipment for an order
 router.post(
-    "/",
-    global.jsonParser,
-    errorMiddleware(async (req, res) => {
-      let shipmentCreated = await this.models.Shipment.create(
-        req.body);
-      res.status(200).json(shipmentCreated);
-    })
-  );
+  "/",
+  global.jsonParser,
+  errorMiddleware(async (req, res) => {
+    const { orderId, ...shipmentData } = req.body;
+
+    // Create the shipment
+    let shipmentCreated = await this.models.Shipment.create(shipmentData);
+
+    // Find the order
+    const order = await this.models.Order.findByPk(orderId);
+    if (!order) {
+      return res.status(404).json({ error: 'Order not found' });
+    }
+
+    // Associate shipment + order
+    await order.addShipment(shipmentCreated);
+
+    res.status(200).json(shipmentCreated);
+  })
+);
 
     return router;
   }

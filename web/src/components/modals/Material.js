@@ -9,36 +9,41 @@ import Typography from "@mui/material/Typography";
 import { useSelector } from "react-redux";
 import { createMaterial } from "../../redux/actions/material";
 import { store } from "../../store";
-import { toast } from "react-toastify";
 import Grid from "@mui/material/Grid";
 import MenuItem from "@mui/material/MenuItem";
 import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import Switch from "@mui/material/Switch";
-import Paper from "@mui/material/Paper";
-import ListItem from "@mui/material/ListItem";
-import Chip from "@mui/material/Chip";
+import OutlinedInput from "@mui/material/OutlinedInput";
 import * as React from "react";
+import Swal from "sweetalert2";
 
-export const ModalMaterial = ({ visible, onClose }) => {
+export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
   const [errorName, setErrorName] = React.useState(false);
   const [name, setName] = React.useState("");
-  const [allCenters, setAllCenter] = React.useState(false);
-  const [excludeCenters, ] = React.useState([]);
+  const [type, setType] = React.useState("");
+  const [amendment, setAmendment] = React.useState("");
+  const [status, setStatus] = React.useState("");
   const isLoading = useSelector((state) => state.material.isLoadingMaterial);
   const created = useSelector((state) => state.material.createdMaterial);
+
 
   const handleSubmit = (event) => {
     event.preventDefault();
     if (!name) setErrorName(true);
     else setErrorName(false);
-    if (name) {
+    if (name && type && amendment && status) {
       setName("");
+      setType("");
+      setAmendment("");
+      setStatus("");
       onClose(true);
       store.dispatch(
         createMaterial({
           name: name,
+          type: type,
+          amendment: amendment,
+          status: status,
+          studyId: studyId,
         })
       );
     }
@@ -46,15 +51,13 @@ export const ModalMaterial = ({ visible, onClose }) => {
 
   React.useEffect(() => {
     if (created) {
-      toast.success("Successfully added material", {
-        position: "bottom-center",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "colored",
+      Swal.fire({
+        title: "Success!",
+        text: "The center was successfully created",
+        icon: "success",
+        timer: 2000,
+        timerProgressBar: true,
+        confirmButtonColor: "#1e3179",
       });
     }
   }, [created]);
@@ -97,26 +100,8 @@ export const ModalMaterial = ({ visible, onClose }) => {
           </Grid>
           <Grid item xs={12}>
             <Typography variant="body1" gutterBottom>
-              Please indicate following field to create a material
+              Please indicate the following field to create a material
             </Typography>
-          </Grid>
-          <Grid item xs={12}>
-            <FormControl fullWidth>
-              <InputLabel id="select-country">Study</InputLabel>
-              <Select
-                labelId="select-country"
-                id="select-country"
-                value={0}
-                name="select-country"
-                label="Country"
-              >
-                <MenuItem value={0}>Select Study</MenuItem>
-                <MenuItem value={1}>2020-06</MenuItem>
-                <MenuItem value={2}>2018-26</MenuItem>
-                <MenuItem value={3}>2021-07</MenuItem>
-                <MenuItem value={4}>2018-22</MenuItem>
-              </Select>
-            </FormControl>
           </Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
@@ -134,62 +119,71 @@ export const ModalMaterial = ({ visible, onClose }) => {
               />
             </FormControl>
           </Grid>
-
           <Grid item xs={12}>
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={allCenters}
-                  onChange={() => {
-                    setAllCenter(!allCenters);
-                  }}
-                />
-              }
-              label="All centers of sponsor can see this study"
-            />
-            </Grid>
-          {!allCenters && (
-            <Grid item xs={12}>
-              <FormControl fullWidth>
-                <TextField
-                  name="name"
-                  value={name}
-                  id="outlined-required"
-                  label="Centers to exclude"
-                />
-              </FormControl>
-            </Grid>
-          )
-          }
-            !allCenters && (
-            <Grid item xs={12}>
-              <Paper
-                elevation={0}
-                sx={{
-                  display: "flex",
-                  justifyContent: "center",
-                  flexWrap: "wrap",
-                  listStyle: "none",
-                  p: 0.5,
-                  m: 0,
-                }}
-                component="ul"
+            <FormControl fullWidth>
+              <InputLabel id="type-label">Type</InputLabel>
+              <Select
+                labelId="type-label"
+                id="type"
+                name="type"
+                value={type}
+                onChange={(event) => setType(event.target.value)}
+                required
               >
-                {excludeCenters.map((data) => {
-                  return (
-                    <ListItem key={data.key}>
-                      <Chip
-                        label={data.label}
-                        onDelete={() => {
-                          console.log("delete chip");
-                        }}
-                      />
-                    </ListItem>
-                  );
-                })}
-              </Paper>
-            </Grid>
-              ) 
+                <MenuItem value={"material"}>Kit</MenuItem>
+                <MenuItem value={"supply"}>Supply</MenuItem>
+                <MenuItem value={"reagent"}>Reagent</MenuItem>
+                <MenuItem value={"document"}>Document</MenuItem>
+              </Select>
+            </FormControl>
+          </Grid>
+          <Grid item xs={12}>
+            <FormControl fullWidth>
+              <TextField
+                required
+                name="amendment"
+                value={amendment}
+                onChange={(event) => {
+                  setAmendment(event.target.value);
+                }}
+                id="input-amendment"
+                label="Amendment"
+                type="number"
+              />
+            </FormControl>
+          </Grid>
+          <Grid item xs={12}>
+            <FormControl fullWidth>
+              <InputLabel id="status-label">Status</InputLabel>
+              <Select
+                labelId="status-label"
+                id="status"
+                name="status"
+                value={status}
+                onChange={(event) => setStatus(event.target.value)}
+                required
+              >
+                <MenuItem value={"active"}>Active</MenuItem>
+                <MenuItem value={"finished"}>Finished</MenuItem>
+                <MenuItem value={"planned"}>Planned</MenuItem>
+              </Select>
+            </FormControl>
+          </Grid>
+          <Grid item xs={12}>
+            <FormControl fullWidth>
+              <InputLabel id="study-label">Study</InputLabel>
+              <Select
+                labelId="study-label"
+                id="study-select"
+                value={studyCode}
+                input={<OutlinedInput label="Study" />}
+                disabled
+              >
+                <MenuItem value={studyCode}>{studyCode}</MenuItem>
+              </Select>
+            </FormControl>
+          </Grid>
+
           <Grid item xs={12}>
             <Button
               type="submit"
