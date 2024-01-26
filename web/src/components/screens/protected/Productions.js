@@ -84,6 +84,7 @@ export const ScreenProductions = (props) => {
     (state) => state.user.user.organization === "CDL"
   );
   const studyId = location.state?.studyId;
+  const studyCode = location.state?.studyCode;
   const centerId = location.state?.centerId;
   const expiring = location.state?.expiring;
   const isLoading = useSelector(
@@ -199,6 +200,8 @@ export const ScreenProductions = (props) => {
           </Fab>
           <ModalProduction
             visible={visibleCreateEdit}
+            studyId={studyId}
+            studyCode={studyCode}
             onClose={(refresh) => {
               setVisibleCreateEdit(false);
               if (refresh) {

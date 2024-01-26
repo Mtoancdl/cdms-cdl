@@ -13,52 +13,104 @@ import Grid from "@mui/material/Grid";
 import { useSelector } from "react-redux";
 import { createProduction } from "../../redux/actions/production";
 import { store } from "../../store";
-import { toast } from "react-toastify";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-
+import OutlinedInput from "@mui/material/OutlinedInput";
+import { getMaterials } from "../../redux/actions/material";
 import * as React from "react";
+import Swal from "sweetalert2";
 
-export const ModalProduction = ({ visible, onClose }) => {
-  const [errorName, setErrorName] = React.useState(false);
-  const [name, setName] = React.useState("");
-  // const studies = useSelector((state) => state.study.studies);
+export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
   const isLoading = useSelector(
     (state) => state.production.isLoadingProduction
   );
   const created = useSelector((state) => state.production.createdProduction);
+  const materials = useSelector((state) => state.material.materials);
+  const [selectedMaterial, setSelectedMaterial] = React.useState("");
+  const [quantity, setQuantity] = React.useState("");
+  const [productionDate, setProductionDate] = React.useState(null);
+  const [expirationDate, setExpirationDate] = React.useState(null);
+  const [batchNumber, setBatchNumber] = React.useState("");
+  const [references, setReferences] = React.useState([]);
+  const [sendingAuthorizationDate, setSendingAuthorizationDate] =
+    React.useState(null);
+  const [comment, setComment] = React.useState("");
+  const [firstReference, setFirstReference] = React.useState("");
+
+  // increment references when quantity changes
+  const generateReferences = React.useCallback(() => {
+    if (!firstReference || !quantity) {
+      return [];
+    }
+    const start = parseInt(firstReference);
+    const count = parseInt(quantity);
+    return Array.from({ length: count }, (_, i) => start + i);
+  }, [firstReference, quantity]);
+
+  // update references when quantity changes
+  React.useEffect(() => {
+    setReferences(generateReferences());
+  }, [generateReferences]);
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (!name) setErrorName(true);
-    else setErrorName(false);
-    if (name) {
-      setName("");
+    // if all fields are filled
+    if (
+      batchNumber &&
+      productionDate &&
+      expirationDate &&
+      sendingAuthorizationDate &&
+      studyId &&
+      selectedMaterial &&
+      firstReference &&
+      quantity
+    ) {
+      references.forEach((reference) => {
+        const production = {
+          batchNumber,
+          productionDate,
+          expirationDate,
+          sendingAuthorizationDate,
+          comment,
+          studyId,
+          materialId: selectedMaterial,
+          reference,
+          status: "produced",
+        };
+        store.dispatch(createProduction(production));
+      });
+      setBatchNumber("");
+      setProductionDate(null);
+      setExpirationDate(null);
+      setSendingAuthorizationDate(null);
+      setComment("");
+      setSelectedMaterial("");
+      setFirstReference("");
+      setQuantity("");
       onClose(true);
-      store.dispatch(
-        createProduction({
-          name: name,
-        })
-      );
+    }
+    else {
+      console.log("Please fill all fields");
     }
   };
 
   React.useEffect(() => {
     if (created) {
-      console.log("created");
-      toast.success("Successfully added production", {
-        position: "bottom-center",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "colored",
+      Swal.fire({
+        title: "Success!",
+        text: "The productions were successfully created",
+        icon: "success",
+        timer: 2000,
+        timerProgressBar: true,
+        confirmButtonColor: "#1e3179",
       });
     }
   }, [created]);
+
+  React.useEffect(() => {
+    store.dispatch(getMaterials(studyId));
+  }, [studyId]);
 
   return (
     <Modal open={visible}>
@@ -98,121 +150,155 @@ export const ModalProduction = ({ visible, onClose }) => {
           </Grid>
           <Grid item xs={12}>
             <Typography variant="body1" gutterBottom>
-              Please indicate following field to create a production
+              Please indicate the following fields to create a production
             </Typography>
-          </Grid>
-          <Grid item xs={6}>
-            <FormControl fullWidth>
-              <InputLabel id="select-study">Study</InputLabel>
-              <Select
-                labelId="select-study"
-                id="select-study"
-                value={0}
-                name="selectfield"
-                label="Study"
-                onChange={(item) => {
-                  console.log(item.target.value);
-                  console.log("changed");
-                }}
-              >
-                {/* <MenuItem value={0}>Nothing selected</MenuItem>
-                {studies.map((study) => {
-                  return (
-                    <MenuItem key={study.id} value={study.id}>
-                      {study.name}
-                    </MenuItem> 
-                  );
-                })}*/}
-              </Select>
-            </FormControl>
-          </Grid>
-          <Grid item xs={6}>
-            <FormControl fullWidth>
-              <InputLabel id="select-kit">Kit</InputLabel>
-              <Select
-                labelId="select-kit"
-                id="select-kit"
-                value={0}
-                name="selectfield"
-                label="Study"
-                onChange={(item) => {
-                  console.log(item.target.value);
-                  console.log("changed");
-                }}
-              >
-                <MenuItem value={0}>Nothing selected</MenuItem>
-                <MenuItem value={1}>12 - Kit Prescreening Amd4</MenuItem>
-                <MenuItem value={2}>13 - Kit C1D1 & C1D2 Amd4</MenuItem>
-              </Select>
-            </FormControl>
           </Grid>
 
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <TextField
-                required
-                name="textfield"
-                id="outlined-required"
-                label="Quantité"
-              />
+              <InputLabel id="select-material">Material</InputLabel>
+              <Select
+                labelId="select-material"
+                id="select-material"
+                value={selectedMaterial}
+                name="selectfield"
+                label="Material"
+                onChange={(event) => {
+                  setSelectedMaterial(event.target.value);
+                }}
+              >
+                {materials.map((material, index) => (
+                  <MenuItem key={index} value={material.id}>
+                    {material.name}
+                  </MenuItem>
+                ))}
+              </Select>
             </FormControl>
           </Grid>
-          <Grid item xs={6}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker label="Date production" name="datefield" />
-            </LocalizationProvider>
-          </Grid>
-          <Grid item xs={6}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker label="Date peremption" name="datefield" />
-            </LocalizationProvider>
-          </Grid>
-          <Grid item xs={6}>
+
+          <Grid item xs={4}>
             <FormControl fullWidth>
               <TextField
                 required
-                error={errorName}
-                name="name"
-                value={name}
+                name="batchNumber"
+                value={batchNumber}
                 onChange={(event) => {
-                  setName(event.target.value);
+                  setBatchNumber(event.target.value);
                 }}
-                id="outlined-required"
-                label="Numero de lot"
+                id="batch-number"
+                label="Batch number"
               />
             </FormControl>
           </Grid>
-          <Grid item xs={6}>
+          <Grid item xs={4}>
             <FormControl fullWidth>
               <TextField
                 required
-                error={errorName}
-                name="name"
-                value={name}
+                id="quantity"
+                name="quantity"
+                label="Quantity"
+                type="number"
+                value={quantity}
                 onChange={(event) => {
-                  setName(event.target.value);
+                  setQuantity(event.target.value);
                 }}
-                id="outlined-required"
-                label="Reference"
               />
+            </FormControl>
+          </Grid>
+          <Grid item xs={4}>
+            <FormControl fullWidth>
+              <TextField
+                required
+                name="firstReference"
+                value={firstReference}
+                onChange={(event) => {
+                  setFirstReference(event.target.value);
+                }}
+                id="firstReference"
+                label="First Reference Number"
+              />
+            </FormControl>
+          </Grid>
+          <Grid item xs={12}>
+            <FormControl fullWidth>
+              <TextField
+                disabled
+                name="references"
+                value={references.join(", ")}
+                id="references"
+                label="References"
+              />
+            </FormControl>
+          </Grid>
+          <Grid item xs={4}>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DatePicker
+                label="Production date"
+                name="productionDate"
+                value={productionDate}
+                onChange={(newValue) => {
+                  setProductionDate(newValue);
+                }}
+                renderInput={(params) => (
+                  <TextField {...params} style={{ width: "100%" }} />
+                )}
+              />
+            </LocalizationProvider>
+          </Grid>
+          <Grid item xs={4}>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DatePicker
+                label="Sending Authorization Date"
+                name="sendingAuthorizationDate"
+                value={sendingAuthorizationDate}
+                onChange={(newValue) => {
+                  setSendingAuthorizationDate(newValue);
+                }}
+              />
+            </LocalizationProvider>
+          </Grid>
+          <Grid item xs={4}>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DatePicker
+                label="Expiration date"
+                name="expirationDate"
+                value={expirationDate}
+                onChange={(newValue) => {
+                  setExpirationDate(newValue);
+                }}
+              />
+            </LocalizationProvider>
+          </Grid>
+          <Grid item xs={12}>
+            <FormControl fullWidth>
+              <TextField
+                name="comment"
+                id="comment"
+                label="Comment"
+                multiline
+                rows={4}
+                value={comment}
+                onChange={(event) => {
+                  setComment(event.target.value);
+                }}
+              />
+            </FormControl>
+          </Grid>
+          <Grid item xs={12}>
+            <FormControl fullWidth>
+              <InputLabel id="study-label">Study</InputLabel>
+              <Select
+                labelId="study-label"
+                id="study-select"
+                value={studyCode}
+                input={<OutlinedInput label="Study" />}
+                disabled
+              >
+                <MenuItem value={studyCode}>{studyCode}</MenuItem>
+              </Select>
             </FormControl>
           </Grid>
         </Grid>
-        {/*<FormControl>
-          <TextField
-            required
-            error={errorName}
-            name="name"
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-            id="outlined-required"
-            label="Name"
-            margin="dense"
-            helperText="Name field is mandatory"
-          />
-        </FormControl>*/}
         <Button
           type="submit"
           fullWidth
