@@ -33,7 +33,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
   const [expirationDate, setExpirationDate] = React.useState(null);
   const [batchNumber, setBatchNumber] = React.useState("");
   const [references, setReferences] = React.useState([]);
-  const [sendingAuthorizationDate, setSendingAuthorizationDate] =
+  const [sendingAuthorization, setSendingAuthorization] =
     React.useState(null);
   const [comment, setComment] = React.useState("");
   const [firstReference, setFirstReference] = React.useState("");
@@ -60,7 +60,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
       batchNumber &&
       productionDate &&
       expirationDate &&
-      sendingAuthorizationDate &&
+      sendingAuthorization &&
       studyId &&
       selectedMaterial &&
       firstReference &&
@@ -71,7 +71,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
           batchNumber,
           productionDate,
           expirationDate,
-          sendingAuthorizationDate,
+          sendingAuthorization,
           comment,
           studyId,
           materialId: selectedMaterial,
@@ -83,7 +83,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
       setBatchNumber("");
       setProductionDate(null);
       setExpirationDate(null);
-      setSendingAuthorizationDate(null);
+      setSendingAuthorization(null);
       setComment("");
       setSelectedMaterial("");
       setFirstReference("");
@@ -239,9 +239,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                 onChange={(newValue) => {
                   setProductionDate(newValue);
                 }}
-                renderInput={(params) => (
-                  <TextField {...params} style={{ width: "100%" }} />
-                )}
+                sx={{ width: "100%" }}
               />
             </LocalizationProvider>
           </Grid>
@@ -249,10 +247,10 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DatePicker
                 label="Sending Authorization Date"
-                name="sendingAuthorizationDate"
-                value={sendingAuthorizationDate}
+                name="sendingAuthorization"
+                value={sendingAuthorization}
                 onChange={(newValue) => {
-                  setSendingAuthorizationDate(newValue);
+                  setSendingAuthorization(newValue);
                 }}
               />
             </LocalizationProvider>

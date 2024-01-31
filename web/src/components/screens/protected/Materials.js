@@ -148,10 +148,10 @@ export const ScreenMaterials = (props) => {
               loading={isLoading}
               initialState={{
                 pagination: {
-                  paginationModel: { page: 0, pageSize: 20 },
+                  paginationModel: { page: 0, pageSize: 50 },
                 },
               }}
-              pageSizeOptions={[20, 40]}
+              pageSizeOptions={[20, 50]}
             />
           ) : (
             <div>Loading...</div>
