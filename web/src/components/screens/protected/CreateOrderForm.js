@@ -20,13 +20,14 @@ export const ScreenCreateOrderForm = (props) => {
   const user = useSelector((state) => state.user.user);
   const centerId =
     user.organization === "Center" ? user.centerId : location.state?.centerId;
+  console.log(centerId);
   const centerNumber = location.state?.centerNumber;
   const studyId = location.state?.studyId;
   const studyCode = location.state?.studyCode;
   const center = useSelector((state) =>
     state.center.centers.find((center) => center.id === centerId)
   );
-
+  console.log(center);
   const materials = useSelector((state) => state.material.materials);
   const [quantities, setQuantities] = React.useState({});
 

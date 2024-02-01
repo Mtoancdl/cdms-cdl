@@ -33,10 +33,10 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
   const [expirationDate, setExpirationDate] = React.useState(null);
   const [batchNumber, setBatchNumber] = React.useState("");
   const [references, setReferences] = React.useState([]);
-  const [sendingAuthorization, setSendingAuthorization] =
-    React.useState(null);
+  const [sendingAuthorization, setSendingAuthorization] = React.useState(null);
   const [comment, setComment] = React.useState("");
   const [firstReference, setFirstReference] = React.useState("");
+  const [errorMessage, setErrorMessage] = React.useState("");
 
   // increment references when quantity changes
   const generateReferences = React.useCallback(() => {
@@ -61,7 +61,6 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
       productionDate &&
       expirationDate &&
       sendingAuthorization &&
-      studyId &&
       selectedMaterial &&
       firstReference &&
       quantity
@@ -88,10 +87,10 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
       setSelectedMaterial("");
       setFirstReference("");
       setQuantity("");
+      setErrorMessage("");
       onClose(true);
-    }
-    else {
-      console.log("Please fill all fields");
+    } else {
+      setErrorMessage("Please fill all fields");
     }
   };
 
@@ -274,7 +273,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                 id="comment"
                 label="Comment"
                 multiline
-                rows={4}
+                rows={2}
                 value={comment}
                 onChange={(event) => {
                   setComment(event.target.value);
@@ -302,10 +301,23 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
           fullWidth
           variant="contained"
           disabled={isLoading}
-          sx={{ mt: 3, mb: 2 }}
+          sx={{ mt: 3, mb: 2, padding: 2 }}
         >
           Create
         </Button>
+        {errorMessage && 
+          <p style={{
+            color: '#721c24',
+            backgroundColor: '#f8d7da',
+            borderColor: '#f5c6cb',
+            padding: '.75rem 1.25rem',
+            marginBottom: '1rem',
+            border: '1px solid transparent',
+            borderRadius: '.25rem'
+          }}>
+            {errorMessage}
+          </p>
+        }
       </Box>
     </Modal>
   );

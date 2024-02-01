@@ -18,6 +18,7 @@ import { ScreenCenterInfo } from "./components/screens/protected/CenterInfo";
 import { ScreenOrderInfo } from "./components/screens/protected/OrderInfo";
 import { ScreenCreateShippingForm } from "./components/screens/protected/CreateShippingForm";
 import { ScreenConfirmShippingForm } from "./components/screens/protected/ConfirmShippingForm";
+import { ScreenShippingInfo } from "./components/screens/protected/ShipmentInfo";
 
 const defaultTheme = createTheme({
   palette: {
@@ -86,7 +87,8 @@ export default function App() {
               }
             />
             <Route path="orders" element={<ScreenOrders />} />
-            <Route path="order-info" element={<ScreenOrderInfo />} />
+            <Route path="order" element={<ScreenOrderInfo />} />
+            <Route path="shipping" element={<ScreenShippingInfo />} />
             <Route path="shipping/new" element={<ScreenCreateShippingForm />} />
             <Route path="shipping/confirm" element={<ScreenConfirmShippingForm />} />
             <Route path="productions" element={<ScreenProductions />} />

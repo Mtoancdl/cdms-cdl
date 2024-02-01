@@ -1,8 +1,8 @@
-import * as React from "react";
-import { Box, Grid, TextField } from '@material-ui/core';
+import React from 'react';
+import { Grid, TextField } from '@material-ui/core';
 
-const UserLineInfo = ({ title, user, date, formatDate }) => (
-    <Box mb={4}>
+const UserInfo = ({ title, user, date }) => (
+    <>
         <TextField
             value={title}
             InputProps={{
@@ -12,7 +12,7 @@ const UserLineInfo = ({ title, user, date, formatDate }) => (
                 style: { textAlign: "center" },
             }}
             fullWidth
-            style={{ marginBottom: "8px" }}
+            style={{ marginBottom: "16px", marginTop: "16px" }}
         />
         <Grid container spacing={2}>
             <Grid item xs={4}>
@@ -44,7 +44,7 @@ const UserLineInfo = ({ title, user, date, formatDate }) => (
             <Grid item xs={4}>
                 <TextField
                     label="Date"
-                    value={formatDate(date)}
+                    value={date}
                     InputProps={{
                         readOnly: true,
                     }}
@@ -55,7 +55,7 @@ const UserLineInfo = ({ title, user, date, formatDate }) => (
                 />
             </Grid>
         </Grid>
-    </Box>
+    </>
 );
 
-export default UserLineInfo;
+export default UserInfo;

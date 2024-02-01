@@ -153,6 +153,27 @@ module.exports = class RouteUser {
       })
     );
 
+    // get all productions of a shipment
+    router.get(
+      "/shipment/:shipmentId",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let listProductions = await this.models.Production.findAll({
+          where: {
+            shipmentId: req.params.shipmentId
+          },
+          include: [
+            {
+              model: this.models.Material,
+              attributes: ["name"],
+            },
+          ],
+          order: [["id", "DESC"]],
+        });
+        res.status(200).json(listProductions);
+      })
+    );
+
     // Create a production
     router.post(
       "/",

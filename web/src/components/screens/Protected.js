@@ -241,7 +241,7 @@ export const Protected = ({ children }) => {
                 <ListItemButton
                   selected={
                     location.pathname === "/orders/" ||
-                    location.pathname === "/order-info"
+                    location.pathname === "/order"
                   }
                   onClick={() => {
                     navigate("/orders/", {

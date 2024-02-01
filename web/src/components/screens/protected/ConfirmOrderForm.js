@@ -95,7 +95,7 @@ export const ScreenConfirmOrderForm = (props) => {
         timerProgressBar: true,
         confirmButtonColor: "#1e3179",
       });
-      navigate(`/order-info`, { state: { orderId: orderId } });
+      navigate(`/order`, { state: { orderId: orderId } });
     } catch (error) {
       Swal.fire({
         title: "Error!",

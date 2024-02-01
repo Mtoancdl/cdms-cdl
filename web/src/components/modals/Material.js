@@ -18,19 +18,17 @@ import * as React from "react";
 import Swal from "sweetalert2";
 
 export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
-  const [errorName, setErrorName] = React.useState(false);
   const [name, setName] = React.useState("");
   const [type, setType] = React.useState("");
   const [amendment, setAmendment] = React.useState("");
   const [status, setStatus] = React.useState("");
   const isLoading = useSelector((state) => state.material.isLoadingMaterial);
   const created = useSelector((state) => state.material.createdMaterial);
+  const [errorMessage, setErrorMessage] = React.useState("");
 
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (!name) setErrorName(true);
-    else setErrorName(false);
     if (name && type && amendment && status) {
       setName("");
       setType("");
@@ -46,6 +44,8 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
           studyId: studyId,
         })
       );
+    } else {
+      setErrorMessage("Please fill all fields");
     }
   };
 
@@ -70,7 +70,7 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
           top: "50%",
           left: "50%",
           transform: "translate(-50%, -50%)",
-          width: 400,
+          width: 600,
           bgcolor: "background.paper",
           boxShadow: 24,
           p: 4,
@@ -107,7 +107,6 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
             <FormControl fullWidth>
               <TextField
                 required
-                error={errorName}
                 name="name"
                 value={name}
                 onChange={(event) => {
@@ -115,7 +114,6 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
                 }}
                 id="input-name"
                 label="Name"
-                helperText="Name field is mandatory"
               />
             </FormControl>
           </Grid>
@@ -190,12 +188,25 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
               fullWidth
               variant="contained"
               disabled={isLoading}
-              sx={{ mt: 3, mb: 2 }}
+              sx={{ mt: 3, mb: 2, padding: 2}}
             >
               Create
             </Button>
-          </Grid>
-        </Grid>
+          </Grid></Grid>
+          {errorMessage && 
+            <p style={{
+              color: '#721c24',
+              backgroundColor: '#f8d7da',
+              borderColor: '#f5c6cb',
+              padding: '.75rem 1.25rem',
+              marginBottom: '1rem',
+              border: '1px solid transparent',
+              borderRadius: '.25rem'
+            }}>
+              {errorMessage}
+            </p>
+          }
+        
       </Box>
     </Modal>
   );

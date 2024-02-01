@@ -1,4 +1,4 @@
-import { Grid, Paper, Box, TextField } from '@mui/material';
+import { Grid, Paper, Box, TextField } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
@@ -18,7 +18,6 @@ export const ScreenOrderInfo = (props) => {
   const navigate = useNavigate();
   const orderId = location.state?.orderId;
   const order = useSelector((state) => state.order.order);
-  console.log(order);
   const user = useSelector((state) => state.user.user);
   const adminUser = user.role === "admin";
   const cdlUser = user.organization === "CDL";
@@ -31,6 +30,12 @@ export const ScreenOrderInfo = (props) => {
 
   const handleShipment = () => {
     navigate("/shipping/new", {
+      state: { order, orderId, centerNumber, studyCode },
+    });
+  };
+
+  const handleShipmentDetails = () => {
+    navigate("/shipping", {
       state: { order, orderId, centerNumber, studyCode },
     });
   };
@@ -170,6 +175,7 @@ export const ScreenOrderInfo = (props) => {
             order={order}
             studyCode={studyCode}
             centerNumber={centerNumber}
+            cdlUser={cdlUser}
           />
           {centerUser && getStatusMessage(order.status) && (
             <div
@@ -188,7 +194,33 @@ export const ScreenOrderInfo = (props) => {
             </div>
           )}
 
-          {cdlUser && order.status === "confirmed" && (
+          {cdlUser &&
+            (order.status !== "placed" &&
+              (order.shipments &&
+                order.shipments.reduce(
+                  (sum, shipment) => sum + shipment.shippedQuantity,
+                  0
+                ) < order.totalQuantity)) && (
+              <Button
+                variant="contained"
+                size="large"
+                color="primary"
+                style={{
+                  padding: "16px 88px",
+                  marginTop: "1rem",
+                  display: "block",
+                  marginLeft: "auto",
+                  marginRight: "auto",
+                }}
+                onClick={handleShipment}
+              >
+                {order.status === "confirmed"
+                  ? "Add shipping information"
+                  : "Add a new shipment"}
+              </Button>
+            )}
+
+          {cdlUser && order.shipments.length > 0 && (
             <Button
               variant="contained"
               size="large"
@@ -200,9 +232,9 @@ export const ScreenOrderInfo = (props) => {
                 marginLeft: "auto",
                 marginRight: "auto",
               }}
-              onClick={handleShipment}
+              onClick={handleShipmentDetails}
             >
-              Add shipping information
+              See shipping details
             </Button>
           )}
 

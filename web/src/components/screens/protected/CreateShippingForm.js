@@ -12,7 +12,7 @@ import { store } from "../../../store";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
-import { getProductionsByMaterial } from "../../../redux/actions/production";
+import { getProductionsByMaterial, getProductionsByShipment } from "../../../redux/actions/production";
 import { useNavigate } from "react-router-dom";
 
 export const ScreenCreateShippingForm = (props) => {
@@ -36,8 +36,43 @@ export const ScreenCreateShippingForm = (props) => {
   const [carrier, setCarrier] = React.useState("");
   const [comment, setComment] = React.useState("");
   const [shippedQuantity, setShippedQuantity] = React.useState(0);
+  const [totalSentQuantities, setTotalSentQuantities] = React.useState({});
+  const [shipmentProductions, setShipmentProductions] = React.useState([]);
 
-  // function to calculate the total quantity of productions sent
+  // get the productions already sent for this shipment
+  React.useEffect(() => {
+    const fetchProductions = async () => {
+      const allProductions = [];
+      for (const shipment of order.shipments) {
+        try {
+          const productions = await getProductionsByShipment(shipment.id);
+          allProductions.push(...productions);
+        } catch (error) {
+          console.error(`Failed to get productions for shipment ${shipment.id}:`, error);
+        }
+      }
+      setShipmentProductions(allProductions);
+    };
+    fetchProductions();
+  }, [order.shipments]);
+
+  // get the total quantity of productions already sent for this shipment
+  React.useEffect(() => {
+    const quantities = {};
+
+    for (const production of shipmentProductions) {
+      if (!quantities[production.materialId]) {
+        quantities[production.materialId] = 0;
+      }
+      quantities[production.materialId] += production.quantity;
+    }
+
+    setTotalSentQuantities(quantities);
+  }, [shipmentProductions]);
+
+  
+
+  // function to calculate the total quantity of productions sent for this shipment
   React.useEffect(() => {
     let total = 0;
     for (let key in productionsSent) {
@@ -124,6 +159,12 @@ export const ScreenCreateShippingForm = (props) => {
         sortable: false,
         filterable: false,
         disableColumnMenu: true,
+        valueGetter: (params) => {
+          const totalNeeded = params.row.quantity;
+          const totalSent = totalSentQuantities[params.row.Material.id] || 0;
+          const remainingNeeded = totalNeeded - totalSent;
+          return remainingNeeded > 0 ? remainingNeeded : 0;
+        },
       },
       {
         field: "shippingQuantity",

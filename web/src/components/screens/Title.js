@@ -39,6 +39,9 @@ const renderTitle = (location, studyCode, centerNumber, centerUser) => {
     case "/orders/confirm":
       title = [<ShoppingCartIcon key="icon" style={{ marginRight: '4px' }}/>, " Confirm your order"];
       break;
+    case "/shipping":
+      title = [<LocalShippingIcon key="icon" style={{ marginRight: '4px' }}/>, "Shipping information"];
+      break;
     case "/shipping/new":
       title = [<LocalShippingIcon key="icon" style={{ marginRight: '4px' }}/>, "Provide shipping information"];
       break;
@@ -57,8 +60,8 @@ const renderTitle = (location, studyCode, centerNumber, centerUser) => {
     case "/center-info":
       title = "";
       break;
-    case "/order-info":
-      title = [<ShoppingCartIcon key="icon" />, " Order Info"];
+    case "/order":
+      title = [<ShoppingCartIcon key="icon" />, " Order Information"];
       break;
     default:
       title = "Dashboard";

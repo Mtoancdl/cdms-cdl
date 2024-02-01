@@ -1,66 +1,103 @@
-import { Table, TableBody, TableCell, TableRow, TableContainer, Paper } from '@mui/material';
-import { format } from 'date-fns';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
+  TableContainer,
+  Paper,
+} from "@mui/material";
+import { format } from "date-fns";
+import * as React from "react";
 
-export default function OrderTable({ order, studyCode, centerNumber }) {
-    return (
-        <TableContainer component={Paper}>
-        <Table sx={{ minWidth: 650 }} aria-label="simple table">
-          <TableBody>
-            <TableRow>
-              <TableCell>Study</TableCell>
-              <TableCell>Center Number</TableCell>
-              <TableCell>Order Number</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell>Order Date</TableCell>
-              {order.status === "confirmed" && (
-                <TableCell>Confirmation Date</TableCell>
-              )}
-              {order.status === "sent" && (
+export default function OrderTable({
+  order,
+  studyCode,
+  centerNumber,
+  cdlUser,
+}) {
+  return (
+    <TableContainer component={Paper}>
+      <Table sx={{ minWidth: 650 }} aria-label="simple table">
+        <TableBody>
+          <TableRow>
+            <TableCell>Study</TableCell>
+            <TableCell>Center Number</TableCell>
+            <TableCell>Order Number</TableCell>
+            <TableCell>Order Date</TableCell>
+            {order.status !== "placed" && <TableCell>Confirmation Date</TableCell>}
+            <TableCell>Status</TableCell>
+            {order.shipments && order.shipments.length === 1 && (
+              <>
                 <TableCell>Sending Date</TableCell>
-              )}
-              {(order.status === "delivered" ||
-                order.status === "received") && (
                 <TableCell>Delivery Date</TableCell>
-              )}
-              <TableCell>Material Quantity</TableCell>
-              {order.comment && <TableCell>Comment</TableCell>}
-            </TableRow>
-            <TableRow>
-              <TableCell>{studyCode}</TableCell>
-              <TableCell>{centerNumber}</TableCell>
-              <TableCell>{order.orderNumber}</TableCell>
-              <TableCell>{order.status}</TableCell>
+                <TableCell>Total Quantity</TableCell>
+              </>
+            )}
+          </TableRow>
+          <TableRow>
+            <TableCell>{studyCode}</TableCell>
+            <TableCell>{centerNumber}</TableCell>
+            <TableCell>{order.orderNumber}</TableCell>
+            <TableCell>
+              {new Date(order.orderDate).toLocaleDateString("en-GB")}
+            </TableCell>
+            {order.status !== "placed" && (
               <TableCell>
-                {format(new Date(order.orderDate), "dd/MM/yyyy")}
+                {new Date(order.confirmationDate).toLocaleDateString("en-GB")}
               </TableCell>
-              {order.status === "confirmed" && (
+            )}
+            <TableCell>{order.status}</TableCell>
+            {order.shipments && order.shipments.length === 1 && (
+              <>
                 <TableCell>
-                  {order.confirmationDate
-                    ? format(new Date(order.confirmationDate), "dd/MM/yyyy")
-                    : ""}
+                  {format(
+                    new Date(order.shipments[0].sendingDate),
+                    "dd/MM/yyyy"
+                  )}
                 </TableCell>
-              )}
-              {order.status === "sent" && (
                 <TableCell>
-                  {order.sendingDate
-                    ? format(new Date(order.sendingDate), "dd/MM/yyyy")
-                    : ""}
+                  {order.shipments[0].deliveryDate
+                    ? format(
+                        new Date(order.shipments[0].deliveryDate),
+                        "dd/MM/yyyy"
+                      )
+                    : "Not delivered yet"}
                 </TableCell>
-              )}
-              {(order.status === "delivered" ||
-                order.status === "received") && (
+                <TableCell>{order.totalQuantity}</TableCell>
+              </>
+            )}
+          </TableRow>
+        </TableBody>
+      </Table>
+      {order.shipments &&
+        order.shipments.map((shipment, index) => (
+          <Table sx={{ minWidth: 650 }} aria-label="simple table" key={index}>
+            <TableBody>
+              <TableRow style={{ backgroundColor: '#5b6db1' }}>
+                <TableCell></TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell>Sending Date</TableCell>
+                <TableCell>Delivery Date</TableCell>
+                {cdlUser && <TableCell>Packing Slip</TableCell>}
+                <TableCell>Material Quantity Shipped</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>Shipment {index + 1}:</TableCell>
+                <TableCell>{shipment.status}</TableCell>
                 <TableCell>
-                  {/* TODO : DELIVERY DATE IS SHIPMENT.DELIVERYDATE  */}
-                  {order.deliveryDate
-                    ? format(new Date(order.deliveryDate), "dd/MM/yyyy")
-                    : ""}
+                  {format(new Date(shipment.sendingDate), "dd/MM/yyyy")}
                 </TableCell>
-              )}
-              <TableCell>{order.totalQuantity}</TableCell>
-              {order.comment && <TableCell>{order.comment}</TableCell>}
-            </TableRow>
-          </TableBody>
-        </Table>
-      </TableContainer>
-    );
+                <TableCell>
+                  {shipment.deliveryDate
+                    ? format(new Date(shipment.deliveryDate), "dd/MM/yyyy")
+                    : "Not delivered yet"}
+                </TableCell>
+                {cdlUser && <TableCell>{shipment.packingSlip}</TableCell>}
+                <TableCell>{shipment.shippedQuantity}</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        ))}
+    </TableContainer>
+  );
 }

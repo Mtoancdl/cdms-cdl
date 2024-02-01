@@ -45,7 +45,7 @@ export const ScreenOrders = (props) => {
           }}
           onClick={() => {
             console.log("Center ID:", params.row.centerId);
-            navigate("/order-info", {
+            navigate("/order", {
               state: {
                 orderId: params.row.id,
                 centerNumber: params.row.centerNumber,
@@ -61,7 +61,7 @@ export const ScreenOrders = (props) => {
         </div>
       ),
     },
-    { field: "status", headerName: "Status", width: 100 },
+    { field: "status", headerName: "Status", width: 130 },
     { field: "orderDate", headerName: "Order Date", width: 110 },
     { field: "sendingDate", headerName: "Sending Date", width: 130 },
     { field: "deliveryDate", headerName: "Delivery Date", width: 130 },
@@ -116,9 +116,11 @@ export const ScreenOrders = (props) => {
         ? moment(order.shipments[0].sendingDate).format("DD/MM/YYYY")
         : "Not sent yet",
     deliveryDate:
-      order.shipments.length > 0
-        ? moment(order.shipments[0].deliveryDate).format("DD/MM/YYYY")
-        : "Not delivered yet",
+      order.shipments && order.shipments.length > 0
+        ? order.shipments[0].deliveryDate
+          ? moment(order.shipments[0].deliveryDate).format("DD/MM/YYYY")
+          : "Not delivered yet"
+        : "",
     quantity: order.totalQuantity,
     carrier: order.shipments.length > 0 ? order.shipments[0].carrier : null,
     packingSlip:

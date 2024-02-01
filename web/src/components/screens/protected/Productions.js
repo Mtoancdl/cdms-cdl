@@ -16,7 +16,6 @@ import {
 import { store } from "../../../store";
 import { useLocation } from "react-router-dom";
 import moment from "moment";
-import { instance } from "../../../axios";
 
 const SPACING = 50;
 const columns = [
@@ -81,7 +80,6 @@ const columns = [
 export const ScreenProductions = (props) => {
   const location = useLocation();
   const productions = useSelector((state) => state.production.productions);
-  console.log("Productions:", productions);
   const cdlUser = useSelector(
     (state) => state.user.user.organization === "CDL"
   );
@@ -94,23 +92,8 @@ export const ScreenProductions = (props) => {
   );
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
   const [sortedProductions, setSortedProductions] = React.useState([]);
-  const [selectedRows, setSelectedRows] = React.useState([]);
 
-  const handleDestroy = async () => {
-    // Loop through the selected rows and update their status to 'destroyed'
-    for (const id of selectedRows) {
-      const production = sortedProductions.find((p) => p.id === id);
-      if (production) {
-        instance.put(`/api/productions/${id}`, {
-          ...production,
-          status: "destroyed",
-        });
-      }
-    }
-    // Reload the productions after updating
-    await store.dispatch(getProductionsByCenter(centerId));
-  };
-
+  
   // Fetch productions
   React.useEffect(() => {
     const fetchData = async () => {
@@ -199,26 +182,8 @@ export const ScreenProductions = (props) => {
             }}
             pageSizeOptions={[20, 50]}
             checkboxSelection
-            onSelectionModelChange={(newSelection) => {
-              setSelectedRows(newSelection.selectionModel);
-            }}
-          />
+                />
         </div>
-        {selectedRows.length > 0 && (
-          <button
-            style={{
-              display: "block",
-              margin: "10px auto",
-              padding: "10px",
-              backgroundColor: "#007BFF",
-              color: "white",
-              zIndex: 1,
-            }}
-            onClick={handleDestroy}
-          >
-            Destroy Selected Kits
-          </button>
-        )}
       </Paper>
       {cdlUser && (
         <>
