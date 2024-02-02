@@ -1,6 +1,7 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
 const Sequelize = require("sequelize");
+const { Op } = require('sequelize');
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -171,6 +172,44 @@ module.exports = class RouteUser {
           order: [["id", "DESC"]],
         });
         res.status(200).json(listProductions);
+      })
+    );
+
+
+    router.get(
+      "/order/:orderId",
+      errorMiddleware(async (req, res) => {
+        const orderId = req.params.orderId; // get the order ID from the route parameters
+
+        // Find all shipments that are associated with the order
+        const shipments = await this.models.Shipment.findAll({
+          include: [
+            {
+              model: this.models.Order,
+              as: 'Orders',
+              where: { id: orderId },
+              through: {
+                attributes: [], // Exclude join table from output
+              },
+            },
+          ],
+        });
+
+        // Extract shipmentIds from the shipments
+        const shipmentIds = shipments.map(shipment => shipment.id);
+
+        // Find all productions that were shipped for the order
+        const productions = await this.models.Production.findAll({
+          where: { shipmentId: shipmentIds },
+          include: [
+            {
+              model: this.models.Shipment,
+              as: 'Shipment',
+            },
+          ],
+        });
+
+        res.json(productions);
       })
     );
 

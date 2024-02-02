@@ -25,6 +25,9 @@ export const ScreenConfirmShippingForm = (props) => {
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
 
+  const editShipment = () => {
+    navigate('/shipping/new', { state: { orderId, newShipment } });
+  };
   
   const createShipment = async () => { 
     // function to update the package details string
@@ -504,8 +507,17 @@ export const ScreenConfirmShippingForm = (props) => {
         <Grid
           item
           xs={12}
-          style={{ display: "flex", justifyContent: "flex-end" }}
+          style={{ display: "flex", justifyContent: "space-between" }}
         >
+           <Button
+            variant="contained"
+            color="primary"
+            size="large"
+            onClick={editShipment}
+            style={{ padding: "16px 88px", margin: "16px" }}
+          >
+            Edit shipping information
+          </Button>
           <Button
             variant="contained"
             color="primary"

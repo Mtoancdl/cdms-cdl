@@ -114,6 +114,8 @@ let getProductionsByShipment = (shipmentId) => {
       url: `/production/shipment/${shipmentId}`,
     })
       .then((results) => {
+        console.log('Productions for shipment:', results.data);
+
         dispatch({
           type: PRODUCTION.PRODUCTION_GET_ALL_SUCCESS,
           payload: results.data,

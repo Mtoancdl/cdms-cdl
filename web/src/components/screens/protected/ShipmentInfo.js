@@ -24,6 +24,7 @@ export const ScreenShippingInfo = (props) => {
   const [shipment, setShipment] = React.useState(null);
   const [packages, setPackages] = React.useState([]);
   const [deliveryDate, setDeliveryDate] = React.useState(shipment?.deliveryDate || new Date().toISOString().split("T")[0]);
+  
   React.useEffect(() => {
     instance.get(`/shipment/${order.shipments[0].id}`).then((res) => {
       setShipment(res.data);
@@ -32,7 +33,6 @@ export const ScreenShippingInfo = (props) => {
       const packageDetails = res.data.packageDetails.match(
         /pkg \d+: \d+ l, \d+ h, \d+ w, \d+.\d+ vw/g
       );
-
       // Convert into an array of objects with length, height, width and volumetric weight
       const packages = packageDetails?.map((detail) => {
         const parts = detail.split(" ");
@@ -50,10 +50,10 @@ export const ScreenShippingInfo = (props) => {
   const confirmDelivery = () => {
     Swal.fire({
       title: "Are you confirming the delivery?",
-      icon: "warning",
       showCancelButton: true,
-      confirmButtonText: "Yes, confirm it!",
-      cancelButtonText: "No, cancel!",
+      confirmButtonText: "Yes, confirm it",
+      confirmButtonColor: "#1e3179",
+      cancelButtonText: "No, cancel",
       reverseButtons: true,
     }).then((result) => {
       if (result.isConfirmed) {
@@ -506,7 +506,7 @@ export const ScreenShippingInfo = (props) => {
                   max: new Date().toISOString().split("T")[0],
                 }}
                 fullWidth
-                disabled={shipment.status === "delivered"}
+                disabled={shipment?.status === "delivered"}
               />
             </Grid>
             {shipment?.status === "shipped" && (

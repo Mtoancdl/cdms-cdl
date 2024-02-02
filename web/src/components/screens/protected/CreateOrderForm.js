@@ -18,27 +18,34 @@ export const ScreenCreateOrderForm = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
+  const initialOrderData = location.state?.orderData || {};
+  const materialsInitial = location.state?.materials || [];
+  console.log("materialsInitial", materialsInitial);
   const centerId =
     user.organization === "Center" ? user.centerId : location.state?.centerId;
-  console.log(centerId);
   const centerNumber = location.state?.centerNumber;
   const studyId = location.state?.studyId;
   const studyCode = location.state?.studyCode;
-  const center = useSelector((state) =>
-    state.center.centers.find((center) => center.id === centerId)
-  );
-  console.log(center);
+  const center = useSelector((state) => state.center.center);
   const materials = useSelector((state) => state.material.materials);
-  const [quantities, setQuantities] = React.useState({});
-
-  const [hospital, setHospital] = React.useState("");
-  const [ward, setWard] = React.useState("");
-  const [building, setBuilding] = React.useState("");
-  const [street, setStreet] = React.useState("");
-  const [floor, setFloor] = React.useState("");
-  const [zipcode, setZipcode] = React.useState("");
-  const [phone, setPhone] = React.useState("");
-  const [comment, setComment] = React.useState("");
+  console.log("materials", materials);
+  const initialQuantities = materialsInitial.reduce((acc, material) => {
+    acc[material.id] = material.quantity;
+    return acc;
+  }, {});
+  const [quantities, setQuantities] = React.useState(initialQuantities || {});
+  const [hospital, setHospital] = React.useState(
+    initialOrderData.hospital || ""
+  );
+  const [ward, setWard] = React.useState(initialOrderData.ward || "");
+  const [building, setBuilding] = React.useState(
+    initialOrderData.building || ""
+  );
+  const [street, setStreet] = React.useState(initialOrderData.street || "");
+  const [floor, setFloor] = React.useState(initialOrderData.floor || "");
+  const [zipcode, setZipcode] = React.useState(initialOrderData.zipcode || "");
+  const [phone, setPhone] = React.useState(initialOrderData.phone || center?.officePhone || "");
+  const [comment, setComment] = React.useState(initialOrderData.comment || "");
   const [scrollPosition, setScrollPosition] = React.useState(0);
   const [errorMessage, setErrorMessage] = React.useState(""); // error if no material ordered
   const [fieldErrors, setFieldErrors] = React.useState({}); // error if fields are empty
@@ -236,27 +243,32 @@ export const ScreenCreateOrderForm = (props) => {
             />
             <CustomTextField
               name="ward"
+              value={ward}
               required={false}
               onChange={(e) => setWard(e.target.value)}
             />
             <CustomTextField
               name="building"
+              value={building}
               required={false}
               onChange={(e) => setBuilding(e.target.value)}
             />
             <CustomTextField
               name="street"
+              value={street}
               onChange={(e) => setStreet(e.target.value)}
               error={!!fieldErrors.street}
               helperText={fieldErrors.street}
             />
             <CustomTextField
               name="floor"
+              value={floor}
               required={false}
               onChange={(e) => setFloor(e.target.value)}
             />
             <CustomTextField
               name="zipcode"
+              value={zipcode}
               onChange={(e) => setZipcode(e.target.value)}
               error={!!fieldErrors.zipcode}
               helperText={fieldErrors.zipcode}
@@ -265,7 +277,7 @@ export const ScreenCreateOrderForm = (props) => {
             <CustomTextField name="country" value={center?.country} readOnly />
             <CustomTextField
               name="phone"
-              defaultValue={center?.officePhone}
+              value={phone}
               onChange={(e) => setPhone(e.target.value)}
               error={!!fieldErrors.phone}
               helperText={fieldErrors.phone}

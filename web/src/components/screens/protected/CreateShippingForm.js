@@ -12,65 +12,54 @@ import { store } from "../../../store";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
-import { getProductionsByMaterial, getProductionsByShipment } from "../../../redux/actions/production";
+import { getProductionsByMaterial } from "../../../redux/actions/production";
 import { useNavigate } from "react-router-dom";
+import { instance } from "../../../axios";
 
 export const ScreenCreateShippingForm = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
   const orderId = location.state?.orderId;
   const order = useSelector((state) => state.order.order);
+  const initialShipment = location.state?.newShipment || {};
   const [productions, setProductions] = React.useState({});
-  const [productionsSent, setProductionsSent] = React.useState({});
+  const [productionsSent, setProductionsSent] = React.useState(initialShipment.productionsSent || {});
   const [isLoading, setIsLoading] = React.useState(true);
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
   const today = new Date().toISOString().split("T")[0];
 
-  const [carrierOrderDate, setCarrierOrderDate] = React.useState(today);
-  const [sendingDate, setSendingDate] = React.useState(today);
-  const [preparationDate, setPreparationDate] = React.useState(today);
-  const [numPackages, setNumPackages] = React.useState("");
-  const [packages, setPackages] = React.useState([]);
-  const [packingSlip, setPackingSlip] = React.useState("");
-  const [carrier, setCarrier] = React.useState("");
-  const [comment, setComment] = React.useState("");
-  const [shippedQuantity, setShippedQuantity] = React.useState(0);
-  const [totalSentQuantities, setTotalSentQuantities] = React.useState({});
-  const [shipmentProductions, setShipmentProductions] = React.useState([]);
+  const [carrierOrderDate, setCarrierOrderDate] = React.useState(initialShipment.carrierOrderDate || today);
+  const [sendingDate, setSendingDate] = React.useState(initialShipment.sendingDate || today);
+  const [preparationDate, setPreparationDate] = React.useState(initialShipment.preparationDate || today);
+const [numPackages, setNumPackages] = React.useState(initialShipment.numPackages || "");
+const [packages, setPackages] = React.useState(initialShipment.packages || []);
+const [packingSlip, setPackingSlip] = React.useState(initialShipment.packingSlip || "");
+const [carrier, setCarrier] = React.useState(initialShipment.carrier || "");
+const [comment, setComment] = React.useState(initialShipment.comment || "");
+const [shippedQuantity, setShippedQuantity] = React.useState(initialShipment.shippedQuantity || 0);const [totalSentByMaterial, setTotalSentByMaterial] = React.useState({});
 
-  // get the productions already sent for this shipment
   React.useEffect(() => {
-    const fetchProductions = async () => {
-      const allProductions = [];
-      for (const shipment of order.shipments) {
-        try {
-          const productions = await getProductionsByShipment(shipment.id);
-          allProductions.push(...productions);
-        } catch (error) {
-          console.error(`Failed to get productions for shipment ${shipment.id}:`, error);
+    const getTotalSentByMaterial = async () => {
+      const response = await instance.get(`/production/order/${orderId}`);
+      const productions = response.data;
+      console.log(productions);
+
+      const totalSent = {};
+
+      for (const production of productions) {
+        if (!totalSent[production.materialId]) {
+          totalSent[production.materialId] = 1;
+        } else {
+          totalSent[production.materialId]++;
         }
       }
-      setShipmentProductions(allProductions);
+
+      setTotalSentByMaterial(totalSent);
     };
-    fetchProductions();
-  }, [order.shipments]);
 
-  // get the total quantity of productions already sent for this shipment
-  React.useEffect(() => {
-    const quantities = {};
-
-    for (const production of shipmentProductions) {
-      if (!quantities[production.materialId]) {
-        quantities[production.materialId] = 0;
-      }
-      quantities[production.materialId] += production.quantity;
-    }
-
-    setTotalSentQuantities(quantities);
-  }, [shipmentProductions]);
-
-  
+    getTotalSentByMaterial();
+  }, [orderId]);
 
   // function to calculate the total quantity of productions sent for this shipment
   React.useEffect(() => {
@@ -161,7 +150,7 @@ export const ScreenCreateShippingForm = (props) => {
         disableColumnMenu: true,
         valueGetter: (params) => {
           const totalNeeded = params.row.quantity;
-          const totalSent = totalSentQuantities[params.row.Material.id] || 0;
+          const totalSent = totalSentByMaterial[params.row.Material.id] || 0;
           const remainingNeeded = totalNeeded - totalSent;
           return remainingNeeded > 0 ? remainingNeeded : 0;
         },
@@ -188,8 +177,11 @@ export const ScreenCreateShippingForm = (props) => {
         filterable: false,
         disableColumnMenu: true,
         renderCell: (params) => {
-          const selectedProductions =
-            productionsSent[params.row.Material.id] || [];
+          const totalNeeded = params.row.quantity;
+          const totalSent = (productionsSent[params.row.Material.id] || []).length;
+          const remainingNeeded = totalNeeded - totalSent;
+
+          const selectedProductions = productionsSent[params.row.Material.id] || [];
           const options = (productions[params.row.Material.id] || []).filter(
             (option) =>
               !selectedProductions.find((selected) => selected.id === option.id)
@@ -211,22 +203,20 @@ export const ScreenCreateShippingForm = (props) => {
               }}
               input={<OutlinedInput />}
               style={{ width: "100%" }}
-              disabled={
-                (productionsSent[params.row.Material.id] || []).length >=
-                params.row.quantity
-              }
+              disabled={totalSent >= remainingNeeded}
             >
-              {options.sort((a, b) => a.reference - b.reference) // sort options in ascending order
-              .map((option, index) => (
-                <MenuItem
-                  key={index}
-                  value={option.id}
-                  style={{ height: "2rem" }}
-                >
-                  {/*   Display the reference of the production*/}
-                  {option.reference}{" "}
-                </MenuItem>
-              ))}
+              {options
+                .sort((a, b) => a.reference - b.reference) // sort options in ascending order
+                .map((option, index) => (
+                  <MenuItem
+                    key={index}
+                    value={option.id}
+                    style={{ height: "2rem" }}
+                  >
+                    {/*   Display the reference of the production*/}
+                    {option.reference}{" "}
+                  </MenuItem>
+                ))}
             </Select>
           );
         },
@@ -309,7 +299,7 @@ export const ScreenCreateShippingForm = (props) => {
     store.dispatch(getOrder(orderId)).then(() => setIsLoading(false));
   }, [orderId]);
 
-  // fetch productions available to ship
+  // Fetch available productions
   React.useEffect(() => {
     if (order) {
       order.Supplies.forEach((supply) => {

@@ -35,6 +35,7 @@ module.exports = class RouteUser {
       })
     );
 
+
     // Get a shipment by id
     router.get(
       "/:id",

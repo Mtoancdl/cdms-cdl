@@ -44,8 +44,8 @@ export const ScreenConfirmOrderForm = (props) => {
       state: {
         orderData,
         materials,
-        centerId,
         studyId,
+        centerId,
         centerNumber,
         studyCode,
       },

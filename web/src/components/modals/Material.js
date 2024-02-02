@@ -29,7 +29,7 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (name && type && amendment && status) {
+    if (name && type && status) {
       setName("");
       setType("");
       setAmendment("");
@@ -45,7 +45,7 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
         })
       );
     } else {
-      setErrorMessage("Please fill all fields");
+      setErrorMessage("Please fill all required fields");
     }
   };
 
@@ -53,7 +53,7 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
     if (created) {
       Swal.fire({
         title: "Success!",
-        text: "The center was successfully created",
+        text: "The material was successfully created",
         icon: "success",
         timer: 2000,
         timerProgressBar: true,
@@ -138,7 +138,6 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
           <Grid item xs={12}>
             <FormControl fullWidth>
               <TextField
-                required
                 name="amendment"
                 value={amendment}
                 onChange={(event) => {

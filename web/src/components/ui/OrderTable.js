@@ -79,7 +79,8 @@ export default function OrderTable({
                 <TableCell>Sending Date</TableCell>
                 <TableCell>Delivery Date</TableCell>
                 {cdlUser && <TableCell>Packing Slip</TableCell>}
-                <TableCell>Material Quantity Shipped</TableCell>
+                <TableCell>Quantity Shipped</TableCell>
+                {shipment.comment && <TableCell>Comment</TableCell>}
               </TableRow>
               <TableRow>
                 <TableCell>Shipment {index + 1}:</TableCell>
@@ -94,6 +95,7 @@ export default function OrderTable({
                 </TableCell>
                 {cdlUser && <TableCell>{shipment.packingSlip}</TableCell>}
                 <TableCell>{shipment.shippedQuantity}</TableCell>
+                {shipment.comment && <TableCell>{shipment.comment}</TableCell>}
               </TableRow>
             </TableBody>
           </Table>
