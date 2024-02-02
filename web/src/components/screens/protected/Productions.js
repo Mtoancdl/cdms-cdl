@@ -88,10 +88,12 @@ export const ScreenProductions = (props) => {
   const cdlUser = useSelector(
     (state) => state.user.user.organization === "CDL"
   );
+  const centerUser = useSelector((state) => state.user.user.organization === "Center");
+  const reduxCenterId = useSelector((state) => state.user.user.centerId);
   const studyId = location.state?.studyId;
   const studyCode = location.state?.studyCode;
-  const centerId = location.state?.centerId;
-  const expiring = location.state?.expiring;
+  const centerId = centerUser ? reduxCenterId : location.state?.centerId;
+    const expiring = location.state?.expiring;
   const isLoading = useSelector(
     (state) => state.production.isLoadingProductions
   );
