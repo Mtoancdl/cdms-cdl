@@ -19,6 +19,8 @@ import { useLocation } from "react-router-dom";
 import moment from "moment";
 import { instance } from "../../../axios";
 import Swal from "sweetalert2";
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
 
 const SPACING = 50;
 const columns = [
@@ -103,23 +105,37 @@ export const ScreenProductions = (props) => {
     console.log("Destroying productions");
     console.log(selectedRows);
 
-    try {
-      const response = await instance.put("/production/destroy", {
-        ids: selectedRows,
-      });
+    // Display a confirmation dialog
+    const result = await Swal.fire({
+      title: 'Are you sure you want to destroy these productions?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: "#1e3179",
+      confirmButtonText: 'Yes, destroy them',
+      cancelButtonText: 'No, cancel',
+      reverseButtons: true
+    });
 
-      console.log(response.data.message);
-      Swal.fire({
-        icon: "success",
-        title: "Productions destroyed successfully",
-        timer: 2000,
-        timerProgressBar: true,
-        confirmButtonColor: "#1e3179",
-      }).then(() => {
-        window.location.reload();
-      });
-    } catch (error) {
-      console.error("Error destroying productions:", error);
+    // If the user confirmed the action, destroy the productions
+    if (result.isConfirmed) {
+      try {
+        const response = await instance.put("/production/destroy", {
+          ids: selectedRows,
+        });
+
+        console.log(response.data.message);
+        Swal.fire({
+          icon: "success",
+          title: "Productions destroyed successfully",
+          timer: 2000,
+          timerProgressBar: true,
+          confirmButtonColor: "#1e3179",
+        }).then(() => {
+          window.location.reload();
+        });
+      } catch (error) {
+        console.error("Error destroying productions:", error);
+      }
     }
   }
   
@@ -127,6 +143,30 @@ export const ScreenProductions = (props) => {
   const handlePrintSelectedProductions = () => {
     console.log("Printing productions");
     console.log(selectedRows);
+
+    const doc = new jsPDF(); 
+
+    // Filter the productions and the columns to include in the PDF
+    const selectedProductions = productions.filter(production => selectedRows.includes(production.id));
+    const includedColumns = ['reference', 'expirationDate', 'materialName']; //columns to include in the PDF
+    const visibleColumns = columns.filter(column => includedColumns.includes(column.field)); 
+
+    const printableData = selectedProductions.map(production => visibleColumns.map(column => {
+      if (column.field === 'expirationDate') {
+        return new Date(production[column.field]).toLocaleDateString();
+      }
+      return column.valueGetter ? column.valueGetter({ row: production }) : production[column.field];
+    }));
+
+    const headers = visibleColumns.map(column => column.headerName); 
+
+    // Add the table to the PDF
+    doc.autoTable({
+      head: [headers], // column headers
+      body: printableData, // rows
+    });
+
+    doc.save('selected_productions.pdf');
   }
   
   
@@ -219,7 +259,6 @@ export const ScreenProductions = (props) => {
             pageSizeOptions={[20, 50]}
             checkboxSelection
             onRowSelectionModelChange = {(selection) => {
-              console.log(selection);
               setSelectedRows(selection);
             }
           }
@@ -230,6 +269,18 @@ export const ScreenProductions = (props) => {
   <Grid container justifyContent="space-around" spacing={2}>
     <Grid item xs={12} sm={6} md={4}>
       <Button
+        onClick={handleDestroyExpiringProductions}
+        variant="contained"
+        color="secondary"
+        size="large"
+        style={{ padding: "16px 8px", margin: "16px"}}
+        fullWidth
+      >
+        Destroy Selected Productions
+      </Button>
+    </Grid>
+    <Grid item xs={12} sm={6} md={4}>
+      <Button
         onClick={handlePrintSelectedProductions}
         variant="contained"
         color="primary"
@@ -238,18 +289,6 @@ export const ScreenProductions = (props) => {
         fullWidth
       >
         Print Selected Productions
-      </Button>
-    </Grid>
-    <Grid item xs={12} sm={6} md={4}>
-      <Button
-        onClick={handleDestroyExpiringProductions}
-        variant="contained"
-        color="primary"
-        size="large"
-        style={{ padding: "16px 8px", margin: "16px"}}
-        fullWidth
-      >
-        Destroy Selected Productions
       </Button>
     </Grid>
   </Grid>
