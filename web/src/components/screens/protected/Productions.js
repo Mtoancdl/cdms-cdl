@@ -2,6 +2,7 @@ import Grid from "@mui/material/Grid";
 import Paper from "@mui/material/Paper";
 import { DataGrid } from "@mui/x-data-grid";
 import Fab from "@mui/material/Fab";
+import Button from "@mui/material/Button";
 import AddIcon from "@mui/icons-material/Add";
 import { ModalProduction } from "../../modals/Production";
 import * as React from "react";
@@ -16,6 +17,8 @@ import {
 import { store } from "../../../store";
 import { useLocation } from "react-router-dom";
 import moment from "moment";
+import { instance } from "../../../axios";
+import Swal from "sweetalert2";
 
 const SPACING = 50;
 const columns = [
@@ -92,7 +95,40 @@ export const ScreenProductions = (props) => {
   );
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
   const [sortedProductions, setSortedProductions] = React.useState([]);
+  const [selectedRows, setSelectedRows] = React.useState([]);
 
+    
+  // Destroy productions 
+  const handleDestroyExpiringProductions = async () => {
+    console.log("Destroying productions");
+    console.log(selectedRows);
+
+    try {
+      const response = await instance.put("/production/destroy", {
+        ids: selectedRows,
+      });
+
+      console.log(response.data.message);
+      Swal.fire({
+        icon: "success",
+        title: "Productions destroyed successfully",
+        timer: 2000,
+        timerProgressBar: true,
+        confirmButtonColor: "#1e3179",
+      }).then(() => {
+        window.location.reload();
+      });
+    } catch (error) {
+      console.error("Error destroying productions:", error);
+    }
+  }
+  
+  // Print selected productions
+  const handlePrintSelectedProductions = () => {
+    console.log("Printing productions");
+    console.log(selectedRows);
+  }
+  
   
   // Fetch productions
   React.useEffect(() => {
@@ -182,8 +218,42 @@ export const ScreenProductions = (props) => {
             }}
             pageSizeOptions={[20, 50]}
             checkboxSelection
+            onRowSelectionModelChange = {(selection) => {
+              console.log(selection);
+              setSelectedRows(selection);
+            }
+          }
                 />
         </div>
+
+        {selectedRows.length > 0 && (
+  <Grid container justifyContent="space-around" spacing={2}>
+    <Grid item xs={12} sm={6} md={4}>
+      <Button
+        onClick={handlePrintSelectedProductions}
+        variant="contained"
+        color="primary"
+        size="large"
+        style={{ padding: "16px 8px", margin: "16px" }}
+        fullWidth
+      >
+        Print Selected Productions
+      </Button>
+    </Grid>
+    <Grid item xs={12} sm={6} md={4}>
+      <Button
+        onClick={handleDestroyExpiringProductions}
+        variant="contained"
+        color="primary"
+        size="large"
+        style={{ padding: "16px 8px", margin: "16px"}}
+        fullWidth
+      >
+        Destroy Selected Productions
+      </Button>
+    </Grid>
+  </Grid>
+)}
       </Paper>
       {cdlUser && (
         <>

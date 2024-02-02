@@ -15,6 +15,10 @@ import OrderTable from "../../ui/OrderTable";
 import { getProductionsByMaterial } from "../../../redux/actions/production";
 import { useNavigate } from "react-router-dom";
 import { instance } from "../../../axios";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import dayjs from "dayjs";
 
 export const ScreenCreateShippingForm = (props) => {
   const location = useLocation();
@@ -23,21 +27,38 @@ export const ScreenCreateShippingForm = (props) => {
   const order = useSelector((state) => state.order.order);
   const initialShipment = location.state?.newShipment || {};
   const [productions, setProductions] = React.useState({});
-  const [productionsSent, setProductionsSent] = React.useState(initialShipment.productionsSent || {});
+  const [productionsSent, setProductionsSent] = React.useState(
+    initialShipment.productionsSent || {}
+  );
   const [isLoading, setIsLoading] = React.useState(true);
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
   const today = new Date().toISOString().split("T")[0];
 
-  const [carrierOrderDate, setCarrierOrderDate] = React.useState(initialShipment.carrierOrderDate || today);
-  const [sendingDate, setSendingDate] = React.useState(initialShipment.sendingDate || today);
-  const [preparationDate, setPreparationDate] = React.useState(initialShipment.preparationDate || today);
-const [numPackages, setNumPackages] = React.useState(initialShipment.numPackages || "");
-const [packages, setPackages] = React.useState(initialShipment.packages || []);
-const [packingSlip, setPackingSlip] = React.useState(initialShipment.packingSlip || "");
-const [carrier, setCarrier] = React.useState(initialShipment.carrier || "");
-const [comment, setComment] = React.useState(initialShipment.comment || "");
-const [shippedQuantity, setShippedQuantity] = React.useState(initialShipment.shippedQuantity || 0);const [totalSentByMaterial, setTotalSentByMaterial] = React.useState({});
+  const [carrierOrderDate, setCarrierOrderDate] = React.useState(
+    initialShipment.carrierOrderDate || today
+  );
+  const [sendingDate, setSendingDate] = React.useState(
+    initialShipment.sendingDate || today
+  );
+  const [preparationDate, setPreparationDate] = React.useState(
+    initialShipment.preparationDate || today
+  );
+  const [numPackages, setNumPackages] = React.useState(
+    initialShipment.numPackages || ""
+  );
+  const [packages, setPackages] = React.useState(
+    initialShipment.packages || []
+  );
+  const [packingSlip, setPackingSlip] = React.useState(
+    initialShipment.packingSlip || ""
+  );
+  const [carrier, setCarrier] = React.useState(initialShipment.carrier || "");
+  const [comment, setComment] = React.useState(initialShipment.comment || "");
+  const [shippedQuantity, setShippedQuantity] = React.useState(
+    initialShipment.shippedQuantity || 0
+  );
+  const [totalSentByMaterial, setTotalSentByMaterial] = React.useState({});
 
   React.useEffect(() => {
     const getTotalSentByMaterial = async () => {
@@ -384,52 +405,44 @@ const [shippedQuantity, setShippedQuantity] = React.useState(initialShipment.shi
 
           <Grid container spacing={2} style={{ marginTop: "12px" }}>
             <Grid item xs={4}>
-              <TextField
-                label="Preparation Date"
-                type="date"
-                name="preparationDate"
-                value={preparationDate}
-                onChange={(e) => setPreparationDate(e.target.value)}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                onClick={(event) => {
-                  event.currentTarget.querySelector("input").focus();
-                }}
-                fullWidth
-              />
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  label="Preparation Date"
+                  name="preparationDate"
+                  value={dayjs(preparationDate)}
+                  onChange={(newValue) => {
+                    setPreparationDate(newValue.format("YYYY-MM-DD"));
+                  }}
+                  sx={{ width: "100%" }}
+                />
+              </LocalizationProvider>
             </Grid>
             <Grid item xs={4}>
-              <TextField
-                label="Sending Date"
-                type="date"
-                name="sendingDate"
-                value={sendingDate}
-                onChange={(e) => setSendingDate(e.target.value)}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                onClick={(event) => {
-                  event.currentTarget.querySelector("input").focus();
-                }}
-                fullWidth
-              />
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  label="Sending Date"
+                  name="sendingDate"
+                  value={dayjs(sendingDate)}
+                  onChange={(newValue) => {
+                    setSendingDate(newValue.format("YYYY-MM-DD"));
+                  }}
+                  inputFormat="DD/MM/YYYY"
+                  sx={{ width: "100%" }}
+                />
+              </LocalizationProvider>
             </Grid>
             <Grid item xs={4}>
-              <TextField
-                label="Carrier Order Date"
-                type="date"
-                name="carrierOrderDate"
-                value={carrierOrderDate}
-                onChange={(e) => setCarrierOrderDate(e.target.value)}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                onClick={(event) => {
-                  event.currentTarget.querySelector("input").focus();
-                }}
-                fullWidth
-              />
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  label="Carrier Order Date"
+                  name="carrierOrderDate"
+                  value={dayjs(carrierOrderDate)}
+                  onChange={(newValue) => {
+                    setCarrierOrderDate(newValue.format("YYYY-MM-DD"));
+                  }}
+                  sx={{ width: "100%" }}
+                />
+              </LocalizationProvider>
             </Grid>
             <Grid item xs={4}>
               <TextField
