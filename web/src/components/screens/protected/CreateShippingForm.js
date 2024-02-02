@@ -177,11 +177,12 @@ const [shippedQuantity, setShippedQuantity] = React.useState(initialShipment.shi
         filterable: false,
         disableColumnMenu: true,
         renderCell: (params) => {
-          const totalNeeded = params.row.quantity;
-          const totalSent = (productionsSent[params.row.Material.id] || []).length;
-          const remainingNeeded = totalNeeded - totalSent;
+          const neededQuantity = params.row.quantity;
+          const totalSent = (productionsSent[params.row.Material.id] || [])
+            .length;
 
-          const selectedProductions = productionsSent[params.row.Material.id] || [];
+          const selectedProductions =
+            productionsSent[params.row.Material.id] || [];
           const options = (productions[params.row.Material.id] || []).filter(
             (option) =>
               !selectedProductions.find((selected) => selected.id === option.id)
@@ -203,7 +204,7 @@ const [shippedQuantity, setShippedQuantity] = React.useState(initialShipment.shi
               }}
               input={<OutlinedInput />}
               style={{ width: "100%" }}
-              disabled={totalSent >= remainingNeeded}
+              disabled={totalSent >= neededQuantity}
             >
               {options
                 .sort((a, b) => a.reference - b.reference) // sort options in ascending order
