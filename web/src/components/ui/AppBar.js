@@ -7,7 +7,7 @@ import Box from "@mui/material/Box";
 import { SearchInput } from "../Search";
 import Stack from "@mui/material/Stack";
 import NotificationsIcon from "@mui/icons-material/Notifications";
-import Badge from "@mui/material/Badge";
+// import Badge from "@mui/material/Badge";
 import Avatar from "@mui/material/Avatar";
 import { deepPurple } from "@mui/material/colors";
 import { styled } from "@mui/material/styles";
@@ -65,10 +65,11 @@ const AppBarComponent = ({ open, toggleDrawer, showTitle, user }) => {
             size="large"
             aria-label="show 2 new notifications"
             color="inherit"
+            disabled
           >
-            <Badge badgeContent={2} color="error">
+            {/* <Badge badgeContent={3} color="error"> */}
               <NotificationsIcon />
-            </Badge>
+            {/* </Badge> */}
           </IconButton>
           {user && (
             <Avatar sx={{ bgcolor: deepPurple[500] }}>

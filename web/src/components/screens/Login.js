@@ -12,8 +12,7 @@ import Image from "../../background.jpg";
 import { store } from "../../store";
 import { useSelector } from "react-redux";
 import { loginAction } from "../../redux/actions/root";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import swal from 'sweetalert2';
 
 export default function Login() {
   const error = useSelector((state) => state.root.error);
@@ -33,18 +32,20 @@ export default function Login() {
       console.log(tokenAccess);
     }
   }, [tokenAccess]);
+
   React.useEffect(() => {
-    if (error)
-      toast.error(error.message, {
-        position: "bottom-center",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "colored",
+    if (error) {
+      let errorMessage = error.message;
+      if (error.message.includes('500')) {
+        errorMessage = 'Invalid email or password';
+      }
+      swal.fire({
+        icon: 'error',
+        title: 'Oops...',
+        text: errorMessage,
+        confirmButtonColor: '#3085d6',
       });
+    }
   }, [error]);
   return (
     <div>
@@ -123,7 +124,6 @@ export default function Login() {
           </Box>
         </Grid>
       </Grid>
-      <ToastContainer />
     </div>
   );
 }

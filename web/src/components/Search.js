@@ -26,6 +26,7 @@ const SearchIconWrapper = styled("div")(({ theme }) => ({
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
+  color: theme.palette.grey[500], // TODO: change when search is enabled
 }));
 
 const StyledInputBase = styled(InputBase)(({ theme }) => ({
@@ -51,6 +52,7 @@ export const SearchInput = (props) => {
       <StyledInputBase
         placeholder="Search"
         inputProps={{ "aria-label": "search" }}
+        disabled // TODO: enable when search is implemented
       />
     </Search>
   );
