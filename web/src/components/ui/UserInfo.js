@@ -1,5 +1,5 @@
 import React from 'react';
-import { Grid, TextField } from '@material-ui/core';
+import { TextField, Grid } from '@material-ui/core';
 
 const UserInfo = ({ title, user, date }) => (
     <>
@@ -18,7 +18,7 @@ const UserInfo = ({ title, user, date }) => (
             <Grid item xs={4}>
                 <TextField
                     label="Name"
-                    value={user?.firstname + " " + user?.name}
+                    value={user.firstname + " " + user.name}
                     InputProps={{
                         readOnly: true,
                     }}
@@ -26,12 +26,13 @@ const UserInfo = ({ title, user, date }) => (
                         style: { textAlign: "center" },
                     }}
                     fullWidth
+                    disabled
                 />
             </Grid>
             <Grid item xs={4}>
                 <TextField
                     label="Email"
-                    value={user?.email}
+                    value={user.email}
                     InputProps={{
                         readOnly: true,
                     }}
@@ -39,12 +40,13 @@ const UserInfo = ({ title, user, date }) => (
                         style: { textAlign: "center" },
                     }}
                     fullWidth
+                    disabled
                 />
             </Grid>
             <Grid item xs={4}>
                 <TextField
                     label="Date"
-                    value={date}
+                    value={date.toLocaleDateString()}
                     InputProps={{
                         readOnly: true,
                     }}
@@ -52,6 +54,7 @@ const UserInfo = ({ title, user, date }) => (
                         style: { textAlign: "center" },
                     }}
                     fullWidth
+                    disabled
                 />
             </Grid>
         </Grid>

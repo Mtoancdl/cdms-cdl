@@ -12,6 +12,7 @@ import { getOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
 import { instance } from "../../../axios";
 import Swal from "sweetalert2";
+// import UserInfo from "../../ui/UserInfo";
 
 export const ScreenConfirmShippingForm = (props) => {
   const location = useLocation();
@@ -448,6 +449,7 @@ export const ScreenConfirmShippingForm = (props) => {
             />
           )}
 
+{/* <UserInfo user={user} date={new Date()} /> */}
           <TextField
             value="PERSON IN CHARGE OF SHIPPING"
             InputProps={{

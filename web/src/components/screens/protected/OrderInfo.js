@@ -34,12 +34,6 @@ export const ScreenOrderInfo = (props) => {
     });
   };
 
-  const handleShipmentDetails = () => {
-    navigate("/shipping", {
-      state: { order, orderId, centerNumber, studyCode },
-    });
-  };
-
   const getStatusMessage = (status) => {
     switch (status) {
       case "placed":
@@ -219,24 +213,6 @@ export const ScreenOrderInfo = (props) => {
                   : "Add a new shipment"}
               </Button>
             )}
-
-          {cdlUser && order.shipments.length > 0 && (
-            <Button
-              variant="contained"
-              size="large"
-              color="primary"
-              style={{
-                padding: "16px 88px",
-                marginTop: "1rem",
-                display: "block",
-                marginLeft: "auto",
-                marginRight: "auto",
-              }}
-              onClick={handleShipmentDetails}
-            >
-              See shipping details
-            </Button>
-          )}
 
           <ReadOnlyTextField
             title="SHIPPING ADDRESS"

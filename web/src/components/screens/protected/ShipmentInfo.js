@@ -12,6 +12,10 @@ import { getOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
 import Swal from "sweetalert2";
 import { instance } from "../../../axios";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import dayjs from "dayjs";
 
 export const ScreenShippingInfo = (props) => {
   const location = useLocation();
@@ -21,13 +25,14 @@ export const ScreenShippingInfo = (props) => {
   const [isLoading, setIsLoading] = React.useState(true);
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
+  const shipmentIndex = location.state.shipmentIndex;
   const [shipment, setShipment] = React.useState(null);
   const [packages, setPackages] = React.useState([]);
   const [deliveryDate, setDeliveryDate] = React.useState(shipment?.deliveryDate || new Date().toISOString().split("T")[0]);
   
   React.useEffect(() => {
-    instance.get(`/shipment/${order.shipments[0].id}`).then((res) => {
-      setShipment(res.data);
+    instance.get(`/shipment/${order.shipments[shipmentIndex].id}`).then((res) => {
+            setShipment(res.data);
 
       // Extract the package details
       const packageDetails = res.data.packageDetails.match(
@@ -45,67 +50,72 @@ export const ScreenShippingInfo = (props) => {
       });
       setPackages(packages);
     });
-  }, [order.shipments]);
+  }, [order.shipments, shipmentIndex]);
 
-  const confirmDelivery = () => {
-    Swal.fire({
+  const confirmDelivery = async () => {
+    const result = await Swal.fire({
       title: "Are you confirming the delivery?",
       showCancelButton: true,
       confirmButtonText: "Yes, confirm it",
       confirmButtonColor: "#1e3179",
       cancelButtonText: "No, cancel",
       reverseButtons: true,
-    }).then((result) => {
-      if (result.isConfirmed) {
-        instance
-          .put(`/shipment/${shipment.id}`, {
-            ...shipment,
-            status: "delivered",
-            deliveryDate: deliveryDate,
-          })
-          .then(() => {
-            // Update productions status to 'at center'
-            shipment.productions?.map((production) =>
-              instance.put(`/production/${production.id}`, {
-                status: "at center",
-              })
-            );
-          })
-          .then(() => {
-            // Update the order status
-            let orderStatus = "partially delivered";
-            const totalShippedQuantity = order.shipments.reduce(
-              (sum, shipment) => sum + shipment.shippedQuantity,
-              0
-            );
-
-            if (totalShippedQuantity === order.totalQuantity) {
-              orderStatus = "delivered";
-            }
-
-            return instance.put(`/order/${order.id}`, {
-              ...order,
-              status: orderStatus,
-            });
-          })
-          .then((res) => {
-            Swal.fire({
-              title: "Confirmed!",
-              text: "The shipment has been confirmed.",
-              icon: "success",
-              timer: 2000,
-              timerProgressBar: true,
-              showConfirmButton: false,
-            });
-
-            navigate("/order", { state: { orderId: orderId } });
-          })
-          .catch((error) => {
-            // Handle error
-            console.error(error);
-          });
-      }
     });
+
+    if (result.isConfirmed) {
+      try {
+        await instance.put(`/shipment/${shipment.id}`, {
+          ...shipment,
+          status: "delivered",
+          deliveryDate: deliveryDate,
+        });
+
+        // Update productions status to 'at center'
+        const updateProductions = shipment.productions?.map((production) =>
+          instance.put(`/production/${production.id}`, {
+            status: "at center",
+          })
+        );
+        await Promise.all(updateProductions);
+
+        // Update the order status
+        let orderStatus = "partially delivered";
+        const totalShippedQuantity = order.shipments.reduce(
+          (sum, shipment) => sum + shipment.shippedQuantity,
+          0
+        );
+
+        if (totalShippedQuantity === order.totalQuantity) {
+          orderStatus = "delivered";
+        }
+
+        await instance.put(`/order/${order.id}`, {
+          ...order,
+          status: orderStatus,
+        });
+
+        Swal.fire({
+          title: "Confirmed!",
+          text: "The shipment has been confirmed.",
+          icon: "success",
+          timer: 2000,
+          timerProgressBar: true,
+          showConfirmButton: false,
+        });
+
+        navigate("/order", { state: { orderId, order, centerNumber, studyCode } });
+      } catch (error) {
+        console.error(error);
+        Swal.fire({
+          title: "Error!",
+          text: "An error occurred. Please try again.",
+          icon: "error",
+          timer: 2000,
+          timerProgressBar: true,
+          showConfirmButton: false,
+        });
+      }
+    }
   };
 
   const materialsTypeMaterial = order.Supplies.filter(
@@ -223,6 +233,43 @@ export const ScreenShippingInfo = (props) => {
             studyCode={studyCode}
             centerNumber={centerNumber}
           />
+          {shipment?.status === "shipped" && (
+            <Grid container justifyContent="space-around">
+              <Button
+                variant="contained"
+                color="primary"
+                size="large"
+                // onClick={() => {
+                //   printCdlTracking();
+                // }}
+                style={{ padding: "16px 32px", margin: "16px" }}
+              >
+                PRINT CDL TRACKING
+              </Button>
+               <Button
+               variant="contained"
+               color="primary"
+               size="large"
+               // onClick={() => {
+               //   printPackingList();
+               // }}
+               style={{ padding: "16px 32px", margin: "16px" }}
+             >
+               PRINT PACKING LIST
+             </Button>
+             <Button
+               variant="contained"
+               color="primary"
+               size="large"
+               // onClick={() => {
+               //   printShippingLabel();
+               // }}
+               style={{ padding: "16px 32px", margin: "16px" }}
+             >
+               PRINT SHIPPING LABEL
+             </Button>
+            </Grid>
+            )}
           <ReadOnlyTextField
             title="SHIPPING ADDRESS"
             value={order.shippingAddress}
@@ -471,7 +518,7 @@ export const ScreenShippingInfo = (props) => {
             <Grid item xs={4}>
               <TextField
                 label="Date"
-                value={shipment?.sendingDate.split("T")[0]}
+                value={dayjs(shipment?.sendingDate).format('DD/MM/YYYY')}
                 InputProps={{
                   readOnly: true,
                 }}
@@ -491,23 +538,23 @@ export const ScreenShippingInfo = (props) => {
             justifyContent="center"
           >
             <Grid item xs={4}>
-              <TextField
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DatePicker
                 label="Delivery Date"
                 type="date"
                 name="deliveryDate"
-                value={deliveryDate}
-                onChange={(event) => {
-                  setDeliveryDate(event.target.value);
+                value={dayjs(deliveryDate)}
+                onChange={(newValue) => {
+                  setDeliveryDate(newValue);
                 }}
                 InputLabelProps={{
                   shrink: true,
                 }}
-                inputProps={{
-                  max: new Date().toISOString().split("T")[0],
-                }}
+                maxDate={dayjs()} // restricts user from selecting a date after today
                 fullWidth
                 disabled={shipment?.status === "delivered"}
               />
+            </LocalizationProvider>
             </Grid>
             {shipment?.status === "shipped" && (
               <Button

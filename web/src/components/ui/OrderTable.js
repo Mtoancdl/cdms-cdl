@@ -8,6 +8,8 @@ import {
 } from "@mui/material";
 import { format } from "date-fns";
 import * as React from "react";
+import Button from "@mui/material/Button";
+import { useNavigate } from "react-router-dom";
 
 export default function OrderTable({
   order,
@@ -15,6 +17,13 @@ export default function OrderTable({
   centerNumber,
   cdlUser,
 }) {
+  const navigate = useNavigate();
+
+  const handleShipmentDetails = (shipmentIndex) => {
+    navigate("/shipping", {
+      state: { order, orderId: order.id, centerNumber, studyCode, shipmentIndex },
+    });
+  };
   return (
     <TableContainer component={Paper}>
       <Table sx={{ minWidth: 650 }} aria-label="simple table">
@@ -24,7 +33,9 @@ export default function OrderTable({
             <TableCell>Center Number</TableCell>
             <TableCell>Order Number</TableCell>
             <TableCell>Order Date</TableCell>
-            {order.status !== "placed" && <TableCell>Confirmation Date</TableCell>}
+            {order.status !== "placed" && (
+              <TableCell>Confirmation Date</TableCell>
+            )}
             <TableCell>Status</TableCell>
             {order.shipments && order.shipments.length === 1 && (
               <>
@@ -69,12 +80,13 @@ export default function OrderTable({
           </TableRow>
         </TableBody>
       </Table>
-      {order.shipments && cdlUser &&
+      {order.shipments &&
+        cdlUser &&
         order.shipments.map((shipment, index) => (
           <Table sx={{ minWidth: 650 }} aria-label="simple table" key={index}>
             <TableBody>
-              <TableRow style={{ backgroundColor: '#5b6db1' }}>
-                <TableCell></TableCell>
+              <TableRow style={{ backgroundColor: "#5b6db1" }}>
+                <TableCell>Shipment {index + 1}: </TableCell>
                 <TableCell>Status</TableCell>
                 <TableCell>Sending Date</TableCell>
                 <TableCell>Delivery Date</TableCell>
@@ -83,7 +95,23 @@ export default function OrderTable({
                 {shipment.comment && <TableCell>Comment</TableCell>}
               </TableRow>
               <TableRow>
-                <TableCell>Shipment {index + 1}:</TableCell>
+                <TableCell>
+                  <Button
+                    variant="contained"
+                    size="large"
+                    color="primary"
+                    style={{
+                      padding: "16px 24px",
+                      marginTop: "1rem",
+                      display: "block",
+                      marginLeft: "auto",
+                      marginRight: "auto",
+                    }}
+                    onClick={() => handleShipmentDetails(index)} 
+                  >
+                    shipping details
+                  </Button>
+                </TableCell>
                 <TableCell>{shipment.status}</TableCell>
                 <TableCell>
                   {format(new Date(shipment.sendingDate), "dd/MM/yyyy")}
