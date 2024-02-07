@@ -48,6 +48,9 @@ export default function App() {
   const [isAdmin, setIsAdmin] = React.useState(false);
   const [centerUser, setCenterUser] = React.useState(false);
 
+  console.log("isAdmin", isAdmin);
+  console.log("centerUser", centerUser);
+
   React.useEffect(() => {
     if (user && tokenAccess) {
       setCenterUser(user.organization === "Center");

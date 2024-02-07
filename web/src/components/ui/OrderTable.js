@@ -69,7 +69,7 @@ export default function OrderTable({
           </TableRow>
         </TableBody>
       </Table>
-      {order.shipments &&
+      {order.shipments && cdlUser &&
         order.shipments.map((shipment, index) => (
           <Table sx={{ minWidth: 650 }} aria-label="simple table" key={index}>
             <TableBody>

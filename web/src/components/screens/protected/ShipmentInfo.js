@@ -527,9 +527,9 @@ export const ScreenShippingInfo = (props) => {
                 variant="contained"
                 color="primary"
                 size="large"
-                onClick={() => {
-                  confirmDelivery();
-                }}
+                // onClick={() => {
+                //   handleAOR();
+                // }}
                 style={{ padding: "16px 88px", margin: "16px" }}
               >
                 COMPLETE THE AOR
