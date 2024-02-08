@@ -1,64 +1,64 @@
-import React from 'react';
-import { TextField, Grid } from '@material-ui/core';
+import React from "react";
+import { TextField, Box } from "@mui/material";
+import { Grid } from "@mui/material";
+
+// BANNER FOR USER INFO
 
 const UserInfo = ({ title, user, date }) => (
-    <>
+  <Box mb={4}>
+    <TextField
+      value={title}
+      InputProps={{
+        readOnly: true,
+      }}
+      inputProps={{
+        style: { textAlign: "center" },
+      }}
+      fullWidth
+      style={{ marginBottom: "16px", marginTop: "16px" }}
+    />
+    <Grid container spacing={2}>
+      <Grid item xs={4}>
         <TextField
-            value={title}
-            InputProps={{
-                readOnly: true,
-            }}
-            inputProps={{
-                style: { textAlign: "center" },
-            }}
-            fullWidth
-            style={{ marginBottom: "16px", marginTop: "16px" }}
+          label="Name"
+          value={user?.firstname + " " + user?.name}
+          InputProps={{
+            readOnly: true,
+          }}
+          inputProps={{
+            style: { textAlign: "center" },
+          }}
+          fullWidth
         />
-        <Grid container spacing={2}>
-            <Grid item xs={4}>
-                <TextField
-                    label="Name"
-                    value={user.firstname + " " + user.name}
-                    InputProps={{
-                        readOnly: true,
-                    }}
-                    inputProps={{
-                        style: { textAlign: "center" },
-                    }}
-                    fullWidth
-                    disabled
-                />
-            </Grid>
-            <Grid item xs={4}>
-                <TextField
-                    label="Email"
-                    value={user.email}
-                    InputProps={{
-                        readOnly: true,
-                    }}
-                    inputProps={{
-                        style: { textAlign: "center" },
-                    }}
-                    fullWidth
-                    disabled
-                />
-            </Grid>
-            <Grid item xs={4}>
-                <TextField
-                    label="Date"
-                    value={date.toLocaleDateString()}
-                    InputProps={{
-                        readOnly: true,
-                    }}
-                    inputProps={{
-                        style: { textAlign: "center" },
-                    }}
-                    fullWidth
-                    disabled
-                />
-            </Grid>
-        </Grid>
-    </>
+      </Grid>
+      <Grid item xs={4}>
+        <TextField
+          label="Email"
+          value={user?.email}
+          InputProps={{
+            readOnly: true,
+          }}
+          inputProps={{
+            style: { textAlign: "center" },
+          }}
+          fullWidth
+        />
+      </Grid>
+      <Grid item xs={4}>
+        <TextField
+          label="Date"
+          value={date}
+          InputProps={{
+            readOnly: true,
+          }}
+          inputProps={{
+            style: { textAlign: "center" },
+          }}
+          fullWidth
+        />
+      </Grid>
+    </Grid>
+  </Box>
 );
 
 export default UserInfo;

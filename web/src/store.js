@@ -19,7 +19,7 @@ const persistConfig = {
 };
 
 let combinedReducers = combineReducers({
-  root: rootReducer,
+  root: rootReducer, 
   production: productionReducer,
   study: studyReducer,
   order: orderReducer,

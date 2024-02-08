@@ -12,6 +12,7 @@ import OrderTable from "../../ui/OrderTable";
 import { instance } from "../../../axios";
 import Swal from "sweetalert2";
 import ReadOnlyTextField from "../../ui/ReadOnlyTextField";
+import UserInfo from "../../ui/UserInfo";
 
 export const ScreenOrderInfo = (props) => {
   const location = useLocation();
@@ -27,6 +28,48 @@ export const ScreenOrderInfo = (props) => {
   const studyCode = cdlUser
     ? order?.Center?.Study?.cdlStudyCode
     : order?.Center?.Study?.sponsorStudyCode;
+  const sponsorStudyCode = order?.Center?.Study?.sponsorStudyCode;
+
+  const cancelOrder = async () => {
+    try {
+      const result = await Swal.fire({
+        title: "Are you sure?",
+        text: "You will not be able to recover this order",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes, cancel it",
+        confirmButtonColor: "#1e3179",
+        cancelButtonText: "No, keep it",
+      });
+
+      if (result.isConfirmed) {
+        const response = await instance({
+          method: "PUT",
+          url: `/order/${orderId}`,
+          data: {
+            status: "cancelled",
+          },
+        });
+
+        if (response.status === 200) {
+          Swal.fire({
+            title: "Success!",
+            text: "The order was successfully cancelled",
+            icon: "success",
+            timer: 2000,
+            timerProgressBar: true,
+            confirmButtonColor: "#1e3179",
+          }).then(() => {
+            window.location.reload();
+          });
+        } else {
+          console.error("Failed to update order");
+        }
+      }
+    } catch (error) {
+      console.error("An error occurred while updating the order:", error);
+    }
+  };
 
   const handleShipment = () => {
     navigate("/shipping/new", {
@@ -188,13 +231,31 @@ export const ScreenOrderInfo = (props) => {
             </div>
           )}
 
+          {order.status === "cancelled" && (
+            <div
+              style={{
+                padding: "15px",
+                margin: "20px",
+                border: "1px solid transparent",
+                borderRadius: "4px",
+                color: "#a94442",
+                backgroundColor: "#f2dede",
+                borderColor: "#ebccd1",
+                textAlign: "center",
+              }}
+            >
+              This order was cancelled
+            </div>
+          )}
+
           {cdlUser &&
-            (order.status !== "placed" &&
-              (order.shipments &&
-                order.shipments.reduce(
-                  (sum, shipment) => sum + shipment.shippedQuantity,
-                  0
-                ) < order.totalQuantity)) && (
+            order.status !== "placed" &&
+            order.status !== "cancelled" &&
+            order.shipments &&
+            order.shipments.reduce(
+              (sum, shipment) => sum + shipment.shippedQuantity,
+              0
+            ) < order.totalQuantity && (
               <Button
                 variant="contained"
                 size="large"
@@ -248,237 +309,19 @@ export const ScreenOrderInfo = (props) => {
               />
             </div>
           </Box>
+
           <Box sx={{ p: 2 }}>
-            <Box mb={4}>
-              <TextField
-                value="PERSON WHO PLACED THIS ORDER"
-                InputProps={{
-                  readOnly: true,
-                }}
-                inputProps={{
-                  style: { textAlign: "center" },
-                }}
-                fullWidth
-                style={{ marginBottom: "8px" }}
-              />
-              <Grid container spacing={2}>
-                <Grid item xs={4}>
-                  <TextField
-                    label="Name"
-                    value={order.placedBy.firstname + " " + order.placedBy.name}
-                    InputProps={{
-                      readOnly: true,
-                    }}
-                    inputProps={{
-                      style: { textAlign: "center" },
-                    }}
-                    fullWidth
-                  />
-                </Grid>
-                <Grid item xs={4}>
-                  <TextField
-                    label="Email"
-                    value={order.placedBy.email}
-                    InputProps={{
-                      readOnly: true,
-                    }}
-                    inputProps={{
-                      style: { textAlign: "center" },
-                    }}
-                    fullWidth
-                  />
-                </Grid>
-                <Grid item xs={4}>
-                  <TextField
-                    label="Date"
-                    value={formatDate(order.orderDate)}
-                    InputProps={{
-                      readOnly: true,
-                    }}
-                    inputProps={{
-                      style: { textAlign: "center" },
-                    }}
-                    fullWidth
-                  />
-                </Grid>
-              </Grid>
-            </Box>
+            <UserInfo
+              title="PERSON WHO PLACED THIS ORDER"
+              user={order.placedBy}
+              date={formatDate(order.orderDate)}
+            />
             {order.confirmedById && (
-              <Box mb={4}>
-                <TextField
-                  value="PERSON WHO CONFIRMED THIS ORDER"
-                  InputProps={{
-                    readOnly: true,
-                  }}
-                  inputProps={{
-                    style: { textAlign: "center" },
-                  }}
-                  fullWidth
-                  style={{ marginBottom: "8px" }}
-                />
-                <Grid container spacing={2}>
-                  <Grid item xs={4}>
-                    <TextField
-                      label="Name"
-                      value={
-                        order.confirmedBy?.firstname +
-                        " " +
-                        order.confirmedBy?.name
-                      }
-                      InputProps={{
-                        readOnly: true,
-                      }}
-                      inputProps={{
-                        style: { textAlign: "center" },
-                      }}
-                      fullWidth
-                    />
-                  </Grid>
-                  <Grid item xs={4}>
-                    <TextField
-                      label="Email"
-                      value={order.confirmedBy?.email}
-                      InputProps={{
-                        readOnly: true,
-                      }}
-                      inputProps={{
-                        style: { textAlign: "center" },
-                      }}
-                      fullWidth
-                    />
-                  </Grid>
-                  <Grid item xs={4}>
-                    <TextField
-                      label="Date"
-                      value={formatDate(order.confirmationDate)}
-                      InputProps={{
-                        readOnly: true,
-                      }}
-                      inputProps={{
-                        style: { textAlign: "center" },
-                      }}
-                      fullWidth
-                    />
-                  </Grid>
-                </Grid>
-              </Box>
-            )}
-            {/* If order has a shipment & cdlUser */}
-            {order.shipments && order.shipments.length > 0 && cdlUser && (
-              <Box mb={4}>
-                <TextField
-                  value="PERSON WHO SENT THIS ORDER"
-                  InputProps={{
-                    readOnly: true,
-                  }}
-                  inputProps={{
-                    style: { textAlign: "center" },
-                  }}
-                  fullWidth
-                  style={{ marginBottom: "8px" }}
-                />
-                <Grid container spacing={2}>
-                  <Grid item xs={4}>
-                    <TextField
-                      label="Name"
-                      value={
-                        order.shipments[0].shippedBy?.firstname +
-                        " " +
-                        order.shipments[0].shippedBy?.name
-                      }
-                      InputProps={{
-                        readOnly: true,
-                      }}
-                      inputProps={{
-                        style: { textAlign: "center" },
-                      }}
-                      fullWidth
-                    />
-                  </Grid>
-                  <Grid item xs={4}>
-                    <TextField
-                      label="Email"
-                      value={order.shipments[0].shippedBy?.email}
-                      InputProps={{
-                        readOnly: true,
-                      }}
-                      inputProps={{
-                        style: { textAlign: "center" },
-                      }}
-                      fullWidth
-                    />
-                  </Grid>
-                  <Grid item xs={4}>
-                    <TextField
-                      label="Date"
-                      value={formatDate(order.shipments[0].sendingDate)}
-                      InputProps={{
-                        readOnly: true,
-                      }}
-                      inputProps={{
-                        style: { textAlign: "center" },
-                      }}
-                      fullWidth
-                    />
-                  </Grid>
-                </Grid>
-              </Box>
-            )}
-            {order.deliveryDate && cdlUser && (
-              <Box mb={4}>
-                <TextField
-                  value="PERSON WHO RECEIVED THIS ORDER"
-                  InputProps={{
-                    readOnly: true,
-                  }}
-                  inputProps={{
-                    style: { textAlign: "center" },
-                  }}
-                  fullWidth
-                  style={{ marginBottom: "8px" }}
-                />
-                <Grid container spacing={2}>
-                  <Grid item xs={4}>
-                    <TextField
-                      label="Name"
-                      value={order.sentBy?.firstname + " " + order.sentBy?.name}
-                      InputProps={{
-                        readOnly: true,
-                      }}
-                      inputProps={{
-                        style: { textAlign: "center" },
-                      }}
-                      fullWidth
-                    />
-                  </Grid>
-                  <Grid item xs={4}>
-                    <TextField
-                      label="Email"
-                      value={order.sentBy?.email}
-                      InputProps={{
-                        readOnly: true,
-                      }}
-                      inputProps={{
-                        style: { textAlign: "center" },
-                      }}
-                      fullWidth
-                    />
-                  </Grid>
-                  <Grid item xs={4}>
-                    <TextField
-                      label="Date"
-                      value={formatDate(order.shippedDate)}
-                      InputProps={{
-                        readOnly: true,
-                      }}
-                      inputProps={{
-                        style: { textAlign: "center" },
-                      }}
-                      fullWidth
-                    />
-                  </Grid>
-                </Grid>
-              </Box>
+              <UserInfo
+                title="PERSON WHO CONFIRMED THIS ORDER"
+                user={order.confirmedBy}
+                date={formatDate(order.confirmationDate)}
+              />
             )}
             {adminUser && order.status === "placed" && (
               <Grid container item xs={12} justifyContent={"space-between"}>
@@ -487,6 +330,7 @@ export const ScreenOrderInfo = (props) => {
                   color="secondary"
                   size="large"
                   style={{ padding: "16px 88px" }}
+                  onClick={cancelOrder}
                 >
                   CANCEL ORDER
                 </Button>
@@ -495,6 +339,9 @@ export const ScreenOrderInfo = (props) => {
                   color="primary"
                   size="large"
                   style={{ padding: "16px 88px" }}
+                  onClick={() => {
+                    window.location.href = `mailto:${order.placedBy.email}?subject=Study ${sponsorStudyCode}, center ${centerNumber} : Changes regarding the new order&body=Dear ${order.placedBy.firstname} ${order.placedBy.name},%0D%0AI have received order ${order.id} for center ${centerNumber}. However, I would like to request the following changes:`;
+                  }}
                 >
                   ASK FOR CHANGES
                 </Button>

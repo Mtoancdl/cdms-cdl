@@ -12,6 +12,7 @@ import { getOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
 import { instance } from "../../../axios";
 import Swal from "sweetalert2";
+import UserInfo from "../../ui/UserInfo";
 // import UserInfo from "../../ui/UserInfo";
 
 export const ScreenConfirmShippingForm = (props) => {
@@ -27,103 +28,109 @@ export const ScreenConfirmShippingForm = (props) => {
   const studyCode = location.state?.studyCode;
 
   const editShipment = () => {
-    navigate('/shipping/new', { state: { orderId, newShipment } });
+    navigate("/shipping/new", { state: { orderId, newShipment } });
   };
-  
-  const createShipment = async () => { 
+
+  const createShipment = async () => {
     // function to update the package details string
-    try {let details = `${newShipment?.numPackages} nb of pkg, `;
-    newShipment?.packages.forEach((pkg, index) => {
-      details += `pkg ${index + 1}: ${pkg.length} l, ${pkg.height} h, ${pkg.width} w, ${pkg.volumetricWeight} vw; `;
-    });
+    try {
+      let details = `${newShipment?.numPackages} nb of pkg, `;
+      newShipment?.packages.forEach((pkg, index) => {
+        details += `pkg ${index + 1}: ${pkg.length} l, ${pkg.height} h, ${
+          pkg.width
+        } w, ${pkg.volumetricWeight} vw; `;
+      });
 
-    const shipmentResponse = await instance({
-      method: "POST",
-      url: "/shipment",
-      data: {
-        orderId: orderId,
-        preparationDate: newShipment?.preparationDate,
-        sendingDate: newShipment?.sendingDate,
-        carrierOrderDate: newShipment?.carrierOrderDate,
-        carrier: newShipment?.carrier,
-        packingSlip: newShipment?.packingSlip,
-        packageDetails: details, 
-        shippedQuantity: newShipment?.shippedQuantity,
-        // status programmed by default, shipped if sending date is passed 
-        status: new Date(newShipment?.sendingDate) < new Date() ? "shipped" : "programmed",
-        shippedById: user.id,
-        comment: newShipment?.comment,   
-      },
-    });    
-    // After creating the shipment
-    const shipmentId = shipmentResponse.data.id;
-
-    // Associate the productions to the shipment
-    // Update the status and shipmentId of each item in productionsSent
-  for (const key in newShipment.productionsSent) {
-    const productionsArray = newShipment.productionsSent[key];
-    for (const production of productionsArray) {
-      await instance({
-        method: "PUT",
-        url: `/production/${production.id}`,
+      const shipmentResponse = await instance({
+        method: "POST",
+        url: "/shipment",
         data: {
-          status: 'in transit',
-          centerId: order?.centerId, 
-          shipmentId: shipmentId,
+          orderId: orderId,
+          preparationDate: newShipment?.preparationDate,
+          sendingDate: newShipment?.sendingDate,
+          carrierOrderDate: newShipment?.carrierOrderDate,
+          carrier: newShipment?.carrier,
+          packingSlip: newShipment?.packingSlip,
+          packageDetails: details,
+          shippedQuantity: newShipment?.shippedQuantity,
+          // status programmed by default, shipped if sending date is passed
+          status:
+            new Date(newShipment?.sendingDate) < new Date()
+              ? "shipped"
+              : "programmed",
+          shippedById: user.id,
+          comment: newShipment?.comment,
         },
       });
-      console.log("production", production);
+      // After creating the shipment
+      const shipmentId = shipmentResponse.data.id;
+
+      // Associate the productions to the shipment
+      // Update the status and shipmentId of each item in productionsSent
+      for (const key in newShipment.productionsSent) {
+        const productionsArray = newShipment.productionsSent[key];
+        for (const production of productionsArray) {
+          await instance({
+            method: "PUT",
+            url: `/production/${production.id}`,
+            data: {
+              status: "in transit",
+              centerId: order?.centerId,
+              shipmentId: shipmentId,
+            },
+          });
+          console.log("production", production);
+        }
+      }
+
+      // Fetch the order and its shipments
+      const orderWithShipments = await instance({
+        method: "GET",
+        url: `/order/${orderId}`,
+      });
+
+      // Calculate the total shipped quantity
+      let totalShippedQuantity = 0;
+      for (const shipment of orderWithShipments.data.shipments) {
+        totalShippedQuantity += shipment.shippedQuantity;
+      }
+
+      // Determine the new order status
+      let newOrderStatus;
+      if (totalShippedQuantity >= orderWithShipments.data.totalQuantity) {
+        newOrderStatus = "shipped";
+      } else {
+        newOrderStatus = "partially shipped";
+      }
+
+      // Update the order status
+      await instance({
+        method: "PUT",
+        url: `/order/${orderId}`,
+        data: {
+          status: newOrderStatus,
+        },
+      });
+
+      Swal.fire({
+        title: "Success!",
+        text: "Your shipment was successfully created",
+        icon: "success",
+        timer: 2000,
+        timerProgressBar: true,
+        confirmButtonColor: "#1e3179",
+      });
+      navigate(`/order`, { state: { orderId: orderId, shipmentId } });
+    } catch (error) {
+      Swal.fire({
+        title: "Error!",
+        text: "An error occurred while creating the shipment",
+        icon: "error",
+        confirmButtonColor: "#1e3179",
+      });
+      console.error("An error occurred while creating the order:", error);
+      navigate(`/orders/`);
     }
-  }
-
-    // Fetch the order and its shipments
-    const orderWithShipments = await instance({
-      method: "GET",
-      url: `/order/${orderId}`,
-    });
-
-    // Calculate the total shipped quantity
-    let totalShippedQuantity = 0;
-    for (const shipment of orderWithShipments.data.shipments) {
-      totalShippedQuantity += shipment.shippedQuantity;
-    }
-
-    // Determine the new order status
-    let newOrderStatus;
-    if (totalShippedQuantity >= orderWithShipments.data.totalQuantity) {
-      newOrderStatus = 'shipped';
-    } else {
-      newOrderStatus = 'partially shipped';
-    }
-
-    // Update the order status
-    await instance({
-      method: "PUT",
-      url: `/order/${orderId}`,
-      data: {
-        status: newOrderStatus,
-      },
-    });
-
-    Swal.fire({
-      title: "Success!",
-      text: "Your shipment was successfully created",
-      icon: "success",
-      timer: 2000,
-      timerProgressBar: true,
-      confirmButtonColor: "#1e3179",
-    });
-    navigate(`/order`, { state: { orderId: orderId, shipmentId } });
-  } catch (error) {
-    Swal.fire({
-      title: "Error!",
-      text: "An error occurred while creating the shipment",
-      icon: "error",
-      confirmButtonColor: "#1e3179",
-    });
-    console.error("An error occurred while creating the order:", error);
-    navigate(`/orders/`);
-  }
   };
 
   const materialsTypeMaterial = order.Supplies.filter(
@@ -448,70 +455,18 @@ export const ScreenConfirmShippingForm = (props) => {
               disabled
             />
           )}
-
-{/* <UserInfo user={user} date={new Date()} /> */}
-          <TextField
-            value="PERSON IN CHARGE OF SHIPPING"
-            InputProps={{
-              readOnly: true,
-            }}
-            inputProps={{
-              style: { textAlign: "center" },
-            }}
-            fullWidth
-            style={{ marginBottom: "16px", marginTop: "16px" }}
+          <UserInfo
+            title={"PERSON IN CHARGE OF SHIPPING"}
+            user={user}
+            date={new Date().toLocaleDateString()}
           />
-          <Grid container spacing={2}>
-            <Grid item xs={4}>
-              <TextField
-                label="Name"
-                value={user.firstname + " " + user.name}
-                InputProps={{
-                  readOnly: true,
-                }}
-                inputProps={{
-                  style: { textAlign: "center" },
-                }}
-                fullWidth
-                disabled
-              />
-            </Grid>
-            <Grid item xs={4}>
-              <TextField
-                label="Email"
-                value={user.email}
-                InputProps={{
-                  readOnly: true,
-                }}
-                inputProps={{
-                  style: { textAlign: "center" },
-                }}
-                fullWidth
-                disabled
-              />
-            </Grid>
-            <Grid item xs={4}>
-              <TextField
-                label="Date"
-                value={new Date().toLocaleDateString()}
-                InputProps={{
-                  readOnly: true,
-                }}
-                inputProps={{
-                  style: { textAlign: "center" },
-                }}
-                fullWidth
-                disabled
-              />
-            </Grid>
-          </Grid>
         </Box>
         <Grid
           item
           xs={12}
-          style={{ display: "flex", justifyContent: "space-between" }}
+          style={{ display: "flex", justifyContent: "space-around" }}
         >
-           <Button
+          <Button
             variant="contained"
             color="primary"
             size="large"

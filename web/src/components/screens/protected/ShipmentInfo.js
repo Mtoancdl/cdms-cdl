@@ -16,6 +16,7 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
+import UserInfo from "../../ui/UserInfo";
 
 export const ScreenShippingInfo = (props) => {
   const location = useLocation();
@@ -28,28 +29,32 @@ export const ScreenShippingInfo = (props) => {
   const shipmentIndex = location.state.shipmentIndex;
   const [shipment, setShipment] = React.useState(null);
   const [packages, setPackages] = React.useState([]);
-  const [deliveryDate, setDeliveryDate] = React.useState(shipment?.deliveryDate || new Date().toISOString().split("T")[0]);
-  
-  React.useEffect(() => {
-    instance.get(`/shipment/${order.shipments[shipmentIndex].id}`).then((res) => {
-            setShipment(res.data);
+  const [deliveryDate, setDeliveryDate] = React.useState(
+    shipment?.deliveryDate || new Date().toISOString().split("T")[0]
+  );
 
-      // Extract the package details
-      const packageDetails = res.data.packageDetails.match(
-        /pkg \d+: \d+ l, \d+ h, \d+ w, \d+.\d+ vw/g
-      );
-      // Convert into an array of objects with length, height, width and volumetric weight
-      const packages = packageDetails?.map((detail) => {
-        const parts = detail.split(" ");
-        return {
-          length: parseInt(parts[2]),
-          height: parseInt(parts[4]),
-          width: parseInt(parts[6]),
-          volumetricWeight: parseFloat(parts[8]),
-        };
+  React.useEffect(() => {
+    instance
+      .get(`/shipment/${order.shipments[shipmentIndex].id}`)
+      .then((res) => {
+        setShipment(res.data);
+
+        // Extract the package details
+        const packageDetails = res.data.packageDetails.match(
+          /pkg \d+: \d+ l, \d+ h, \d+ w, \d+.\d+ vw/g
+        );
+        // Convert into an array of objects with length, height, width and volumetric weight
+        const packages = packageDetails?.map((detail) => {
+          const parts = detail.split(" ");
+          return {
+            length: parseInt(parts[2]),
+            height: parseInt(parts[4]),
+            width: parseInt(parts[6]),
+            volumetricWeight: parseFloat(parts[8]),
+          };
+        });
+        setPackages(packages);
       });
-      setPackages(packages);
-    });
   }, [order.shipments, shipmentIndex]);
 
   const confirmDelivery = async () => {
@@ -103,7 +108,9 @@ export const ScreenShippingInfo = (props) => {
           showConfirmButton: false,
         });
 
-        navigate("/order", { state: { orderId, order, centerNumber, studyCode } });
+        navigate("/order", {
+          state: { orderId, order, centerNumber, studyCode },
+        });
       } catch (error) {
         console.error(error);
         Swal.fire({
@@ -246,30 +253,30 @@ export const ScreenShippingInfo = (props) => {
               >
                 PRINT CDL TRACKING
               </Button>
-               <Button
-               variant="contained"
-               color="primary"
-               size="large"
-               // onClick={() => {
-               //   printPackingList();
-               // }}
-               style={{ padding: "16px 32px", margin: "16px" }}
-             >
-               PRINT PACKING LIST
-             </Button>
-             <Button
-               variant="contained"
-               color="primary"
-               size="large"
-               // onClick={() => {
-               //   printShippingLabel();
-               // }}
-               style={{ padding: "16px 32px", margin: "16px" }}
-             >
-               PRINT SHIPPING LABEL
-             </Button>
+              <Button
+                variant="contained"
+                color="primary"
+                size="large"
+                // onClick={() => {
+                //   printPackingList();
+                // }}
+                style={{ padding: "16px 32px", margin: "16px" }}
+              >
+                PRINT PACKING LIST
+              </Button>
+              <Button
+                variant="contained"
+                color="primary"
+                size="large"
+                // onClick={() => {
+                //   printShippingLabel();
+                // }}
+                style={{ padding: "16px 32px", margin: "16px" }}
+              >
+                PRINT SHIPPING LABEL
+              </Button>
             </Grid>
-            )}
+          )}
           <ReadOnlyTextField
             title="SHIPPING ADDRESS"
             value={order.shippingAddress}
@@ -471,66 +478,11 @@ export const ScreenShippingInfo = (props) => {
               value={shipment?.comment}
             />
           )}
-          <TextField
-            value="PERSON IN CHARGE OF SHIPPING"
-            InputProps={{
-              readOnly: true,
-            }}
-            inputProps={{
-              style: { textAlign: "center" },
-            }}
-            fullWidth
-            style={{ marginBottom: "16px", marginTop: "16px" }}
+          <UserInfo
+            title="PERSON IN CHARGE OF SHIPPING"
+            user={shipment?.shippedBy}
+            date={dayjs(shipment?.sendingDate).format("DD/MM/YYYY")}
           />
-          <Grid container spacing={2}>
-            <Grid item xs={4}>
-              <TextField
-                label="Name"
-                value={
-                  shipment?.shippedBy?.firstname +
-                  " " +
-                  shipment?.shippedBy?.name
-                }
-                InputProps={{
-                  readOnly: true,
-                }}
-                inputProps={{
-                  style: { textAlign: "center" },
-                }}
-                fullWidth
-                disabled
-              />
-            </Grid>
-            <Grid item xs={4}>
-              <TextField
-                label="Email"
-                value={shipment?.shippedBy?.email}
-                InputProps={{
-                  readOnly: true,
-                }}
-                inputProps={{
-                  style: { textAlign: "center" },
-                }}
-                fullWidth
-                disabled
-              />
-            </Grid>
-            <Grid item xs={4}>
-              <TextField
-                label="Date"
-                value={dayjs(shipment?.sendingDate).format('DD/MM/YYYY')}
-                InputProps={{
-                  readOnly: true,
-                }}
-                inputProps={{
-                  style: { textAlign: "center" },
-                }}
-                fullWidth
-                disabled
-              />
-            </Grid>
-          </Grid>
-
           <Grid
             container
             spacing={2}
@@ -538,23 +490,23 @@ export const ScreenShippingInfo = (props) => {
             justifyContent="center"
           >
             <Grid item xs={4}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker
-                label="Delivery Date"
-                type="date"
-                name="deliveryDate"
-                value={dayjs(deliveryDate)}
-                onChange={(newValue) => {
-                  setDeliveryDate(newValue);
-                }}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                maxDate={dayjs()} // restricts user from selecting a date after today
-                fullWidth
-                disabled={shipment?.status === "delivered"}
-              />
-            </LocalizationProvider>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  label="Delivery Date"
+                  type="date"
+                  name="deliveryDate"
+                  value={dayjs(deliveryDate)}
+                  onChange={(newValue) => {
+                    setDeliveryDate(newValue);
+                  }}
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  maxDate={dayjs()} // restricts user from selecting a date after today
+                  fullWidth
+                  disabled={shipment?.status === "delivered"}
+                />
+              </LocalizationProvider>
             </Grid>
             {shipment?.status === "shipped" && (
               <Button

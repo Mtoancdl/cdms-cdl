@@ -10,6 +10,7 @@ import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { useSelector } from "react-redux";
 import { instance } from "../../../axios";
 import Swal from "sweetalert2";
+import UserInfo from "../../ui/UserInfo";
 
 export const ScreenConfirmOrderForm = (props) => {
   const location = useLocation();
@@ -23,7 +24,7 @@ export const ScreenConfirmOrderForm = (props) => {
   const studyCode = location.state?.studyCode;
 
   if (!orderData) {
-    return null; 
+    return null;
   }
 
   const shippingAddress = [
@@ -257,65 +258,11 @@ export const ScreenConfirmOrderForm = (props) => {
               readOnly
             />
           )}
-
-          <Box mb={4}>
-            <TextField
-              value="PERSON PLACING THIS ORDER"
-              InputProps={{
-                readOnly: true,
-              }}
-              inputProps={{
-                style: { textAlign: "center" },
-              }}
-              fullWidth
-              style={{ marginBottom: "16px" }}
-            />
-            <Grid container spacing={2}>
-              <Grid item xs={4}>
-                <TextField
-                  label="Name"
-                  value={user.firstname + " " + user.name}
-                  InputProps={{
-                    readOnly: true,
-                  }}
-                  inputProps={{
-                    style: { textAlign: "center" },
-                  }}
-                  fullWidth
-                  disabled
-                />
-              </Grid>
-              <Grid item xs={4}>
-                <TextField
-                  label="Email"
-                  value={user.email}
-                  InputProps={{
-                    readOnly: true,
-                  }}
-                  inputProps={{
-                    style: { textAlign: "center" },
-                  }}
-                  fullWidth
-                  disabled
-                />
-              </Grid>
-              <Grid item xs={4}>
-                <TextField
-                  label="Date"
-                  value={new Date().toLocaleDateString()}
-                  InputProps={{
-                    readOnly: true,
-                  }}
-                  inputProps={{
-                    style: { textAlign: "center" },
-                  }}
-                  fullWidth
-                  disabled
-                />
-              </Grid>
-            </Grid>
-          </Box>
-
+          <UserInfo
+            title="PERSON PLACING THIS ORDER"
+            user={user}
+            date={new Date().toLocaleDateString()}
+          />
           <Grid container item xs={12} justifyContent={"space-between"}>
             <Button
               variant="contained"
