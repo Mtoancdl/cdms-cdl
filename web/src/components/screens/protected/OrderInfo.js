@@ -29,6 +29,8 @@ export const ScreenOrderInfo = (props) => {
     ? order?.Center?.Study?.cdlStudyCode
     : order?.Center?.Study?.sponsorStudyCode;
   const sponsorStudyCode = order?.Center?.Study?.sponsorStudyCode;
+  const studyId = order?.Center?.Study?.id;
+  console.log("Study ID:", studyId);
 
   const cancelOrder = async () => {
     try {
@@ -316,7 +318,7 @@ export const ScreenOrderInfo = (props) => {
               user={order.placedBy}
               date={formatDate(order.orderDate)}
             />
-            {order.confirmedById && (
+            {order.confirmedBy && (
               <UserInfo
                 title="PERSON WHO CONFIRMED THIS ORDER"
                 user={order.confirmedBy}

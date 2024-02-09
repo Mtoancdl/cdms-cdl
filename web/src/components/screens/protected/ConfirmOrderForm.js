@@ -22,6 +22,8 @@ export const ScreenConfirmOrderForm = (props) => {
   const studyId = location.state?.studyId;
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
+  console.log("orderData", orderData);
+  console.log("phone", orderData.phone);
 
   if (!orderData) {
     return null;
@@ -70,6 +72,7 @@ export const ScreenConfirmOrderForm = (props) => {
           ),
           shippingAddress: shippingAddress,
           comment: orderData.comment,
+          contactPhone : orderData.phone, 
         },
       });
 

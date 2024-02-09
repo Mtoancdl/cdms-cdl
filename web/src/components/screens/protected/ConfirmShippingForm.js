@@ -13,7 +13,6 @@ import OrderTable from "../../ui/OrderTable";
 import { instance } from "../../../axios";
 import Swal from "sweetalert2";
 import UserInfo from "../../ui/UserInfo";
-// import UserInfo from "../../ui/UserInfo";
 
 export const ScreenConfirmShippingForm = (props) => {
   const location = useLocation();

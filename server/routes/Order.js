@@ -24,6 +24,7 @@ module.exports = class RouteUser {
       comment: Joi.string().allow(""),
       centerId: Joi.number().integer().required(),
       totalQuantity: Joi.number().integer().min(1),
+      contactPhone: Joi.string().required(),
     });
 
     // Get all orders
@@ -180,21 +181,22 @@ module.exports = class RouteUser {
       errorMiddleware(async (req, res) => {
         let order = await this.models.Order.findOne({
           where: { id: req.params.id },
+          attributes: { exclude: ['UserId', 'confirmedById'] }, // Exclude UserId and confirmedById
           include: [
             ...this.includes.order,
             {
               model: this.models.Supply,
-              attributes: ["id", "quantity"], // only include id and quantity of supply
+              attributes: ["id", "quantity"],
               include: [
                 {
                   model: this.models.Material,
-                  attributes: ["id", "name", "type"], // only include name and type of material
+                  attributes: ["id", "name", "type"],
                 },
               ],
             },
             {
               model: this.models.User,
-              as: "placedBy", // user who placed the order
+              as: "placedBy",
               attributes: ["firstname", "name", "email"],
             },
             {
@@ -204,22 +206,20 @@ module.exports = class RouteUser {
             },
             {
               model: this.models.Center,
-              as: "Center", // center associated with the order
-              attributes: ["centerNumber"], // only include centerNumber of center
+              as: "Center",
+              attributes: ["centerNumber"],
               include: [
                 {
                   model: this.models.Study,
-                  as: "Study", // study associated with the center
-                  attributes: ["cdlStudyCode", "sponsorStudyCode"], // only include cdlStudyCode and sponsorStudyCode of study
+                  as: "Study",
+                  attributes: ["id", "cdlStudyCode", "sponsorStudyCode"], 
                 },
               ],
             },
             {
-              model: this.models.Shipment, // include shipment details
+              model: this.models.Shipment,
               as: "shipments",
-              through: { attributes: [] }, // exclude all attributes from OrderShipments join table
-              // TODO : include receivedById once it is implemented in the model and the db
-              // attributes: ['id', 'status', 'sendingDate', 'deliveryDate', 'confirmedDeliveryDate', 'packingSlip', 'carrier', 'shippedQuantity', 'shippedById', 'receivedById', 'comment'],
+              through: { attributes: [] },
               attributes: [
                 "id",
                 "status",
@@ -229,14 +229,13 @@ module.exports = class RouteUser {
                 "packingSlip",
                 "carrier",
                 "shippedQuantity",
-                "shippedById",
                 "comment",
               ],
               include: [
                 {
                   model: this.models.User,
-                  as: 'shippedBy', // use the alias you've defined
-                  attributes: ["firstname", "name", "email"], // only include firstname, name, and email of user
+                  as: 'shippedBy',
+                  attributes: ["firstname", "name", "email"],
                 },
               ],
             },

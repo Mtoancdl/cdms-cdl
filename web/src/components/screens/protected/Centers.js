@@ -21,6 +21,7 @@ export const ScreenCenters = (props) => {
   const user = useSelector((state) => state.user.user);
   const adminUser = user.role === "admin";
   const studyId = location.state?.studyId;
+  console.log("Study ID:", studyId);
   const studyCode = location.state?.studyCode;
   const centers = useSelector((state) => state.center.centers);
   const isLoading = useSelector((state) => state.center.isLoadingCenters);

@@ -55,6 +55,7 @@ const UserInfo = ({ title, user, date }) => (
             style: { textAlign: "center" },
           }}
           fullWidth
+          
         />
       </Grid>
     </Grid>

@@ -26,6 +26,7 @@ export const ScreenCreateShippingForm = (props) => {
   const orderId = location.state?.orderId;
   const order = useSelector((state) => state.order.order);
   const initialShipment = location.state?.newShipment || {};
+  console.log("Initial Shipment:", initialShipment);
   const [productions, setProductions] = React.useState({});
   const [productionsSent, setProductionsSent] = React.useState(
     initialShipment.productionsSent || {}
@@ -45,7 +46,7 @@ export const ScreenCreateShippingForm = (props) => {
     initialShipment.preparationDate || today
   );
   const [numPackages, setNumPackages] = React.useState(
-    initialShipment.numPackages || ""
+    Number(initialShipment.numPackages) || ""
   );
   const [packages, setPackages] = React.useState(
     initialShipment.packages || []
@@ -59,6 +60,7 @@ export const ScreenCreateShippingForm = (props) => {
     initialShipment.shippedQuantity || 0
   );
   const [totalSentByMaterial, setTotalSentByMaterial] = React.useState({});
+  const [showErrorMessage, setShowErrorMessage] = React.useState(false);
 
   React.useEffect(() => {
     const getTotalSentByMaterial = async () => {
@@ -96,7 +98,7 @@ export const ScreenCreateShippingForm = (props) => {
     const newPackages = [...packages];
     newPackages[index] = {
       ...newPackages[index],
-      [dimension]: value,
+      [dimension]: Number(value),
     };
     if (
       newPackages[index].length &&
@@ -116,6 +118,28 @@ export const ScreenCreateShippingForm = (props) => {
     setNumPackages(event.target.value);
   };
 
+  const validateShipment = (shipment) => {
+    const requiredFields = [
+      "carrier",
+      "packingSlip",
+      "numPackages",
+      "packages",
+    ];
+
+    // Check if productionsSent is an object and contains at least one object in one of its arrays
+    if (typeof shipment.productionsSent !== 'object' || !Object.values(shipment.productionsSent).some(array => array.length > 0)) {
+      return false;
+    }
+
+    for (let field of requiredFields) {
+      if (!shipment[field] || (Array.isArray(shipment[field]) && shipment[field].length === 0)) {
+        return false;
+      }
+    }
+
+    return true;
+  };
+
   // action for sending shipment button
   const handleNewShipment = () => {
     const newShipment = {
@@ -131,6 +155,13 @@ export const ScreenCreateShippingForm = (props) => {
       comment: comment,
       orderId: orderId,
     };
+
+    if (!validateShipment(newShipment)) {
+      setShowErrorMessage(true);
+      return;
+    }
+
+    setShowErrorMessage(false);
     console.log(newShipment);
 
     navigate("/shipping/confirm", {
@@ -390,7 +421,6 @@ export const ScreenCreateShippingForm = (props) => {
             </div>
           </Box>
         </div>
-
         <Box sx={{ p: 2 }}>
           <TextField
             value="SHIPPING INFORMATION"
@@ -489,6 +519,7 @@ export const ScreenCreateShippingForm = (props) => {
                     label="Length"
                     name="length"
                     type="number"
+                    value={packages[index] ? packages[index].length : ""}
                     onChange={(e) =>
                       handleDimensionChange(index, "length", e.target.value)
                     }
@@ -505,6 +536,7 @@ export const ScreenCreateShippingForm = (props) => {
                     label="Height"
                     name="height"
                     type="number"
+                    value={packages[index] ? packages[index].height : ""}
                     onChange={(e) =>
                       handleDimensionChange(index, "height", e.target.value)
                     }
@@ -521,6 +553,7 @@ export const ScreenCreateShippingForm = (props) => {
                     label="Width"
                     name="width"
                     type="number"
+                    value={packages[index] ? packages[index].width : ""}
                     onChange={(e) =>
                       handleDimensionChange(index, "width", e.target.value)
                     }
@@ -554,7 +587,6 @@ export const ScreenCreateShippingForm = (props) => {
             ))}
           </Grid>
         </Box>
-
         <TextField
           id="comment"
           name="comment"
@@ -565,7 +597,6 @@ export const ScreenCreateShippingForm = (props) => {
           value={comment}
           onChange={(e) => setComment(e.target.value)}
         />
-
         <Grid
           item
           xs={12}
@@ -580,7 +611,25 @@ export const ScreenCreateShippingForm = (props) => {
           >
             Send shipping information
           </Button>
-        </Grid>
+        </Grid>{" "}
+        {showErrorMessage && (
+          <p
+            style={{
+              color: "#721c24",
+              backgroundColor: "#f8d7da",
+              borderColor: "#f5c6cb",
+              padding: "10px",
+              borderRadius: "4px",
+              marginBottom: "12px",
+              marginLeft: "16px",
+              marginRight: "16px",
+              marginTop: "0px",
+              textAlign: "center",
+            }}
+          >
+            Please fill all the required fields
+          </p>
+        )}
       </Paper>
     </Grid>
   );

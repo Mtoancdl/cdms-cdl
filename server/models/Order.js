@@ -59,6 +59,10 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.STRING,
           allowNull: false,
         },
+        contactPhone: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
         comment: {
           type: DataTypes.STRING,
           defaultValue: "",

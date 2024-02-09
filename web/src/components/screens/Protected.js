@@ -49,6 +49,7 @@ export const Protected = ({ children }) => {
     ? center?.Study?.sponsorStudyCode
     : location.state?.studyCode;
   const studyId = location.state?.studyId;
+  console.log("Study ID:", studyId);
   const centerNumber = centerUser
     ? center?.centerNumber
     : location.state?.centerNumber;

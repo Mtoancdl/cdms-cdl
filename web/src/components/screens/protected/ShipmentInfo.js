@@ -17,6 +17,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
 import UserInfo from "../../ui/UserInfo";
+import jsPDF from "jspdf";
 
 export const ScreenShippingInfo = (props) => {
   const location = useLocation();
@@ -56,6 +57,62 @@ export const ScreenShippingInfo = (props) => {
         setPackages(packages);
       });
   }, [order.shipments, shipmentIndex]);
+
+  console.log(order.shippingAddress);
+
+  const printShippingLabel = (order, centerNumber) => {
+    const doc = new jsPDF();
+
+    // Parameters: ImageData, Format, X, Y, Width, Height
+    doc.addImage(
+      "https://image.pitchbook.com/ElyROittdDdL4iDF0sfdUAybpp91590087532659_200x200",
+      "JPEG",
+      10,
+      10,
+      50,
+      50
+    );
+
+    // Sender
+    doc.setFontSize(14);
+    doc.text("Sender:", 10, 70);
+    doc.setFontSize(12);
+    doc.text("CDL PHARMA ", 10, 80);
+    doc.text("34 RUE PEYSSONNEL", 10, 90);
+    doc.text("13003 MARSEILLE", 10, 100);
+    doc.text("FRANCE", 10, 110);
+
+    // Recipient
+    doc.setFontSize(14);
+    doc.text("Recipient:", 110, 70);
+    doc.setFontSize(12);
+
+    // Split the address into components
+    const addressComponents = order.shippingAddress
+      .split(",")
+      .map((component) => component.trim().toUpperCase());
+
+    // Format the address lines
+    const addressLines = [
+      `${addressComponents[0]}, ${addressComponents[1]}`, // ward and Floor
+      `${addressComponents[2]}`, // Building
+      `${addressComponents[3]}`, // hospital
+      `${addressComponents[4] || ""}`, // Street
+      `${addressComponents[5] || ""}, ${addressComponents[6] || ""}, ${
+        addressComponents[7] || ""
+      }`, // Zipcode, City, Country
+    ];
+
+    addressLines.forEach((line, index) => {
+      doc.text(line, 110, 80 + index * 10);
+    });
+    doc.text(
+      `Contact Phone: ${order.contactPhone}`,
+      110,
+      80 + addressLines.length * 10
+    );
+    doc.save("ShippingLabel.pdf"); // save the PDF
+  };
 
   const confirmDelivery = async () => {
     const result = await Swal.fire({
@@ -268,9 +325,9 @@ export const ScreenShippingInfo = (props) => {
                 variant="contained"
                 color="primary"
                 size="large"
-                // onClick={() => {
-                //   printShippingLabel();
-                // }}
+                onClick={() => {
+                  printShippingLabel(order, centerNumber);
+                }}
                 style={{ padding: "16px 32px", margin: "16px" }}
               >
                 PRINT SHIPPING LABEL
