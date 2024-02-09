@@ -8,8 +8,8 @@ import Fab from "@mui/material/Fab";
 import LinearProgress from "@mui/material/LinearProgress";
 import AddIcon from "@mui/icons-material/Add";
 import { ModalSponsor } from "../../modals/Sponsor";
-import { getCenters } from "../../../redux/actions/center";
 import { store } from "../../../store";
+import { getSponsors } from "../../../redux/actions/sponsor";
 
 const SPACING = 50;
 
@@ -17,6 +17,10 @@ export const ScreenSponsors = (props) => {
   const sponsors = useSelector((state) => state.sponsor.sponsors);
   const isLoading = useSelector((state) => state.sponsor.isLoadingSponsors);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
+
+  React.useEffect(() => {
+    store.dispatch(getSponsors());
+  }, []);
 
   const columns = [
     { field: "name", headerName: "Name", width: 130 },
@@ -68,8 +72,7 @@ export const ScreenSponsors = (props) => {
         onClose={(refresh) => {
           setVisibleCreateEdit(false);
           if (refresh) {
-            console.log("load centers after closing modal");
-            store.dispatch(getCenters());
+            store.dispatch(getSponsors());
           }
         }}
       ></ModalSponsor>
