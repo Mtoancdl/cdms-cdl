@@ -19,8 +19,7 @@ import { useLocation } from "react-router-dom";
 import moment from "moment";
 import { instance } from "../../../axios";
 import Swal from "sweetalert2";
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import CSVDownloader from "../../ui/CSVDownloader";
 
 const SPACING = 50;
 const columns = [
@@ -141,34 +140,22 @@ export const ScreenProductions = (props) => {
     }
   }
   
-  // Print selected productions
-  const handlePrintSelectedProductions = () => {
-    console.log("Printing productions");
-    console.log(selectedRows);
-
-    const doc = new jsPDF(); 
-
-    // Filter the productions and the columns to include in the PDF
+  const handleCSVSelectedProductions = () => {
+    // Filter the productions and the columns to include in the CSV
     const selectedProductions = productions.filter(production => selectedRows.includes(production.id));
-    const includedColumns = ['reference', 'expirationDate', 'materialName']; //columns to include in the PDF
+    const includedColumns = ['reference', 'expirationDate', 'materialName']; //columns to include in the CSV
     const visibleColumns = columns.filter(column => includedColumns.includes(column.field)); 
-
-    const printableData = selectedProductions.map(production => visibleColumns.map(column => {
+  
+    const printableData = selectedProductions.map(production => visibleColumns.reduce((obj, column) => {
       if (column.field === 'expirationDate') {
-        return new Date(production[column.field]).toLocaleDateString();
+        obj[column.headerName] = new Date(production[column.field]).toLocaleDateString();
+      } else {
+        obj[column.headerName] = column.valueGetter ? column.valueGetter({ row: production }) : production[column.field];
       }
-      return column.valueGetter ? column.valueGetter({ row: production }) : production[column.field];
-    }));
-
-    const headers = visibleColumns.map(column => column.headerName); 
-
-    // Add the table to the PDF
-    doc.autoTable({
-      head: [headers], // column headers
-      body: printableData, // rows
-    });
-
-    doc.save('selected_productions.pdf');
+      return obj;
+    }, {}));
+  
+    return printableData;
   }
   
   
@@ -281,22 +268,11 @@ export const ScreenProductions = (props) => {
         Destroy Selected Productions
       </Button>
     </Grid>
-    <Grid item xs={12} sm={6} md={4}>
-      <Button
-        onClick={handlePrintSelectedProductions}
-        variant="contained"
-        color="primary"
-        size="large"
-        style={{ padding: "16px 8px", margin: "16px" }}
-        fullWidth
-      >
-        Print Selected Productions
-      </Button>
-    </Grid>
+    <CSVDownloader data={handleCSVSelectedProductions()} filename="selected_productions.csv" name="productions"/>
   </Grid>
 )}
       </Paper>
-      {cdlUser && (
+      {cdlUser && !centerId && (
         <>
           <Fab
             color="primary"
