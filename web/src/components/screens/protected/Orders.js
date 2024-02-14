@@ -45,9 +45,11 @@ export const ScreenOrders = (props) => {
             color: "inherit",
           }}
           onClick={() => {
+            console.log("This is : ", params.row.studyId);
             navigate("/order", {
               state: {
                 orderId: params.row.id,
+                studyId: params.row.studyId,
                 centerNumber: params.row.centerNumber,
                 centerId: params.row.centerId,
                 studyCode: cdlUser
@@ -106,6 +108,7 @@ export const ScreenOrders = (props) => {
     studyCode: order.Center?.Study?.cdlStudyCode,
     sponsorCode: order.Center?.Study?.sponsorStudyCode,
     id: order.id,
+    studyId: order.Center?.Study?.id,
     centerId: order.centerId,
     orderNumber: order.orderNumber,
     status: order.status,

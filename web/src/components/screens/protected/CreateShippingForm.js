@@ -1,5 +1,4 @@
 import { Grid, Paper, Box, TextField } from "@mui/material";
-import { Select, MenuItem, OutlinedInput } from "@mui/material";
 import { LinearProgress, Button, InputAdornment } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { DataGrid } from "@mui/x-data-grid";
@@ -19,6 +18,15 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  FormGroup,
+  FormControlLabel,
+  Checkbox,
+} from "@material-ui/core";
 
 export const ScreenCreateShippingForm = (props) => {
   const location = useLocation();
@@ -62,11 +70,21 @@ export const ScreenCreateShippingForm = (props) => {
   const [totalSentByMaterial, setTotalSentByMaterial] = React.useState({});
   const [showErrorMessage, setShowErrorMessage] = React.useState(false);
 
+  const [open, setOpen] = React.useState(false);
+
+  const handleClickOpen = (id) => {
+    setOpen((prevOpen) => ({ ...prevOpen, [id]: true }));
+  };
+
+  const handleClose = (id) => {
+    setOpen((prevOpen) => ({ ...prevOpen, [id]: false }));
+  };
+
+  // function to calculate the total quantity of productions already sent for this shipment
   React.useEffect(() => {
     const getTotalSentByMaterial = async () => {
       const response = await instance.get(`/production/order/${orderId}`);
       const productions = response.data;
-      console.log(productions);
 
       const totalSent = {};
 
@@ -127,12 +145,18 @@ export const ScreenCreateShippingForm = (props) => {
     ];
 
     // Check if productionsSent is an object and contains at least one object in one of its arrays
-    if (typeof shipment.productionsSent !== 'object' || !Object.values(shipment.productionsSent).some(array => array.length > 0)) {
+    if (
+      typeof shipment.productionsSent !== "object" ||
+      !Object.values(shipment.productionsSent).some((array) => array.length > 0)
+    ) {
       return false;
     }
 
     for (let field of requiredFields) {
-      if (!shipment[field] || (Array.isArray(shipment[field]) && shipment[field].length === 0)) {
+      if (
+        !shipment[field] ||
+        (Array.isArray(shipment[field]) && shipment[field].length === 0)
+      ) {
         return false;
       }
     }
@@ -224,7 +248,7 @@ export const ScreenCreateShippingForm = (props) => {
       {
         field: "productions",
         headerName: "Available Productions",
-        flex: 0.1,
+        flex: 0.2,
         sortable: false,
         filterable: false,
         disableColumnMenu: true,
@@ -243,34 +267,71 @@ export const ScreenCreateShippingForm = (props) => {
             return <div>No production available at CDL</div>;
           }
           return (
-            <Select
-              value=""
-              onChange={(event) => {
-                setProductionsSent({
-                  ...productionsSent,
-                  [params.row.Material.id]: [
-                    ...(productionsSent[params.row.Material.id] || []),
-                    options.find((option) => option.id === event.target.value),
-                  ],
-                });
-              }}
-              input={<OutlinedInput />}
-              style={{ width: "100%" }}
-              disabled={totalSent >= neededQuantity}
-            >
-              {options
-                .sort((a, b) => a.reference - b.reference) // sort options in ascending order
-                .map((option, index) => (
-                  <MenuItem
-                    key={index}
-                    value={option.id}
-                    style={{ height: "2rem" }}
+            <div>
+              <Button
+                variant="outlined"
+                color="primary"
+                onClick={() => handleClickOpen(params.row.Material.id)}
+              >
+                Select Options
+              </Button>
+              <Dialog
+                open={open[params.row.Material.id] || false}
+                onClose={() => handleClose(params.row.Material.id)}
+                aria-labelledby="form-dialog-title"
+              >
+                <DialogTitle id="form-dialog-title">Select Options</DialogTitle>
+                <DialogContent>
+                  <FormGroup>
+                    {options
+                      .sort((a, b) => a.reference - b.reference) // sort options in ascending order
+                      .map((option, index) => (
+                        <FormControlLabel
+                          key={index}
+                          control={
+                            <Checkbox
+                              checked={selectedProductions.some((selected) => selected.id === option.id)}
+                              onChange={(event) => {
+                                if (event.target.checked) {
+                                  setProductionsSent({
+                                    ...productionsSent,
+                                    [params.row.Material.id]: [
+                                      ...(productionsSent[params.row.Material.id] || []),
+                                      option,
+                                    ],
+                                  });
+
+                                  // Check if totalSent equals neededQuantity after the option is added
+                                  if (totalSent + 1 >= neededQuantity) {
+                                    handleClose(params.row.Material.id);
+                                  }
+                                } else {
+                                  setProductionsSent({
+                                    ...productionsSent,
+                                    [params.row.Material.id]: (
+                                      productionsSent[params.row.Material.id] || []
+                                    ).filter((selected) => selected.id !== option.id),
+                                  });
+                                }
+                              }}
+                              disabled={totalSent >= neededQuantity}
+                            />
+                          }
+                          label={option.reference}
+                        />
+                      ))}
+                  </FormGroup>
+                </DialogContent>
+                <DialogActions>
+                  <Button
+                    onClick={() => handleClose(params.row.Material.id)}
+                    color="primary"
                   >
-                    {/*   Display the reference of the production*/}
-                    {option.reference}{" "}
-                  </MenuItem>
-                ))}
-            </Select>
+                    Close
+                  </Button>
+                </DialogActions>
+              </Dialog>
+            </div>
           );
         },
       },
@@ -288,8 +349,8 @@ export const ScreenCreateShippingForm = (props) => {
             .map((production) => production.reference)
             .join(", ");
           return (
-            <div style={{ display: "flex", alignItems: "center" }}>
-              <div style={{ flex: 1, marginRight: "0.5rem" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+              <div style={{ marginRight: "0.5rem" }}>
                 {selectedProductions}
               </div>
               {(productionsSent[params.row.Material.id] || []).length > 0 && (
@@ -305,6 +366,7 @@ export const ScreenCreateShippingForm = (props) => {
                     color: "white",
                     backgroundColor: "darkblue",
                     borderRadius: "50%",
+                    fontSize: "0.9rem", 
                   }}
                 />
               )}

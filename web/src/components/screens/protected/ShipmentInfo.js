@@ -18,12 +18,15 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
 import UserInfo from "../../ui/UserInfo";
 import jsPDF from "jspdf";
+import logo from "../../../images/cdl-pharma.png";
 
 export const ScreenShippingInfo = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
   const order = useSelector((state) => state.order.order);
   const orderId = location.state?.orderId;
+  const centerId = location.state?.centerId;
+  console.log("centerId", centerId);
   const [isLoading, setIsLoading] = React.useState(true);
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
@@ -63,15 +66,12 @@ export const ScreenShippingInfo = (props) => {
   const printShippingLabel = (order, centerNumber) => {
     const doc = new jsPDF();
 
+    const width = 50;
+    const aspectRatio = 310 / 63; // image dimensions
+    const height = width / aspectRatio;
+
     // Parameters: ImageData, Format, X, Y, Width, Height
-    doc.addImage(
-      "https://image.pitchbook.com/ElyROittdDdL4iDF0sfdUAybpp91590087532659_200x200",
-      "JPEG",
-      10,
-      10,
-      50,
-      50
-    );
+    doc.addImage(logo, "PNG", 10, 10, width, height);
 
     // Sender
     doc.setFontSize(14);
@@ -98,9 +98,9 @@ export const ScreenShippingInfo = (props) => {
       `${addressComponents[2]}`, // Building
       `${addressComponents[3]}`, // hospital
       `${addressComponents[4] || ""}`, // Street
-      `${addressComponents[5] || ""}, ${addressComponents[6] || ""}, ${
-        addressComponents[7] || ""
-      }`, // Zipcode, City, Country
+      [addressComponents[5], addressComponents[6], addressComponents[7]]
+        .filter(component => component) 
+        .join(", "), 
     ];
 
     addressLines.forEach((line, index) => {

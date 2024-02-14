@@ -18,6 +18,7 @@ export const ScreenOrderInfo = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
   const orderId = location.state?.orderId;
+  const studyId = location.state?.studyId;
   const order = useSelector((state) => state.order.order);
   const user = useSelector((state) => state.user.user);
   const adminUser = user.role === "admin";
@@ -29,8 +30,6 @@ export const ScreenOrderInfo = (props) => {
     ? order?.Center?.Study?.cdlStudyCode
     : order?.Center?.Study?.sponsorStudyCode;
   const sponsorStudyCode = order?.Center?.Study?.sponsorStudyCode;
-  const studyId = order?.Center?.Study?.id;
-  console.log("Study ID:", studyId);
 
   const cancelOrder = async () => {
     try {
@@ -75,7 +74,7 @@ export const ScreenOrderInfo = (props) => {
 
   const handleShipment = () => {
     navigate("/shipping/new", {
-      state: { order, orderId, centerNumber, studyCode },
+      state: { order, orderId, centerNumber, studyCode, studyId },
     });
   };
 
@@ -214,7 +213,9 @@ export const ScreenOrderInfo = (props) => {
             order={order}
             studyCode={studyCode}
             centerNumber={centerNumber}
+            centerId={order.centerId}
             cdlUser={cdlUser}
+            studyId={studyId}
           />
           {centerUser && getStatusMessage(order.status) && (
             <div

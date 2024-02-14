@@ -15,13 +15,15 @@ export default function OrderTable({
   order,
   studyCode,
   centerNumber,
+  centerId,
   cdlUser,
+  studyId,
 }) {
   const navigate = useNavigate();
 
   const handleShipmentDetails = (shipmentIndex) => {
     navigate("/shipping", {
-      state: { order, orderId: order.id, centerNumber, studyCode, shipmentIndex },
+      state: { order, orderId: order.id, centerNumber, studyCode, studyId, shipmentIndex, centerId },
     });
   };
   return (
