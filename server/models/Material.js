@@ -53,6 +53,10 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "materialId",
         sourceKey: "id",
       });
+      // one material has many aors
+      models.Material.hasMany(models.AOR, {
+        foreignKey: "materialId",
+      });
     },
   };
 

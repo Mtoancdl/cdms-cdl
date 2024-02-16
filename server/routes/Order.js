@@ -174,7 +174,7 @@ module.exports = class RouteUser {
       })
     );
 
-    // Get an order and its supplies
+    // Get an order and its supplies and shipments
     router.get(
       "/:id",
       global.jsonParser,
@@ -237,6 +237,12 @@ module.exports = class RouteUser {
                   as: 'shippedBy',
                   attributes: ["firstname", "name", "email"],
                 },
+                {
+                  model: this.models.User,
+                  as: 'receivedBy',
+                  attributes: ["firstname", "name", "email"],
+                },
+               
               ],
             },
           ],

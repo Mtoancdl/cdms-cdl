@@ -24,7 +24,6 @@ export const ScreenOrders = (props) => {
   const orders = useSelector((state) => state.order.orders);
   const isLoading = useSelector((state) => state.order.isLoadingOrders);
   const studyId = location.state?.studyId;
-  console.log("Study ID:", studyId);
   const centerId = location.state?.centerId;
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
@@ -45,7 +44,6 @@ export const ScreenOrders = (props) => {
             color: "inherit",
           }}
           onClick={() => {
-            console.log("This is : ", params.row.studyId);
             navigate("/order", {
               state: {
                 orderId: params.row.id,

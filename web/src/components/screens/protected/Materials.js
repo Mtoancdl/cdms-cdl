@@ -28,7 +28,6 @@ export const ScreenMaterials = (props) => {
   const materials = useSelector((state) => state.material.materials);
   const isLoading = useSelector((state) => state.material.isLoadingMaterials);
   const studyId = location.state?.studyId;
-  console.log("Study ID:", studyId);
   const centerId = location.state?.centerId;
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
 

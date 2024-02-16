@@ -21,6 +21,9 @@ export default function OrderTable({
 }) {
   const navigate = useNavigate();
 
+  console.log(order.shipments[0]?.sendingDate);
+console.log(order.shipments[0]?.deliveryDate);
+
   const handleShipmentDetails = (shipmentIndex) => {
     navigate("/shipping", {
       state: { order, orderId: order.id, centerNumber, studyCode, studyId, shipmentIndex, centerId },
@@ -39,7 +42,7 @@ export default function OrderTable({
               <TableCell>Confirmation Date</TableCell>
             )}
             <TableCell>Status</TableCell>
-            {order.shipments && order.shipments.length === 1 && (
+            {order.shipments && order.shipments.length > 0 && (
               <>
                 <TableCell>Sending Date</TableCell>
                 <TableCell>Delivery Date</TableCell>
@@ -60,18 +63,18 @@ export default function OrderTable({
               </TableCell>
             )}
             <TableCell>{order.status}</TableCell>
-            {order.shipments && order.shipments.length === 1 && (
+            {order.shipments && order.shipments.length > 0 && (
               <>
                 <TableCell>
                   {format(
-                    new Date(order.shipments[0].sendingDate),
+                    new Date(order.shipments[0]?.sendingDate),
                     "dd/MM/yyyy"
                   )}
                 </TableCell>
                 <TableCell>
                   {order.shipments[0].deliveryDate
                     ? format(
-                        new Date(order.shipments[0].deliveryDate),
+                        new Date(order.shipments[0]?.deliveryDate),
                         "dd/MM/yyyy"
                       )
                     : "Not delivered yet"}
@@ -87,14 +90,14 @@ export default function OrderTable({
         order.shipments.map((shipment, index) => (
           <Table sx={{ minWidth: 650 }} aria-label="simple table" key={index}>
             <TableBody>
-              <TableRow style={{ backgroundColor: "#5b6db1" }}>
-                <TableCell>Shipment {index + 1}: </TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell>Sending Date</TableCell>
-                <TableCell>Delivery Date</TableCell>
-                {cdlUser && <TableCell>Packing Slip</TableCell>}
-                <TableCell>Quantity Shipped</TableCell>
-                {shipment.comment && <TableCell>Comment</TableCell>}
+              <TableRow>
+                <TableCell style={{ fontWeight: "800", textAlign: "center" }}>Shipment {index + 1}:</TableCell>
+                <TableCell style={{ fontWeight: "800" }}>Status</TableCell>
+                <TableCell style={{ fontWeight: "800" }}>Sending Date</TableCell>
+                <TableCell style={{ fontWeight: "800" }}>Delivery Date</TableCell>
+                {cdlUser && <TableCell style={{ fontWeight: "800" }}>Packing Slip</TableCell>}
+                <TableCell style={{ fontWeight: "800" }}>Quantity Shipped</TableCell>
+                {shipment.comment && <TableCell style={{ fontWeight: "800" }}>Comment</TableCell>}
               </TableRow>
               <TableRow>
                 <TableCell>
@@ -104,7 +107,6 @@ export default function OrderTable({
                     color="primary"
                     style={{
                       padding: "16px 24px",
-                      marginTop: "1rem",
                       display: "block",
                       marginLeft: "auto",
                       marginRight: "auto",

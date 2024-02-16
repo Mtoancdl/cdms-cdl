@@ -106,6 +106,10 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "receivedById",
         as: "receivedBy",
       });
+      // a shipment has many aors
+      models.Shipment.hasMany(models.AOR, {
+        foreignKey: "shipmentId",
+      });
     },
   };
 

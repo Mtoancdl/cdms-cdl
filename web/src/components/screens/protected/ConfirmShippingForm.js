@@ -18,7 +18,6 @@ export const ScreenConfirmShippingForm = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
   const newShipment = location.state?.newShipment;
-  console.log("newShipment", newShipment);
   const user = useSelector((state) => state.user.user);
   const order = useSelector((state) => state.order.order);
   const orderId = location.state?.orderId;

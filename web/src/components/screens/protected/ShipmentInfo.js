@@ -34,8 +34,9 @@ export const ScreenShippingInfo = (props) => {
   const [shipment, setShipment] = React.useState(null);
   const [packages, setPackages] = React.useState([]);
   const [deliveryDate, setDeliveryDate] = React.useState(
-    shipment?.deliveryDate || new Date().toISOString().split("T")[0]
+    new Date().toISOString().split("T")[0]
   );
+  console.log(shipment);
 
   React.useEffect(() => {
     instance
@@ -60,8 +61,6 @@ export const ScreenShippingInfo = (props) => {
         setPackages(packages);
       });
   }, [order.shipments, shipmentIndex]);
-
-  console.log(order.shippingAddress);
 
   const printShippingLabel = (order, centerNumber) => {
     const doc = new jsPDF();
@@ -99,8 +98,8 @@ export const ScreenShippingInfo = (props) => {
       `${addressComponents[3]}`, // hospital
       `${addressComponents[4] || ""}`, // Street
       [addressComponents[5], addressComponents[6], addressComponents[7]]
-        .filter(component => component) 
-        .join(", "), 
+        .filter((component) => component)
+        .join(", "),
     ];
 
     addressLines.forEach((line, index) => {
@@ -152,7 +151,6 @@ export const ScreenShippingInfo = (props) => {
         }
 
         await instance.put(`/order/${order.id}`, {
-          ...order,
           status: orderStatus,
         });
 
@@ -182,6 +180,32 @@ export const ScreenShippingInfo = (props) => {
     }
   };
 
+  const handleAOR = () => {
+    navigate("/aor-form", {
+      state: {
+        orderId,
+        order,
+        centerNumber,
+        studyCode,
+        shipmentIndex,
+        centerId,
+      },
+    });
+  };
+
+  const seeAOR = () => {
+    navigate("/aor", {
+      state: {
+        orderId,
+        order,
+        centerNumber,
+        studyCode,
+        shipmentIndex,
+        centerId,
+      },
+    });
+  };
+
   const materialsTypeMaterial = order.Supplies.filter(
     (supply) => supply.Material.type === "material"
   );
@@ -205,14 +229,6 @@ export const ScreenShippingInfo = (props) => {
         filterable: false,
         disableColumnMenu: true,
         valueGetter: (params) => params.row.Material.name,
-      },
-      {
-        field: "quantity",
-        headerName: "Needed Quantity",
-        flex: 0.1,
-        sortable: false,
-        filterable: false,
-        disableColumnMenu: true,
       },
       {
         field: "shippingQuantity",
@@ -540,55 +556,102 @@ export const ScreenShippingInfo = (props) => {
             user={shipment?.shippedBy}
             date={dayjs(shipment?.sendingDate).format("DD/MM/YYYY")}
           />
+          {shipment?.receivedBy && (
+            <UserInfo
+              title="PERSON IN CHARGE OF RECEPTION"
+              user={shipment?.receivedBy}
+              date={dayjs(shipment?.confirmedDeliveryDate).format("DD/MM/YYYY")}
+            />
+          )}
           <Grid
             container
             spacing={2}
             style={{ marginTop: "8px" }}
             justifyContent="center"
           >
-            <Grid item xs={4}>
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DatePicker
-                  label="Delivery Date"
-                  type="date"
-                  name="deliveryDate"
-                  value={dayjs(deliveryDate)}
-                  onChange={(newValue) => {
-                    setDeliveryDate(newValue);
-                  }}
-                  InputLabelProps={{
-                    shrink: true,
-                  }}
-                  maxDate={dayjs()} // restricts user from selecting a date after today
-                  fullWidth
-                  disabled={shipment?.status === "delivered"}
-                />
-              </LocalizationProvider>
-            </Grid>
+            <Button
+              variant="contained"
+              color="secondary"
+              size="large"
+              onClick={() => {
+                navigate("/order", {
+                  state: { orderId, order, centerNumber, studyCode },
+                });
+              }}
+              style={{ padding: "16px 88px", margin: "16px" }}
+            >
+              Back to order
+            </Button>
             {shipment?.status === "shipped" && (
-              <Button
-                variant="contained"
-                color="primary"
-                size="large"
-                onClick={() => {
-                  confirmDelivery();
-                }}
-                style={{ padding: "16px 88px", margin: "16px" }}
-              >
-                Confirm delivery
-              </Button>
+              <>
+                <Grid item xs={4}>
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DatePicker
+                      label="Delivery Date"
+                      type="date"
+                      name="deliveryDate"
+                      value={dayjs(deliveryDate)}
+                      onChange={(newValue) => {
+                        setDeliveryDate(newValue);
+                      }}
+                      InputLabelProps={{
+                        shrink: true,
+                      }}
+                      maxDate={dayjs()} // restricts user from selecting a date after today
+                      fullWidth
+                    />
+                  </LocalizationProvider>
+                </Grid>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  size="large"
+                  onClick={() => {
+                    confirmDelivery();
+                  }}
+                  style={{ padding: "16px 88px", margin: "16px" }}
+                >
+                  Confirm delivery
+                </Button>
+              </>
             )}
+            {shipment?.deliveryDate && (
+              <Grid item xs={4}>
+              <TextField
+                label="Delivery Date"
+                fullWidth
+                name="deliveryDate"
+                value={dayjs(shipment?.deliveryDate).format("DD/MM/YYYY")}
+                disabled
+              />
+            </Grid>
+            )}
+
+
             {shipment?.status === "delivered" && (
               <Button
                 variant="contained"
                 color="primary"
                 size="large"
-                // onClick={() => {
-                //   handleAOR();
-                // }}
+                onClick={() => {
+                  handleAOR();
+                }}
                 style={{ padding: "16px 88px", margin: "16px" }}
               >
                 COMPLETE THE AOR
+              </Button>
+            )}
+            {shipment?.status === "received" && (
+              <Button
+                variant="contained"
+                color="primary"
+                size="large"
+                onClick={() => {
+                  seeAOR();
+                }}
+                style={{ padding: "16px 88px", margin: "16px" }}
+              >
+                SEE THE AOR
               </Button>
             )}
           </Grid>

@@ -48,6 +48,12 @@ const renderTitle = (location, studyCode, centerNumber, centerUser) => {
     case "/shipping/confirm":
       title = [<LocalShippingIcon key="icon" style={{ marginRight: '4px' }}/>, "Confirm shipping information"];
       break;
+    case "/aor":
+      title = [<LocalShippingIcon key="icon" style={{ marginRight: '4px' }}/>, "AOR"];
+      break;
+    case "/aor-form":
+      title = [<LocalShippingIcon key="icon" style={{ marginRight: '4px' }}/>, "Confirm reception"];
+      break;
     case "/productions":
       title = [
         <ProductionsIcon key="icon" />,

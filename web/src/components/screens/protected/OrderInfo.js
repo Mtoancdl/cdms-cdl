@@ -31,6 +31,7 @@ export const ScreenOrderInfo = (props) => {
     : order?.Center?.Study?.sponsorStudyCode;
   const sponsorStudyCode = order?.Center?.Study?.sponsorStudyCode;
 
+  console.log(order.shipments[0]);
   const cancelOrder = async () => {
     try {
       const result = await Swal.fire({
@@ -78,6 +79,12 @@ export const ScreenOrderInfo = (props) => {
     });
   };
 
+   const handleAOR = () => {
+    navigate("/aor-form", {
+      state: { orderId, order, centerNumber, studyCode, shipmentIndex:0, centerId: order.centerId},
+    });
+  };
+
   const getStatusMessage = (status) => {
     switch (status) {
       case "placed":
@@ -87,8 +94,7 @@ export const ScreenOrderInfo = (props) => {
       case "shipped":
         return "Your order has been shipped. Please allow 3 working days for delivery.";
       case "delivered":
-        //TODO : Add link to confirm reception (AOR)
-        return "Your order has been delivered. Please confirm reception.";
+        return "Your order has been delivered. Please confirm reception"; 
       default:
         return null;
     }
@@ -234,6 +240,24 @@ export const ScreenOrderInfo = (props) => {
             </div>
           )}
 
+         { centerUser && order.status === "delivered" && (
+            <Button
+              variant="contained"
+              size="large"
+              color="primary"
+              style={{
+                padding: "16px 88px",
+                marginTop: "1rem",
+                display: "block",
+                marginLeft: "auto",
+                marginRight: "auto",
+              }}
+              onClick={handleAOR}
+            >
+              Confirm reception
+            </Button>
+          )}
+
           {order.status === "cancelled" && (
             <div
               style={{
@@ -324,6 +348,14 @@ export const ScreenOrderInfo = (props) => {
                 title="PERSON WHO CONFIRMED THIS ORDER"
                 user={order.confirmedBy}
                 date={formatDate(order.confirmationDate)}
+              />
+            )}
+            {order.shipments[0]?.confirmedDeliveryDate && !cdlUser && (
+              <UserInfo
+                title="PERSON IN CHARGE OF RECEPTION"
+                user={order.shipments[0].receivedBy}
+                
+                date={formatDate(order.shipments[0]?.confirmedDeliveryDate)}
               />
             )}
             {adminUser && order.status === "placed" && (

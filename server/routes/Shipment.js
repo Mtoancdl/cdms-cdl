@@ -69,7 +69,7 @@ module.exports = class RouteUser {
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         const { id } = req.params;
-        const { deliveryDate, status } = req.body;
+        const { deliveryDate, status, confirmedDeliveryDate, receivedById } = req.body;
 
         // Find the shipment by id
         const shipment = await this.models.Shipment.findByPk(id);
@@ -78,8 +78,22 @@ module.exports = class RouteUser {
         }
 
         // Update the shipment
-        shipment.deliveryDate = deliveryDate;
-        shipment.status = status;
+        if (deliveryDate) {
+          shipment.deliveryDate = deliveryDate;
+          shipment.status = 'delivered'; // update status when deliveryDate is present
+        }
+        if (status) {
+          shipment.status = status;
+        }
+        if (confirmedDeliveryDate) {
+          shipment.confirmedDeliveryDate = confirmedDeliveryDate;
+          shipment.status = 'received'; // update status when confirmedDeliveryDate is present
+          if (!receivedById) {
+            return res.status(400).json({ error: "receivedById must not be null when confirmedDeliveryDate is present" });
+          }
+          shipment.receivedById = receivedById;
+        }
+
         await shipment.save();
 
         res.status(200).json(shipment);

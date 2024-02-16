@@ -34,7 +34,6 @@ export const ScreenCreateShippingForm = (props) => {
   const orderId = location.state?.orderId;
   const order = useSelector((state) => state.order.order);
   const initialShipment = location.state?.newShipment || {};
-  console.log("Initial Shipment:", initialShipment);
   const [productions, setProductions] = React.useState({});
   const [productionsSent, setProductionsSent] = React.useState(
     initialShipment.productionsSent || {}
@@ -186,7 +185,6 @@ export const ScreenCreateShippingForm = (props) => {
     }
 
     setShowErrorMessage(false);
-    console.log(newShipment);
 
     navigate("/shipping/confirm", {
       state: { newShipment, orderId, studyCode, centerNumber },

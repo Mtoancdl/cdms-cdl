@@ -20,7 +20,6 @@ export const ScreenCreateOrderForm = (props) => {
   const user = useSelector((state) => state.user.user);
   const initialOrderData = location.state?.orderData || {};
   const materialsInitial = location.state?.materials || [];
-  console.log("materialsInitial", materialsInitial);
   const centerId =
     user.organization === "Center" ? user.centerId : location.state?.centerId;
   const centerNumber = location.state?.centerNumber;
@@ -28,7 +27,6 @@ export const ScreenCreateOrderForm = (props) => {
   const studyCode = location.state?.studyCode;
   const center = useSelector((state) => state.center.center);
   const materials = useSelector((state) => state.material.materials);
-  console.log("materials", materials);
   const initialQuantities = materialsInitial.reduce((acc, material) => {
     acc[material.id] = material.quantity;
     return acc;
@@ -183,8 +181,6 @@ export const ScreenCreateOrderForm = (props) => {
       phone,
       comment,
     };
-
-    console.log(orderData);
 
     navigate("/orders/confirm", {
       state: {

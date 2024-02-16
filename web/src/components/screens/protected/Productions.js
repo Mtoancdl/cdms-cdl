@@ -90,7 +90,6 @@ export const ScreenProductions = (props) => {
   const centerUser = useSelector((state) => state.user.user.organization === "Center");
   const reduxCenterId = useSelector((state) => state.user.user.centerId);
   const studyId = location.state?.studyId;
-  console.log("Study ID:", studyId);
   const studyCode = location.state?.studyCode;
   const centerId = centerUser ? reduxCenterId : location.state?.centerId;
     const expiring = location.state?.expiring;
@@ -104,8 +103,6 @@ export const ScreenProductions = (props) => {
     
   // Destroy productions 
   const handleDestroyExpiringProductions = async () => {
-    console.log("Destroying productions");
-    console.log(selectedRows);
 
     // Display a confirmation dialog
     const result = await Swal.fire({
