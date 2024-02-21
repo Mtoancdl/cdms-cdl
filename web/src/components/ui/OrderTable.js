@@ -38,7 +38,7 @@ console.log(order.shipments[0]?.deliveryDate);
             <TableCell>Center Number</TableCell>
             <TableCell>Order Number</TableCell>
             <TableCell>Order Date</TableCell>
-            {order.status !== "placed" && (
+            {((cdlUser && order.status !== "placed") || (!cdlUser && order.status === "confirmed")) && (
               <TableCell>Confirmation Date</TableCell>
             )}
             <TableCell>Status</TableCell>
@@ -57,8 +57,7 @@ console.log(order.shipments[0]?.deliveryDate);
             <TableCell>
               {new Date(order.orderDate).toLocaleDateString("en-GB")}
             </TableCell>
-            {order.status !== "placed" && (
-              <TableCell>
+            {((cdlUser && order.status !== "placed") || (!cdlUser && order.status === "confirmed")) && (              <TableCell>
                 {new Date(order.confirmationDate).toLocaleDateString("en-GB")}
               </TableCell>
             )}

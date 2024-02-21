@@ -113,6 +113,61 @@ export const ScreenShippingInfo = (props) => {
     doc.save("ShippingLabel.pdf"); // save the PDF
   };
 
+  const handleLostShipment = async () => {
+    const result = await Swal.fire({
+      title: "Are you sure the shipment is lost?",
+      showCancelButton: true,
+      confirmButtonText: "Yes, it's lost",
+      confirmButtonColor: "#1e3179",
+      cancelButtonText: "No, cancel",
+      reverseButtons: true,
+    });
+
+    if (result.isConfirmed) {
+      try {
+        await instance.put(`/shipment/${shipment.id}`, {
+          ...shipment,
+          status: "lost",
+          comment: "Shipment lost - " + new Date().toLocaleDateString(),
+        });
+
+        // Update productions status to 'lost'
+        const updateProductions = shipment.productions?.map((production) =>
+          instance.put(`/production/${production.id}`, {
+            status: "lost",
+            comment: "Lost as shipment lost on " + new Date().toLocaleDateString(),
+          })
+        );
+        await Promise.all(updateProductions);
+
+        Swal.fire({
+          title: "Confirmed!",
+          text: "The shipment has been marked as lost.",
+          icon: "success",
+          timer: 2000,
+          timerProgressBar: true,
+          showConfirmButton: false,
+        });
+
+        navigate("/order", {
+          state: { orderId, order, centerNumber, studyCode },
+        });
+      } catch (error) {
+        console.error(error);
+        Swal.fire({
+          title: "Error!",
+          text: "An error occurred. Please try again.",
+          icon: "error",
+          timer: 2000,
+          timerProgressBar: true,
+          showConfirmButton: false,
+        });
+      }
+    }
+  };
+
+
+
   const confirmDelivery = async () => {
     const result = await Swal.fire({
       title: "Are you confirming the delivery?",
@@ -584,6 +639,17 @@ export const ScreenShippingInfo = (props) => {
             </Button>
             {shipment?.status === "shipped" && (
               <>
+               <Button
+                  variant="contained"
+                  color="primary"
+                  size="large"
+                  onClick={() => {
+                    handleLostShipment();
+                  }}
+                  style={{ padding: "16px 88px", margin: "16px" }}
+                >
+                  Shipment lost
+                </Button>
                 <Grid item xs={4}>
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <DatePicker

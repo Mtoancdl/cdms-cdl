@@ -31,7 +31,6 @@ export const ScreenOrderInfo = (props) => {
     : order?.Center?.Study?.sponsorStudyCode;
   const sponsorStudyCode = order?.Center?.Study?.sponsorStudyCode;
 
-  console.log(order.shipments[0]);
   const cancelOrder = async () => {
     try {
       const result = await Swal.fire({

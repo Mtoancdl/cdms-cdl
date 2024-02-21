@@ -120,15 +120,15 @@ export const ScreenAorForm = (props) => {
           console.log("Order updated");
 
           Swal.fire({
-              title: "Success!",
-              text: "The Acknowledgement of Receipt has been submitted.",
-              icon: "success",
-              confirmButtonText: "OK",
-              confirmButtonColor: "#1e3179",
+            title: "Success!",
+            text: "The Acknowledgement of Receipt has been submitted.",
+            icon: "success",
+            confirmButtonText: "OK",
+            confirmButtonColor: "#1e3179",
+            timer: 2000,
+          }).then(() => {
+            navigate(`/order`, { state: { orderId, centerNumber, studyCode} });
           });
-
-          // TODO : Redirect to the order details page
-          
 
       } catch (error) {
           console.error('Error:', error);
