@@ -53,7 +53,7 @@ export const ScreenCenters = (props) => {
     { field: "country", headerName: "Country", width: 130 },
     { field: "city", headerName: "City", width: 100 },
     { field: "status", headerName: "Status", width: 100 },
-    { field: "contactName", headerName: "Investigator", width: 200 },
+    { field: "contactName", headerName: "Contact", width: 200 },
   ];
 
   React.useEffect(() => {

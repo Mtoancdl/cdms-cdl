@@ -54,7 +54,15 @@ module.exports = class RouteUser {
       "/",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let centerCreated = await this.models.Center.create(req.body);
+        const allowedFields = ['centerNumber', 'city', 'country', 'status', 'contactName', 'contactEmail', 'contactPhone', 'studyId'];
+        const filteredBody = Object.keys(req.body)
+          .filter(key => allowedFields.includes(key))
+          .reduce((obj, key) => {
+            obj[key] = req.body[key];
+            return obj;
+          }, {});
+
+        let centerCreated = await this.models.Center.create(filteredBody);
         res.status(200).json(centerCreated);
       })
     );

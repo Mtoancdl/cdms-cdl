@@ -12,14 +12,13 @@ const countryList = countries.getNames("en", { select: "official" });
 
 export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
   const [centerNumber, setCenterNumber] = React.useState("");
-  const [address, setAddress] = React.useState("");
   const [city, setCity] = React.useState("");
   const [country, setCountry] = React.useState("");
   const [status, setStatus] = React.useState("active");
-  const [contactName, setContactName] = React.useState("");
+  const [contactFirstName, setContactFirstName] = React.useState("");
+  const [contactLastName, setContactLastName] = React.useState("");
   const [contactEmail, setContactEmail] = React.useState("");
   const [contactPhone, setContactPhone] = React.useState("");
-  const [officePhone, setOfficePhone] = React.useState("");
   const isLoading = useSelector((state) => state.center.isLoadingCenter);
   const created = useSelector((state) => state.center.createdCenter);
   const [errors, setErrors] = React.useState({});
@@ -31,10 +30,10 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
 
     if (!centerNumber.trim())
       newErrors.centerNumber = "Center number is required";
-    if (!address.trim()) newErrors.address = "Address is required";
     if (!city.trim()) newErrors.city = "City is required";
     if (!country.trim()) newErrors.country = "Country is required";
-    if (!contactName.trim()) newErrors.contactName = "Contact name is required";
+    if (!contactFirstName.trim()) newErrors.contactFirstName = "Contact first name is required";
+    if (!contactLastName.trim()) newErrors.contactLastName = "Contact last name is required";
     if (!contactEmail.trim())
       newErrors.contactEmail = "Contact email is required";
     if (!contactPhone.trim())
@@ -46,17 +45,15 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
       store.dispatch(
         createCenter({
           centerNumber: centerNumber,
-          address: address,
           city: city,
           country: country,
           status: status,
-          contactName: contactName,
+          contactName: `${contactFirstName} ${contactLastName}`,
           contactEmail: contactEmail,
           contactPhone: contactPhone,
-          officePhone: officePhone,
           studyId: studyId,
         })
-        );onClose(true);
+      );
     }
   };
 
@@ -73,16 +70,16 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
 
        // Reset form fields
     setCenterNumber("");
-    setAddress("");
     setCity("");
     setCountry("");
     setStatus("active");
-    setContactName("");
+    setContactFirstName("");
+    setContactLastName("");
     setContactEmail("");
     setContactPhone("");
-    setOfficePhone("");
     setErrors({});
     }
+    ;onClose(true);
   }, [created]);
 
   return (
@@ -136,22 +133,16 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
                   }}
                   id="input-centerNumber"
                   label="Center Number"
+                  type="text" 
                   error={!!errors.centerNumber}
                   helperText={errors.centerNumber}
+                  onKeyPress={(event) => {
+                    if (!/[0-9]/.test(event.key)) {
+                      event.preventDefault();
+                    }
+                  }}
                 />
               </FormControl>
-            </FormControl>
-          </Grid>
-          <Grid item xs={12}>
-            <FormControl fullWidth>
-              <TextField
-                id="input-address"
-                label="Address"
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
-                error={!!errors.address}
-                helperText={errors.address}
-              />
             </FormControl>
           </Grid>
           <Grid item xs={6}>
@@ -186,27 +177,27 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
               <FormHelperText>{errors.country}</FormHelperText>
             </FormControl>
           </Grid>
-          <Grid item xs={12}>
+          <Grid item xs={6}>
             <FormControl fullWidth>
               <TextField
-                id="input-office-phone"
-                label="Office Phone"
-                value={officePhone}
-                onChange={(event) => setOfficePhone(event.target.value)}
-                error={!!errors.officePhone}
-                helperText={errors.officePhone}
+                id="input-contact-first-name"
+                label="Contact First Name"
+                value={contactFirstName}
+                onChange={(event) => setContactFirstName(event.target.value)}
+                error={!!errors.contactFirstName}
+                helperText={errors.contactFirstName}
               />
             </FormControl>
           </Grid>
-          <Grid item xs={12}>
+          <Grid item xs={6}>
             <FormControl fullWidth>
               <TextField
-                id="input-contact-name"
-                label="Investigator Name"
-                value={contactName}
-                onChange={(event) => setContactName(event.target.value)}
-                error={!!errors.contactName}
-                helperText={errors.contactName}
+                id="input-contact-last-name"
+                label="Contact Last Name"
+                value={contactLastName}
+                onChange={(event) => setContactLastName(event.target.value)}
+                error={!!errors.contactLastName}
+                helperText={errors.contactLastName}
               />
             </FormControl>
           </Grid>
@@ -214,7 +205,7 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
             <FormControl fullWidth>
               <TextField
                 id="input-contact-email"
-                label="Investigator Email"
+                label="Contact Email"
                 value={contactEmail}
                 onChange={(event) => setContactEmail(event.target.value)}
                 error={!!errors.contactEmail}
@@ -226,7 +217,7 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
             <FormControl fullWidth>
               <TextField
                 id="input-contact-phone"
-                label="Investigator Phone"
+                label="Contact Phone"
                 value={contactPhone}
                 onChange={(event) => setContactPhone(event.target.value)}
                 error={!!errors.contactPhone}
@@ -246,7 +237,6 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
                 label="Status"
               >
                 <MenuItem value="active">Active</MenuItem>
-                <MenuItem value="frozen">Frozen</MenuItem>
                 <MenuItem value="closed">Closed</MenuItem>
               </Select>
             </FormControl>
