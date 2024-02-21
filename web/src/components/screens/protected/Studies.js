@@ -8,10 +8,18 @@ import * as React from "react";
 import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-import { getStudies, getStudiesBySponsor } from "../../../redux/actions/study";
+import {
+  getStudies,
+  getStudiesBySponsor,
+  resetStudy,
+  updateStudy,
+} from "../../../redux/actions/study";
 import { store } from "../../../store";
 import { useNavigate } from "react-router-dom";
 import { getCenters } from "../../../redux/actions/center";
+import { Select, MenuItem, Button } from "@mui/material";
+import { Typography } from "@mui/material";
+import Swal from "sweetalert2";
 
 const SPACING = 50;
 
@@ -22,8 +30,51 @@ export const ScreenStudies = (props) => {
   const adminUser = user.role === "admin";
   const studies = useSelector((state) => state.study.studies);
   const isLoading = useSelector((state) => state.study.isLoadingStudies);
+  const [changes, setChanges] = React.useState({});
+  const [, setSelectedRows] = React.useState([]);
+  const [studiesWithSponsorName, setStudiesWithSponsorName] = React.useState(
+    []
+  );
   const [visibleStudyCreateEdit, setVisibleStudyCreateEdit] =
     React.useState(false);
+  const updated = useSelector((state) => state.study.updatedStudy);
+
+  const saveChanges = async () => {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You're about to update a study",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: "#1e3179",
+      confirmButtonText: 'Yes, update it!'
+    })
+
+    if (result.isConfirmed) {
+      for (const id in changes) {
+        const newStatus = changes[id];
+        await store.dispatch(updateStudy(id, { status: newStatus }));
+      }
+      setChanges({}); // Clear the changes after they are saved
+    }
+  };
+
+  const clearChanges = () => {
+    setChanges({});
+  };
+
+  React.useEffect(() => {
+    if (updated) {
+      Swal.fire({
+        title: "Success!",
+        text: "The study was successfully updated",
+        icon: "success",
+        timer: 2000,
+        timerProgressBar: true,
+        confirmButtonColor: "#1e3179",
+      });
+      store.dispatch(resetStudy());
+    }
+  }, [updated]);
 
   React.useEffect(() => {
     if (sponsorUser) {
@@ -31,13 +82,16 @@ export const ScreenStudies = (props) => {
     } else {
       store.dispatch(getStudies());
     }
-  }, [sponsorUser, user]);
+  }, [sponsorUser, user, updated]);
 
-  // add the sponsor name to each study
-  const studiesWithSponsorName = studies.map((study) => ({
-    ...study,
-    sponsorName: study.sponsor ? study.sponsor.name : "",
-  }));
+  React.useEffect(() => {
+    setStudiesWithSponsorName(
+      studies.map((study) => ({
+        ...study,
+        sponsorName: study.sponsor ? study.sponsor.name : "",
+      }))
+    );
+  }, [studies]);
 
   // on click, navigate to the centers page
   const handleCellClick = (params, event) => {
@@ -56,17 +110,24 @@ export const ScreenStudies = (props) => {
   };
 
   let columns = [
-    { field: "sponsorName", headerName: "Sponsor", width: 100 },
+    {
+      field: "sponsorName",
+      headerName: "Sponsor",
+      width: 200,
+      renderCell: (params) => (
+        <Typography variant="body1">{params.value}</Typography>
+      ),
+    },
     {
       field: "cdlStudyCode",
       headerName: "CDL study code",
-      width: 150,
+      width: 180,
       renderCell: (params) => (
         <div
           style={{ cursor: "pointer" }}
           onClick={() => store.dispatch(getCenters(params.row.id))}
         >
-          {params.value}
+          <Typography variant="body1">{params.value}</Typography>
         </div>
       ),
     },
@@ -75,10 +136,35 @@ export const ScreenStudies = (props) => {
       headerName: "Sponsor study code",
       width: 170,
       renderCell: (params) => (
-        <div style={{ cursor: "pointer" }}>{params.value}</div>
+        <div style={{ cursor: "pointer" }}>
+          <Typography variant="body1">{params.value}</Typography>
+        </div>
       ),
     },
-    { field: "status", headerName: "Status", width: 130 },
+    {
+      field: "status",
+      headerName: "Status",
+      width: 200,
+      renderCell: (params) => (
+        <Select
+          fullWidth
+          sx={{ minWidth: 120 }} 
+          value={changes[params.row.id] || params.row.status}
+          onChange={(e) => {
+            setChanges({
+              ...changes,
+              [params.row.id]: e.target.value,
+            });
+          }}
+          disabled={Object.keys(changes).length > 0 && !changes[params.row.id]}
+        >
+          <MenuItem value="active">Active</MenuItem>
+          <MenuItem value="cancelled">Cancelled</MenuItem>
+          <MenuItem value="completed">Completed</MenuItem>
+          <MenuItem value="planned">Planned</MenuItem>
+        </Select>
+      ),
+    },
   ];
 
   if (sponsorUser) {
@@ -122,8 +208,33 @@ export const ScreenStudies = (props) => {
             }}
             pageSizeOptions={[10, 20]}
             checkboxSelection
+            onRowSelectionModelChange={(newSelection) => {
+              setSelectedRows(newSelection);
+            }}
           />
         </div>
+        {Object.keys(changes).length > 0 && (
+          <div style={{ display: 'flex', justifyContent: 'space-around' }}>
+            <Button
+              variant="contained"
+              color="primary"
+              size="large"
+              style={{ padding: "16px 8px", flex: 0.3, margin: '4px ' }}
+              onClick={clearChanges}
+            >
+              Cancel changes
+            </Button>
+            <Button
+              variant="contained"
+              color="primary"
+              size="large"
+              style={{ padding: "16px 8px", flex: 0.3, margin: '4px' }}
+              onClick={saveChanges}
+            >
+              Update status 
+            </Button>
+          </div>
+        )}
       </Paper>
       {adminUser && (
         <>
@@ -139,11 +250,11 @@ export const ScreenStudies = (props) => {
           </Fab>
           <ModalStudy
             visible={visibleStudyCreateEdit}
-            onClose={(refresh) => {
+            onClose={async (refresh) => {
               setVisibleStudyCreateEdit(false);
               if (refresh) {
                 console.log("load studies after closing modal");
-                store.dispatch(getStudies());
+                await store.dispatch(getStudies());
               }
             }}
           ></ModalStudy>

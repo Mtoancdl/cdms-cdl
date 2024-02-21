@@ -71,4 +71,32 @@ let createStudy = (body) => {
   };
 };
 
-export { createStudy, getStudies, getStudiesBySponsor };
+let updateStudy = (id, body) => {
+  return (dispatch) => {
+    dispatch({
+      type: STUDY.STUDY_UPDATE,
+    });
+    instance
+      .put(`/study/${id}`, body)
+      .then((results) => {
+        dispatch({
+          type: STUDY.STUDY_UPDATE_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: STUDY.STUDY_UPDATE_FAILURE,
+          payload: error,
+        });
+      });
+  };
+}
+
+const resetStudy = () => {
+  return {
+    type: STUDY.STUDY_CLEAR,
+  };
+};
+
+export { createStudy, getStudies, getStudiesBySponsor, updateStudy, resetStudy };
