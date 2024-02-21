@@ -90,7 +90,10 @@ export default function App() {
             <Route path="order" element={<ScreenOrderInfo />} />
             <Route path="shipping" element={<ScreenShippingInfo />} />
             <Route path="shipping/new" element={<ScreenCreateShippingForm />} />
-            <Route path="shipping/confirm" element={<ScreenConfirmShippingForm />} />
+            <Route
+              path="shipping/confirm"
+              element={<ScreenConfirmShippingForm />}
+            />
             <Route path="productions" element={<ScreenProductions />} />
             <Route path="materials" element={<ScreenMaterials />} />
             <Route
@@ -124,9 +127,13 @@ export default function App() {
               path="/orders/confirm"
               element={<ScreenConfirmOrderForm />}
             />
+            <Route path="/*" element={<Navigate to="/" />} />
           </Route>
         ) : (
-          <Route path="/" element={<Login />} />
+          <>
+            <Route path="/" element={<Login />} />
+            <Route path="/*" element={<Navigate to="/" />} />
+          </>
         )}
       </Routes>
     </ThemeProvider>

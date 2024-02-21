@@ -124,9 +124,12 @@ export const ScreenMaterials = (props) => {
         await store.dispatch(getMaterialsByCenter(centerId));
       } else if (studyId) {
         await store.dispatch(getMaterials(studyId));
+      } else {
+        navigate("/studies");
       }
     };
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studyId, centerId]);
 
   return (

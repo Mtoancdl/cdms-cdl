@@ -59,7 +59,10 @@ export const ScreenCenters = (props) => {
   React.useEffect(() => {
     if (studyId) {
       store.dispatch(getCenters(studyId));
+    } else {
+      navigate("/studies");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studyId]);
 
   return (

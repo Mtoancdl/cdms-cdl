@@ -15,7 +15,7 @@ import {
   getExpiringProductions,
 } from "../../../redux/actions/production";
 import { store } from "../../../store";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import moment from "moment";
 import { instance } from "../../../axios";
 import Swal from "sweetalert2";
@@ -83,6 +83,7 @@ const columns = [
 
 export const ScreenProductions = (props) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const productions = useSelector((state) => state.production.productions);
   const cdlUser = useSelector(
     (state) => state.user.user.organization === "CDL"
@@ -169,9 +170,12 @@ export const ScreenProductions = (props) => {
         await store.dispatch(getProductionsByCenter(centerId));
       } else if (studyId) {
         await store.dispatch(getProductions(studyId));
+      } else {
+        navigate('/studies');
       }
     };
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studyId, centerId, expiring]);
 
   // Sort productions and filter them based on user type
