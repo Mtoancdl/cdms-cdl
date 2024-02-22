@@ -1,16 +1,24 @@
+import FormControl from "@mui/material/FormControl";
 import Grid from "@mui/material/Grid";
 import { getCenterUsers } from "../../../redux/actions/user";
 import Paper from "@mui/material/Paper";
 import { useSelector } from "react-redux";
 import * as React from "react";
-import { getCenter } from "../../../redux/actions/center";
+import { getCenter, updateCenter } from "../../../redux/actions/center";
 import { store } from "../../../store";
 import { useLocation } from "react-router-dom";
-import { TextField } from "@mui/material";
+import { TextField, Button } from "@mui/material";
 import { Box } from "@mui/system";
 import { DataGrid } from "@mui/x-data-grid";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import LinearProgress from "@mui/material/LinearProgress";
+import Dialog from "@material-ui/core/Dialog";
+import DialogActions from "@material-ui/core/DialogActions";
+import DialogContent from "@material-ui/core/DialogContent";
+import DialogTitle from "@material-ui/core/DialogTitle";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
+import Swal from "sweetalert2";
 
 const columns = [
   { field: "name", headerName: "Name", width: 130 },
@@ -29,10 +37,118 @@ export const ScreenCenterInfo = (props) => {
   const monitors = useSelector((state) => state.user?.monitors);
   const isLoading = useSelector((state) => state.user.isLoadingUsers);
 
+  const [status, setStatus] = React.useState(center?.status || "");
+  const [, setAddress] = React.useState(
+    `${center?.address}, ${center?.city}, ${center?.country}`
+  );
+  const [officePhone, setOfficePhone] = React.useState(
+    center?.officePhone || ""
+  );
+  const [phoneError, setPhoneError] = React.useState(false);
+  const [, setContact] = React.useState(center?.contactName || "");
+  const [contactName, setContactName] = React.useState(
+    center?.contactName || ""
+  );
+  const [contactPhone, setContactPhone] = React.useState(
+    center?.contactPhone || ""
+  );
+  const [contactEmail, setContactEmail] = React.useState(
+    center?.contactEmail || ""
+  );
+  const [changesMade, setChangesMade] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState("");
+  const [street, setStreet] = React.useState("");
+  const [complement, setComplement] = React.useState("");
+  const [zipcode, setZipcode] = React.useState("");
+  const [city, setCity] = React.useState(center?.city || "");
+  const [country, setCountry] = React.useState(center?.country || "");
+  const [addressChanged, setAddressChanged] = React.useState(false);
+
+  const handleClickOpen = () => {
+    setOpen(true);
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+
+  const handleSaveAddress = () => {
+    const newAddress = `${name} ${street} ${complement} ${zipcode}`;
+    center.address = newAddress;
+    center.city = city;
+    center.country = country;
+    setOpen(false);
+    setChangesMade(true);
+    setAddressChanged(true);
+  };
+
+  const handleOfficePhoneChange = (e) => {
+    const phoneRegex = /^(\+|00)?\d{1,3}[- ]?(\d{1,14}|\d{1,14}( \d{1,14})*)$/;
+    const isValidPhone = phoneRegex.test(e.target.value);
+
+    setOfficePhone(e.target.value);
+    setPhoneError(!isValidPhone);
+
+    if (isValidPhone) {
+      setChangesMade(true);
+    }
+  };
+
+  const saveChanges = () => {
+    // Create the updated center object
+    const updatedCenter = {
+      ...center,
+      officePhone: officePhone,
+      status: status,
+      contactName: contactName,
+      contactPhone: contactPhone,
+      contactEmail: contactEmail,
+    };
+  
+    // Only update the address if it has been changed
+    if (addressChanged) {
+      updatedCenter.address = `${name} ${street} ${complement} ${zipcode}`;
+      updatedCenter.city = city;
+      updatedCenter.country = country;
+    }
+  
+    store.dispatch(updateCenter(centerId, updatedCenter));
+    setChangesMade(false);
+  
+    Swal.fire({
+      title: 'Saved!',
+      text: 'Your changes have been saved.',
+      icon: 'success',
+      timer: 2000, 
+      timerProgressBar: true,
+      confirmButtonColor: '#1e3179',
+    });
+  };
+
+  const clearChanges = () => {
+    // Reset the state variables to their initial values
+    setStatus(center?.status || "");
+    setAddress(`${center?.address} ${center?.city}, ${center?.country}`);
+    setOfficePhone(center?.officePhone || "");
+    setContactName(center?.contactName || "");
+    setContactPhone(center?.contactPhone || "");
+    setContactEmail(center?.contactEmail || "");
+    setChangesMade(false);
+  };
+
   React.useEffect(() => {
     store.dispatch(getCenter(centerId));
     store.dispatch(getCenterUsers(centerId));
   }, [centerId]);
+
+  React.useEffect(() => {
+    setStatus(center?.status || "");
+    setOfficePhone(center?.officePhone || "");
+    setContactName(center?.contactName || "");
+    setContactPhone(center?.contactPhone || "");
+    setContactEmail(center?.contactEmail || "");
+  }, [center]);
 
   return (
     <Grid item xs={12}>
@@ -59,26 +175,28 @@ export const ScreenCenterInfo = (props) => {
                   fullWidth
                 />
               </Grid>
+
               <Grid item xs={4}>
-                <TextField
-                  label="Status"
-                  value={center?.status || ""}
-                  InputProps={{
-                    readOnly: true,
-                  }}
-                  inputProps={{
-                    style: { textAlign: "center" },
-                  }}
-                  fullWidth
-                />
+                <FormControl fullWidth>
+                  <Select
+                    value={status}
+                    onChange={(event) => {
+                      setStatus(event.target.value);
+                      setChangesMade(true);
+                    }}
+                  >
+                    <MenuItem value={"active"}>Active</MenuItem>
+                    <MenuItem value={"closed"}>Closed</MenuItem>
+                  </Select>
+                </FormControl>
               </Grid>
               <Grid item xs={4}>
                 <TextField
                   label="Office Phone"
-                  value={center?.officePhone || ""}
-                  InputProps={{
-                    readOnly: true,
-                  }}
+                  value={officePhone}
+                  onChange={handleOfficePhoneChange}
+                  error={phoneError}
+                  helperText={phoneError ? "Invalid phone number" : ""}
                   inputProps={{
                     style: { textAlign: "center" },
                   }}
@@ -91,6 +209,7 @@ export const ScreenCenterInfo = (props) => {
             <TextField
               label="Address"
               value={`${center?.address}, ${center?.city}, ${center?.country}`}
+              onClick={handleClickOpen}
               InputProps={{
                 readOnly: true,
               }}
@@ -101,6 +220,60 @@ export const ScreenCenterInfo = (props) => {
               multiline
               maxRows={4}
             />
+            <Dialog
+              open={open}
+              onClose={handleClose}
+              aria-labelledby="form-dialog-title"
+            >
+              <DialogTitle id="form-dialog-title">Update Address</DialogTitle>
+              <DialogContent>
+                <TextField
+                  autoFocus
+                  margin="dense"
+                  label="Name"
+                  fullWidth
+                  onChange={(e) => setName(e.target.value)}
+                />
+                <TextField
+                  margin="dense"
+                  label="Street"
+                  fullWidth
+                  onChange={(e) => setStreet(e.target.value)}
+                />
+                <TextField
+                  margin="dense"
+                  label="Complement"
+                  fullWidth
+                  onChange={(e) => setComplement(e.target.value)}
+                />
+                <TextField
+                  margin="dense"
+                  label="Zipcode"
+                  fullWidth
+                  onChange={(e) => setZipcode(e.target.value)}
+                />
+                <TextField
+                  margin="dense"
+                  label="City"
+                  fullWidth
+                  onChange={(e) => setCity(e.target.value)}
+                />
+                <TextField
+                  margin="dense"
+                  label="Country"
+                  fullWidth
+                  onChange={(e) => setCountry(e.target.value)}
+                />
+              </DialogContent>
+              <DialogActions>
+                <Button onClick={handleClose} color="primary">
+                  Cancel
+                </Button>
+                <Button onClick={handleSaveAddress} color="primary">
+                  Save
+                </Button>
+              </DialogActions>
+            </Dialog>
           </Box>
 
           <Box m={4}>
@@ -108,9 +281,10 @@ export const ScreenCenterInfo = (props) => {
               <Grid item xs={4}>
                 <TextField
                   label="Contact Name"
-                  value={center?.contactName || ""}
-                  InputProps={{
-                    readOnly: true,
+                  value={contactName}
+                  onChange={(e) => {
+                    setContactName(e.target.value);
+                    setChangesMade(true);
                   }}
                   inputProps={{
                     style: { textAlign: "center" },
@@ -121,9 +295,10 @@ export const ScreenCenterInfo = (props) => {
               <Grid item xs={4}>
                 <TextField
                   label="Contact Phone"
-                  value={center?.contactPhone || ""}
-                  InputProps={{
-                    readOnly: true,
+                  value={contactPhone}
+                  onChange={(e) => {
+                    setContactPhone(e.target.value);
+                    setChangesMade(true);
                   }}
                   inputProps={{
                     style: { textAlign: "center" },
@@ -134,9 +309,10 @@ export const ScreenCenterInfo = (props) => {
               <Grid item xs={4}>
                 <TextField
                   label="Contact Email"
-                  value={center?.contactEmail || ""}
-                  InputProps={{
-                    readOnly: true,
+                  value={contactEmail}
+                  onChange={(e) => {
+                    setContactEmail(e.target.value);
+                    setChangesMade(true);
                   }}
                   inputProps={{
                     style: { textAlign: "center" },
@@ -146,6 +322,30 @@ export const ScreenCenterInfo = (props) => {
               </Grid>
             </Grid>
           </Box>
+          {changesMade && (
+            <Box m={4}>
+              <div style={{ display: "flex", justifyContent: "space-around" }}>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  size="large"
+                  style={{ padding: "16px 8px", flex: 0.3, margin: "4px " }}
+                  onClick={clearChanges}
+                >
+                  Cancel changes
+                </Button>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  size="large"
+                  style={{ padding: "16px 8px", flex: 0.3, margin: "4px" }}
+                  onClick={saveChanges}
+                >
+                  Update status
+                </Button>
+              </div>
+            </Box>
+          )}
           <Box mx={4} mt={8}>
             <TextField
               value="CENTER EMPLOYEES"

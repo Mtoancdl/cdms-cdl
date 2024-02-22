@@ -116,13 +116,16 @@ module.exports = class RouteUser {
         let centerUpdated = await this.models.Center.update(
           {
             centerNumber: req.body.centerNumber,
+            status: req.body.status,
             address: req.body.address,
             city: req.body.city,
             country: req.body.country,
             contactName: req.body.contactName,
+            contactPhone: req.body.contactPhone,
             contactEmail: req.body.contactEmail,
             contactAddress: req.body.contactAddress,
             studyId: req.body.studyId,
+            officePhone: req.body.officePhone,
           },
           { where: { id: req.params.id } }
         );

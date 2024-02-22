@@ -97,4 +97,26 @@ let createCenter = (body) => {
   };
 };
 
-export { getCenters, getCenter, getCenterData, createCenter };
+let updateCenter = (centerId, body) => {
+  return (dispatch) => {
+    dispatch({
+      type: CENTER.CENTER_UPDATE,
+    });
+    instance
+      .put(`/center/${centerId}`, body)
+      .then((results) => {
+        dispatch({
+          type: CENTER.CENTER_UPDATE_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: CENTER.CENTER_UPDATE_FAILURE,
+          payload: error,
+        });
+      });
+  };
+}
+
+export { getCenters, getCenter, getCenterData, createCenter, updateCenter };
