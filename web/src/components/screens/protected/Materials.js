@@ -140,7 +140,7 @@ export const ScreenMaterials = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", height: "80vh" }}>
+        <div style={{ width: "100%", height: "90vh" }}>
           {materials ? (
             <DataGrid
               slots={{
@@ -156,6 +156,7 @@ export const ScreenMaterials = (props) => {
                 },
               }}
               pageSizeOptions={[20, 50]}
+              rowHeight={30}
             />
           ) : (
             <div>Loading...</div>

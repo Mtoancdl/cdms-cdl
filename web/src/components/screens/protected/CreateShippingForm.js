@@ -290,13 +290,17 @@ export const ScreenCreateShippingForm = (props) => {
                           key={index}
                           control={
                             <Checkbox
-                              checked={selectedProductions.some((selected) => selected.id === option.id)}
+                              checked={selectedProductions.some(
+                                (selected) => selected.id === option.id
+                              )}
                               onChange={(event) => {
                                 if (event.target.checked) {
                                   setProductionsSent({
                                     ...productionsSent,
                                     [params.row.Material.id]: [
-                                      ...(productionsSent[params.row.Material.id] || []),
+                                      ...(productionsSent[
+                                        params.row.Material.id
+                                      ] || []),
                                       option,
                                     ],
                                   });
@@ -309,8 +313,11 @@ export const ScreenCreateShippingForm = (props) => {
                                   setProductionsSent({
                                     ...productionsSent,
                                     [params.row.Material.id]: (
-                                      productionsSent[params.row.Material.id] || []
-                                    ).filter((selected) => selected.id !== option.id),
+                                      productionsSent[params.row.Material.id] ||
+                                      []
+                                    ).filter(
+                                      (selected) => selected.id !== option.id
+                                    ),
                                   });
                                 }
                               }}
@@ -349,10 +356,15 @@ export const ScreenCreateShippingForm = (props) => {
             .map((production) => production.reference)
             .join(", ");
           return (
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-              <div style={{ marginRight: "0.5rem" }}>
-                {selectedProductions}
-              </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                width: "100%",
+              }}
+            >
+              <div style={{ marginRight: "0.5rem" }}>{selectedProductions}</div>
               {(productionsSent[params.row.Material.id] || []).length > 0 && (
                 <CloseIcon
                   onClick={() => {
@@ -366,7 +378,7 @@ export const ScreenCreateShippingForm = (props) => {
                     color: "white",
                     backgroundColor: "darkblue",
                     borderRadius: "50%",
-                    fontSize: "0.9rem", 
+                    fontSize: "0.9rem",
                   }}
                 />
               )}

@@ -91,6 +91,7 @@ export const ScreenCenters = (props) => {
             }}
             pageSizeOptions={[10, 20]}
             checkboxSelection
+            rowHeight={40}
           />
         </div>
       </Paper>

@@ -45,7 +45,6 @@ export const ScreenCenterInfo = (props) => {
     center?.officePhone || ""
   );
   const [phoneError, setPhoneError] = React.useState(false);
-  const [, setContact] = React.useState(center?.contactName || "");
   const [contactName, setContactName] = React.useState(
     center?.contactName || ""
   );
@@ -105,24 +104,24 @@ export const ScreenCenterInfo = (props) => {
       contactPhone: contactPhone,
       contactEmail: contactEmail,
     };
-  
+
     // Only update the address if it has been changed
     if (addressChanged) {
       updatedCenter.address = `${name} ${street} ${complement} ${zipcode}`;
       updatedCenter.city = city;
       updatedCenter.country = country;
     }
-  
+
     store.dispatch(updateCenter(centerId, updatedCenter));
     setChangesMade(false);
-  
+
     Swal.fire({
-      title: 'Saved!',
-      text: 'Your changes have been saved.',
-      icon: 'success',
-      timer: 2000, 
+      title: "Saved!",
+      text: "Your changes have been saved.",
+      icon: "success",
+      timer: 2000,
       timerProgressBar: true,
-      confirmButtonColor: '#1e3179',
+      confirmButtonColor: "#1e3179",
     });
   };
 

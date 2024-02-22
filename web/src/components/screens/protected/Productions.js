@@ -26,7 +26,6 @@ const columns = [
   {
     field: "centerNumber",
     headerName: "Center",
-    width: 100,
     valueGetter: (params) => {
       return params.row.Center ? params.row.Center.centerNumber : "At CDL";
     },
@@ -36,7 +35,8 @@ const columns = [
   {
     field: "materialName",
     headerName: "Material type",
-    width: 250,
+    flex: 2,
+            minWidth: 300,
     valueGetter: (params) => {
       return params.row.Material.name;
     },
@@ -44,7 +44,12 @@ const columns = [
   {
     field: "productionDate",
     headerName: "Production date",
-    width: 150,
+    headerAlign: 'left',
+    renderHeader: () => (
+      <div style={{ whiteSpace: 'normal', lineHeight: 'normal' }}>
+        {"Production date"}
+      </div>
+    ),
     valueGetter: (params) => {
       return moment(params.value).format("DD/MM/YYYY");
     },
@@ -52,7 +57,12 @@ const columns = [
   {
     field: "expirationDate",
     headerName: "Expiration date",
-    width: 150,
+    headerAlign: 'left',
+    renderHeader: () => (
+      <div style={{ whiteSpace: 'normal', lineHeight: 'normal' }}>
+        {"Expiration date"}
+      </div>
+    ),
     valueGetter: (params) => {
       if (params.row.status === "attributed to patient") {
         return "Used";
@@ -69,16 +79,22 @@ const columns = [
       );
     },
   },
-  { field: "status", headerName: "Status", width: 170 },
+  { field: "status", headerName: "Status",   flex: 1.3,
+  minWidth: 150 },
   {
     field: "sendingAuthorization",
     headerName: "Sending Authorization",
-    width: 200,
+    headerAlign: 'left',
+    renderHeader: () => (
+      <div style={{ whiteSpace: 'normal', lineHeight: 'normal' }}>
+        {"Sending Authorization"}
+      </div>
+    ),
     valueGetter: (params) => {
       return moment(params.value).format("DD/MM/YYYY");
     },
   },
-  { field: "comment", headerName: "Comments", width: 200 },
+  { field: "comment", headerName: "Comments", flex: 1.3, minWidth: 200},
 ];
 
 export const ScreenProductions = (props) => {
@@ -88,13 +104,15 @@ export const ScreenProductions = (props) => {
   const cdlUser = useSelector(
     (state) => state.user.user.organization === "CDL"
   );
-  const centerUser = useSelector((state) => state.user.user.organization === "Center");
+  const centerUser = useSelector(
+    (state) => state.user.user.organization === "Center"
+  );
   const reduxCenterId = useSelector((state) => state.user.user.centerId);
   const studyId = location.state?.studyId;
   console.log("Study ID:", studyId);
   const studyCode = location.state?.studyCode;
   const centerId = centerUser ? reduxCenterId : location.state?.centerId;
-    const expiring = location.state?.expiring;
+  const expiring = location.state?.expiring;
   const isLoading = useSelector(
     (state) => state.production.isLoadingProductions
   );
@@ -102,21 +120,17 @@ export const ScreenProductions = (props) => {
   const [sortedProductions, setSortedProductions] = React.useState([]);
   const [selectedRows, setSelectedRows] = React.useState([]);
 
-    
-  // Destroy productions 
+  // Destroy productions
   const handleDestroyExpiringProductions = async () => {
-    console.log("Destroying productions");
-    console.log(selectedRows);
-
     // Display a confirmation dialog
     const result = await Swal.fire({
-      title: 'Are you sure you want to destroy these productions?',
-      icon: 'warning',
+      title: "Are you sure you want to destroy these productions?",
+      icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#1e3179",
-      confirmButtonText: 'Yes, destroy them',
-      cancelButtonText: 'No, cancel',
-      reverseButtons: true
+      confirmButtonText: "Yes, destroy them",
+      cancelButtonText: "No, cancel",
+      reverseButtons: true,
     });
 
     // If the user confirmed the action, destroy the productions
@@ -140,27 +154,36 @@ export const ScreenProductions = (props) => {
         console.error("Error destroying productions:", error);
       }
     }
-  }
-  
+  };
+
   const handleCSVSelectedProductions = () => {
     // Filter the productions and the columns to include in the CSV
-    const selectedProductions = productions.filter(production => selectedRows.includes(production.id));
-    const includedColumns = ['reference', 'expirationDate', 'materialName']; //columns to include in the CSV
-    const visibleColumns = columns.filter(column => includedColumns.includes(column.field)); 
-  
-    const printableData = selectedProductions.map(production => visibleColumns.reduce((obj, column) => {
-      if (column.field === 'expirationDate') {
-        obj[column.headerName] = new Date(production[column.field]).toLocaleDateString();
-      } else {
-        obj[column.headerName] = column.valueGetter ? column.valueGetter({ row: production }) : production[column.field];
-      }
-      return obj;
-    }, {}));
-  
+    const selectedProductions = productions.filter((production) =>
+      selectedRows.includes(production.id)
+    );
+    const includedColumns = ["reference", "expirationDate", "materialName"]; //columns to include in the CSV
+    const visibleColumns = columns.filter((column) =>
+      includedColumns.includes(column.field)
+    );
+
+    const printableData = selectedProductions.map((production) =>
+      visibleColumns.reduce((obj, column) => {
+        if (column.field === "expirationDate") {
+          obj[column.headerName] = new Date(
+            production[column.field]
+          ).toLocaleDateString();
+        } else {
+          obj[column.headerName] = column.valueGetter
+            ? column.valueGetter({ row: production })
+            : production[column.field];
+        }
+        return obj;
+      }, {})
+    );
+
     return printableData;
-  }
-  
-  
+  };
+
   // Fetch productions
   React.useEffect(() => {
     const fetchData = async () => {
@@ -171,7 +194,7 @@ export const ScreenProductions = (props) => {
       } else if (studyId) {
         await store.dispatch(getProductions(studyId));
       } else {
-        navigate('/studies');
+        navigate("/studies");
       }
     };
     fetchData();
@@ -235,14 +258,19 @@ export const ScreenProductions = (props) => {
           overflow: "auto",
         }}
       >
-        <div style={{ width: "100%", height: "75vh" }}>
+        <div style={{ width: "100%", height: "85vh" }}>
           <DataGrid
+            autoWidth
             slots={{
               noRowsOverlay: NoRowOverlay,
               loadingOverlay: LinearProgress,
             }}
+            disableColumnResize={false}
             rows={sortedProductions}
-            columns={columnsToShow}
+            columns={columnsToShow.map((column) => ({
+              ...column,
+              cellClassName: 'my-datagrid-cell',
+            }))}
             loading={isLoading}
             getRowId={(row) => row.id}
             initialState={{
@@ -250,32 +278,41 @@ export const ScreenProductions = (props) => {
                 paginationModel: { page: 0, pageSize: 50 },
               },
             }}
-            pageSizeOptions={[20, 50]}
+            pageSizeOptions={[20, 50, 100]}
+            rowHeight={30}
             checkboxSelection
-            onRowSelectionModelChange = {(selection) => {
+            onRowSelectionModelChange={(selection) => {
               setSelectedRows(selection);
-            }
-          }
-                />
+            }}
+            sx={{
+              '& .my-datagrid-cell': {
+                fontSize: '0.70rem', 
+              },
+            }}
+          />
         </div>
 
         {selectedRows.length > 0 && (
-  <Grid container justifyContent="space-around" spacing={2}>
-    <Grid item xs={12} sm={6} md={4}>
-      <Button
-        onClick={handleDestroyExpiringProductions}
-        variant="contained"
-        color="secondary"
-        size="large"
-        style={{ padding: "16px 8px", margin: "16px"}}
-        fullWidth
-      >
-        Destroy Selected Productions
-      </Button>
-    </Grid>
-    <CSVDownloader data={handleCSVSelectedProductions()} filename="selected_productions.csv" name="productions"/>
-  </Grid>
-)}
+          <Grid container justifyContent="space-around" spacing={2}>
+            <Grid item xs={12} sm={6} md={4}>
+              <Button
+                onClick={handleDestroyExpiringProductions}
+                variant="contained"
+                color="secondary"
+                size="large"
+                style={{ padding: "16px 8px", margin: "16px" }}
+                fullWidth
+              >
+                Destroy Selected Productions
+              </Button>
+            </Grid>
+            <CSVDownloader
+              data={handleCSVSelectedProductions()}
+              filename="selected_productions.csv"
+              name="productions"
+            />
+          </Grid>
+        )}
       </Paper>
       {cdlUser && !centerId && (
         <>

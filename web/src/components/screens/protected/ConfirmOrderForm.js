@@ -72,7 +72,7 @@ export const ScreenConfirmOrderForm = (props) => {
           ),
           shippingAddress: shippingAddress,
           comment: orderData.comment,
-          contactPhone : orderData.phone, 
+          contactPhone: orderData.phone,
         },
       });
 

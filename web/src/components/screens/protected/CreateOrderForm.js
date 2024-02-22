@@ -44,7 +44,9 @@ export const ScreenCreateOrderForm = (props) => {
   const [street, setStreet] = React.useState(initialOrderData.street || "");
   const [floor, setFloor] = React.useState(initialOrderData.floor || "");
   const [zipcode, setZipcode] = React.useState(initialOrderData.zipcode || "");
-  const [phone, setPhone] = React.useState(initialOrderData.phone || center?.officePhone || "");
+  const [phone, setPhone] = React.useState(
+    initialOrderData.phone || center?.officePhone || ""
+  );
   const [comment, setComment] = React.useState(initialOrderData.comment || "");
   const [scrollPosition, setScrollPosition] = React.useState(0);
   const [errorMessage, setErrorMessage] = React.useState(""); // error if no material ordered

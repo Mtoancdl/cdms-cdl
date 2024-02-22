@@ -189,7 +189,7 @@ export const ScreenStudies = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", height: "80vh" }}>
+        <div style={{ width: "100%", height: "85vh" }}>
           <DataGrid
             disableRowSelectionOnClick
             slots={{
@@ -203,10 +203,11 @@ export const ScreenStudies = (props) => {
             loading={isLoading}
             initialState={{
               pagination: {
-                paginationModel: { page: 0, pageSize: 10 },
+                paginationModel: { page: 0, pageSize: 20 },
               },
             }}
-            pageSizeOptions={[10, 20]}
+            pageSizeOptions={[20, 50]}
+            rowHeight={40}
             checkboxSelection
             onRowSelectionModelChange={(newSelection) => {
               setSelectedRows(newSelection);
