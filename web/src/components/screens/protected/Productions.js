@@ -214,11 +214,15 @@ export const ScreenProductions = (props) => {
         sorted = [...productions];
       }
 
-      // Sort the productions so that those with status "at center" appear first
-      sorted.sort((a, b) =>
-        a.status === "at center" && b.status !== "at center" ? -1 : 1
-      );
+      const statusOrder = {
+        'produced': 1,
+        'at center': 2,
+        'attributed to patient': 3,
+        'in transit': 4,
+        'destroyed': 5
+      };
 
+      sorted.sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
       setSortedProductions(sorted);
     }
   }, [cdlUser, productions]);

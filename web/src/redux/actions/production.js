@@ -135,7 +135,7 @@ let createProduction = (body) => {
     dispatch({
       type: PRODUCTION.PRODUCTION_CREATE,
     });
-    instance
+    return instance
       .post("/production", body)
       .then((results) => {
         dispatch({
@@ -148,6 +148,7 @@ let createProduction = (body) => {
           type: PRODUCTION.PRODUCTION_CREATE_FAILURE,
           payload: error,
         });
+        throw error; 
       });
   };
 };

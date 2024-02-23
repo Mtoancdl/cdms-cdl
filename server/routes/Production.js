@@ -35,7 +35,7 @@ module.exports = class RouteUser {
             },
             ...this.includes.production,
           ],
-          order: [["id", "DESC"]],
+          order: [["id", "ASC"]],
         });
         res.status(200).json(listProductions);
       })

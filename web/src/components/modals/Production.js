@@ -53,7 +53,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
     setReferences(generateReferences());
   }, [generateReferences]);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     // if all fields are filled
     if (
@@ -65,7 +65,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
       firstReference &&
       quantity
     ) {
-      references.forEach((reference) => {
+      for (const reference of references) {
         const production = {
           batchNumber,
           productionDate,
@@ -77,8 +77,8 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
           reference,
           status: "produced",
         };
-        store.dispatch(createProduction(production));
-      });
+        await store.dispatch(createProduction(production));
+      }
       setBatchNumber("");
       setProductionDate(null);
       setExpirationDate(null);
