@@ -152,6 +152,7 @@ export const ScreenOrderInfo = (props) => {
         }}
         pageSizeOptions={[30, 50]}
         disableSelectionOnClick
+        rowHeight={40}
         hideFooter
         autoHeight
       />

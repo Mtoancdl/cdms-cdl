@@ -152,7 +152,6 @@ export const ScreenShippingInfo = (props) => {
         }
 
         await instance.put(`/order/${order.id}`, {
-          ...order,
           status: orderStatus,
         });
 
@@ -268,6 +267,7 @@ export const ScreenShippingInfo = (props) => {
         }}
         pageSizeOptions={[30, 50]}
         disableSelectionOnClick
+        rowHeight={40}
         hideFooter
         autoHeight
       />
@@ -382,7 +382,7 @@ export const ScreenShippingInfo = (props) => {
             fullWidth
           />
 
-          <Grid container spacing={2} style={{ marginTop: "12px" }}>
+          <Grid container spacing={2} style={{ marginTop: "4px" }}>
             <Grid item xs={4}>
               <TextField
                 label="Preparation Date"

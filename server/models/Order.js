@@ -29,6 +29,7 @@ module.exports = (sequelize, DataTypes) => {
           allowNull: true,
           validate: {
             isConfirmed(value) {
+
               if (value && !this.confirmedById) {
                 throw new Error(
                   "Order must be confirmed by a user if a confirmation date is provided"

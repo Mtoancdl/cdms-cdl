@@ -95,7 +95,6 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
         selectedMaterial &&
         quantity)
     ) {
-      console.log('References:', references);
       try {
         for (const reference of references) {
           const production = {
@@ -109,7 +108,6 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
             reference,
             status: "produced",
           };
-          console.log('Production:', production);
           await store.dispatch(createProduction(production));
         }
         setBatchNumber("");

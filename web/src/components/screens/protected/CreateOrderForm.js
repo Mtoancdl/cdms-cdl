@@ -20,7 +20,6 @@ export const ScreenCreateOrderForm = (props) => {
   const user = useSelector((state) => state.user.user);
   const initialOrderData = location.state?.orderData || {};
   const materialsInitial = location.state?.materials || [];
-  console.log("materialsInitial", materialsInitial);
   const centerId =
     user.organization === "Center" ? user.centerId : location.state?.centerId;
   const centerNumber = location.state?.centerNumber;
@@ -28,7 +27,6 @@ export const ScreenCreateOrderForm = (props) => {
   const studyCode = location.state?.studyCode;
   const center = useSelector((state) => state.center.center);
   const materials = useSelector((state) => state.material.materials);
-  console.log("materials", materials);
   const initialQuantities = materialsInitial.reduce((acc, material) => {
     acc[material.id] = material.quantity;
     return acc;
@@ -48,9 +46,29 @@ export const ScreenCreateOrderForm = (props) => {
     initialOrderData.phone || center?.officePhone || ""
   );
   const [comment, setComment] = React.useState(initialOrderData.comment || "");
-  const [scrollPosition, setScrollPosition] = React.useState(0);
   const [errorMessage, setErrorMessage] = React.useState(""); // error if no material ordered
   const [fieldErrors, setFieldErrors] = React.useState({}); // error if fields are empty
+  const scrollRef = React.useRef(null);
+
+React.useEffect(() => {
+  const currentScrollRef = scrollRef.current;
+
+  return () => {
+    // Store scroll position before component update
+    if (currentScrollRef) {
+      currentScrollRef.scrollTop = window.scrollY;
+    }
+  };
+}, [quantities]); // Run effect when `quantities` changes
+
+React.useEffect(() => {
+  const currentScrollRef = scrollRef.current;
+
+  // Restore scroll position after component update
+  if (currentScrollRef) {
+    window.scrollTo(0, currentScrollRef.scrollTop);
+  }
+}, [quantities]); 
 
   const validateFields = () => {
     const errors = {};
@@ -65,16 +83,6 @@ export const ScreenCreateOrderForm = (props) => {
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
-
-  React.useEffect(() => {
-    window.scrollTo(0, scrollPosition);
-  }, [scrollPosition]);
-
-  const handleScroll = () => {
-    setScrollPosition(window.scrollY);
-  };
-
-  window.addEventListener("scroll", handleScroll);
 
   const materialsWithId = materials.map((material, index) => ({
     id: material.id,
@@ -143,6 +151,7 @@ export const ScreenCreateOrderForm = (props) => {
           },
         }}
         pageSizeOptions={[30, 50]}
+        rowHeight={40}
         disableSelectionOnClick
         hideFooter
         autoHeight
@@ -198,7 +207,6 @@ export const ScreenCreateOrderForm = (props) => {
         studyCode,
       },
     });
-    window.removeEventListener("scroll", handleScroll);
   };
 
   React.useEffect(() => {
@@ -209,7 +217,7 @@ export const ScreenCreateOrderForm = (props) => {
   }, [centerId]);
 
   return (
-    <Grid item xs={12}>
+    <Grid item xs={12} ref={scrollRef}>
       <Paper
         sx={{
           display: "flex",
@@ -218,7 +226,7 @@ export const ScreenCreateOrderForm = (props) => {
         }}
       >
         <Box sx={{ p: 2 }}>
-          <Grid container spacing={3}>
+          <Grid container spacing={2}>
             <TextField
               value="SHIPPING ADDRESS"
               InputProps={{
@@ -228,7 +236,7 @@ export const ScreenCreateOrderForm = (props) => {
                 style: { textAlign: "center" },
               }}
               fullWidth
-              sx={{ mt: 1, ml: 3 }}
+              sx={{ mt: 1, ml: 2 }}
             />
             <CustomTextField
               name="centerNumber"
