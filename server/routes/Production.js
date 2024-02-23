@@ -218,20 +218,25 @@ module.exports = class RouteUser {
       "/",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let productionCreated = await this.models.Production.create({
-          reference: req.body.reference,
-          status: req.body.status,
-          productionDate: req.body.productionDate,
-          expirationDate: req.body.expirationDate,
-          batchNumber: req.body.batchNumber,
-          materialType: req.body.materialType,
-          sendingAuthorization: req.body.sendingAuthorization,
-          sendingDate: req.body.sendingDate,
-          comment: req.body.comment,
-          materialId: req.body.materialId,
-          centerId: req.body.centerId,
-        });
-        res.status(200).json(productionCreated);
+        try {
+          let productionCreated = await this.models.Production.create({
+            reference: req.body.reference,
+            status: req.body.status,
+            productionDate: req.body.productionDate,
+            expirationDate: req.body.expirationDate,
+            batchNumber: req.body.batchNumber,
+            materialType: req.body.materialType,
+            sendingAuthorization: req.body.sendingAuthorization,
+            sendingDate: req.body.sendingDate,
+            comment: req.body.comment,
+            materialId: req.body.materialId,
+            centerId: req.body.centerId,
+          });
+          res.status(200).json(productionCreated);
+        } catch (err) {
+          // Send a custom error message
+          res.status(500).send('An error occurred while creating the production.');
+        }
       })
     );
 
@@ -241,6 +246,7 @@ module.exports = class RouteUser {
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         const { ids } = req.body; // array of productions
+        console.log('Inside API endpoint, request:', request);
 
         await this.models.Production.update(
           {

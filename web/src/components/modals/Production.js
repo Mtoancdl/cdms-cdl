@@ -20,6 +20,8 @@ import OutlinedInput from "@mui/material/OutlinedInput";
 import { getMaterials } from "../../redux/actions/material";
 import * as React from "react";
 import Swal from "sweetalert2";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
 
 export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
   const isLoading = useSelector(
@@ -27,10 +29,11 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
   );
   const created = useSelector((state) => state.production.createdProduction);
   const materials = useSelector((state) => state.material.materials);
-  const [selectedMaterial, setSelectedMaterial] = React.useState("");
+  const [selectedMaterial, setSelectedMaterial] = React.useState(null);
   const [quantity, setQuantity] = React.useState("");
   const [productionDate, setProductionDate] = React.useState(null);
   const [expirationDate, setExpirationDate] = React.useState(null);
+  const [isExpirationDateNA, setIsExpirationDateNA] = React.useState(false);
   const [batchNumber, setBatchNumber] = React.useState("");
   const [references, setReferences] = React.useState([]);
   const [sendingAuthorization, setSendingAuthorization] = React.useState(null);
@@ -38,14 +41,31 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
   const [firstReference, setFirstReference] = React.useState("");
   const [errorMessage, setErrorMessage] = React.useState("");
 
-  // increment references when quantity changes
   const generateReferences = React.useCallback(() => {
     if (!firstReference || !quantity) {
       return [];
     }
-    const start = parseInt(firstReference);
+
+    // If firstReference is "NA", return an array of "NA" of length quantity
+    if (firstReference === 'NA') {
+      return Array.from({ length: parseInt(quantity) }, () => 'NA');
+    }
+
+    // Split the firstReference into parts
+    const match = firstReference.match(/^(.*?)(\d+)$/);
+    if (!match) {
+      return [];
+    }
+
+    const start = parseInt(match[2]);
+    const firstPart = match[1];
     const count = parseInt(quantity);
-    return Array.from({ length: count }, (_, i) => start + i);
+
+    return Array.from({ length: count }, (_, i) => {
+      // Pad the numeric part with zeros if necessary
+      const numericPart = String(start + i).padStart(match[2].length, '0');
+      return firstPart + numericPart;
+    });
   }, [firstReference, quantity]);
 
   // update references when quantity changes
@@ -55,40 +75,61 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    const isMaterialType =
+      selectedMaterial && selectedMaterial.type === "material";
+
     // if all fields are filled
     if (
-      batchNumber &&
-      productionDate &&
-      expirationDate &&
-      sendingAuthorization &&
-      selectedMaterial &&
-      firstReference &&
-      quantity
+      (isMaterialType &&
+        batchNumber &&
+        productionDate &&
+        expirationDate &&
+        sendingAuthorization &&
+        selectedMaterial &&
+        firstReference &&
+        quantity) ||
+      (!isMaterialType &&
+        productionDate &&
+        sendingAuthorization &&
+        selectedMaterial &&
+        quantity)
     ) {
-      for (const reference of references) {
-        const production = {
-          batchNumber,
-          productionDate,
-          expirationDate,
-          sendingAuthorization,
-          comment,
-          studyId,
-          materialId: selectedMaterial,
-          reference,
-          status: "produced",
-        };
-        await store.dispatch(createProduction(production));
+      console.log('References:', references);
+      try {
+        for (const reference of references) {
+          const production = {
+            batchNumber,
+            productionDate,
+            expirationDate,
+            sendingAuthorization,
+            comment,
+            studyId,
+            materialId: selectedMaterial.id,
+            reference,
+            status: "produced",
+          };
+          console.log('Production:', production);
+          await store.dispatch(createProduction(production));
+        }
+        setBatchNumber("");
+        setProductionDate(null);
+        setExpirationDate(null);
+        setSendingAuthorization(null);
+        setComment("");
+        setSelectedMaterial("");
+        setFirstReference("");
+        setQuantity("");
+        setErrorMessage("");
+        onClose(true);
+      } catch (err) {
+        Swal.fire({
+          title: "Error!",
+          text: "An error occurred while creating the production.",
+          icon: "error",
+          confirmButtonColor: "#1e3179",
+        });
       }
-      setBatchNumber("");
-      setProductionDate(null);
-      setExpirationDate(null);
-      setSendingAuthorization(null);
-      setComment("");
-      setSelectedMaterial("");
-      setFirstReference("");
-      setQuantity("");
-      setErrorMessage("");
-      onClose(true);
     } else {
       setErrorMessage("Please fill all fields");
     }
@@ -159,11 +200,16 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
               <Select
                 labelId="select-material"
                 id="select-material"
-                value={selectedMaterial}
+                value={selectedMaterial ? selectedMaterial.id : ""}
                 name="selectfield"
                 label="Material"
                 onChange={(event) => {
-                  setSelectedMaterial(event.target.value);
+                  const newSelectedMaterial = materials.find(
+                    (material) => material.id === event.target.value
+                  );
+                  // TODO : exclude some material data fetched from the server
+                  console.log(newSelectedMaterial);
+                  setSelectedMaterial(newSelectedMaterial);
                 }}
               >
                 {materials.map((material, index) => (
@@ -178,7 +224,9 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
           <Grid item xs={4}>
             <FormControl fullWidth>
               <TextField
-                required
+                required={
+                  selectedMaterial && selectedMaterial.type === "material" ? true : false
+                }
                 name="batchNumber"
                 value={batchNumber}
                 onChange={(event) => {
@@ -204,6 +252,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
               />
             </FormControl>
           </Grid>
+
           <Grid item xs={4}>
             <FormControl fullWidth>
               <TextField
@@ -217,18 +266,35 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                 label="First Reference Number"
               />
             </FormControl>
-          </Grid>
-          <Grid item xs={12}>
-            <FormControl fullWidth>
-              <TextField
-                disabled
-                name="references"
-                value={references.join(", ")}
-                id="references"
-                label="References"
+            {selectedMaterial && selectedMaterial.type !== "material" && (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={firstReference === 'NA'}
+                    onChange={(event) => {
+                      setFirstReference(event.target.checked ? 'NA' : '');
+                    }}
+                  />
+                }
+                label="Reference is N/A"
               />
-            </FormControl>
+            )}
           </Grid>
+          {firstReference && firstReference !== 'NA' && (
+            <Grid item xs={12}>
+              <FormControl fullWidth>
+                <TextField
+                  disabled
+                  name="references"
+                  value={references.join(", ")}
+                  id="references"
+                  label="References"
+                  multiline
+                  rowsMax={4}
+                />
+              </FormControl>
+            </Grid>
+          )}
           <Grid item xs={4}>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DatePicker
@@ -263,9 +329,27 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                 onChange={(newValue) => {
                   setExpirationDate(newValue);
                 }}
+                required={selectedMaterial && selectedMaterial.type === 'material'}
               />
             </LocalizationProvider>
+            {selectedMaterial && selectedMaterial.type !== 'material' && (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={isExpirationDateNA}
+                    onChange={(event) => {
+                      setIsExpirationDateNA(event.target.checked);
+                      if (event.target.checked) {
+                        setExpirationDate(null);
+                      }
+                    }}
+                  />
+                }
+                label="Expiration date is N/A"
+              />
+            )}
           </Grid>
+
           <Grid item xs={12}>
             <FormControl fullWidth>
               <TextField
@@ -305,19 +389,21 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
         >
           Create
         </Button>
-        {errorMessage && 
-          <p style={{
-            color: '#721c24',
-            backgroundColor: '#f8d7da',
-            borderColor: '#f5c6cb',
-            padding: '.75rem 1.25rem',
-            marginBottom: '1rem',
-            border: '1px solid transparent',
-            borderRadius: '.25rem'
-          }}>
+        {errorMessage && (
+          <p
+            style={{
+              color: "#721c24",
+              backgroundColor: "#f8d7da",
+              borderColor: "#f5c6cb",
+              padding: ".75rem 1.25rem",
+              marginBottom: "1rem",
+              border: "1px solid transparent",
+              borderRadius: ".25rem",
+            }}
+          >
             {errorMessage}
           </p>
-        }
+        )}
       </Box>
     </Modal>
   );
