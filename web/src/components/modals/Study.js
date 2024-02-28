@@ -32,8 +32,7 @@ export const ModalStudy = ({ visible, onClose }) => {
       setCdlStudyCode("");
       setSponsorStudyCode("");
       setStatus("");
-      setSponsorId(null);
-      onClose(true);
+      setSponsorId("");
       store.dispatch(
         createStudy({
           cdlStudyCode: cdlStudyCode,
@@ -46,10 +45,6 @@ export const ModalStudy = ({ visible, onClose }) => {
   };
 
   React.useEffect(() => {
-    store.dispatch(getSponsors());
-  }, []);
-
-  React.useEffect(() => {
     if (created) {
       Swal.fire({
         title: "Success!",
@@ -58,9 +53,14 @@ export const ModalStudy = ({ visible, onClose }) => {
         timer: 2000,
         timerProgressBar: true,
         confirmButtonColor: "#1e3179",
-      })
+      });
+      onClose(true);
     }
-  }, [created]);
+  }, [created, onClose]);
+  
+  React.useEffect(() => {
+    store.dispatch(getSponsors());
+  }, []);
 
   return (
     <Modal open={visible}>

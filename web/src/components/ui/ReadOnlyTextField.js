@@ -25,7 +25,7 @@ const ReadOnlyTextField = ({ title, value, multiline, maxRows }) => (
                 readOnly: true,
             }}
             inputProps={{
-                style: { textAlign: "center" },
+                style: { textAlign: "center", lineHeight: "1" }, 
             }}
             fullWidth
             multiline={multiline}

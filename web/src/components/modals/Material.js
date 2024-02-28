@@ -34,7 +34,6 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
       setType("");
       setAmendment("");
       setStatus("");
-      onClose(true);
       store.dispatch(
         createMaterial({
           name: name,
@@ -43,7 +42,7 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
           status: status,
           studyId: studyId,
         })
-      );
+      ).then(() => onClose(true));
     } else {
       setErrorMessage("Please fill all required fields");
     }

@@ -35,7 +35,7 @@ export const ScreenOrders = (props) => {
     {
       field: "orderNumber",
       headerName: "#Order",
-      width: 100,
+      minWidth: 150,
       renderCell: (params) => (
         <div
           style={{
@@ -61,17 +61,36 @@ export const ScreenOrders = (props) => {
         </div>
       ),
     },
-    { field: "status", headerName: "Status", width: 130 },
-    { field: "orderDate", headerName: "Order Date", width: 110 },
-    { field: "sendingDate", headerName: "Sending Date", width: 130 },
-    { field: "deliveryDate", headerName: "Delivery Date", width: 130 },
-    { field: "quantity", headerName: "Total Quantity", width: 100 },
+    { field: "status", headerName: "Status", flex: 2, minWidth: 150},
+    { field: "orderDate", headerName: "Order Date", minWidth: 130},
+    { field: "sendingDate", headerName: "Sending Date", minWidth: 130},
+    { field: "deliveryDate", headerName: "Delivery Date", minWidth: 130 },
+    {
+      field: "quantity",
+      headerName: "Total Quantity",
+      headerAlign: 'left',
+      renderHeader: () => (
+        <div style={{ whiteSpace: 'normal', lineHeight: 'normal' }}>
+          {"Total"}<br />{"Quantity"}
+        </div>
+      ),
+    },
   ];
   if (cdlUser) {
     columns.push(
-      { field: "carrier", headerName: "Carrier", width: 130 },
-      { field: "packingSlip", headerName: "Tracking Number", width: 130 },
-      { field: "comment", headerName: "Comment", width: 130 }
+      { field: "carrier", headerName: "Carrier", minWidth: 130},
+      {
+        field: "packingSlip",
+        headerName: "Tracking Number",
+        headerAlign: 'left',
+        renderHeader: () => (
+          <div style={{ whiteSpace: 'normal', lineHeight: 'normal' }}>
+            {"Tracking"}<br />{"Number"}
+          </div>
+        ),
+        minWidth: 130,
+      },
+      { field: "comment", headerName: "Comment", minWidth: 130 }
     );
   }
 
@@ -79,15 +98,13 @@ export const ScreenOrders = (props) => {
     columns.unshift({
       field: "centerNumber",
       headerName: "Center",
-      width: 100,
     });
   }
 
   if (!studyId && cdlUser) {
     columns.unshift({
       field: "studyCode",
-      headerName: "Study code",
-      width: 130,
+      headerName: "Study code", 
     });
   }
 
@@ -137,7 +154,7 @@ export const ScreenOrders = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", height: "80vh" }}>
+        <div style={{ width: "100%", height: "85vh" }}>
           <DataGrid
             slots={{
               noRowsOverlay: NoRowOverlay,
@@ -151,6 +168,7 @@ export const ScreenOrders = (props) => {
                 paginationModel: { page: 0, pageSize: 20 },
               },
             }}
+            rowHeight={40}
             pageSizeOptions={[10, 20]}
             checkboxSelection
           />

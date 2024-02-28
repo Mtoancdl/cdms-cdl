@@ -339,6 +339,7 @@ export const ScreenShippingInfo = (props) => {
         }}
         pageSizeOptions={[30, 50]}
         disableSelectionOnClick
+        rowHeight={40}
         hideFooter
         autoHeight
       />
@@ -453,7 +454,7 @@ export const ScreenShippingInfo = (props) => {
             fullWidth
           />
 
-          <Grid container spacing={2} style={{ marginTop: "12px" }}>
+          <Grid container spacing={2} style={{ marginTop: "4px" }}>
             <Grid item xs={4}>
               <TextField
                 label="Preparation Date"
@@ -500,15 +501,21 @@ export const ScreenShippingInfo = (props) => {
                 name="carrier"
                 value={shipment?.carrier}
                 disabled
+                InputLabelProps={{
+                  shrink: true,
+                }}
               />
             </Grid>
             <Grid item xs={4}>
               <TextField
-                label="Packing Slip"
+                label="Air Waybill"
                 name="packingSlip"
                 value={shipment?.packingSlip}
                 fullWidth
                 disabled
+                InputLabelProps={{
+                  shrink: true,
+                }}
               />
             </Grid>
             <Grid item xs={4}>

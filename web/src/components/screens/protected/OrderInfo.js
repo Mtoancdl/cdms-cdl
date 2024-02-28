@@ -34,21 +34,40 @@ export const ScreenOrderInfo = (props) => {
   const cancelOrder = async () => {
     try {
       const result = await Swal.fire({
-        title: "Are you sure?",
-        text: "You will not be able to recover this order",
+        title: "You are about to cancel this order. Are you sure?",
+        text: "Enter the reason for the cancellation of the order.",
         icon: "warning",
+        input: 'text',
+        inputPlaceholder: 'Enter your comment here',
         showCancelButton: true,
-        confirmButtonText: "Yes, cancel it",
+        confirmButtonText: "Yes, cancel the order",
         confirmButtonColor: "#1e3179",
         cancelButtonText: "No, keep it",
+        inputValidator: (value) => {
+          if (!value) {
+            return 'You need to to specify a reason for the cancellation'
+          }
+        }
       });
 
       if (result.isConfirmed) {
+        const comment = result.value; 
+
+        // Fetch the current order data
+        const orderResponse = await instance({
+          method: "GET",
+          url: `/order/${orderId}`,
+        });
+        const existingComment = orderResponse.data.comment || ""; // Get the existing comment
+        const newComment = existingComment + " " + comment;// Append the new comment to the existing one
+
+        // Update the order
         const response = await instance({
           method: "PUT",
           url: `/order/${orderId}`,
           data: {
             status: "cancelled",
+            comment: newComment, // Include the new comment in the request body
           },
         });
 
@@ -157,6 +176,7 @@ export const ScreenOrderInfo = (props) => {
         }}
         pageSizeOptions={[30, 50]}
         disableSelectionOnClick
+        rowHeight={40}
         hideFooter
         autoHeight
       />
@@ -164,37 +184,48 @@ export const ScreenOrderInfo = (props) => {
   };
 
   const confirmOrder = async () => {
-    const confirmationDate = new Date();
-    const confirmedById = user.id;
+    Swal.fire({
+      title: 'Are you sure?',
+      text: "The order will be confirmed and the center will be notified.",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#1e3179',
+      confirmButtonText: 'Yes, confirm it'
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        const confirmationDate = new Date();
+        const confirmedById = user.id;
 
-    try {
-      const response = await instance({
-        method: "PUT",
-        url: `/order/${orderId}`,
-        data: {
-          status: "confirmed",
-          confirmedById,
-          confirmationDate,
-        },
-      });
+        try {
+          const response = await instance({
+            method: "PUT",
+            url: `/order/${orderId}`,
+            data: {
+              status: "confirmed",
+              confirmedById,
+              confirmationDate,
+            },
+          });
 
-      if (response.status === 200) {
-        Swal.fire({
-          title: "Success!",
-          text: "The order was successfully confirmed",
-          icon: "success",
-          timer: 2000,
-          timerProgressBar: true,
-          confirmButtonColor: "#1e3179",
-        }).then(() => {
-          window.location.reload();
-        });
-      } else {
-        console.error("Failed to update order");
+          if (response.status === 200) {
+            Swal.fire({
+              title: "Success!",
+              text: "The order was successfully confirmed",
+              icon: "success",
+              timer: 2000,
+              timerProgressBar: true,
+              confirmButtonColor: "#1e3179",
+            }).then(() => {
+              window.location.reload();
+            });
+          } else {
+            console.error("Failed to update order");
+          }
+        } catch (error) {
+          console.error("An error occurred while updating the order:", error);
+        }
       }
-    } catch (error) {
-      console.error("An error occurred while updating the order:", error);
-    }
+    });
   };
 
   React.useEffect(() => {
@@ -336,6 +367,21 @@ export const ScreenOrderInfo = (props) => {
             </div>
           </Box>
 
+          {order.comment && (
+            <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+              <TextField
+                id="comment"
+                name="comment"
+                label="Comment"
+                multiline
+                rows={4}
+                sx={{ m: 1, width: '80%' }}
+                value={order.comment}
+                readOnly
+              />
+            </Box>
+          )}
+
           <Box sx={{ p: 2 }}>
             <UserInfo
               title="PERSON WHO PLACED THIS ORDER"
@@ -358,7 +404,7 @@ export const ScreenOrderInfo = (props) => {
               />
             )}
             {adminUser && order.status === "placed" && (
-              <Grid container item xs={12} justifyContent={"space-between"}>
+              <Grid container item xs={12} justifyContent={"space-between"} sx={{ mt: 2, mb: 2 }}>
                 <Button
                   variant="contained"
                   color="secondary"

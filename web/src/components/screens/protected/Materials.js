@@ -88,6 +88,7 @@ export const ScreenMaterials = (props) => {
         return [
           { field: "name", headerName: "Material Type", width: 500 },
           { field: "availableCount", headerName: "Available", width: 100 },
+          { field: "inTransitCount", headerName: "In Transit", width: 100 },
           {
             field: "atCenterCount",
             headerName: "At Center",
@@ -123,9 +124,12 @@ export const ScreenMaterials = (props) => {
         await store.dispatch(getMaterialsByCenter(centerId));
       } else if (studyId) {
         await store.dispatch(getMaterials(studyId));
+      } else {
+        navigate("/studies");
       }
     };
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studyId, centerId]);
 
   return (
@@ -136,7 +140,7 @@ export const ScreenMaterials = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", height: "80vh" }}>
+        <div style={{ width: "100%", height: "90vh" }}>
           {materials ? (
             <DataGrid
               slots={{
@@ -152,6 +156,7 @@ export const ScreenMaterials = (props) => {
                 },
               }}
               pageSizeOptions={[20, 50]}
+              rowHeight={30}
             />
           ) : (
             <div>Loading...</div>

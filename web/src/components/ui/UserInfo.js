@@ -5,7 +5,7 @@ import { Grid } from "@mui/material";
 // BANNER FOR USER INFO
 
 const UserInfo = ({ title, user, date }) => (
-  <Box mb={4}>
+  <Box mb={1}>
     <TextField
       value={title}
       InputProps={{
@@ -15,7 +15,7 @@ const UserInfo = ({ title, user, date }) => (
         style: { textAlign: "center" },
       }}
       fullWidth
-      style={{ marginBottom: "16px", marginTop: "16px" }}
+      style={{ marginBottom: "8px", marginTop: "16px" }}
     />
     <Grid container spacing={2}>
       <Grid item xs={4}>
@@ -26,7 +26,7 @@ const UserInfo = ({ title, user, date }) => (
             readOnly: true,
           }}
           inputProps={{
-            style: { textAlign: "center" },
+            style: { textAlign: "center", padding: "10px 0" },
           }}
           fullWidth
         />
@@ -39,7 +39,7 @@ const UserInfo = ({ title, user, date }) => (
             readOnly: true,
           }}
           inputProps={{
-            style: { textAlign: "center" },
+            style: { textAlign: "center", padding: "10px 0" },
           }}
           fullWidth
         />
@@ -52,7 +52,7 @@ const UserInfo = ({ title, user, date }) => (
             readOnly: true,
           }}
           inputProps={{
-            style: { textAlign: "center" },
+            style: { textAlign: "center", padding: "10px 0" },
           }}
           fullWidth
           

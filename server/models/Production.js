@@ -9,7 +9,7 @@ module.exports = (sequelize, DataTypes) => {
           primaryKey: true,
         },
         reference: {
-          type: DataTypes.INTEGER,
+          type: DataTypes.STRING,
           allowNull: false,
         },
         status: {
@@ -32,10 +32,10 @@ module.exports = (sequelize, DataTypes) => {
         },
         expirationDate: {
           type: DataTypes.DATE,
-          allowNull: false,
+          allowNull: true,
           validate: {
             isAfterProductionDate(value) {
-              if (this.productionDate && value <= this.productionDate) {
+              if (value && this.productionDate && value <= this.productionDate) {
                 throw new Error(
                   "Expiration date must be after production date"
                 );
@@ -43,9 +43,13 @@ module.exports = (sequelize, DataTypes) => {
             },
           },
         },
+        destructionDate: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
         batchNumber: {
-          type: DataTypes.INTEGER,
-          allowNull: false,
+          type: DataTypes.STRING,
+          allowNull: true,
         },
         sendingAuthorization: {
           type: DataTypes.DATE,

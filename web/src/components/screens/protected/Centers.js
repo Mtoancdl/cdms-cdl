@@ -52,13 +52,16 @@ export const ScreenCenters = (props) => {
     { field: "country", headerName: "Country", width: 130 },
     { field: "city", headerName: "City", width: 100 },
     { field: "status", headerName: "Status", width: 100 },
-    { field: "contactName", headerName: "Investigator", width: 200 },
+    { field: "contactName", headerName: "Contact", width: 200 },
   ];
 
   React.useEffect(() => {
     if (studyId) {
       store.dispatch(getCenters(studyId));
+    } else {
+      navigate("/studies");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studyId]);
 
   return (
@@ -87,6 +90,7 @@ export const ScreenCenters = (props) => {
             }}
             pageSizeOptions={[10, 20]}
             checkboxSelection
+            rowHeight={40}
           />
         </div>
       </Paper>

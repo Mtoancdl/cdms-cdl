@@ -78,24 +78,22 @@ let getMaterialsByCenter = (centerId) => {
 };
 
 let createMaterial = (body) => {
-  return (dispatch) => {
+  return async (dispatch) => {
     dispatch({
       type: MATERIAL.MATERIAL_CREATE,
     });
-    instance
-      .post("/material", body)
-      .then((results) => {
-        dispatch({
-          type: MATERIAL.MATERIAL_CREATE_SUCCESS,
-          payload: results.data,
-        });
-      })
-      .catch((error) => {
-        dispatch({
-          type: MATERIAL.MATERIAL_CREATE_FAILURE,
-          payload: error,
-        });
+    try {
+      const results = await instance.post("/material", body);
+      dispatch({
+        type: MATERIAL.MATERIAL_CREATE_SUCCESS,
+        payload: results.data,
       });
+    } catch (error) {
+      dispatch({
+        type: MATERIAL.MATERIAL_CREATE_FAILURE,
+        payload: error,
+      });
+    }
   };
 };
 

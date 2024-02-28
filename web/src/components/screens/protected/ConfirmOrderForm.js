@@ -70,7 +70,7 @@ export const ScreenConfirmOrderForm = (props) => {
           ),
           shippingAddress: shippingAddress,
           comment: orderData.comment,
-          contactPhone : orderData.phone, 
+          contactPhone: orderData.phone,
         },
       });
 
@@ -160,6 +160,7 @@ export const ScreenConfirmOrderForm = (props) => {
             paginationModel: { page: 0, pageSize: 30 },
           },
         }}
+        rowHeight={40}
         pageSizeOptions={[30, 50]}
         disableSelectionOnClick
         hideFooter
@@ -192,7 +193,7 @@ export const ScreenConfirmOrderForm = (props) => {
             style={{ marginBottom: "16px" }}
           />
 
-          <Grid container spacing={3}>
+          <Grid container spacing={2}>
             {Object.entries(orderData).map(([key, value]) => {
               if (["centerId", "comment"].includes(key)) {
                 return null;

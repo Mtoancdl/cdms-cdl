@@ -37,7 +37,7 @@ export const ScreenSponsors = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", height: "80vh" }}>
+        <div style={{ width: "100%", height: "85vh" }}>
           <DataGrid
             disableRowSelectionOnClick
             slots={{
@@ -53,6 +53,7 @@ export const ScreenSponsors = (props) => {
               },
             }}
             pageSizeOptions={[10, 20]}
+            rowHeight={40}
             checkboxSelection
           />
         </div>

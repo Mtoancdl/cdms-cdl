@@ -37,7 +37,7 @@ export const ScreenUsers = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", height: "70vh" }}>
+        <div style={{ width: "100%", height: "85vh" }}>
           <DataGrid
             disableRowSelectionOnClick
             slots={{
@@ -52,6 +52,7 @@ export const ScreenUsers = (props) => {
                 paginationModel: { page: 0, pageSize: 10 },
               },
             }}
+            rowHeight={40}
             pageSizeOptions={[10, 20]}
             checkboxSelection
           />

@@ -54,7 +54,15 @@ module.exports = class RouteUser {
       "/",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let centerCreated = await this.models.Center.create(req.body);
+        const allowedFields = ['centerNumber', 'city', 'country', 'status', 'contactName', 'contactEmail', 'contactPhone', 'studyId'];
+        const filteredBody = Object.keys(req.body)
+          .filter(key => allowedFields.includes(key))
+          .reduce((obj, key) => {
+            obj[key] = req.body[key];
+            return obj;
+          }, {});
+
+        let centerCreated = await this.models.Center.create(filteredBody);
         res.status(200).json(centerCreated);
       })
     );
@@ -108,13 +116,16 @@ module.exports = class RouteUser {
         let centerUpdated = await this.models.Center.update(
           {
             centerNumber: req.body.centerNumber,
+            status: req.body.status,
             address: req.body.address,
             city: req.body.city,
             country: req.body.country,
             contactName: req.body.contactName,
+            contactPhone: req.body.contactPhone,
             contactEmail: req.body.contactEmail,
             contactAddress: req.body.contactAddress,
             studyId: req.body.studyId,
+            officePhone: req.body.officePhone,
           },
           { where: { id: req.params.id } }
         );

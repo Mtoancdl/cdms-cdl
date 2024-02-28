@@ -6,6 +6,7 @@ const initialState = {
   isLoadingStudies: false,
   isLoadingStudy: false,
   createdStudy: false,
+  updatedStudy: false,
   error: null,
 };
 
@@ -54,6 +55,34 @@ const studyReducer = (state = initialState, action = {}) => {
         study: action.payload,
         createdStudy: true,
         error: null,
+      };
+    case STUDY.STUDY_UPDATE:
+      return {
+        ...state,
+        tokenAccess: null,
+        isLoadingStudy: true,
+        updatedStudy: false,
+      };
+    case STUDY.STUDY_UPDATE_FAILURE:
+      return {
+        ...state,
+        isLoadingStudy: false,
+        updatedStudy: false,
+        error: action.payload,
+      };
+    case STUDY.STUDY_UPDATE_SUCCESS:
+      return {
+        ...state,
+        isLoadingStudy: false,
+        study: action.payload,
+        updatedStudy: true,
+        error: null,
+      };
+    case STUDY.STUDY_CLEAR:
+      return {
+        ...state,
+        createdStudy: false,
+        updatedStudy: false,
       };
     default:
       return state;

@@ -128,9 +128,13 @@ export default function App() {
               path="/orders/confirm"
               element={<ScreenConfirmOrderForm />}
             />
+            <Route path="/*" element={<Navigate to="/" />} />
           </Route>
         ) : (
-          <Route path="/" element={<Login />} />
+          <>
+            <Route path="/" element={<Login />} />
+            <Route path="/*" element={<Navigate to="/" />} />
+          </>
         )}
       </Routes>
     </ThemeProvider>
