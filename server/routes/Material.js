@@ -81,6 +81,9 @@ module.exports = class RouteUser {
             const attributedProductions = material.Productions.filter(
               (production) => production.status === "attributed to patient"
             ).length;
+            const inTransitProductions = material.Productions.filter(
+              (production) => production.status === "in transit"
+            ).length;
             return {
               ...material.get({ plain: true }), // get material object without sequelize metadata
               productionCount: totalProductions,
@@ -88,6 +91,7 @@ module.exports = class RouteUser {
               atCenterCount: atCenterProductions,
               destructionCount: destroyedProductions,
               attributedCount: attributedProductions,
+              inTransitCount: inTransitProductions,
             };
           });
           res.status(200).json(materialsWithProductionCount);

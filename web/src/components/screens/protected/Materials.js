@@ -89,6 +89,7 @@ export const ScreenMaterials = (props) => {
         return [
           { field: "name", headerName: "Material Type", width: 500 },
           { field: "availableCount", headerName: "Available", width: 100 },
+          { field: "inTransitCount", headerName: "In Transit", width: 100 },
           {
             field: "atCenterCount",
             headerName: "At Center",
