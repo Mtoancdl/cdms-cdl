@@ -631,19 +631,6 @@ export const ScreenShippingInfo = (props) => {
             style={{ marginTop: "8px" }}
             justifyContent="center"
           >
-            <Button
-              variant="contained"
-              color="secondary"
-              size="large"
-              onClick={() => {
-                navigate("/order", {
-                  state: { orderId, order, centerNumber, studyCode },
-                });
-              }}
-              style={{ padding: "16px 88px", margin: "16px" }}
-            >
-              Back to order
-            </Button>
             {shipment?.status === "shipped" && (
               <>
                <Button
@@ -658,22 +645,24 @@ export const ScreenShippingInfo = (props) => {
                   Shipment lost
                 </Button>
                 <Grid item xs={4}>
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DatePicker
-                      label="Delivery Date"
-                      type="date"
-                      name="deliveryDate"
-                      value={dayjs(deliveryDate)}
-                      onChange={(newValue) => {
-                        setDeliveryDate(newValue);
-                      }}
-                      InputLabelProps={{
-                        shrink: true,
-                      }}
-                      maxDate={dayjs()} // restricts user from selecting a date after today
-                      fullWidth
-                    />
-                  </LocalizationProvider>
+                  <Box display="flex" justifyContent="center">
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                      <DatePicker
+                        label="Delivery Date"
+                        type="date"
+                        name="deliveryDate"
+                        value={dayjs(deliveryDate)}
+                        onChange={(newValue) => {
+                          setDeliveryDate(newValue);
+                        }}
+                        InputLabelProps={{
+                          shrink: true,
+                        }}
+                        maxDate={dayjs()} // restricts user from selecting a date after today
+                        sx={{ width: '100%', maxWidth: '350px' }} // Set a max width to prevent the DatePicker from becoming too wide
+                      />
+                    </LocalizationProvider>
+                  </Box>
                 </Grid>
                 <Button
                   variant="contained"
@@ -699,6 +688,19 @@ export const ScreenShippingInfo = (props) => {
               />
             </Grid>
             )}
+                      <Button
+                        variant="contained"
+                        color="secondary"
+                        size="large"
+                        onClick={() => {
+                          navigate("/order", {
+                            state: { orderId, order, centerNumber, studyCode },
+                          });
+                        }}
+                        style={{ padding: "16px 88px", margin: "16px" }}
+                      >
+                        Back to order
+                      </Button>
 
 
             {shipment?.status === "delivered" && (

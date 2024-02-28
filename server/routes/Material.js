@@ -56,7 +56,7 @@ module.exports = class RouteUser {
                   `CASE type WHEN 'material' THEN 1 WHEN 'supply' THEN 2 WHEN 'reagent' THEN 3 WHEN 'document' THEN 4 END`
                 ),
               ],
-              ["id", "DESC"],
+              ["id", "ASC"],
             ],
             include: [
               {
@@ -76,7 +76,7 @@ module.exports = class RouteUser {
               (production) => production.status === "produced"
             ).length;
             const destroyedProductions = material.Productions.filter(
-              (production) => production.status === "destroyed"
+              (production) => production.status === "destroyed" || production.status === "lost"
             ).length;
             const attributedProductions = material.Productions.filter(
               (production) => production.status === "attributed to patient"

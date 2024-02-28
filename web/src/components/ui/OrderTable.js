@@ -99,7 +99,7 @@ console.log(order.shipments[0]?.deliveryDate);
                 {shipment.comment && <TableCell style={{ fontWeight: "800" }}>Comment</TableCell>}
               </TableRow>
               <TableRow>
-                <TableCell>
+                <TableCell style={{ padding: '6px 16px' }}>
                   <Button
                     variant="contained"
                     size="large"
@@ -115,18 +115,18 @@ console.log(order.shipments[0]?.deliveryDate);
                     shipping details
                   </Button>
                 </TableCell>
-                <TableCell>{shipment.status}</TableCell>
-                <TableCell>
+                <TableCell style={{ padding: '6px 16px' }}>{shipment.status}</TableCell>
+                <TableCell style={{ padding: '6px 16px' }}>
                   {format(new Date(shipment.sendingDate), "dd/MM/yyyy")}
                 </TableCell>
-                <TableCell>
+                <TableCell style={{ padding: '6px 16px' }}>
                   {shipment.deliveryDate
                     ? format(new Date(shipment.deliveryDate), "dd/MM/yyyy")
                     : "Not delivered yet"}
                 </TableCell>
-                {cdlUser && <TableCell>{shipment.packingSlip}</TableCell>}
-                <TableCell>{shipment.shippedQuantity}</TableCell>
-                {shipment.comment && <TableCell>{shipment.comment}</TableCell>}
+                {cdlUser && <TableCell style={{ padding: '6px 16px' }}>{shipment.packingSlip}</TableCell>}
+                <TableCell style={{ padding: '6px 16px' }}>{shipment.shippedQuantity}</TableCell>
+                {shipment.comment && <TableCell style={{ padding: '6px 16px' }}>{shipment.comment}</TableCell>}
               </TableRow>
             </TableBody>
           </Table>

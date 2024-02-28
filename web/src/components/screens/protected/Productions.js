@@ -98,7 +98,7 @@ export const ScreenProductions = (props) => {
       },
       renderCell: (params) => {
         const isExpired =
-          params.row.status === "at center" &&
+          (params.row.status === "at center" || params.row.status === "produced") &&
           moment(params.value, "DD/MM/YYYY").isBefore(moment());
         return (
           <div style={isExpired ? { color: "red" } : {}}>{params.value}</div>

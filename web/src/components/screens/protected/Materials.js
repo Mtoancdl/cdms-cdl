@@ -93,22 +93,18 @@ export const ScreenMaterials = (props) => {
             field: "atCenterCount",
             headerName: "At Center",
             width: 100,
-            valueGetter: (params) =>
-              params.row.type === "material" ? params.value : "",
           },
           {
             field: "attributedCount",
             headerName: "Attributed",
             width: 100,
             valueGetter: (params) =>
-              params.row.type === "material" ? params.value : "",
+              params.row.type === "material" ? params.value : "NA",
           },
           {
             field: "destructionCount",
             headerName: "Destroyed",
             width: 100,
-            valueGetter: (params) =>
-              params.row.type === "material" ? params.value : "",
           },
           { field: "productionCount", headerName: "Total", width: 100 },
         ];
