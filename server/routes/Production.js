@@ -246,18 +246,21 @@ module.exports = class RouteUser {
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         const { ids } = req.body; // array of productions
-        console.log('Inside API endpoint, request:', request);
+        console.log('Inside API endpoint, request:', req); 
 
         await this.models.Production.update(
           {
             status: 'destroyed',
-            comment: `destroyed on ${new Date().toISOString().split('T')[0]}`, // 'YYYY-MM-DD'
+            destructionDate: new Date()
           },
           {
             where: {
               id: {
                 [Sequelize.Op.in]: ids,
               },
+              status: {
+                [Sequelize.Op.ne]: 'destroyed' // Only update rows where status is not already 'destroyed'
+              }
             },
           }
         );

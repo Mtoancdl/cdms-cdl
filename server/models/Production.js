@@ -43,6 +43,10 @@ module.exports = (sequelize, DataTypes) => {
             },
           },
         },
+        destructionDate: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
         batchNumber: {
           type: DataTypes.STRING,
           allowNull: true,

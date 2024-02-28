@@ -45,6 +45,8 @@ export const ScreenProductions = (props) => {
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
   const [sortedProductions, setSortedProductions] = React.useState([]);
   const [selectedRows, setSelectedRows] = React.useState([]);
+  const [commentUpdated, setCommentUpdated] = React.useState(false);
+
   
   const columns = [
     {
@@ -54,13 +56,13 @@ export const ScreenProductions = (props) => {
         return params.row.Center ? params.row.Center.centerNumber : "At CDL";
       },
     },
-    { field: "batchNumber", headerName: "Batch", width: 100 },
+    { field: "batchNumber", headerName: "Batch", width: 80 },
     { field: "reference", headerName: "Reference", width: 100 },
     {
       field: "materialName",
       headerName: "Material type",
       flex: 2,
-      minWidth: 300,
+      minWidth: 250,
       valueGetter: (params) => {
         return params.row.Material.name;
       },
@@ -103,7 +105,7 @@ export const ScreenProductions = (props) => {
         );
       },
     },
-    { field: "status", headerName: "Status", flex: 1.3, minWidth: 150 },
+    { field: "status", headerName: "Status", flex: 1.3, minWidth: 140 },
     {
       field: "sendingAuthorization",
       headerName: "Sending Authorization",
@@ -117,7 +119,20 @@ export const ScreenProductions = (props) => {
         return moment(params.value).format("DD/MM/YYYY");
       },
     },
-    { field: "comment", headerName: "Comments", flex: 1.3, minWidth: 200 },
+    {
+      field: "destructionDate", 
+      headerName: "Destruction date",
+      headerAlign: "left",
+      renderHeader: () => (
+        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+          {"Destruction date"}
+        </div>
+      ),
+      valueGetter: (params) => {
+        return params.value ? moment(params.value).format("DD/MM/YYYY") : "";
+      },
+    },
+    { field: "comment", headerName: "Comments", flex: 1.3, minWidth: 200, editable: true },
   ];
 
   // Destroy productions
@@ -203,8 +218,9 @@ export const ScreenProductions = (props) => {
       }
     };
     fetchData();
+    setCommentUpdated(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [studyId, centerId, expiring]);
+  }, [studyId, centerId, expiring, commentUpdated]);
 
   // Sort productions and filter them based on user type
   React.useEffect(() => {
@@ -249,7 +265,8 @@ export const ScreenProductions = (props) => {
           column.field !== "batchNumber" &&
           column.field !== "productionDate" &&
           column.field !== "sendingAuthorization" &&
-          column.field !== "comment"
+          column.field !== "comment" &&
+          column.field !== "destructionDate"
       );
     }
 
@@ -290,12 +307,35 @@ export const ScreenProductions = (props) => {
             pageSizeOptions={[20, 50, 100]}
             rowHeight={30}
             checkboxSelection
+            processRowUpdate={(params, event) => {
+              console.log('Row update:', params); // Log the new row data
+
+              const updatedComment = params.comment;
+              const productionId = params.id;
+
+              console.log('Updated comment:', updatedComment); // Log the updated comment
+              console.log('Production ID:', productionId); // Log the production ID
+
+              // Call your API to update the comment of the production
+              instance.put(`/production/${productionId}`, {
+                comment: updatedComment
+              })
+              .then(response => {
+                console.log('Response:', response); // Log the response
+                if (response.status === 200) {
+                  setCommentUpdated(true); // Set commentUpdated to true to trigger the useEffect hook
+                }
+              })
+              .catch((error) => {
+                console.error('Error:', error);
+              });
+            }}
             onRowSelectionModelChange={(selection) => {
               setSelectedRows(selection);
             }}
             sx={{
               "& .my-datagrid-cell": {
-                fontSize: "0.70rem",
+                fontSize: "0.75rem",
               },
             }}
           />
