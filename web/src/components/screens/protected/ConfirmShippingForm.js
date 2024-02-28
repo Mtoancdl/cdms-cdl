@@ -27,7 +27,7 @@ export const ScreenConfirmShippingForm = (props) => {
   const studyCode = location.state?.studyCode;
 
   const editShipment = () => {
-    navigate("/shipping/new", { state: { orderId, newShipment } });
+    navigate("/shipping/new", { state: { orderId, newShipment, centerNumber, studyCode } });
   };
 
   const createShipment = async () => {
