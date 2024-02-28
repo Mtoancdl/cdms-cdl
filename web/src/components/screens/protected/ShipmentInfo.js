@@ -429,6 +429,9 @@ export const ScreenShippingInfo = (props) => {
                 name="carrier"
                 value={shipment?.carrier}
                 disabled
+                InputLabelProps={{
+                  shrink: true,
+                }}
               />
             </Grid>
             <Grid item xs={4}>
@@ -438,6 +441,9 @@ export const ScreenShippingInfo = (props) => {
                 value={shipment?.packingSlip}
                 fullWidth
                 disabled
+                InputLabelProps={{
+                  shrink: true,
+                }}
               />
             </Grid>
             <Grid item xs={4}>
