@@ -22,80 +22,6 @@ import Swal from "sweetalert2";
 import CSVDownloader from "../../ui/CSVDownloader";
 
 const SPACING = 50;
-const columns = [
-  {
-    field: "centerNumber",
-    headerName: "Center",
-    valueGetter: (params) => {
-      return params.row.Center ? params.row.Center.centerNumber : "At CDL";
-    },
-  },
-  { field: "batchNumber", headerName: "Batch", width: 100 },
-  { field: "reference", headerName: "Reference", width: 100 },
-  {
-    field: "materialName",
-    headerName: "Material type",
-    flex: 2,
-            minWidth: 300,
-    valueGetter: (params) => {
-      return params.row.Material.name;
-    },
-  },
-  {
-    field: "productionDate",
-    headerName: "Production date",
-    headerAlign: 'left',
-    renderHeader: () => (
-      <div style={{ whiteSpace: 'normal', lineHeight: 'normal' }}>
-        {"Production date"}
-      </div>
-    ),
-    valueGetter: (params) => {
-      return moment(params.value).format("DD/MM/YYYY");
-    },
-  },
-  {
-    field: "expirationDate",
-    headerName: "Expiration date",
-    headerAlign: 'left',
-    renderHeader: () => (
-      <div style={{ whiteSpace: 'normal', lineHeight: 'normal' }}>
-        {"Expiration date"}
-      </div>
-    ),
-    valueGetter: (params) => {
-      if (params.row.status === "attributed to patient") {
-        return "Used";
-      } else {
-        return moment(params.value).format("DD/MM/YYYY");
-      }
-    },
-    renderCell: (params) => {
-      const isExpired =
-        params.row.status === "at center" &&
-        moment(params.value, "DD/MM/YYYY").isBefore(moment());
-      return (
-        <div style={isExpired ? { color: "red" } : {}}>{params.value}</div>
-      );
-    },
-  },
-  { field: "status", headerName: "Status",   flex: 1.3,
-  minWidth: 150 },
-  {
-    field: "sendingAuthorization",
-    headerName: "Sending Authorization",
-    headerAlign: 'left',
-    renderHeader: () => (
-      <div style={{ whiteSpace: 'normal', lineHeight: 'normal' }}>
-        {"Sending Authorization"}
-      </div>
-    ),
-    valueGetter: (params) => {
-      return moment(params.value).format("DD/MM/YYYY");
-    },
-  },
-  { field: "comment", headerName: "Comments", flex: 1.3, minWidth: 200},
-];
 
 export const ScreenProductions = (props) => {
   const location = useLocation();
@@ -119,6 +45,80 @@ export const ScreenProductions = (props) => {
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
   const [sortedProductions, setSortedProductions] = React.useState([]);
   const [selectedRows, setSelectedRows] = React.useState([]);
+  
+  const columns = [
+    {
+      field: "centerNumber",
+      headerName: "Center",
+      valueGetter: (params) => {
+        return params.row.Center ? params.row.Center.centerNumber : "At CDL";
+      },
+    },
+    { field: "batchNumber", headerName: "Batch", width: 100 },
+    { field: "reference", headerName: "Reference", width: 100 },
+    {
+      field: "materialName",
+      headerName: "Material type",
+      flex: 2,
+      minWidth: 300,
+      valueGetter: (params) => {
+        return params.row.Material.name;
+      },
+    },
+    {
+      field: "productionDate",
+      headerName: "Production date",
+      headerAlign: "left",
+      renderHeader: () => (
+        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+          {"Production date"}
+        </div>
+      ),
+      valueGetter: (params) => {
+        return moment(params.value).format("DD/MM/YYYY");
+      },
+    },
+    {
+      field: "expirationDate",
+      headerName: "Expiration date",
+      headerAlign: "left",
+      renderHeader: () => (
+        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+          {"Expiration date"}
+        </div>
+      ),
+      valueGetter: (params) => {
+        if (!cdlUser && params.row.status === "attributed to patient") {
+          return "Used";
+        } else {
+          return moment(params.value).format("DD/MM/YYYY");
+        }
+      },
+      renderCell: (params) => {
+        const isExpired =
+          params.row.status === "at center" &&
+          moment(params.value, "DD/MM/YYYY").isBefore(moment());
+        return (
+          <div style={isExpired ? { color: "red" } : {}}>{params.value}</div>
+        );
+      },
+    },
+    { field: "status", headerName: "Status", flex: 1.3, minWidth: 150 },
+    {
+      field: "sendingAuthorization",
+      headerName: "Sending Authorization",
+      headerAlign: "left",
+      renderHeader: () => (
+        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+          {"Sending Authorization"}
+        </div>
+      ),
+      valueGetter: (params) => {
+        return moment(params.value).format("DD/MM/YYYY");
+      },
+    },
+    { field: "comment", headerName: "Comments", flex: 1.3, minWidth: 200 },
+  ];
 
   // Destroy productions
   const handleDestroyExpiringProductions = async () => {
@@ -163,7 +163,9 @@ export const ScreenProductions = (props) => {
     );
 
     // If cdlUser, include all column fields, otherwise, include only specified columns
-    const includedColumns = cdlUser ? columns.map(column => column.field) : ["reference", "expirationDate", "materialName", "status"];
+    const includedColumns = cdlUser
+      ? columns.map((column) => column.field)
+      : ["reference", "expirationDate", "materialName", "status"];
 
     const visibleColumns = columns.filter((column) =>
       includedColumns.includes(column.field)
@@ -218,11 +220,11 @@ export const ScreenProductions = (props) => {
       }
 
       const statusOrder = {
-        'produced': 1,
-        'at center': 2,
-        'attributed to patient': 3,
-        'in transit': 4,
-        'destroyed': 5
+        produced: 1,
+        "at center": 2,
+        "attributed to patient": 3,
+        "in transit": 4,
+        destroyed: 5,
       };
 
       sorted.sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
@@ -276,7 +278,7 @@ export const ScreenProductions = (props) => {
             rows={sortedProductions}
             columns={columnsToShow.map((column) => ({
               ...column,
-              cellClassName: 'my-datagrid-cell',
+              cellClassName: "my-datagrid-cell",
             }))}
             loading={isLoading}
             getRowId={(row) => row.id}
@@ -292,8 +294,8 @@ export const ScreenProductions = (props) => {
               setSelectedRows(selection);
             }}
             sx={{
-              '& .my-datagrid-cell': {
-                fontSize: '0.70rem', 
+              "& .my-datagrid-cell": {
+                fontSize: "0.70rem",
               },
             }}
           />
