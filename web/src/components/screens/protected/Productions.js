@@ -161,7 +161,10 @@ export const ScreenProductions = (props) => {
     const selectedProductions = productions.filter((production) =>
       selectedRows.includes(production.id)
     );
-    const includedColumns = ["reference", "expirationDate", "materialName"]; //columns to include in the CSV
+
+    // If cdlUser, include all column fields, otherwise, include only specified columns
+    const includedColumns = cdlUser ? columns.map(column => column.field) : ["reference", "expirationDate", "materialName", "status"];
+
     const visibleColumns = columns.filter((column) =>
       includedColumns.includes(column.field)
     );
