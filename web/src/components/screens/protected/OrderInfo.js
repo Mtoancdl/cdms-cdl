@@ -160,37 +160,48 @@ export const ScreenOrderInfo = (props) => {
   };
 
   const confirmOrder = async () => {
-    const confirmationDate = new Date();
-    const confirmedById = user.id;
+    Swal.fire({
+      title: 'Are you sure?',
+      text: "The order will be confirmed and the center will be notified.",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#1e3179',
+      confirmButtonText: 'Yes, confirm it'
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        const confirmationDate = new Date();
+        const confirmedById = user.id;
 
-    try {
-      const response = await instance({
-        method: "PUT",
-        url: `/order/${orderId}`,
-        data: {
-          status: "confirmed",
-          confirmedById,
-          confirmationDate,
-        },
-      });
+        try {
+          const response = await instance({
+            method: "PUT",
+            url: `/order/${orderId}`,
+            data: {
+              status: "confirmed",
+              confirmedById,
+              confirmationDate,
+            },
+          });
 
-      if (response.status === 200) {
-        Swal.fire({
-          title: "Success!",
-          text: "The order was successfully confirmed",
-          icon: "success",
-          timer: 2000,
-          timerProgressBar: true,
-          confirmButtonColor: "#1e3179",
-        }).then(() => {
-          window.location.reload();
-        });
-      } else {
-        console.error("Failed to update order");
+          if (response.status === 200) {
+            Swal.fire({
+              title: "Success!",
+              text: "The order was successfully confirmed",
+              icon: "success",
+              timer: 2000,
+              timerProgressBar: true,
+              confirmButtonColor: "#1e3179",
+            }).then(() => {
+              window.location.reload();
+            });
+          } else {
+            console.error("Failed to update order");
+          }
+        } catch (error) {
+          console.error("An error occurred while updating the order:", error);
+        }
       }
-    } catch (error) {
-      console.error("An error occurred while updating the order:", error);
-    }
+    });
   };
 
   React.useEffect(() => {
