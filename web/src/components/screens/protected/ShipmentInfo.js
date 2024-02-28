@@ -433,7 +433,7 @@ export const ScreenShippingInfo = (props) => {
             </Grid>
             <Grid item xs={4}>
               <TextField
-                label="Packing Slip"
+                label="Air Waybill"
                 name="packingSlip"
                 value={shipment?.packingSlip}
                 fullWidth

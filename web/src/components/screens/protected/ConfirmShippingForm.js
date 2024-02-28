@@ -347,7 +347,7 @@ export const ScreenConfirmShippingForm = (props) => {
             </Grid>
             <Grid item xs={4}>
               <TextField
-                label="Packing Slip"
+                label="Airwaybill Number"
                 name="packingSlip"
                 value={newShipment?.packingSlip}
                 fullWidth

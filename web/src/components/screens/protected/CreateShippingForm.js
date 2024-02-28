@@ -559,7 +559,7 @@ export const ScreenCreateShippingForm = (props) => {
             </Grid>
             <Grid item xs={4}>
               <TextField
-                label="Packing Slip"
+                label="Air Waybill"
                 name="packingSlip"
                 value={packingSlip}
                 onChange={(e) => setPackingSlip(e.target.value)}
