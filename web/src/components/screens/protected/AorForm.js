@@ -30,18 +30,25 @@ export const ScreenAorForm = (props) => {
 
   const shipmentIndex = location.state.shipmentIndex;
 
-  const [materialsTypeMaterial, setMaterialsTypeMaterial] = React.useState(
-    order.Supplies.filter((supply) => supply.Material.type === "material")
-  );
-  const [materialsTypeSupply, setMaterialsTypeSupply] = React.useState(
-    order.Supplies.filter((supply) => supply.Material.type === "supply")
-  );
-  const [materialsTypeReagent, setMaterialsTypeReagent] = React.useState(
-    order.Supplies.filter((supply) => supply.Material.type === "reagent")
-  );
-  const [materialsTypeDocuments, setMaterialsTypeDocuments] = React.useState(
-    order.Supplies.filter((supply) => supply.Material.type === "documents")
-  );
+  const getShippingQuantity = (supply) => {
+    const productionsWithSameMaterial =
+      shipment?.productions?.filter(
+        (production) => production.materialId === supply.Material.id
+      ) || [];
+    return productionsWithSameMaterial.length;
+  };
+
+  const [materialsTypeMaterial, setMaterialsTypeMaterial] = React.useState([]);
+  const [materialsTypeSupply, setMaterialsTypeSupply] = React.useState([]);
+  const [materialsTypeReagent, setMaterialsTypeReagent] = React.useState([]);
+  const [materialsTypeDocuments, setMaterialsTypeDocuments] = React.useState([]);
+
+  React.useEffect(() => {
+    setMaterialsTypeMaterial(order.Supplies.filter((supply) => supply.Material.type === "material" && getShippingQuantity(supply) !== 0));
+    setMaterialsTypeSupply(order.Supplies.filter((supply) => supply.Material.type === "supply" && getShippingQuantity(supply) !== 0));
+    setMaterialsTypeReagent(order.Supplies.filter((supply) => supply.Material.type === "reagent" && getShippingQuantity(supply) !== 0));
+    setMaterialsTypeDocuments(order.Supplies.filter((supply) => supply.Material.type === "documents" && getShippingQuantity(supply) !== 0));
+  }, [shipment]);
 
   const handleSubmitAor = async () => {
       const allRows = [
@@ -64,10 +71,10 @@ export const ScreenAorForm = (props) => {
     });
     return;
   }
-
+  console.log("all rows", allRows);
   // Check if any quantityReceived is blank
   const blankQuantityRow = allRows.find(row => row.quantityReceived === '' || row.quantityReceived === null || row.quantityReceived === undefined);
-
+  console.log("blank", blankQuantityRow);
   if (blankQuantityRow) {
     Swal.fire({
       title: 'Error!',
@@ -125,6 +132,7 @@ export const ScreenAorForm = (props) => {
             icon: "success",
             confirmButtonText: "OK",
             confirmButtonColor: "#1e3179",
+            timerProgressBar: true,
             timer: 2000,
           }).then(() => {
             navigate(`/order`, { state: { orderId, centerNumber, studyCode} });
@@ -236,7 +244,7 @@ const CommentCell = ({ row, rows, setRows }) => {
           return (
             <TextField
               type="number"
-              value={params.row.quantityReceived || ""}
+              value={params.row.quantityReceived }
               onChange={(e) => {
                 const newRows = rows.map((row) => {
                   if (row.id === params.row.id) {
@@ -304,7 +312,7 @@ const CommentCell = ({ row, rows, setRows }) => {
           );
         },
       },
-      // Add a comment section for non-conform material
+      // comment section for non-conform material
       {
         field: "comment",
         headerName: "If not, describe the error.",

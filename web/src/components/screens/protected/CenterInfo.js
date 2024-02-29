@@ -21,10 +21,10 @@ import MenuItem from "@mui/material/MenuItem";
 import Swal from "sweetalert2";
 
 const columns = [
-  { field: "name", headerName: "Name", width: 130 },
-  { field: "firstname", headerName: "First name", width: 130 },
-  { field: "email", headerName: "Mail", width: 200 },
-  { field: "phoneNumber", headerName: "Phone", width: 130 },
+  { field: "name", headerName: "Name", flex: 1 },
+  { field: "firstname", headerName: "First name", flex: 1 },
+  { field: "email", headerName: "Mail", flex: 1 },
+  { field: "phoneNumber", headerName: "Phone", flex: 1 },
 ];
 
 export const ScreenCenterInfo = (props) => {
@@ -216,8 +216,6 @@ export const ScreenCenterInfo = (props) => {
                 style: { textAlign: "center" },
               }}
               fullWidth
-              multiline
-              maxRows={4}
             />
             <Dialog
               open={open}

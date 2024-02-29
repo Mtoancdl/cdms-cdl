@@ -18,6 +18,7 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
 import UserInfo from "../../ui/UserInfo";
 import jsPDF from "jspdf";
+import 'jspdf-autotable';
 import logo from "../../../images/cdl-pharma.png";
 
 export const ScreenShippingInfo = (props) => {
@@ -61,6 +62,28 @@ export const ScreenShippingInfo = (props) => {
         setPackages(packages);
       });
   }, [order.shipments, shipmentIndex]);
+
+  const printPackingList = () => {
+    const doc = new jsPDF();
+
+    const width = 50;
+    const aspectRatio = 310 / 63; // image dimensions
+    const height = width / aspectRatio;
+
+    // Parameters: ImageData, Format, X, Y, Width, Height
+    doc.addImage(logo, "PNG", 10, 10, width, height);
+
+    doc.setFontSize(12);
+    doc.text("DOSSIER D'EXPEDITION DES KITS DE PRELEVEMENT, MATERIELS ET DOCUMENTS SPECIFIQUES", 10, 50);
+    doc.setFontSize(14);
+    doc.text("Packing List", 10, 60);
+    doc.text(studyCode, 10, 70);
+    doc.text(centerNumber, 10, 80);
+
+    // TODO : PACKING LIST TABLE
+
+    doc.save("PackingList.pdf");
+  };
 
   const printShippingLabel = (order, centerNumber) => {
     const doc = new jsPDF();
@@ -166,8 +189,6 @@ export const ScreenShippingInfo = (props) => {
     }
   };
 
-
-
   const confirmDelivery = async () => {
     const result = await Swal.fire({
       title: "Are you confirming the delivery?",
@@ -195,13 +216,15 @@ export const ScreenShippingInfo = (props) => {
         await Promise.all(updateProductions);
 
         // Update the order status
-        let orderStatus = "partially delivered";
+        let orderStatus = "delivered 1/2";
         const totalShippedQuantity = order.shipments.reduce(
           (sum, shipment) => sum + shipment.shippedQuantity,
           0
         );
 
-        if (totalShippedQuantity === order.totalQuantity) {
+        if (
+          totalShippedQuantity === order.totalQuantity 
+        ) {
           orderStatus = "delivered";
         }
 
@@ -210,8 +233,8 @@ export const ScreenShippingInfo = (props) => {
         });
 
         Swal.fire({
-          title: "Confirmed!",
-          text: "The shipment has been confirmed.",
+          title: "Success",
+          text: "The shipment has been delivered.",
           icon: "success",
           timer: 2000,
           timerProgressBar: true,
@@ -386,9 +409,9 @@ export const ScreenShippingInfo = (props) => {
                 variant="contained"
                 color="primary"
                 size="large"
-                // onClick={() => {
-                //   printPackingList();
-                // }}
+                onClick={() => {
+                  printPackingList();
+                }}
                 style={{ padding: "16px 32px", margin: "16px" }}
               >
                 PRINT PACKING LIST

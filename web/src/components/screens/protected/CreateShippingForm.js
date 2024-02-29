@@ -251,7 +251,9 @@ export const ScreenCreateShippingForm = (props) => {
         filterable: false,
         disableColumnMenu: true,
         renderCell: (params) => {
-          const neededQuantity = params.row.quantity;
+          const totalNeeded = params.row.quantity;
+          const totalAlreadySent = totalSentByMaterial[params.row.Material.id] || 0;
+          const neededQuantity = totalNeeded - totalAlreadySent;
           const totalSent = (productionsSent[params.row.Material.id] || [])
             .length;
 
@@ -270,6 +272,7 @@ export const ScreenCreateShippingForm = (props) => {
                 variant="outlined"
                 color="primary"
                 onClick={() => handleClickOpen(params.row.Material.id)}
+                disabled={neededQuantity <= totalSent} 
               >
                 Select Options
               </Button>
@@ -322,7 +325,11 @@ export const ScreenCreateShippingForm = (props) => {
                               disabled={totalSent >= neededQuantity}
                             />
                           }
-                          label={option.reference}
+                          label={
+                            option.reference === "NA" 
+                              ? (option.batchNumber === "NA" ? "1 unit" : option.batchNumber) 
+                              : option.reference
+                          }
                         />
                       ))}
                   </FormGroup>
@@ -351,7 +358,7 @@ export const ScreenCreateShippingForm = (props) => {
           const selectedProductions = (
             productionsSent[params.row.Material.id] || []
           )
-            .map((production) => production.reference)
+            .map((production) => production.reference === "NA" ? production.batchNumber : production.reference)
             .join(", ");
           return (
             <div
@@ -462,7 +469,6 @@ export const ScreenCreateShippingForm = (props) => {
             title="SHIPPING ADDRESS"
             value={order.shippingAddress}
             multiline
-            maxRows={4}
           />
 
           <Box sx={{ p: 2 }}>

@@ -23,10 +23,10 @@ export const ScreenSponsors = (props) => {
   }, []);
 
   const columns = [
-    { field: "name", headerName: "Name", width: 130 },
-    { field: "address", headerName: "Address", width: 200 },
-    { field: "city", headerName: "City", width: 130 },
-    { field: "country", headerName: "Country", width: 130 },
+    { field: "name", headerName: "Name", flex: 0.2 },
+    { field: "address", headerName: "Address", flex: 0.3 },
+    { field: "city", headerName: "City", flex: 0.2 },
+    { field: "country", headerName: "Country", flex: 0.2 },
   ];
 
   return (

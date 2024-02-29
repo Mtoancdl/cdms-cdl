@@ -25,10 +25,9 @@ const ReadOnlyTextField = ({ title, value, multiline, maxRows }) => (
                 readOnly: true,
             }}
             inputProps={{
-                style: { textAlign: "center", lineHeight: "1" }, 
+                style: { textAlign: "center", lineHeight: "1.3" }, 
             }}
             fullWidth
-            multiline={multiline}
             maxRows={maxRows}
         />
     </Box>

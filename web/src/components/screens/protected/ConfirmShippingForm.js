@@ -98,7 +98,7 @@ export const ScreenConfirmShippingForm = (props) => {
       if (totalShippedQuantity >= orderWithShipments.data.totalQuantity) {
         newOrderStatus = "shipped";
       } else {
-        newOrderStatus = "partially shipped";
+        newOrderStatus = "shipped 1/2";
       }
 
       // Update the order status

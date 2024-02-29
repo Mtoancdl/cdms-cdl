@@ -17,12 +17,12 @@ export const ScreenUsers = (props) => {
   const isLoading = useSelector((state) => state.user.isLoadingUsers);
 
   const columns = [
-    { field: "name", headerName: "Name", width: 130 },
-    { field: "firstname", headerName: "First name", width: 130 },
-    { field: "organization", headerName: "Organization", width: 130 },
-    { field: "role", headerName: "Role", width: 130 },
-    { field: "email", headerName: "Mail", width: 200 },
-    { field: "phoneNumber", headerName: "Phone", width: 130 },
+    { field: "name", headerName: "Name", flex: 130 / 850 },
+    { field: "firstname", headerName: "First name", flex: 130 / 850 },
+    { field: "organization", headerName: "Organization", flex: 130 / 850 },
+    { field: "role", headerName: "Role", flex: 130 / 850 },
+    { field: "email", headerName: "Mail", flex: 200 / 850 },
+    { field: "phoneNumber", headerName: "Phone", flex: 130 / 850 },
   ];
 
   React.useEffect(() => {
