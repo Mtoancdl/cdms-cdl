@@ -17,9 +17,12 @@ import {
 import { store } from "../../../store";
 import { useLocation, useNavigate } from "react-router-dom";
 import moment from "moment";
-import { instance } from "../../../axios";
 import Swal from "sweetalert2";
 import CSVDownloader from "../../ui/CSVDownloader";
+import {
+  destroyProductions,
+  updateProductionComment,
+} from "../../../services/productionService";
 
 const SPACING = 50;
 
@@ -46,8 +49,8 @@ export const ScreenProductions = (props) => {
   const [sortedProductions, setSortedProductions] = React.useState([]);
   const [selectedRows, setSelectedRows] = React.useState([]);
   const [commentUpdated, setCommentUpdated] = React.useState(false);
+  const [showSuccessMessage, setShowSuccessMessage] = React.useState(false);
 
-  
   const columns = [
     {
       field: "centerNumber",
@@ -98,7 +101,8 @@ export const ScreenProductions = (props) => {
       },
       renderCell: (params) => {
         const isExpired =
-          (params.row.status === "at center" || params.row.status === "produced") &&
+          (params.row.status === "at center" ||
+            params.row.status === "produced") &&
           moment(params.value, "DD/MM/YYYY").isBefore(moment());
         return (
           <div style={isExpired ? { color: "red" } : {}}>{params.value}</div>
@@ -120,7 +124,7 @@ export const ScreenProductions = (props) => {
       },
     },
     {
-      field: "destructionDate", 
+      field: "destructionDate",
       headerName: "Destruction date",
       headerAlign: "left",
       renderHeader: () => (
@@ -132,7 +136,13 @@ export const ScreenProductions = (props) => {
         return params.value ? moment(params.value).format("DD/MM/YYYY") : "";
       },
     },
-    { field: "comment", headerName: "Comments", flex: 1.3, minWidth: 200, editable: true },
+    {
+      field: "comment",
+      headerName: "Comments",
+      flex: 1.3,
+      minWidth: 200,
+      editable: true,
+    },
   ];
 
   // Destroy productions
@@ -151,11 +161,8 @@ export const ScreenProductions = (props) => {
     // If the user confirmed the action, destroy the productions
     if (result.isConfirmed) {
       try {
-        const response = await instance.put("/production/destroy", {
-          ids: selectedRows,
-        });
+        await destroyProductions(selectedRows);
 
-        console.log(response.data.message);
         Swal.fire({
           icon: "success",
           title: "Productions destroyed successfully",
@@ -204,6 +211,31 @@ export const ScreenProductions = (props) => {
     return printableData;
   };
 
+  const handleRowUpdate = (params) => {
+    const updatedComment = params.comment;
+    const productionId = params.id;
+
+    updateProductionComment(productionId, updatedComment)
+      .then((data) => {
+        if (data) {
+          setCommentUpdated(true); // Set commentUpdated to true to trigger the useEffect hook
+          setShowSuccessMessage(true);
+
+          // Hide the success message after 5 seconds
+          setTimeout(() => {
+            setShowSuccessMessage(false);
+          }, 3000);
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        Swal.fire({
+          title: "Error",
+          text: "Failed to update comment",
+          icon: "error",
+        });
+      });
+  };
   // Fetch productions
   React.useEffect(() => {
     const fetchData = async () => {
@@ -271,6 +303,7 @@ export const ScreenProductions = (props) => {
     }
 
     return filteredColumns;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [centerId, cdlUser]);
 
   return (
@@ -307,29 +340,7 @@ export const ScreenProductions = (props) => {
             pageSizeOptions={[20, 50, 100]}
             rowHeight={30}
             checkboxSelection
-            processRowUpdate={(params, event) => {
-              console.log('Row update:', params); // Log the new row data
-
-              const updatedComment = params.comment;
-              const productionId = params.id;
-
-              console.log('Updated comment:', updatedComment); // Log the updated comment
-              console.log('Production ID:', productionId); // Log the production ID
-
-              // Call your API to update the comment of the production
-              instance.put(`/production/${productionId}`, {
-                comment: updatedComment
-              })
-              .then(response => {
-                console.log('Response:', response); // Log the response
-                if (response.status === 200) {
-                  setCommentUpdated(true); // Set commentUpdated to true to trigger the useEffect hook
-                }
-              })
-              .catch((error) => {
-                console.error('Error:', error);
-              });
-            }}
+            processRowUpdate={handleRowUpdate}
             onRowSelectionModelChange={(selection) => {
               setSelectedRows(selection);
             }}
@@ -341,6 +352,21 @@ export const ScreenProductions = (props) => {
           />
         </div>
 
+        {showSuccessMessage && (
+          <div
+            style={{
+              color: "#155724",
+              backgroundColor: "#d4edda",
+              borderColor: "#c3e6cb",
+              padding: "0.75rem 1.25rem",
+              marginBottom: "1rem",
+              border: "1px solid transparent",
+              borderRadius: ".25rem",
+            }}
+          >
+            Your production comment has been updated
+          </div>
+        )}
         {selectedRows.length > 0 && (
           <Grid container justifyContent="space-around" spacing={2}>
             <Grid item xs={12} sm={6} md={4}>

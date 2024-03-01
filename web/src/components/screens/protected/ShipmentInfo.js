@@ -11,15 +11,21 @@ import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
 import Swal from "sweetalert2";
-import { instance } from "../../../axios";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
 import UserInfo from "../../ui/UserInfo";
 import jsPDF from "jspdf";
-import 'jspdf-autotable';
+import "jspdf-autotable";
 import logo from "../../../images/cdl-pharma.png";
+import {
+  getShipmentById,
+  updateShipmentDelivery,
+  updateShipmentStatus,
+} from "../../../services/shipmentService";
+import { updateProductionStatus } from "../../../services/productionService";
+import { updateOrderStatus } from "../../../services/orderService";
 
 export const ScreenShippingInfo = (props) => {
   const location = useLocation();
@@ -40,27 +46,30 @@ export const ScreenShippingInfo = (props) => {
   console.log(shipment);
 
   React.useEffect(() => {
-    instance
-      .get(`/shipment/${order.shipments[shipmentIndex].id}`)
-      .then((res) => {
-        setShipment(res.data);
+    const fetchShipment = async () => {
+      const fetchedShipment = await getShipmentById(
+        order.shipments[shipmentIndex].id
+      );
+      setShipment(fetchedShipment);
 
-        // Extract the package details
-        const packageDetails = res.data.packageDetails.match(
-          /pkg \d+: \d+ l, \d+ h, \d+ w, \d+.\d+ vw/g
-        );
-        // Convert into an array of objects with length, height, width and volumetric weight
-        const packages = packageDetails?.map((detail) => {
-          const parts = detail.split(" ");
-          return {
-            length: parseInt(parts[2]),
-            height: parseInt(parts[4]),
-            width: parseInt(parts[6]),
-            volumetricWeight: parseFloat(parts[8]),
-          };
-        });
-        setPackages(packages);
+      // Extract the package details
+      const packageDetails = fetchedShipment.packageDetails.match(
+        /pkg \d+: \d+ l, \d+ h, \d+ w, \d+.\d+ vw/g
+      );
+      // Convert into an array of objects with length, height, width and volumetric weight
+      const packages = packageDetails?.map((detail) => {
+        const parts = detail.split(" ");
+        return {
+          length: parseInt(parts[2]),
+          height: parseInt(parts[4]),
+          width: parseInt(parts[6]),
+          volumetricWeight: parseFloat(parts[8]),
+        };
       });
+      setPackages(packages);
+    };
+
+    fetchShipment();
   }, [order.shipments, shipmentIndex]);
 
   const printPackingList = () => {
@@ -74,7 +83,11 @@ export const ScreenShippingInfo = (props) => {
     doc.addImage(logo, "PNG", 10, 10, width, height);
 
     doc.setFontSize(12);
-    doc.text("DOSSIER D'EXPEDITION DES KITS DE PRELEVEMENT, MATERIELS ET DOCUMENTS SPECIFIQUES", 10, 50);
+    doc.text(
+      "DOSSIER D'EXPEDITION DES KITS DE PRELEVEMENT, MATERIELS ET DOCUMENTS SPECIFIQUES",
+      10,
+      50
+    );
     doc.setFontSize(14);
     doc.text("Packing List", 10, 60);
     doc.text(studyCode, 10, 70);
@@ -148,18 +161,21 @@ export const ScreenShippingInfo = (props) => {
 
     if (result.isConfirmed) {
       try {
-        await instance.put(`/shipment/${shipment.id}`, {
-          ...shipment,
-          status: "lost",
-          comment: "Shipment lost - " + new Date().toLocaleDateString(),
-        });
+        await updateShipmentStatus(
+          shipment,
+          "lost",
+          "Shipment lost - " + new Date().toLocaleDateString()
+        );
 
         // Update productions status to 'lost'
         const updateProductions = shipment.productions?.map((production) =>
-          instance.put(`/production/${production.id}`, {
-            status: "lost",
-            comment: "Lost as shipment lost on " + new Date().toLocaleDateString(),
-          })
+          updateProductionStatus(
+            production.id,
+            "lost",
+            null,
+            null,
+            "Lost as shipment lost on " + new Date().toLocaleDateString()
+          )
         );
         await Promise.all(updateProductions);
 
@@ -201,17 +217,11 @@ export const ScreenShippingInfo = (props) => {
 
     if (result.isConfirmed) {
       try {
-        await instance.put(`/shipment/${shipment.id}`, {
-          ...shipment,
-          status: "delivered",
-          deliveryDate: deliveryDate,
-        });
+        await updateShipmentDelivery(shipment.id, "delivered", deliveryDate);
 
         // Update productions status to 'at center'
         const updateProductions = shipment.productions?.map((production) =>
-          instance.put(`/production/${production.id}`, {
-            status: "at center",
-          })
+          updateProductionStatus(production.id, "at center")
         );
         await Promise.all(updateProductions);
 
@@ -222,15 +232,11 @@ export const ScreenShippingInfo = (props) => {
           0
         );
 
-        if (
-          totalShippedQuantity === order.totalQuantity 
-        ) {
+        if (totalShippedQuantity === order.totalQuantity) {
           orderStatus = "delivered";
         }
 
-        await instance.put(`/order/${order.id}`, {
-          status: orderStatus,
-        });
+        await updateOrderStatus(order.id, orderStatus);
 
         Swal.fire({
           title: "Success",
@@ -656,7 +662,7 @@ export const ScreenShippingInfo = (props) => {
           >
             {shipment?.status === "shipped" && (
               <>
-               <Button
+                <Button
                   variant="contained"
                   color="primary"
                   size="large"
@@ -682,7 +688,7 @@ export const ScreenShippingInfo = (props) => {
                           shrink: true,
                         }}
                         maxDate={dayjs()} // restricts user from selecting a date after today
-                        sx={{ width: '100%', maxWidth: '350px' }} // Set a max width to prevent the DatePicker from becoming too wide
+                        sx={{ width: "100%", maxWidth: "350px" }} // Set a max width to prevent the DatePicker from becoming too wide
                       />
                     </LocalizationProvider>
                   </Box>
@@ -702,29 +708,28 @@ export const ScreenShippingInfo = (props) => {
             )}
             {shipment?.deliveryDate && (
               <Grid item xs={4}>
-              <TextField
-                label="Delivery Date"
-                fullWidth
-                name="deliveryDate"
-                value={dayjs(shipment?.deliveryDate).format("DD/MM/YYYY")}
-                disabled
-              />
-            </Grid>
+                <TextField
+                  label="Delivery Date"
+                  fullWidth
+                  name="deliveryDate"
+                  value={dayjs(shipment?.deliveryDate).format("DD/MM/YYYY")}
+                  disabled
+                />
+              </Grid>
             )}
-                      <Button
-                        variant="contained"
-                        color="secondary"
-                        size="large"
-                        onClick={() => {
-                          navigate("/order", {
-                            state: { orderId, order, centerNumber, studyCode },
-                          });
-                        }}
-                        style={{ padding: "16px 88px", margin: "16px" }}
-                      >
-                        Back to order
-                      </Button>
-
+            <Button
+              variant="contained"
+              color="secondary"
+              size="large"
+              onClick={() => {
+                navigate("/order", {
+                  state: { orderId, order, centerNumber, studyCode },
+                });
+              }}
+              style={{ padding: "16px 88px", margin: "16px" }}
+            >
+              Back to order
+            </Button>
 
             {shipment?.status === "delivered" && (
               <Button

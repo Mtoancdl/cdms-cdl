@@ -21,12 +21,17 @@ export default function OrderTable({
 }) {
   const navigate = useNavigate();
 
-  console.log(order.shipments[0]?.sendingDate);
-console.log(order.shipments[0]?.deliveryDate);
-
   const handleShipmentDetails = (shipmentIndex) => {
     navigate("/shipping", {
-      state: { order, orderId: order.id, centerNumber, studyCode, studyId, shipmentIndex, centerId },
+      state: {
+        order,
+        orderId: order.id,
+        centerNumber,
+        studyCode,
+        studyId,
+        shipmentIndex,
+        centerId,
+      },
     });
   };
   return (
@@ -38,7 +43,8 @@ console.log(order.shipments[0]?.deliveryDate);
             <TableCell>Center Number</TableCell>
             <TableCell>Order Number</TableCell>
             <TableCell>Order Date</TableCell>
-            {((cdlUser && order.status !== "placed") || (!cdlUser && order.status === "confirmed")) && (
+            {((cdlUser && order.status !== "placed") ||
+              (!cdlUser && order.status === "confirmed")) && (
               <TableCell>Confirmation Date</TableCell>
             )}
             <TableCell>Status</TableCell>
@@ -57,7 +63,9 @@ console.log(order.shipments[0]?.deliveryDate);
             <TableCell>
               {new Date(order.orderDate).toLocaleDateString("en-GB")}
             </TableCell>
-            {((cdlUser && order.status !== "placed") || (!cdlUser && order.status === "confirmed")) && (              <TableCell>
+            {((cdlUser && order.status !== "placed") ||
+              (!cdlUser && order.status === "confirmed")) && (
+              <TableCell>
                 {new Date(order.confirmationDate).toLocaleDateString("en-GB")}
               </TableCell>
             )}
@@ -90,16 +98,30 @@ console.log(order.shipments[0]?.deliveryDate);
           <Table sx={{ minWidth: 650 }} aria-label="simple table" key={index}>
             <TableBody>
               <TableRow>
-                <TableCell style={{ fontWeight: "800", textAlign: "center" }}>Shipment {index + 1}:</TableCell>
+                <TableCell style={{ fontWeight: "800", textAlign: "center" }}>
+                  Shipment {index + 1}:
+                </TableCell>
                 <TableCell style={{ fontWeight: "800" }}>Status</TableCell>
-                <TableCell style={{ fontWeight: "800" }}>Sending Date</TableCell>
-                <TableCell style={{ fontWeight: "800" }}>Delivery Date</TableCell>
-                {cdlUser && <TableCell style={{ fontWeight: "800" }}>Packing Slip</TableCell>}
-                <TableCell style={{ fontWeight: "800" }}>Quantity Shipped</TableCell>
-                {shipment.comment && <TableCell style={{ fontWeight: "800" }}>Comment</TableCell>}
+                <TableCell style={{ fontWeight: "800" }}>
+                  Sending Date
+                </TableCell>
+                <TableCell style={{ fontWeight: "800" }}>
+                  Delivery Date
+                </TableCell>
+                {cdlUser && (
+                  <TableCell style={{ fontWeight: "800" }}>
+                    Packing Slip
+                  </TableCell>
+                )}
+                <TableCell style={{ fontWeight: "800" }}>
+                  Quantity Shipped
+                </TableCell>
+                {shipment.comment && (
+                  <TableCell style={{ fontWeight: "800" }}>Comment</TableCell>
+                )}
               </TableRow>
               <TableRow>
-                <TableCell style={{ padding: '6px 16px' }}>
+                <TableCell style={{ padding: "6px 16px" }}>
                   <Button
                     variant="contained"
                     size="large"
@@ -110,23 +132,35 @@ console.log(order.shipments[0]?.deliveryDate);
                       marginLeft: "auto",
                       marginRight: "auto",
                     }}
-                    onClick={() => handleShipmentDetails(index)} 
+                    onClick={() => handleShipmentDetails(index)}
                   >
                     shipping details
                   </Button>
                 </TableCell>
-                <TableCell style={{ padding: '6px 16px' }}>{shipment.status}</TableCell>
-                <TableCell style={{ padding: '6px 16px' }}>
+                <TableCell style={{ padding: "6px 16px" }}>
+                  {shipment.status}
+                </TableCell>
+                <TableCell style={{ padding: "6px 16px" }}>
                   {format(new Date(shipment.sendingDate), "dd/MM/yyyy")}
                 </TableCell>
-                <TableCell style={{ padding: '6px 16px' }}>
+                <TableCell style={{ padding: "6px 16px" }}>
                   {shipment.deliveryDate
                     ? format(new Date(shipment.deliveryDate), "dd/MM/yyyy")
                     : "Not delivered yet"}
                 </TableCell>
-                {cdlUser && <TableCell style={{ padding: '6px 16px' }}>{shipment.packingSlip}</TableCell>}
-                <TableCell style={{ padding: '6px 16px' }}>{shipment.shippedQuantity}</TableCell>
-                {shipment.comment && <TableCell style={{ padding: '6px 16px' }}>{shipment.comment}</TableCell>}
+                {cdlUser && (
+                  <TableCell style={{ padding: "6px 16px" }}>
+                    {shipment.packingSlip}
+                  </TableCell>
+                )}
+                <TableCell style={{ padding: "6px 16px" }}>
+                  {shipment.shippedQuantity}
+                </TableCell>
+                {shipment.comment && (
+                  <TableCell style={{ padding: "6px 16px" }}>
+                    {shipment.comment}
+                  </TableCell>
+                )}
               </TableRow>
             </TableBody>
           </Table>

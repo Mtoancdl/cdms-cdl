@@ -10,11 +10,12 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { store } from "../../../store";
 import { getOrder } from "../../../redux/actions/order";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-import { instance } from "../../../axios";
 import UserInfo from "../../ui/UserInfo";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import dayjs from "dayjs";
+import { getShipmentById } from "../../../services/shipmentService";
+import { getAORsByShipmentId } from "../../../services/aorService";
 
 export const ScreenAor = (props) => {
   const navigate = useNavigate();
@@ -45,18 +46,16 @@ export const ScreenAor = (props) => {
   );
 
   React.useEffect(() => {
-    instance
-      .get(`/shipment/${order.shipments[shipmentIndex].id}`)
-      .then((res) => {
-        setShipment(res.data);
-      });
+    getShipmentById(order.shipments[shipmentIndex].id).then((shipment) => {
+      setShipment(shipment);
+    });
   }, [order.shipments, shipmentIndex]);
 
   React.useEffect(() => {
     if (shipment) {
-      instance.get(`/aor/shipment/${shipment.id}`).then((res) => {
-        if (res.data) {
-          setAORs(res.data);
+      getAORsByShipmentId(shipment.id).then((aors) => {
+        if (aors) {
+          setAORs(aors);
         }
       });
     }
@@ -270,19 +269,19 @@ export const ScreenAor = (props) => {
             date={dayjs(shipment?.confirmedDeliveryDate).format("DD/MM/YYYY")}
           />
 
-<Button
-              variant="contained"
-              color="secondary"
-              size="large"
-              onClick={() => {
-                navigate("/order", {
-                  state: { orderId, order, centerNumber, studyCode },
-                });
-              }}
-              style={{ padding: "16px 88px", margin: "16px" }}
-            >
-              Back to order
-            </Button>
+          <Button
+            variant="contained"
+            color="secondary"
+            size="large"
+            onClick={() => {
+              navigate("/order", {
+                state: { orderId, order, centerNumber, studyCode },
+              });
+            }}
+            style={{ padding: "16px 88px", margin: "16px" }}
+          >
+            Back to order
+          </Button>
         </Box>
       </Paper>
     </Grid>

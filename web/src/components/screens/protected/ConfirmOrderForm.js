@@ -8,9 +8,9 @@ import { DataGrid } from "@mui/x-data-grid";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { useSelector } from "react-redux";
-import { instance } from "../../../axios";
 import Swal from "sweetalert2";
 import UserInfo from "../../ui/UserInfo";
+import { createOrder, createSupply } from "../../../services/orderService";
 
 export const ScreenConfirmOrderForm = (props) => {
   const location = useLocation();
@@ -56,35 +56,27 @@ export const ScreenConfirmOrderForm = (props) => {
   const handleConfirmOrder = async () => {
     try {
       // Create the order
-      const orderResponse = await instance({
-        method: "POST",
-        url: "/order",
-        data: {
-          status: "placed",
-          orderDate: new Date(),
-          UserId: user.id,
-          centerId: centerId,
-          totalQuantity: materials.reduce(
-            (total, material) => total + material.quantity,
-            0
-          ),
-          shippingAddress: shippingAddress,
-          comment: orderData.comment,
-          contactPhone: orderData.phone,
-        },
+      const orderResponse = await createOrder({
+        status: "placed",
+        orderDate: new Date(),
+        UserId: user.id,
+        centerId: centerId,
+        totalQuantity: materials.reduce(
+          (total, material) => total + material.quantity,
+          0
+        ),
+        shippingAddress: shippingAddress,
+        comment: orderData.comment,
+        contactPhone: orderData.phone,
       });
 
       // Get the created order's id to link the supplies
-      const orderId = orderResponse.data.id;
+      const orderId = orderResponse.id;
       for (const material of materials) {
-        const supplyResponse = await instance({
-          method: "POST",
-          url: "/supply",
-          data: {
-            materialId: material.id,
-            quantity: material.quantity,
-            orderId: orderId,
-          },
+        const supplyResponse = await createSupply({
+          materialId: material.id,
+          quantity: material.quantity,
+          orderId: orderId,
         });
         console.log("supplyResponse", supplyResponse);
       }

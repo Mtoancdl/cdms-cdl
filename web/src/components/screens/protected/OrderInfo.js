@@ -13,6 +13,7 @@ import { instance } from "../../../axios";
 import Swal from "sweetalert2";
 import ReadOnlyTextField from "../../ui/ReadOnlyTextField";
 import UserInfo from "../../ui/UserInfo";
+import { fetchOrder, updateOrderStatus } from "../../../services/orderService";
 
 export const ScreenOrderInfo = (props) => {
   const location = useLocation();
@@ -37,54 +38,42 @@ export const ScreenOrderInfo = (props) => {
         title: "You are about to cancel this order. Are you sure?",
         text: "Enter the reason for the cancellation of the order.",
         icon: "warning",
-        input: 'text',
-        inputPlaceholder: 'Enter your comment here',
+        input: "text",
+        inputPlaceholder: "Enter your comment here",
         showCancelButton: true,
         confirmButtonText: "Yes, cancel the order",
         confirmButtonColor: "#1e3179",
         cancelButtonText: "No, keep it",
         inputValidator: (value) => {
           if (!value) {
-            return 'You need to to specify a reason for the cancellation'
+            return "You need to specify a reason for the cancellation";
           }
-        }
+        },
       });
 
       if (result.isConfirmed) {
-        const comment = result.value; 
+        const comment = result.value;
 
         // Fetch the current order data
-        const orderResponse = await instance({
-          method: "GET",
-          url: `/order/${orderId}`,
-        });
-        const existingComment = orderResponse.data.comment || ""; // Get the existing comment
-        const newComment = existingComment + " " + comment;// Append the new comment to the existing one
+        const orderData = await fetchOrder(orderId);
+        const existingComment = orderData.comment || ""; // Get the existing comment
+        const newComment = existingComment + " " + comment; // Append the new comment to the existing one
 
         // Update the order
-        const response = await instance({
-          method: "PUT",
-          url: `/order/${orderId}`,
-          data: {
-            status: "cancelled",
-            comment: newComment, // Include the new comment in the request body
-          },
-        });
+        await updateOrderStatus(orderId, "cancelled", newComment);
 
-        if (response.status === 200) {
-          Swal.fire({
-            title: "Success!",
-            text: "The order was successfully cancelled",
-            icon: "success",
-            timer: 2000,
-            timerProgressBar: true,
-            confirmButtonColor: "#1e3179",
-          }).then(() => {
-            window.location.reload();
-          });
-        } else {
-          console.error("Failed to update order");
-        }
+        Swal.fire({
+          title: "Success!",
+          text: "The order was successfully cancelled",
+          icon: "success",
+          timer: 2000,
+          timerProgressBar: true,
+          confirmButtonColor: "#1e3179",
+        }).then(() => {
+          window.location.reload();
+        });
+      } else {
+        console.error("Failed to update order");
       }
     } catch (error) {
       console.error("An error occurred while updating the order:", error);
@@ -97,9 +86,16 @@ export const ScreenOrderInfo = (props) => {
     });
   };
 
-   const handleAOR = () => {
+  const handleAOR = () => {
     navigate("/aor-form", {
-      state: { orderId, order, centerNumber, studyCode, shipmentIndex:0, centerId: order.centerId},
+      state: {
+        orderId,
+        order,
+        centerNumber,
+        studyCode,
+        shipmentIndex: 0,
+        centerId: order.centerId,
+      },
     });
   };
 
@@ -112,7 +108,7 @@ export const ScreenOrderInfo = (props) => {
       case "shipped":
         return "Your order has been shipped. Please allow 3 working days for delivery.";
       case "delivered":
-        return "Your order has been delivered. Please confirm reception"; 
+        return "Your order has been delivered. Please confirm reception";
       default:
         return null;
     }
@@ -185,12 +181,12 @@ export const ScreenOrderInfo = (props) => {
 
   const confirmOrder = async () => {
     Swal.fire({
-      title: 'Are you sure?',
+      title: "Are you sure?",
       text: "The order will be confirmed and the center will be notified.",
-      icon: 'warning',
+      icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: '#1e3179',
-      confirmButtonText: 'Yes, confirm it'
+      confirmButtonColor: "#1e3179",
+      confirmButtonText: "Yes, confirm it",
     }).then(async (result) => {
       if (result.isConfirmed) {
         const confirmationDate = new Date();
@@ -270,7 +266,7 @@ export const ScreenOrderInfo = (props) => {
             </div>
           )}
 
-         { centerUser && order.status === "delivered" && (
+          {centerUser && order.status === "delivered" && (
             <Button
               variant="contained"
               size="large"
@@ -368,14 +364,14 @@ export const ScreenOrderInfo = (props) => {
           </Box>
 
           {order.comment && (
-            <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+            <Box sx={{ display: "flex", justifyContent: "center" }}>
               <TextField
                 id="comment"
                 name="comment"
                 label="Comment"
                 multiline
                 rows={4}
-                sx={{ m: 1, width: '80%' }}
+                sx={{ m: 1, width: "80%" }}
                 value={order.comment}
                 readOnly
               />
@@ -399,12 +395,17 @@ export const ScreenOrderInfo = (props) => {
               <UserInfo
                 title="PERSON IN CHARGE OF RECEPTION"
                 user={order.shipments[0].receivedBy}
-                
                 date={formatDate(order.shipments[0]?.confirmedDeliveryDate)}
               />
             )}
             {adminUser && order.status === "placed" && (
-              <Grid container item xs={12} justifyContent={"space-between"} sx={{ mt: 2, mb: 2 }}>
+              <Grid
+                container
+                item
+                xs={12}
+                justifyContent={"space-between"}
+                sx={{ mt: 2, mb: 2 }}
+              >
                 <Button
                   variant="contained"
                   color="secondary"

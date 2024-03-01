@@ -13,7 +13,6 @@ import { getOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
 import { getProductionsByMaterial } from "../../../redux/actions/production";
 import { useNavigate } from "react-router-dom";
-import { instance } from "../../../axios";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -27,6 +26,7 @@ import {
   FormControlLabel,
   Checkbox,
 } from "@material-ui/core";
+import { fetchProductionsByOrderId } from "../../../services/productionService";
 
 export const ScreenCreateShippingForm = (props) => {
   const location = useLocation();
@@ -82,8 +82,7 @@ export const ScreenCreateShippingForm = (props) => {
   // function to calculate the total quantity of productions already sent for this shipment
   React.useEffect(() => {
     const getTotalSentByMaterial = async () => {
-      const response = await instance.get(`/production/order/${orderId}`);
-      const productions = response.data;
+      const productions = await fetchProductionsByOrderId(orderId);
 
       const totalSent = {};
 
@@ -252,7 +251,8 @@ export const ScreenCreateShippingForm = (props) => {
         disableColumnMenu: true,
         renderCell: (params) => {
           const totalNeeded = params.row.quantity;
-          const totalAlreadySent = totalSentByMaterial[params.row.Material.id] || 0;
+          const totalAlreadySent =
+            totalSentByMaterial[params.row.Material.id] || 0;
           const neededQuantity = totalNeeded - totalAlreadySent;
           const totalSent = (productionsSent[params.row.Material.id] || [])
             .length;
@@ -272,7 +272,7 @@ export const ScreenCreateShippingForm = (props) => {
                 variant="outlined"
                 color="primary"
                 onClick={() => handleClickOpen(params.row.Material.id)}
-                disabled={neededQuantity <= totalSent} 
+                disabled={neededQuantity <= totalSent}
               >
                 Select Options
               </Button>
@@ -326,8 +326,10 @@ export const ScreenCreateShippingForm = (props) => {
                             />
                           }
                           label={
-                            option.reference === "NA" 
-                              ? (option.batchNumber === "NA" ? "1 unit" : option.batchNumber) 
+                            option.reference === "NA"
+                              ? option.batchNumber === "NA"
+                                ? "1 unit"
+                                : option.batchNumber
                               : option.reference
                           }
                         />
@@ -358,7 +360,11 @@ export const ScreenCreateShippingForm = (props) => {
           const selectedProductions = (
             productionsSent[params.row.Material.id] || []
           )
-            .map((production) => production.reference === "NA" ? production.batchNumber : production.reference)
+            .map((production) =>
+              production.reference === "NA"
+                ? production.batchNumber
+                : production.reference
+            )
             .join(", ");
           return (
             <div

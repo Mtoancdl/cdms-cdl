@@ -10,11 +10,16 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { store } from "../../../store";
 import { getOrder } from "../../../redux/actions/order";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-import { instance } from "../../../axios";
 import UserInfo from "../../ui/UserInfo";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import Swal from "sweetalert2";
+import { updateOrderStatus } from "../../../services/orderService";
+import { createMultipleAORs } from "../../../services/aorService";
+import {
+  getShipmentById,
+  updateShipmentReceived,
+} from "../../../services/shipmentService";
 
 export const ScreenAorForm = (props) => {
   const location = useLocation();
@@ -27,64 +32,94 @@ export const ScreenAorForm = (props) => {
   const order = useSelector((state) => state.order.order);
   const [isLoading, setIsLoading] = React.useState(true);
   const [shipment, setShipment] = React.useState(null);
-
   const shipmentIndex = location.state.shipmentIndex;
-
-  const getShippingQuantity = (supply) => {
-    const productionsWithSameMaterial =
-      shipment?.productions?.filter(
-        (production) => production.materialId === supply.Material.id
-      ) || [];
-    return productionsWithSameMaterial.length;
-  };
-
   const [materialsTypeMaterial, setMaterialsTypeMaterial] = React.useState([]);
   const [materialsTypeSupply, setMaterialsTypeSupply] = React.useState([]);
   const [materialsTypeReagent, setMaterialsTypeReagent] = React.useState([]);
-  const [materialsTypeDocuments, setMaterialsTypeDocuments] = React.useState([]);
+  const [materialsTypeDocuments, setMaterialsTypeDocuments] = React.useState(
+    []
+  );
+
+  const getShippingQuantity = React.useCallback(
+    (supply) => {
+      const productionsWithSameMaterial =
+        shipment?.productions?.filter(
+          (production) => production.materialId === supply.Material.id
+        ) || [];
+      return productionsWithSameMaterial.length;
+    },
+    [shipment]
+  );
 
   React.useEffect(() => {
-    setMaterialsTypeMaterial(order.Supplies.filter((supply) => supply.Material.type === "material" && getShippingQuantity(supply) !== 0));
-    setMaterialsTypeSupply(order.Supplies.filter((supply) => supply.Material.type === "supply" && getShippingQuantity(supply) !== 0));
-    setMaterialsTypeReagent(order.Supplies.filter((supply) => supply.Material.type === "reagent" && getShippingQuantity(supply) !== 0));
-    setMaterialsTypeDocuments(order.Supplies.filter((supply) => supply.Material.type === "documents" && getShippingQuantity(supply) !== 0));
-  }, [shipment]);
+    setMaterialsTypeMaterial(
+      order.Supplies.filter(
+        (supply) =>
+          supply.Material.type === "material" &&
+          getShippingQuantity(supply) !== 0
+      )
+    );
+    setMaterialsTypeSupply(
+      order.Supplies.filter(
+        (supply) =>
+          supply.Material.type === "supply" && getShippingQuantity(supply) !== 0
+      )
+    );
+    setMaterialsTypeReagent(
+      order.Supplies.filter(
+        (supply) =>
+          supply.Material.type === "reagent" &&
+          getShippingQuantity(supply) !== 0
+      )
+    );
+    setMaterialsTypeDocuments(
+      order.Supplies.filter(
+        (supply) =>
+          supply.Material.type === "documents" &&
+          getShippingQuantity(supply) !== 0
+      )
+    );
+  }, [shipment, getShippingQuantity, order.Supplies]);
 
   const handleSubmitAor = async () => {
-      const allRows = [
-        ...materialsTypeMaterial,
-        ...materialsTypeSupply,
-        ...materialsTypeReagent,
-        ...materialsTypeDocuments,
-      ];
+    const allRows = [
+      ...materialsTypeMaterial,
+      ...materialsTypeSupply,
+      ...materialsTypeReagent,
+      ...materialsTypeDocuments,
+    ];
 
+    // Check if there is any row where materialConform is false and comment is empty
+    const invalidRow = allRows.find(
+      (row) => !row.materialConform && !row.comment
+    );
 
-  // Check if there is any row where materialConform is false and comment is empty
-  const invalidRow = allRows.find(row => !row.materialConform && !row.comment);
-
-  if (invalidRow) {
-    Swal.fire({
-      title: 'Error!',
-      text: 'A material was not checked as conform. If not conform, please describe the error as comment.',
-      confirmButtonText: 'OK',
-      confirmButtonColor: '#1e3179',
-    });
-    return;
-  }
-  console.log("all rows", allRows);
-  // Check if any quantityReceived is blank
-  const blankQuantityRow = allRows.find(row => row.quantityReceived === '' || row.quantityReceived === null || row.quantityReceived === undefined);
-  console.log("blank", blankQuantityRow);
-  if (blankQuantityRow) {
-    Swal.fire({
-      title: 'Error!',
-      text: 'The quantity received cannot be blank',
-      confirmButtonText: 'OK',
-      confirmButtonColor: '#1e3179',
-    });
-    return;
-  }
-
+    if (invalidRow) {
+      Swal.fire({
+        title: "Error!",
+        text: "A material was not checked as conform. If not conform, please describe the error as comment.",
+        confirmButtonText: "OK",
+        confirmButtonColor: "#1e3179",
+      });
+      return;
+    }
+    // Check if any quantityReceived is blank
+    const blankQuantityRow = allRows.find(
+      (row) =>
+        row.quantityReceived === "" ||
+        row.quantityReceived === null ||
+        row.quantityReceived === undefined
+    );
+    console.log("blank", blankQuantityRow);
+    if (blankQuantityRow) {
+      Swal.fire({
+        title: "Error!",
+        text: "The quantity received cannot be blank",
+        confirmButtonText: "OK",
+        confirmButtonColor: "#1e3179",
+      });
+      return;
+    }
 
     const result = await Swal.fire({
       title: "Are you sure?",
@@ -97,99 +132,80 @@ export const ScreenAorForm = (props) => {
       reverseButtons: true,
     });
 
-
-
     if (result.isConfirmed) {
       const aors = allRows.map((row) => ({
         shipmentId: shipment.id,
         materialId: row.Material.id,
         quantityReceived: parseInt(row.quantityReceived),
-        materialConform: row.materialConform === undefined ? false : row.materialConform,
+        materialConform:
+          row.materialConform === undefined ? false : row.materialConform,
         comment: row.comment,
       }));
-      console.log("AORS : ", aors);
-      console.log(order.id)
 
       try {
-        const requests = aors.map(aor => instance.post(`/aor`, aor));
-        const responses = await Promise.all(requests);
-        console.log(responses);
-          await instance.put(`/shipment/${shipment.id}`, {
-              confirmedDeliveryDate: new Date(),
-              receivedById: user.id,
-          });
-          console.log("Shipment updated");
+        await createMultipleAORs(aors);
+        await updateShipmentReceived(shipment.id, user.id);
 
-          // TODO : Update order status to received if all shipments are received
-          await instance.put(`/order/${order.id}`, {
-              status: "received",
-          });
-          console.log("Order updated");
+        // TODO : Update order status to received if all shipments are received
+        await updateOrderStatus(order.id, "received");
 
-          Swal.fire({
-            title: "Success!",
-            text: "The Acknowledgement of Receipt has been submitted.",
-            icon: "success",
-            confirmButtonText: "OK",
-            confirmButtonColor: "#1e3179",
-            timerProgressBar: true,
-            timer: 2000,
-          }).then(() => {
-            navigate(`/order`, { state: { orderId, centerNumber, studyCode} });
-          });
-
+        Swal.fire({
+          title: "Success!",
+          text: "The Acknowledgement of Receipt has been submitted.",
+          icon: "success",
+          confirmButtonText: "OK",
+          confirmButtonColor: "#1e3179",
+          timerProgressBar: true,
+          timer: 2000,
+        }).then(() => {
+          navigate(`/order`, { state: { orderId, centerNumber, studyCode } });
+        });
       } catch (error) {
-          console.error('Error:', error);
+        console.error("Error:", error);
       }
     }
   };
 
-const CommentTextField = ({ inputVal, setInputVal }) => {
+  const CommentTextField = ({ inputVal, setInputVal }) => {
     return (
-        <TextField
-            value={inputVal}
-            onChange={(e) => setInputVal(e.target.value)}
-            placeholder="comment"
-        />
+      <TextField
+        value={inputVal}
+        onChange={(e) => setInputVal(e.target.value)}
+        placeholder="comment"
+      />
     );
-};
+  };
 
-const CommentCell = ({ row, rows, setRows }) => {
-    const [inputVal, setInputVal] = React.useState(row.comment || '');
+  const CommentCell = ({ row, rows, setRows }) => {
+    const [inputVal, setInputVal] = React.useState(row.comment || "");
 
     const handleKeyDown = (event) => {
-        if (event.key === ' ') {
-            event.stopPropagation();
-        }
+      if (event.key === " ") {
+        event.stopPropagation();
+      }
     };
 
     const handleBlur = () => {
-        const newRows = rows.map((r) => {
-            if (r.id === row.id) {
-                return { ...r, comment: inputVal };
-            }
-            return r;
-        });
-        setRows(newRows);
+      const newRows = rows.map((r) => {
+        if (r.id === row.id) {
+          return { ...r, comment: inputVal };
+        }
+        return r;
+      });
+      setRows(newRows);
     };
 
     return (
-        <div onKeyDown={handleKeyDown} onBlur={handleBlur}>
-            <CommentTextField
-                inputVal={inputVal}
-                setInputVal={setInputVal}
-            />
-        </div>
+      <div onKeyDown={handleKeyDown} onBlur={handleBlur}>
+        <CommentTextField inputVal={inputVal} setInputVal={setInputVal} />
+      </div>
     );
-};
-  
+  };
 
   React.useEffect(() => {
-    instance
-      .get(`/shipment/${order.shipments[shipmentIndex].id}`)
-      .then((res) => {
-        setShipment(res.data);
-      });
+    getShipmentById(order.shipments[shipmentIndex].id).then((shipment) => {
+      setShipment(shipment);
+    });
   }, [order.shipments, shipmentIndex]);
 
   const CustomDataGrid = ({ rows, setRows, headerName }) => {
@@ -244,7 +260,7 @@ const CommentCell = ({ row, rows, setRows }) => {
           return (
             <TextField
               type="number"
-              value={params.row.quantityReceived }
+              value={params.row.quantityReceived}
               onChange={(e) => {
                 const newRows = rows.map((row) => {
                   if (row.id === params.row.id) {
@@ -320,7 +336,9 @@ const CommentCell = ({ row, rows, setRows }) => {
         sortable: false,
         filterable: false,
         disableColumnMenu: true,
-        renderCell: (params) => <CommentCell row={params.row} rows={rows} setRows={setRows} />,
+        renderCell: (params) => (
+          <CommentCell row={params.row} rows={rows} setRows={setRows} />
+        ),
       },
     ];
 

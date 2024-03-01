@@ -10,9 +10,11 @@ import { store } from "../../../store";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
-import { instance } from "../../../axios";
+import { createShipment } from "../../../services/shipmentService";
 import Swal from "sweetalert2";
 import UserInfo from "../../ui/UserInfo";
+import { fetchOrder, updateOrderStatus } from "../../../services/orderService";
+import { updateProductionStatus } from "../../../services/productionService";
 
 export const ScreenConfirmShippingForm = (props) => {
   const location = useLocation();
@@ -26,10 +28,12 @@ export const ScreenConfirmShippingForm = (props) => {
   const studyCode = location.state?.studyCode;
 
   const editShipment = () => {
-    navigate("/shipping/new", { state: { orderId, newShipment, centerNumber, studyCode } });
+    navigate("/shipping/new", {
+      state: { orderId, newShipment, centerNumber, studyCode },
+    });
   };
 
-  const createShipment = async () => {
+  const handleCreateShipment = async () => {
     // function to update the package details string
     try {
       let details = `${newShipment?.numPackages} nb of pkg, `;
@@ -39,76 +43,51 @@ export const ScreenConfirmShippingForm = (props) => {
         } w, ${pkg.volumetricWeight} vw; `;
       });
 
-      const shipmentResponse = await instance({
-        method: "POST",
-        url: "/shipment",
-        data: {
-          orderId: orderId,
-          preparationDate: newShipment?.preparationDate,
-          sendingDate: newShipment?.sendingDate,
-          carrierOrderDate: newShipment?.carrierOrderDate,
-          carrier: newShipment?.carrier,
-          packingSlip: newShipment?.packingSlip,
-          packageDetails: details,
-          shippedQuantity: newShipment?.shippedQuantity,
-          // status programmed by default, shipped if sending date is passed
-          status:
-            new Date(newShipment?.sendingDate) < new Date()
-              ? "shipped"
-              : "programmed",
-          shippedById: user.id,
-          comment: newShipment?.comment,
-        },
-      });
-      // After creating the shipment
-      const shipmentId = shipmentResponse.data.id;
+      // Create the shipment
+      const shipmentResponse = await createShipment(
+        orderId,
+        newShipment,
+        details,
+        user
+      );
+
+      // Get the created shipment's id
+      const shipmentId = shipmentResponse.id;
 
       // Associate the productions to the shipment
       // Update the status and shipmentId of each item in productionsSent
       for (const key in newShipment.productionsSent) {
         const productionsArray = newShipment.productionsSent[key];
         for (const production of productionsArray) {
-          await instance({
-            method: "PUT",
-            url: `/production/${production.id}`,
-            data: {
-              status: "in transit",
-              centerId: order?.centerId,
-              shipmentId: shipmentId,
-            },
-          });
+          await updateProductionStatus(
+            production.id,
+            "in transit",
+            order?.centerId,
+            shipmentId
+          );
           console.log("production", production);
         }
       }
 
       // Fetch the order and its shipments
-      const orderWithShipments = await instance({
-        method: "GET",
-        url: `/order/${orderId}`,
-      });
+      const orderWithShipments = await fetchOrder(orderId);
 
       // Calculate the total shipped quantity
       let totalShippedQuantity = 0;
-      for (const shipment of orderWithShipments.data.shipments) {
+      for (const shipment of orderWithShipments.shipments) {
         totalShippedQuantity += shipment.shippedQuantity;
       }
 
       // Determine the new order status
       let newOrderStatus;
-      if (totalShippedQuantity >= orderWithShipments.data.totalQuantity) {
+      if (totalShippedQuantity >= orderWithShipments.totalQuantity) {
         newOrderStatus = "shipped";
       } else {
         newOrderStatus = "shipped 1/2";
       }
 
       // Update the order status
-      await instance({
-        method: "PUT",
-        url: `/order/${orderId}`,
-        data: {
-          status: newOrderStatus,
-        },
-      });
+      await updateOrderStatus(orderId, newOrderStatus);
 
       Swal.fire({
         title: "Success!",
@@ -477,7 +456,7 @@ export const ScreenConfirmShippingForm = (props) => {
             variant="contained"
             color="primary"
             size="large"
-            onClick={createShipment}
+            onClick={handleCreateShipment}
             style={{ padding: "16px 88px", margin: "16px" }}
           >
             Confirm shipping information
