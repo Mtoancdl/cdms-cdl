@@ -145,10 +145,25 @@ export const ScreenAorForm = (props) => {
       try {
         await createMultipleAORs(aors);
         await updateShipmentReceived(shipment.id, user.id);
+        console.log("order.totalQuantity:", order.totalQuantity);
+        console.log("order.shipments:", order.shipments);
 
-        // TODO : Update order status to received if all shipments are received
-        await updateOrderStatus(order.id, "received");
+        // Calculate the total quantity shipped
+        const totalQuantityShipped = order.shipments.reduce((total, shipment) => {
+          console.log("shipment.shippedQuantity:", shipment.shippedQuantity);
+          return total + parseInt(shipment.shippedQuantity);
+        }, 0);
 
+        const totalQuantity = parseInt(order.totalQuantity);
+        console.log("totalQuantityShipped:", totalQuantityShipped);
+        console.log("totalQuantity:", totalQuantity);
+
+        // Check if total quantity shipped equals order total quantity
+        if (totalQuantityShipped === totalQuantity) {
+          await updateOrderStatus(order.id, "received");
+        } else {
+          await updateOrderStatus(order.id, "received 1/2");
+        }
         Swal.fire({
           title: "Success!",
           text: "The Acknowledgement of Receipt has been submitted.",
