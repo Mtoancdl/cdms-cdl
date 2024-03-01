@@ -22,8 +22,6 @@ import SponsorsIcon from "@mui/icons-material/Apartment";
 import { Copyright } from "../Copyright";
 import { store } from "../../store";
 import { logoutAction } from "../../redux/actions/root";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import { useLocation, Outlet, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -49,7 +47,6 @@ export const Protected = ({ children }) => {
     ? center?.Study?.sponsorStudyCode
     : location.state?.studyCode;
   const studyId = location.state?.studyId;
-  console.log("Study ID:", studyId);
   const centerNumber = centerUser
     ? center?.centerNumber
     : location.state?.centerNumber;
@@ -358,7 +355,6 @@ export const Protected = ({ children }) => {
           <Copyright sx={{ pt: 4 }} />
         </Container>
       </Box>
-      <ToastContainer />
     </Box>
   );
 };

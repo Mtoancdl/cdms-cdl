@@ -58,6 +58,7 @@ export default function App() {
   }, [user, tokenAccess]);
 
   return (
+    <div data-testid="app">
     <ThemeProvider theme={defaultTheme}>
       <Routes>
         {tokenAccess ? (
@@ -138,5 +139,6 @@ export default function App() {
         )}
       </Routes>
     </ThemeProvider>
+    </div>
   );
 }
