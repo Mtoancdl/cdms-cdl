@@ -18,6 +18,7 @@ import dayjs from "dayjs";
 import UserInfo from "../../ui/UserInfo";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
+import html2canvas from "html2canvas";
 import logo from "../../../images/cdl-pharma.png";
 import {
   getShipmentById,
@@ -72,6 +73,41 @@ export const ScreenShippingInfo = (props) => {
     fetchShipment();
   }, [order.shipments, shipmentIndex]);
 
+  const printCdlTracking = () => {
+    const element = document.getElementById("packing-list");
+
+    html2canvas(element).then((canvas) => {
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF("p", "mm", "a4"); // A4 size page of PDF
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      const imageWidth = canvas.width;
+      const imageHeight = canvas.height;
+
+      const ratio =
+        imageWidth / imageHeight >= (pageWidth - 20) / pageHeight
+          ? (pageWidth - 20) / imageWidth // subtract 20 for left and right margins
+          : pageHeight / imageHeight;
+
+      const scaledWidth = imageWidth * ratio;
+      const scaledHeight = imageHeight * ratio;
+
+      const logoWidth = 50;
+      const logoAspectRatio = 310 / 63; // image dimensions
+      const logoHeight = logoWidth / logoAspectRatio;
+
+      // Parameters: ImageData, Format, X, Y, Width, Height
+      pdf.addImage(logo, "PNG", 10, 10, logoWidth, logoHeight);
+
+      pdf.addImage(imgData, "PNG", 10, logoHeight + 60, scaledWidth, scaledHeight); 
+      const textY = pageHeight / 2;
+      pdf.text("DOCUMENT GENERATOR IN PROGRESS ", 10, textY);
+     // TODO : CDL TRACKING
+      pdf.save("download.pdf");
+    });
+  };
+
   const printPackingList = () => {
     const doc = new jsPDF();
 
@@ -83,17 +119,10 @@ export const ScreenShippingInfo = (props) => {
     doc.addImage(logo, "PNG", 10, 10, width, height);
 
     doc.setFontSize(12);
-    doc.text(
-      "DOSSIER D'EXPEDITION DES KITS DE PRELEVEMENT, MATERIELS ET DOCUMENTS SPECIFIQUES",
-      10,
-      50
-    );
-    doc.setFontSize(14);
-    doc.text("Packing List", 10, 60);
-    doc.text(studyCode, 10, 70);
-    doc.text(centerNumber, 10, 80);
+    doc.text("DOCUMENT GENERATOR IN PROGRESS ", 10, height + 20);
+     
 
-    // TODO : PACKING LIST TABLE
+    // TODO : PACKING LIST 
 
     doc.save("PackingList.pdf");
   };
@@ -110,16 +139,16 @@ export const ScreenShippingInfo = (props) => {
 
     // Sender
     doc.setFontSize(14);
-    doc.text("Sender:", 10, 40); 
+    doc.text("Sender:", 10, 40);
     doc.setFontSize(12);
-    doc.text("CDL PHARMA ", 10, 45); 
+    doc.text("CDL PHARMA ", 10, 45);
     doc.text("34 RUE PEYSSONNEL", 10, 50);
     doc.text("13003 MARSEILLE", 10, 55);
-    doc.text("FRANCE", 10, 60); 
+    doc.text("FRANCE", 10, 60);
 
     // Recipient
     doc.setFontSize(14);
-    doc.text("Recipient:", 110, 40); 
+    doc.text("Recipient:", 110, 40);
     doc.setFontSize(12);
 
     // Split the address into components
@@ -139,12 +168,12 @@ export const ScreenShippingInfo = (props) => {
     ];
 
     addressLines.forEach((line, index) => {
-      doc.text(line, 110, 45 + index * 5); 
+      doc.text(line, 110, 45 + index * 5);
     });
     doc.text(
       `Contact Phone: ${order.contactPhone}`,
       110,
-      45 + addressLines.length * 5 
+      45 + addressLines.length * 5
     );
     doc.save("ShippingLabel.pdf"); // save the PDF
   };
@@ -404,9 +433,9 @@ export const ScreenShippingInfo = (props) => {
                 variant="contained"
                 color="primary"
                 size="large"
-                // onClick={() => {
-                //   printCdlTracking();
-                // }}
+                onClick={() => {
+                  printCdlTracking();
+                }}
                 style={{ padding: "16px 32px", margin: "16px" }}
               >
                 PRINT CDL TRACKING
@@ -453,329 +482,338 @@ export const ScreenShippingInfo = (props) => {
                   style: { textAlign: "center" },
                 }}
                 fullWidth
-              />
-              <CustomDataGrid
-                rows={materialsTypeMaterial}
-                headerName="Material"
-              />
-              <CustomDataGrid rows={materialsTypeSupply} headerName="Supply" />
-              <CustomDataGrid
-                rows={materialsTypeReagent}
-                headerName="Reagent"
-              />
-              <CustomDataGrid
-                rows={materialsTypeDocuments}
-                headerName="Document"
-              />
+              />{" "}
+              <div id="packing-list">
+                <CustomDataGrid
+                  rows={materialsTypeMaterial}
+                  headerName="Material"
+                />
+                <CustomDataGrid
+                  rows={materialsTypeSupply}
+                  headerName="Supply"
+                />
+                <CustomDataGrid
+                  rows={materialsTypeReagent}
+                  headerName="Reagent"
+                />
+                <CustomDataGrid
+                  rows={materialsTypeDocuments}
+                  headerName="Document"
+                />{" "}
+              </div>
             </div>
           </Box>
-        </div>
 
-        <Box sx={{ p: 2 }}>
-          <TextField
-            value="SHIPPING INFORMATION"
-            InputProps={{
-              readOnly: true,
-            }}
-            inputProps={{
-              style: { textAlign: "center" },
-            }}
-            fullWidth
-          />
-
-          <Grid container spacing={2} style={{ marginTop: "4px" }}>
-            <Grid item xs={4}>
-              <TextField
-                label="Preparation Date"
-                type="date"
-                name="preparationDate"
-                value={shipment?.preparationDate?.split("T")[0] || ""}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                fullWidth
-                disabled
-              />
-            </Grid>
-            <Grid item xs={4}>
-              <TextField
-                label="Sending Date"
-                type="date"
-                name="sendingDate"
-                value={shipment?.sendingDate?.split("T")[0] || ""}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                fullWidth
-                disabled
-              />
-            </Grid>
-            <Grid item xs={4}>
-              <TextField
-                label="Carrier Order Date"
-                type="date"
-                name="carrierOrderDate"
-                value={shipment?.carrierOrderDate?.split("T")[0] || ""}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                fullWidth
-                disabled
-              />
-            </Grid>
-            <Grid item xs={4}>
-              <TextField
-                label="Carrier Name"
-                fullWidth
-                name="carrier"
-                value={shipment?.carrier}
-                disabled
-                InputLabelProps={{
-                  shrink: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={4}>
-              <TextField
-                label="Air Waybill"
-                name="packingSlip"
-                value={shipment?.packingSlip}
-                fullWidth
-                disabled
-                InputLabelProps={{
-                  shrink: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={4}>
-              <TextField
-                label="Number of Packages"
-                type="number"
-                name="numPackages"
-                value={packages.length}
-                fullWidth
-                disabled
-              />
-            </Grid>
-          </Grid>
-          <Grid
-            container
-            spacing={2}
-            alignItems="center"
-            style={{ marginTop: "8px" }}
-          >
-            {Array.from({ length: packages.length }, (_, index) => (
-              <React.Fragment key={index}>
-                <Grid item xs={3}>
-                  <Typography variant="body1">Package {index + 1}:</Typography>
-                </Grid>
-                <Grid item xs={2}>
-                  <TextField
-                    label="Length"
-                    type="number"
-                    value={packages[index]?.length}
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">cm</InputAdornment>
-                      ),
-                    }}
-                    fullWidth
-                    disabled
-                  />
-                </Grid>
-                <Grid item xs={2}>
-                  <TextField
-                    label="Height"
-                    type="number"
-                    value={packages[index]?.height}
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">cm</InputAdornment>
-                      ),
-                    }}
-                    fullWidth
-                    disabled
-                  />
-                </Grid>
-                <Grid item xs={2}>
-                  <TextField
-                    label="Width"
-                    type="number"
-                    value={packages[index]?.width}
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">cm</InputAdornment>
-                      ),
-                    }}
-                    fullWidth
-                    disabled
-                  />
-                </Grid>
-                <Grid item xs={2}>
-                  <TextField
-                    label="Volumetric Weight"
-                    value={packages[index]?.volumetricWeight}
-                    type="number"
-                    InputProps={{
-                      readOnly: true,
-                      endAdornment: (
-                        <InputAdornment position="end">kg</InputAdornment>
-                      ),
-                    }}
-                    fullWidth
-                    disabled
-                  />
-                </Grid>
-              </React.Fragment>
-            ))}
-          </Grid>
-
-          {shipment?.comment && (
+          <Box sx={{ p: 2 }}>
             <TextField
-              id="comment"
-              name="comment"
-              label="Comment"
-              multiline
-              rows={3}
+              value="SHIPPING INFORMATION"
+              InputProps={{
+                readOnly: true,
+              }}
+              inputProps={{
+                style: { textAlign: "center" },
+              }}
               fullWidth
-              sx={{ m: 2 }}
-              value={shipment?.comment}
             />
-          )}
-          <UserInfo
-            title="PERSON IN CHARGE OF SHIPPING"
-            user={shipment?.shippedBy}
-            date={dayjs(shipment?.sendingDate).format("DD/MM/YYYY")}
-          />
-          {shipment?.receivedBy && (
-            <UserInfo
-              title="PERSON IN CHARGE OF RECEPTION"
-              user={shipment?.receivedBy}
-              date={dayjs(shipment?.confirmedDeliveryDate).format("DD/MM/YYYY")}
-            />
-          )}
-          <Grid
-            container
-            spacing={2}
-            style={{ marginTop: "8px" }}
-            justifyContent="center"
-            alignItems={"center"}
-            textAlign={"center"}
-          >
-            {shipment?.status === "shipped" && (
-              <>
-                <Grid item xs={6}>
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    size="large"
-                    onClick={handleLostShipment}
-                    style={{
-                      padding: "16px",
-                      marginBottom: "4px",
-                      width: "350px",
-                    }}
-                  >
-                    Shipment lost
-                  </Button>
-                </Grid>
-                <Grid item xs={6}>
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DatePicker
-                      label="Delivery Date"
-                      type="date"
-                      name="deliveryDate"
-                      value={dayjs(deliveryDate)}
-                      onChange={setDeliveryDate}
-                      maxDate={dayjs()} // restricts user from selecting a date after today
-                      sx={{ width: "350px" }} // max width to prevent DatePicker from becoming too wide
-                      variant="filled"
-                    />
-                  </LocalizationProvider>
-                </Grid>
-                <Grid item xs={6}>
-                  <Button
-                    variant="contained"
-                    color="secondary"
-                    size="large"
-                    onClick={() => {
-                      navigate("/order", {
-                        state: { orderId, order, centerNumber, studyCode },
-                      });
-                    }}
-                    style={{
-                      padding: "16px",
-                      marginBottom: "4px",
-                      width: "350px",
-                    }}
-                  >
-                    Back to order
-                  </Button>
-                </Grid>
-                <Grid item xs={6}>
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    size="large"
-                    onClick={confirmDelivery}
-                    style={{
-                      padding: "16px",
-                      marginBottom: "4px",
-                      width: "350px",
-                    }}
-                  >
-                    Confirm delivery
-                  </Button>
-                </Grid>
-              </>
-            )}
-            {shipment?.deliveryDate && (
+
+            <Grid container spacing={2} style={{ marginTop: "4px" }}>
               <Grid item xs={4}>
                 <TextField
-                  label="Delivery Date"
+                  label="Preparation Date"
+                  type="date"
+                  name="preparationDate"
+                  value={shipment?.preparationDate?.split("T")[0] || ""}
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
                   fullWidth
-                  name="deliveryDate"
-                  value={dayjs(shipment?.deliveryDate).format("DD/MM/YYYY")}
                   disabled
                 />
               </Grid>
-            )}
-            {shipment?.status === "delivered" && (
-              <Grid item xs={6}>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  size="large"
-                  onClick={handleAOR}
-                  style={{
-                    padding: "16px",
-                    marginBottom: "4px",
-                    width: "350px",
+              <Grid item xs={4}>
+                <TextField
+                  label="Sending Date"
+                  type="date"
+                  name="sendingDate"
+                  value={shipment?.sendingDate?.split("T")[0] || ""}
+                  InputLabelProps={{
+                    shrink: true,
                   }}
-                >
-                  COMPLETE THE AOR
-                </Button>
+                  fullWidth
+                  disabled
+                />
               </Grid>
-            )}
-            {shipment?.status === "received" && (
-              <Grid item xs={6}>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  size="large"
-                  onClick={seeAOR}
-                  style={{
-                    padding: "16px",
-                    marginBottom: "4px",
-                    width: "350px",
+              <Grid item xs={4}>
+                <TextField
+                  label="Carrier Order Date"
+                  type="date"
+                  name="carrierOrderDate"
+                  value={shipment?.carrierOrderDate?.split("T")[0] || ""}
+                  InputLabelProps={{
+                    shrink: true,
                   }}
-                >
-                  SEE THE AOR
-                </Button>
+                  fullWidth
+                  disabled
+                />
               </Grid>
+              <Grid item xs={4}>
+                <TextField
+                  label="Carrier Name"
+                  fullWidth
+                  name="carrier"
+                  value={shipment?.carrier}
+                  disabled
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={4}>
+                <TextField
+                  label="Air Waybill"
+                  name="packingSlip"
+                  value={shipment?.packingSlip}
+                  fullWidth
+                  disabled
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={4}>
+                <TextField
+                  label="Number of Packages"
+                  type="number"
+                  name="numPackages"
+                  value={packages.length}
+                  fullWidth
+                  disabled
+                />
+              </Grid>
+            </Grid>
+            <Grid
+              container
+              spacing={2}
+              alignItems="center"
+              style={{ marginTop: "8px" }}
+            >
+              {Array.from({ length: packages.length }, (_, index) => (
+                <React.Fragment key={index}>
+                  <Grid item xs={3}>
+                    <Typography variant="body1">
+                      Package {index + 1}:
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={2}>
+                    <TextField
+                      label="Length"
+                      type="number"
+                      value={packages[index]?.length}
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">cm</InputAdornment>
+                        ),
+                      }}
+                      fullWidth
+                      disabled
+                    />
+                  </Grid>
+                  <Grid item xs={2}>
+                    <TextField
+                      label="Height"
+                      type="number"
+                      value={packages[index]?.height}
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">cm</InputAdornment>
+                        ),
+                      }}
+                      fullWidth
+                      disabled
+                    />
+                  </Grid>
+                  <Grid item xs={2}>
+                    <TextField
+                      label="Width"
+                      type="number"
+                      value={packages[index]?.width}
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">cm</InputAdornment>
+                        ),
+                      }}
+                      fullWidth
+                      disabled
+                    />
+                  </Grid>
+                  <Grid item xs={2}>
+                    <TextField
+                      label="Volumetric Weight"
+                      value={packages[index]?.volumetricWeight}
+                      type="number"
+                      InputProps={{
+                        readOnly: true,
+                        endAdornment: (
+                          <InputAdornment position="end">kg</InputAdornment>
+                        ),
+                      }}
+                      fullWidth
+                      disabled
+                    />
+                  </Grid>
+                </React.Fragment>
+              ))}
+            </Grid>
+
+            {shipment?.comment && (
+              <TextField
+                id="comment"
+                name="comment"
+                label="Comment"
+                multiline
+                rows={3}
+                fullWidth
+                sx={{ m: 2 }}
+                value={shipment?.comment}
+              />
             )}
-          </Grid>
-        </Box>
+            <UserInfo
+              title="PERSON IN CHARGE OF SHIPPING"
+              user={shipment?.shippedBy}
+              date={dayjs(shipment?.sendingDate).format("DD/MM/YYYY")}
+            />
+            {shipment?.receivedBy && (
+              <UserInfo
+                title="PERSON IN CHARGE OF RECEPTION"
+                user={shipment?.receivedBy}
+                date={dayjs(shipment?.confirmedDeliveryDate).format(
+                  "DD/MM/YYYY"
+                )}
+              />
+            )}
+            <Grid
+              container
+              spacing={2}
+              style={{ marginTop: "8px" }}
+              justifyContent="center"
+              alignItems={"center"}
+              textAlign={"center"}
+            >
+              {shipment?.status === "shipped" && (
+                <>
+                  <Grid item xs={6}>
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      size="large"
+                      onClick={handleLostShipment}
+                      style={{
+                        padding: "16px",
+                        marginBottom: "4px",
+                        width: "350px",
+                      }}
+                    >
+                      Shipment lost
+                    </Button>
+                  </Grid>
+                  <Grid item xs={6}>
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                      <DatePicker
+                        label="Delivery Date"
+                        type="date"
+                        name="deliveryDate"
+                        value={dayjs(deliveryDate)}
+                        onChange={setDeliveryDate}
+                        maxDate={dayjs()} // restricts user from selecting a date after today
+                        sx={{ width: "350px" }} // max width to prevent DatePicker from becoming too wide
+                        variant="filled"
+                      />
+                    </LocalizationProvider>
+                  </Grid>
+                  <Grid item xs={6}>
+                    <Button
+                      variant="contained"
+                      color="secondary"
+                      size="large"
+                      onClick={() => {
+                        navigate("/order", {
+                          state: { orderId, order, centerNumber, studyCode },
+                        });
+                      }}
+                      style={{
+                        padding: "16px",
+                        marginBottom: "4px",
+                        width: "350px",
+                      }}
+                    >
+                      Back to order
+                    </Button>
+                  </Grid>
+                  <Grid item xs={6}>
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      size="large"
+                      onClick={confirmDelivery}
+                      style={{
+                        padding: "16px",
+                        marginBottom: "4px",
+                        width: "350px",
+                      }}
+                    >
+                      Confirm delivery
+                    </Button>
+                  </Grid>
+                </>
+              )}
+              {shipment?.deliveryDate && (
+                <Grid item xs={4}>
+                  <TextField
+                    label="Delivery Date"
+                    fullWidth
+                    name="deliveryDate"
+                    value={dayjs(shipment?.deliveryDate).format("DD/MM/YYYY")}
+                    disabled
+                  />
+                </Grid>
+              )}
+              {shipment?.status === "delivered" && (
+                <Grid item xs={6}>
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    size="large"
+                    onClick={handleAOR}
+                    style={{
+                      padding: "16px",
+                      marginBottom: "4px",
+                      width: "350px",
+                    }}
+                  >
+                    COMPLETE THE AOR
+                  </Button>
+                </Grid>
+              )}
+              {shipment?.status === "received" && (
+                <Grid item xs={6}>
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    size="large"
+                    onClick={seeAOR}
+                    style={{
+                      padding: "16px",
+                      marginBottom: "4px",
+                      width: "350px",
+                    }}
+                  >
+                    SEE THE AOR
+                  </Button>
+                </Grid>
+              )}
+            </Grid>
+          </Box>
+        </div>
       </Paper>
     </Grid>
   );

@@ -78,9 +78,9 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
     setContactEmail("");
     setContactPhone("");
     setErrors({});
-    }
-    ;onClose(true);
-  }, [created]);
+    onClose(true);
+  }
+  }, [created, onClose]);
 
   return (
     <Modal open={visible}>
