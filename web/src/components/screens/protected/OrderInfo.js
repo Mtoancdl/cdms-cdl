@@ -30,7 +30,11 @@ export const ScreenOrderInfo = (props) => {
   const studyCode = cdlUser
     ? order?.Center?.Study?.cdlStudyCode
     : order?.Center?.Study?.sponsorStudyCode;
+    console.log(studyCode)
   const sponsorStudyCode = order?.Center?.Study?.sponsorStudyCode;
+  const centerId = location.state?.centerId;
+  console.log(centerId);
+
 
   const cancelOrder = async () => {
     try {

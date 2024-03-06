@@ -19,9 +19,13 @@ export const ScreenConfirmOrderForm = (props) => {
   const orderData = location.state?.orderData;
   const materials = location.state.materials;
   const centerId = location.state?.centerId;
+  console.log(centerId);
   const studyId = location.state?.studyId;
+  console.log(studyId);
   const centerNumber = location.state?.centerNumber;
+  console.log(centerNumber)
   const studyCode = location.state?.studyCode;
+  console.log(studyCode);
 
   if (!orderData) {
     return null;
@@ -89,7 +93,7 @@ export const ScreenConfirmOrderForm = (props) => {
         timerProgressBar: true,
         confirmButtonColor: "#1e3179",
       });
-      navigate(`/order`, { state: { orderId: orderId } });
+      navigate(`/order`, { state: { orderId, studyId, centerNumber, centerId, studyCode } });
     } catch (error) {
       Swal.fire({
         title: "Error!",
