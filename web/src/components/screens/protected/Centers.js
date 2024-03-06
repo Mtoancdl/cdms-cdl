@@ -12,6 +12,8 @@ import { getCenters } from "../../../redux/actions/center";
 import { store } from "../../../store";
 import { useNavigate } from "react-router-dom";
 import { useLocation } from "react-router-dom";
+import CSVDownloader from "../../ui/CSVDownloader";
+import { getToday } from "../../ui/DateUtils";
 
 const SPACING = 50;
 
@@ -25,6 +27,8 @@ export const ScreenCenters = (props) => {
   const centers = useSelector((state) => state.center.centers);
   const isLoading = useSelector((state) => state.center.isLoadingCenters);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
+  const [selectedCentersForDownload, setSelectedCentersForDownload] =
+    React.useState([]);
 
   const columns = [
     {
@@ -72,7 +76,7 @@ export const ScreenCenters = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", height: "80vh" }}>
+        <div style={{ width: "100%", height: "85vh" }}>
           <DataGrid
             disableRowSelectionOnClick
             slots={{
@@ -91,8 +95,27 @@ export const ScreenCenters = (props) => {
             pageSizeOptions={[10, 20]}
             checkboxSelection
             rowHeight={40}
+            onRowSelectionModelChange={(newSelection) => {
+              const selectedCenters = centers
+                .filter((center) => newSelection.includes(center.id))
+                .map((center) => {
+                  const filteredCenter = {};
+                  columns.forEach((column) => {
+                    filteredCenter[column.headerName] = center[column.field];
+                  });
+                  return filteredCenter;
+                });
+              setSelectedCentersForDownload(selectedCenters);
+            }}
           />
         </div>
+        {selectedCentersForDownload.length > 0 && (
+          <CSVDownloader
+            data={selectedCentersForDownload}
+            filename={`${studyCode}_centers_${getToday()}.csv`}
+            name="selected centers"
+          />
+        )}
       </Paper>
       {adminUser && (
         <>

@@ -129,7 +129,6 @@ let getProductionsByShipment = (shipmentId) => {
 }
 
 let createProduction = (body) => {
-  console.log('Body:', body); // Log the body parameter
   return (dispatch) => {
     dispatch({
       type: PRODUCTION.PRODUCTION_CREATE,
@@ -137,14 +136,12 @@ let createProduction = (body) => {
     return instance
       .post("/production", body)
       .then((results) => {
-        console.log('Results:', results); // Log the results from the API call
         dispatch({
           type: PRODUCTION.PRODUCTION_CREATE_SUCCESS,
           payload: results.data,
         });
       })
       .catch((error) => {
-        console.log('Error:', error); // Log the error from the API call
         dispatch({
           type: PRODUCTION.PRODUCTION_CREATE_FAILURE,
           payload: error,

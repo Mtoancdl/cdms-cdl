@@ -20,6 +20,8 @@ import { getCenters } from "../../../redux/actions/center";
 import { Select, MenuItem, Button } from "@mui/material";
 import { Typography } from "@mui/material";
 import Swal from "sweetalert2";
+import CSVDownloader from "../../ui/CSVDownloader";
+import { getToday } from "../../ui/DateUtils";
 
 const SPACING = 50;
 
@@ -32,6 +34,8 @@ export const ScreenStudies = (props) => {
   const isLoading = useSelector((state) => state.study.isLoadingStudies);
   const [changes, setChanges] = React.useState({});
   const [, setSelectedRows] = React.useState([]);
+  const [selectedStudiesForDownload, setSelectedStudiesForDownload] =
+    React.useState([]);
   const [studiesWithSponsorName, setStudiesWithSponsorName] = React.useState(
     []
   );
@@ -41,13 +45,13 @@ export const ScreenStudies = (props) => {
 
   const saveChanges = async () => {
     const result = await Swal.fire({
-      title: 'Are you sure?',
+      title: "Are you sure?",
       text: "You're about to update a study",
-      icon: 'warning',
+      icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#1e3179",
-      confirmButtonText: 'Yes, update it!'
-    })
+      confirmButtonText: "Yes, update it!",
+    });
 
     if (result.isConfirmed) {
       for (const id in changes) {
@@ -148,7 +152,7 @@ export const ScreenStudies = (props) => {
       renderCell: (params) => (
         <Select
           fullWidth
-          sx={{ minWidth: 120 }} 
+          sx={{ minWidth: 120 }}
           value={changes[params.row.id] || params.row.status}
           onChange={(e) => {
             setChanges({
@@ -210,17 +214,27 @@ export const ScreenStudies = (props) => {
             rowHeight={40}
             checkboxSelection
             onRowSelectionModelChange={(newSelection) => {
+              const selectedStudies = studiesWithSponsorName
+                .filter((study) => newSelection.includes(study.id))
+                .map((study) => {
+                  const filteredStudy = {};
+                  columns.forEach((column) => {
+                    filteredStudy[column.field] = study[column.field];
+                  });
+                  return filteredStudy;
+                });
               setSelectedRows(newSelection);
+              setSelectedStudiesForDownload(selectedStudies);
             }}
           />
         </div>
         {Object.keys(changes).length > 0 && (
-          <div style={{ display: 'flex', justifyContent: 'space-around' }}>
+          <div style={{ display: "flex", justifyContent: "space-around" }}>
             <Button
               variant="contained"
               color="primary"
               size="large"
-              style={{ padding: "16px 8px", flex: 0.3, margin: '4px ' }}
+              style={{ padding: "16px 8px", flex: 0.3, margin: "4px " }}
               onClick={clearChanges}
             >
               Cancel changes
@@ -229,12 +243,19 @@ export const ScreenStudies = (props) => {
               variant="contained"
               color="primary"
               size="large"
-              style={{ padding: "16px 8px", flex: 0.3, margin: '4px' }}
+              style={{ padding: "16px 8px", flex: 0.3, margin: "4px" }}
               onClick={saveChanges}
             >
-              Update status 
+              Update status
             </Button>
           </div>
+        )}
+        {selectedStudiesForDownload.length > 0 && (
+          <CSVDownloader
+            data={selectedStudiesForDownload}
+            filename={`studies_${getToday()}.csv`}
+            name="selected studies"
+          />
         )}
       </Paper>
       {adminUser && (

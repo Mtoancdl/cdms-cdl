@@ -154,7 +154,7 @@ export const ScreenOrders = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", height: "85vh" }}>
+        <div style={{ width: "100%", height: "90vh" }}>
           <DataGrid
             slots={{
               noRowsOverlay: NoRowOverlay,

@@ -14,6 +14,8 @@ import {
 } from "../../../redux/actions/material";
 import { store } from "../../../store";
 import { useLocation, useNavigate } from "react-router-dom";
+import CSVDownloader from "../../ui/CSVDownloader";
+import { getToday } from "../../ui/DateUtils";
 
 const SPACING = 50;
 
@@ -114,6 +116,24 @@ export const ScreenMaterials = (props) => {
     }
   }, [centerId, cdlUser, centerNumber, studyId, studyCode, navigate]);
 
+  // Extract the field values from the columns array
+  const visibleColumns = columns.map((column) => column.field);
+  const headerMapping = columns.reduce((acc, column) => {
+    acc[column.field] = column.headerName;
+    return acc;
+  }, {});
+
+  // Filter the data based on the visible columns and replace keys with headerName
+  const filteredMaterials = sortedMaterials.map((row) => {
+    const filteredRow = {};
+    for (const key in row) {
+      if (visibleColumns.includes(key)) {
+        filteredRow[headerMapping[key]] = row[key];
+      }
+    }
+    return filteredRow;
+  });
+
   React.useEffect(() => {
     const fetchData = async () => {
       if (centerId) {
@@ -136,7 +156,7 @@ export const ScreenMaterials = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", height: "90vh" }}>
+        <div style={{ width: "100%", minHeight: "80vh", height: "auto" }}>
           {materials ? (
             <DataGrid
               slots={{
@@ -146,18 +166,24 @@ export const ScreenMaterials = (props) => {
               rows={sortedMaterials}
               columns={columns}
               loading={isLoading}
+              hideFooter
               initialState={{
                 pagination: {
-                  paginationModel: { page: 0, pageSize: 50 },
+                  paginationModel: { page: 0, pageSize: 100 },
                 },
               }}
-              pageSizeOptions={[20, 50]}
+              pageSizeOptions={[50, 100]}
               rowHeight={30}
             />
           ) : (
             <div>Loading...</div>
           )}
         </div>
+          <CSVDownloader
+            data={filteredMaterials}
+            filename={`${studyCode}${centerNumber ? `_${centerNumber}` : ""}_materials_${getToday()}.csv`}
+            name="material list"
+          />
       </Paper>
       {adminUser && (
         <>

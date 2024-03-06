@@ -30,11 +30,9 @@ export const ScreenOrderInfo = (props) => {
   const studyCode = cdlUser
     ? order?.Center?.Study?.cdlStudyCode
     : order?.Center?.Study?.sponsorStudyCode;
-    console.log(studyCode)
   const sponsorStudyCode = order?.Center?.Study?.sponsorStudyCode;
   const centerId = location.state?.centerId;
   console.log(centerId);
-
 
   const cancelOrder = async () => {
     try {
@@ -414,7 +412,11 @@ export const ScreenOrderInfo = (props) => {
                   variant="contained"
                   color="secondary"
                   size="large"
-                  style={{ padding: "16px", marginBottom: "4px", width: "350px" }}
+                  style={{
+                    padding: "16px",
+                    marginBottom: "4px",
+                    width: "350px",
+                  }}
                   onClick={cancelOrder}
                 >
                   CANCEL ORDER
@@ -423,7 +425,11 @@ export const ScreenOrderInfo = (props) => {
                   variant="contained"
                   color="primary"
                   size="large"
-                  style={{ padding: "16px", marginBottom: "4px", width: "350px" }}
+                  style={{
+                    padding: "16px",
+                    marginBottom: "4px",
+                    width: "350px",
+                  }}
                   onClick={() => {
                     window.location.href = `mailto:${order.placedBy.email}?subject=Study ${sponsorStudyCode}, center ${centerNumber} : Changes regarding the new order&body=Dear ${order.placedBy.firstname} ${order.placedBy.name},%0D%0AI have received order ${order.id} for center ${centerNumber}. However, I would like to request the following changes:`;
                   }}
@@ -435,7 +441,11 @@ export const ScreenOrderInfo = (props) => {
                   variant="contained"
                   size="large"
                   color="primary"
-                  style={{ padding: "16px", marginBottom: "4px", width: "350px" }}
+                  style={{
+                    padding: "16px",
+                    marginBottom: "4px",
+                    width: "350px",
+                  }}
                   onClick={confirmOrder}
                 >
                   Confirm Order

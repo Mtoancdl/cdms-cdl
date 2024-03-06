@@ -23,6 +23,7 @@ import {
   destroyProductions,
   updateProductionComment,
 } from "../../../services/productionService";
+import { getToday } from "../../ui/DateUtils";
 
 const SPACING = 50;
 
@@ -50,6 +51,7 @@ export const ScreenProductions = (props) => {
   const [selectedRows, setSelectedRows] = React.useState([]);
   const [commentUpdated, setCommentUpdated] = React.useState(false);
   const [showSuccessMessage, setShowSuccessMessage] = React.useState(false);
+  const centerNumber = location.state?.centerNumber;
 
   const columns = [
     {
@@ -187,8 +189,9 @@ export const ScreenProductions = (props) => {
     // If cdlUser, include all column fields, otherwise, include only specified columns
     const includedColumns = cdlUser
       ? columns.map((column) => column.field)
-      : ["reference", "expirationDate", "materialName", "status"];
-
+      : ["reference", "expirationDate", "materialName", "status"].concat(
+          centerId ? [] : ["centerNumber"]
+        );
     const visibleColumns = columns.filter((column) =>
       includedColumns.includes(column.field)
     );
@@ -383,8 +386,10 @@ export const ScreenProductions = (props) => {
             </Grid>
             <CSVDownloader
               data={handleCSVSelectedProductions()}
-              filename="selected_productions.csv"
-              name="productions"
+              filename={`${studyCode}${
+                centerNumber ? `_${centerNumber}` : ""
+              }_productions_${getToday()}.csv`}
+              name="selected productions"
             />
           </Grid>
         )}
