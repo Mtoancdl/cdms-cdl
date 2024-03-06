@@ -240,18 +240,19 @@ module.exports = class RouteUser {
       })
     );
 
-    // Edit production status to 'destroyed' with a date in comment
+    // Edit production status to 'destroyed' with a date 
     router.put(
       "/destroy",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        const { ids } = req.body; // array of productions
+        const { ids, destructionDate } = req.body; // array of productions and destructionDate
+
         console.log('Inside API endpoint, request:', req); 
 
         await this.models.Production.update(
           {
             status: 'destroyed',
-            destructionDate: new Date()
+            destructionDate: new Date(destructionDate)
           },
           {
             where: {

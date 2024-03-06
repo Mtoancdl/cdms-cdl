@@ -24,6 +24,16 @@ import {
   updateProductionComment,
 } from "../../../services/productionService";
 import { getToday } from "../../ui/DateUtils";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import TextField from "@mui/material/TextField";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import { endOfDay } from "date-fns";
+import dayjs from "dayjs";
 
 const SPACING = 50;
 
@@ -52,6 +62,8 @@ export const ScreenProductions = (props) => {
   const [commentUpdated, setCommentUpdated] = React.useState(false);
   const [showSuccessMessage, setShowSuccessMessage] = React.useState(false);
   const centerNumber = location.state?.centerNumber;
+  const [destructionDate, setDestructionDate] = React.useState(dayjs());
+  const [openDialog, setOpenDialog] = React.useState(false);
 
   const columns = [
     {
@@ -147,37 +159,48 @@ export const ScreenProductions = (props) => {
     },
   ];
 
-  // Destroy productions
+  // Destroy expiring productions
   const handleDestroyExpiringProductions = async () => {
-    // Display a confirmation dialog
-    const result = await Swal.fire({
-      title: "Are you sure you want to destroy these productions?",
-      icon: "warning",
+    setOpenDialog(true);
+  };
+
+  const handleDateChange = async (date) => {
+    setDestructionDate(date);
+  };
+
+  const handleConfirmDestruction = async () => {
+    setOpenDialog(false);
+
+    // After date selection, display the confirmation dialog
+    Swal.fire({
+      title: `Do you really want to destroy these productions?`,
+      text: `The destruction date will be ${dayjs(destructionDate).format(
+        "YYYY-MM-DD"
+      )}`,
       showCancelButton: true,
       confirmButtonColor: "#1e3179",
       confirmButtonText: "Yes, destroy them",
       cancelButtonText: "No, cancel",
       reverseButtons: true,
-    });
-
-    // If the user confirmed the action, destroy the productions
-    if (result.isConfirmed) {
-      try {
-        await destroyProductions(selectedRows);
-
-        Swal.fire({
-          icon: "success",
-          title: "Productions destroyed successfully",
-          timer: 2000,
-          timerProgressBar: true,
-          confirmButtonColor: "#1e3179",
-        }).then(() => {
-          window.location.reload();
-        });
-      } catch (error) {
-        console.error("Error destroying productions:", error);
+    }).then(async (result) => {
+      // If the user confirmed the action, destroy the productions
+      if (result.isConfirmed) {
+        try {
+          await destroyProductions(selectedRows, destructionDate);
+          Swal.fire({
+            icon: "success",
+            title: "Productions destroyed successfully",
+            timer: 2000,
+            timerProgressBar: true,
+            confirmButtonColor: "#1e3179",
+          }).then(() => {
+            window.location.reload();
+          });
+        } catch (error) {
+          console.error("Error destroying productions:", error);
+        }
       }
-    }
+    });
   };
 
   const handleCSVSelectedProductions = () => {
@@ -383,6 +406,25 @@ export const ScreenProductions = (props) => {
               >
                 Destroy Selected Productions
               </Button>
+              <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
+                <DialogTitle>Select a destruction date</DialogTitle>
+                <DialogContent>
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DatePicker
+                      value={destructionDate || dayjs()}
+                      onChange={handleDateChange}
+                      maxDate={dayjs()}
+                      components={{
+                        textField: TextField,
+                      }}
+                    />
+                  </LocalizationProvider>
+                </DialogContent>
+                <DialogActions>
+                  <Button onClick={() => setOpenDialog(false)}>Cancel</Button>
+                  <Button onClick={handleConfirmDestruction}>Confirm</Button>
+                </DialogActions>
+              </Dialog>
             </Grid>
             <CSVDownloader
               data={handleCSVSelectedProductions()}

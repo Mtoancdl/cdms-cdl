@@ -31,9 +31,10 @@ export const fetchProductionsByOrderId = async (orderId) => {
   return response.data;
 };
 
-export const destroyProductions = async (selectedRows) => {
+export const destroyProductions = async (selectedRows, destructionDate = new Date()) => {
   const response = await instance.put("/production/destroy", {
     ids: selectedRows,
+    destructionDate: destructionDate.toISOString(),
   });
   return response.data;
 };
