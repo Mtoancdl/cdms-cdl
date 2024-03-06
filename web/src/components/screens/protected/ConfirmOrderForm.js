@@ -197,6 +197,7 @@ export const ScreenConfirmOrderForm = (props) => {
                   name={key}
                   defaultValue={value}
                   disabled
+                  InputLabelProps={{ shrink: true }}
                 />
               );
             })}
