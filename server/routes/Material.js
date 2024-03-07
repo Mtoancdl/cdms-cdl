@@ -1,8 +1,7 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
 const Sequelize = require("sequelize");
-const Op = Sequelize.Op;
-const moment = require("moment");
+const isAdminMiddleware = require("../lib/isAdminMiddleware.js");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -76,7 +75,9 @@ module.exports = class RouteUser {
               (production) => production.status === "produced"
             ).length;
             const destroyedProductions = material.Productions.filter(
-              (production) => production.status === "destroyed" || production.status === "lost"
+              (production) =>
+                production.status === "destroyed" ||
+                production.status === "lost"
             ).length;
             const attributedProductions = material.Productions.filter(
               (production) => production.status === "attributed to patient"
@@ -256,6 +257,7 @@ module.exports = class RouteUser {
     router.post(
       "/",
       global.jsonParser,
+      isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let materialCreated = await this.models.Material.create(req.body);
         res.status(200).json(materialCreated);
@@ -280,14 +282,11 @@ module.exports = class RouteUser {
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let materialUpdated = await this.models.Material.update(
-          req.body,
-          {
-            where: {
-              id: req.params.id,
-            },
-          }
-        );
+        let materialUpdated = await this.models.Material.update(req.body, {
+          where: {
+            id: req.params.id,
+          },
+        });
         res.status(200).json(materialUpdated);
       })
     );
@@ -296,6 +295,7 @@ module.exports = class RouteUser {
     router.delete(
       "/:id",
       global.jsonParser,
+      isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let materialDeleted = await this.models.Material.destroy({
           where: {

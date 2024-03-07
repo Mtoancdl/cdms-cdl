@@ -32,7 +32,6 @@ import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
-import { endOfDay } from "date-fns";
 import dayjs from "dayjs";
 
 const SPACING = 50;
@@ -49,7 +48,6 @@ export const ScreenProductions = (props) => {
   );
   const reduxCenterId = useSelector((state) => state.user.user.centerId);
   const studyId = location.state?.studyId;
-  console.log("Study ID:", studyId);
   const studyCode = location.state?.studyCode;
   const centerId = centerUser ? reduxCenterId : location.state?.centerId;
   const expiring = location.state?.expiring;
@@ -221,7 +219,7 @@ export const ScreenProductions = (props) => {
 
     const printableData = selectedProductions.map((production) =>
       visibleColumns.reduce((obj, column) => {
-        if (column.field === "expirationDate") {
+        if (column.field === "expirationDate" || column.field === "destructionDate") {
           obj[column.headerName] = new Date(
             production[column.field]
           ).toLocaleDateString();
@@ -247,7 +245,7 @@ export const ScreenProductions = (props) => {
           setCommentUpdated(true); // Set commentUpdated to true to trigger the useEffect hook
           setShowSuccessMessage(true);
 
-          // Hide the success message after 5 seconds
+          // Hide the success message after 3 seconds
           setTimeout(() => {
             setShowSuccessMessage(false);
           }, 3000);

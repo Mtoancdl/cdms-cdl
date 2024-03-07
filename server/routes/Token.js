@@ -34,12 +34,12 @@ module.exports = class Route {
         });
         if (!user) throw boom.unauthorized();
         let accessToken = jwt.sign(
-          { id: user.dataValues.id, email: user.dataValues.email },
+          { id: user.dataValues.id, email: user.dataValues.email, role: user.dataValues.role },
           config.secret,
           { expiresIn: ACCESS_EXPIRATION }
         );
         let refreshToken = jwt.sign(
-          { id: user.dataValues.id, email: user.dataValues.email },
+          { id: user.dataValues.id, email: user.dataValues.email, role: user.dataValues.role},
           config.secret,
           { expiresIn: REFRESH_EXPIRATION }
         );
@@ -73,7 +73,7 @@ module.exports = class Route {
         )
           throw boom.unauthorized();
         let accessToken = jwt.sign(
-          { id: token.User.id, email: token.User.email },
+          { id: token.User.id, email: token.User.email, role: token.User.role },
           config.secret,
           { expiresIn: ACCESS_EXPIRATION }
         );

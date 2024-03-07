@@ -2,6 +2,7 @@ const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
 const Sequelize = require("sequelize");
 const { Op } = require('sequelize');
+const isAdminMiddleware = require("../lib/isAdminMiddleware.js");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -287,6 +288,7 @@ module.exports = class RouteUser {
     router.delete(
       "/:id",
       global.jsonParser,
+      isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let productionDeleted = await this.models.Production.destroy({
           where: { id: req.params.id },

@@ -1,5 +1,6 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
+const isAdminMiddleware = require("../lib/isAdminMiddleware.js");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -71,6 +72,7 @@ module.exports = class RouteUser {
     router.get(
       "/:id",
       global.jsonParser,
+      isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let center = await this.models.Center.findOne({
           where: { id: req.params.id },
@@ -112,6 +114,7 @@ module.exports = class RouteUser {
     router.put(
       "/:id",
       global.jsonParser,
+      isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let centerUpdated = await this.models.Center.update(
           {
@@ -137,6 +140,7 @@ module.exports = class RouteUser {
     router.delete(
       "/:id",
       global.jsonParser,
+      isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let centerDeleted = await this.models.Center.destroy({
           where: { id: req.params.id },

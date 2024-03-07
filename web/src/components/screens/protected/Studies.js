@@ -150,23 +150,27 @@ export const ScreenStudies = (props) => {
       headerName: "Status",
       width: 200,
       renderCell: (params) => (
-        <Select
-          fullWidth
-          sx={{ minWidth: 120 }}
-          value={changes[params.row.id] || params.row.status}
-          onChange={(e) => {
-            setChanges({
-              ...changes,
-              [params.row.id]: e.target.value,
-            });
-          }}
-          disabled={Object.keys(changes).length > 0 && !changes[params.row.id]}
-        >
-          <MenuItem value="active">Active</MenuItem>
-          <MenuItem value="cancelled">Cancelled</MenuItem>
-          <MenuItem value="completed">Completed</MenuItem>
-          <MenuItem value="planned">Planned</MenuItem>
-        </Select>
+        adminUser ? (
+          <Select
+            fullWidth
+            sx={{ minWidth: 120 }}
+            value={changes[params.row.id] || params.row.status}
+            onChange={(e) => {
+              setChanges({
+                ...changes,
+                [params.row.id]: e.target.value,
+              });
+            }}
+            disabled={Object.keys(changes).length > 0 && !changes[params.row.id]}
+          >
+            <MenuItem value="active">Active</MenuItem>
+            <MenuItem value="cancelled">Cancelled</MenuItem>
+            <MenuItem value="completed">Completed</MenuItem>
+            <MenuItem value="planned">Planned</MenuItem>
+          </Select>
+        ) : (
+          <div>{params.row.status}</div>
+        )
       ),
     },
   ];

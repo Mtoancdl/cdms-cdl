@@ -29,6 +29,7 @@ module.exports = class RouteAutoloader {
       },
       isRevoked: async (req, token) => {
         req.user_id = token.payload.id;
+        req.user = token.payload;
         //we do not manage a list of revoked tokens
         return false;
       },

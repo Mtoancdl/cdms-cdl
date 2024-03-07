@@ -1,5 +1,7 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
+const isAdminMiddleware = require("../lib/isAdminMiddleware"); 
 const express = require("express");
+
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -29,6 +31,7 @@ module.exports = class RouteUser {
     router.post(
       "/",
       global.jsonParser,
+      isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let sponsorCreated = await this.models.Sponsor.create({
           name: req.body.name,
@@ -71,6 +74,7 @@ module.exports = class RouteUser {
     router.put(
       "/:id",
       global.jsonParser,
+      isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let sponsorUpdated = await this.models.Sponsor.update(
           {
@@ -93,6 +97,7 @@ module.exports = class RouteUser {
     router.delete(
       "/:id",
       global.jsonParser,
+      isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let sponsorDeleted = await this.models.Sponsor.destroy({
           where: {

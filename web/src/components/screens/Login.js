@@ -16,7 +16,6 @@ import swal from 'sweetalert2';
 
 export default function Login() {
   const error = useSelector((state) => state.root.error);
-  const tokenAccess = useSelector((state) => state.root.tokenAccess);
   const handleSubmit = (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -27,11 +26,6 @@ export default function Login() {
       })
     );
   };
-  React.useEffect(() => {
-    if (tokenAccess) {
-      console.log(tokenAccess);
-    }
-  }, [tokenAccess]);
 
   React.useEffect(() => {
     if (error) {
