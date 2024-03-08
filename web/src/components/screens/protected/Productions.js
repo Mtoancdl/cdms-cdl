@@ -236,29 +236,38 @@ export const ScreenProductions = (props) => {
   };
 
   const handleRowUpdate = (params) => {
+    console.log('handleRowUpdate called with params:', params);
+
     const updatedComment = params.comment;
     const productionId = params.id;
+  
+    // Get the original comment from the productions state variable
+    const originalProduction = productions.find(production => production.id === productionId);
+    const originalComment = originalProduction ? originalProduction.comment : null;
+  
+    // Only call updateProductionComment if the comment has changed
+    if (originalComment !== updatedComment) {
+      updateProductionComment(productionId, updatedComment)
+        .then((data) => {
+          if (data) {
+            setCommentUpdated(true); // Set commentUpdated to true to trigger the useEffect hook
+            setShowSuccessMessage(true);
 
-    updateProductionComment(productionId, updatedComment)
-      .then((data) => {
-        if (data) {
-          setCommentUpdated(true); // Set commentUpdated to true to trigger the useEffect hook
-          setShowSuccessMessage(true);
-
-          // Hide the success message after 3 seconds
-          setTimeout(() => {
-            setShowSuccessMessage(false);
-          }, 3000);
-        }
-      })
-      .catch((error) => {
-        console.error("Error:", error);
-        Swal.fire({
-          title: "Error",
-          text: "Failed to update comment",
-          icon: "error",
+            // Hide the success message after 3 seconds
+            setTimeout(() => {
+              setShowSuccessMessage(false);
+            }, 3000);
+          }
+        })
+        .catch((error) => {
+          console.error("Error:", error);
+          Swal.fire({
+            title: "Error",
+            text: "Failed to update comment",
+            icon: "error",
+          });
         });
-      });
+    }
   };
   // Fetch productions
   React.useEffect(() => {

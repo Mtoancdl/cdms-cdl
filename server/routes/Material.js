@@ -260,6 +260,7 @@ module.exports = class RouteUser {
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let materialCreated = await this.models.Material.create(req.body);
+      AuditLogger.logInstanceCreate(materialCreated, req.user.id);
         res.status(200).json(materialCreated);
       })
     );

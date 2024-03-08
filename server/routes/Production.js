@@ -3,6 +3,7 @@ const express = require("express");
 const Sequelize = require("sequelize");
 const { Op } = require('sequelize');
 const isAdminMiddleware = require("../lib/isAdminMiddleware.js");
+const AuditLogger = require("../lib/AuditLogger.js");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -112,6 +113,7 @@ module.exports = class RouteUser {
           ],
           order: [["expirationDate", "ASC"]],
         });
+
         res.status(200).json(listProductions);
       })
     );
@@ -233,6 +235,7 @@ module.exports = class RouteUser {
             materialId: req.body.materialId,
             centerId: req.body.centerId,
           });
+          AuditLogger.logInstanceCreate(productionCreated, req.user.id);
           res.status(200).json(productionCreated);
         } catch (err) {
           // Send a custom error message
@@ -246,26 +249,29 @@ module.exports = class RouteUser {
       "/destroy",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        const { ids, destructionDate } = req.body; // array of productions and destructionDate
+        const { ids, destructionDate } = req.body; // array of productions, destructionDate
 
-        console.log('Inside API endpoint, request:', req); 
-
-        await this.models.Production.update(
-          {
-            status: 'destroyed',
-            destructionDate: new Date(destructionDate)
-          },
-          {
-            where: {
-              id: {
-                [Sequelize.Op.in]: ids,
+        for (const id of ids) {
+          const production = await this.models.Production.findOne({ where: { id } });
+          if (production) {
+            await this.models.Production.update(
+              {
+                status: 'destroyed',
+                destructionDate: new Date(destructionDate)
               },
-              status: {
-                [Sequelize.Op.ne]: 'destroyed' // Only update rows where status is not already 'destroyed'
+              {
+                where: {
+                  id: id,
+                  status: {
+                    [Sequelize.Op.ne]: 'destroyed' // Only update rows where status is not already 'destroyed'
+                  }
+                },
               }
-            },
+            );
+            const updatedProduction = await this.models.Production.findOne({ where: { id } });
+            AuditLogger.logInstanceUpdate(updatedProduction, req.user.id);
           }
-        );
+        }
 
         res.status(200).json({ message: 'Productions destroyed successfully' });
       })
@@ -276,10 +282,12 @@ module.exports = class RouteUser {
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let productionUpdated = await this.models.Production.update(
+        await this.models.Production.update(
           req.body,
           { where: { id: req.params.id } }
         );
+        const productionUpdated = await this.models.Production.findOne({ where: { id: req.params.id } });
+        AuditLogger.logInstanceUpdate(productionUpdated, req.user.id);
         res.status(200).json(productionUpdated);
       })
     );

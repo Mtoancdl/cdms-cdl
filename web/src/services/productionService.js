@@ -40,6 +40,7 @@ export const destroyProductions = async (selectedRows, destructionDate = new Dat
 };
 
 export const updateProductionComment = async (productionId, comment) => {
+  console.log('updateProductionComment called with productionId:', productionId, 'and updatedComment:', comment);
   const response = await instance.put(`/production/${productionId}`, {
     comment: comment,
   });
