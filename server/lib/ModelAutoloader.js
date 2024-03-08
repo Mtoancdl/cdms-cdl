@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const Sequelize = require("sequelize");
 var logger = require("./Logger");
+let auditLogger = require ("./AuditLogger");
 
 module.exports = class ModelsAutoloader {
   constructor(config) {
@@ -26,6 +27,55 @@ module.exports = class ModelsAutoloader {
         this.models[model.definition.name] = model.definition;
         models[model.definition.name] = model;
         logger.info(`Model ${model.definition.name} loaded`);
+
+         // Log the loading of the model in the audit trail
+        auditLogger.logModelLoad(model.definition.name);
+
+         if (model.definition.options.log) {
+          if (model.definition.options.log.tableName) {
+            logger.checkTable(model.definition.options.log.tableName)
+          }
+
+          if (model.definition.options.log.hooks) {
+            var logInfos = false
+            if (model.definition.options.log.hooks.indexOf('info') > -1) {
+              logInfos = true
+            }
+
+            if (logInfos) {
+              model.definition.addHook('afterFind', 'logInfo', function (instance) {
+                // this condition is used to avoid getting details on findAll methods
+                if (!(instance instanceof Array)) {
+                  return logger.getLastLogdetails(instance)
+                } else return true
+              })
+            }
+            if (model.definition.options.log.hooks.indexOf('create') > -1) {
+              model.definition.addHook('afterCreate', 'logCreate', function (instance, options) {
+                logger.logInstanceCreate(instance, options.userId)
+                if (logInfos) {
+                  return logger.getLastLogdetails(instance)
+                } else return true
+              })
+            }
+            if (model.definition.options.log.hooks.indexOf('update') > -1) {
+              model.definition.addHook('beforeUpdate', 'cleanLog', function (instance) {
+                return logger.cleanLastLogDetails(instance)
+              })
+              model.definition.addHook('afterUpdate', 'logUpdate', function (instance) {
+                logger.logInstanceUpdate(instance, instance.userId)
+                if (logInfos) {
+                  return logger.getLastLogdetails(instance)
+                } else return true
+              })
+            }
+            if (model.definition.options.log.hooks.indexOf('delete') > -1) {
+              model.definition.addHook('afterDestroy', 'logDestroy', function (instance) {
+                return logger.logInstanceDelete(instance, instance.userId)
+              })
+            }
+          }
+        }
       });
       Object.values(models)
         .filter((model) => typeof model.associate === "function")

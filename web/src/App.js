@@ -56,6 +56,7 @@ export default function App() {
       setIsAdmin(user.role === "admin");
     }
   }, [user, tokenAccess]);
+  console.log(tokenAccess);
 
   return (
     <div data-testid="app">

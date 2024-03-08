@@ -8,7 +8,6 @@ const config = require("./config/config.json");
 var fs = require("fs");
 var logger = require("./lib/Logger");
 const crypto = require("crypto");
-const expressListEndpoints = require('express-list-endpoints');
 
 const app = express();
 

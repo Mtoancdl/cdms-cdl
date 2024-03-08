@@ -1,6 +1,7 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const isAdminMiddleware = require("../lib/isAdminMiddleware"); 
 const express = require("express");
+const AuditLogger = require("../lib/AuditLogger.js");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -60,6 +61,9 @@ module.exports = class RouteUser {
         let studyCreated = await this.models.Study.create(
           req.body
         );
+         // Log the creation of the study instance
+      AuditLogger.logInstanceCreate(studyCreated, req.user.id);
+
         res.status(200).json(studyCreated);
       })
     );
