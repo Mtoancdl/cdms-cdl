@@ -2,6 +2,7 @@ const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
 const Sequelize = require("sequelize");
 const isAdminMiddleware = require("../lib/isAdminMiddleware.js");
+const AuditLogger = require("../lib/AuditLogger.js");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -283,12 +284,20 @@ module.exports = class RouteUser {
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let materialUpdated = await this.models.Material.update(req.body, {
+        await this.models.Material.update(req.body, {
           where: {
             id: req.params.id,
           },
         });
-        res.status(200).json(materialUpdated);
+
+        // After updating, retrieve the updated material
+        let updatedMaterial = await this.models.Material.findOne({
+          where: {
+            id: req.params.id,
+          },
+        });
+
+        res.status(200).json(updatedMaterial);
       })
     );
 

@@ -112,12 +112,28 @@ export const ScreenProductions = (props) => {
         }
       },
       renderCell: (params) => {
+        const expirationDate = moment(params.value, "DD/MM/YYYY");
+        const now = moment();
         const isExpired =
           (params.row.status === "at center" ||
             params.row.status === "produced") &&
-          moment(params.value, "DD/MM/YYYY").isBefore(moment());
+          expirationDate.isBefore(now);
+        const isExpiring =
+          (params.row.status === "at center" ||
+            params.row.status === "produced") &&
+          expirationDate.isBefore(now.add(30, "days"));
         return (
-          <div style={isExpired ? { color: "red" } : {}}>{params.value}</div>
+          <div
+            style={
+              isExpired
+                ? { color: "red" }
+                : isExpiring
+                ? { color: "darkorange" }
+                : {}
+            }
+          >
+            {params.value}
+          </div>
         );
       },
     },
@@ -219,7 +235,10 @@ export const ScreenProductions = (props) => {
 
     const printableData = selectedProductions.map((production) =>
       visibleColumns.reduce((obj, column) => {
-        if (column.field === "expirationDate" || column.field === "destructionDate") {
+        if (
+          column.field === "expirationDate" ||
+          column.field === "destructionDate"
+        ) {
           obj[column.headerName] = new Date(
             production[column.field]
           ).toLocaleDateString();
@@ -236,15 +255,19 @@ export const ScreenProductions = (props) => {
   };
 
   const handleRowUpdate = (params) => {
-    console.log('handleRowUpdate called with params:', params);
+    console.log("handleRowUpdate called with params:", params);
 
     const updatedComment = params.comment;
     const productionId = params.id;
-  
+
     // Get the original comment from the productions state variable
-    const originalProduction = productions.find(production => production.id === productionId);
-    const originalComment = originalProduction ? originalProduction.comment : null;
-  
+    const originalProduction = productions.find(
+      (production) => production.id === productionId
+    );
+    const originalComment = originalProduction
+      ? originalProduction.comment
+      : null;
+
     // Only call updateProductionComment if the comment has changed
     if (originalComment !== updatedComment) {
       updateProductionComment(productionId, updatedComment)

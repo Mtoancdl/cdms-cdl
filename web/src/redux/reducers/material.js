@@ -6,6 +6,7 @@ const initialState = {
   isLoadingMaterials: false,
   isLoadingMaterial: false,
   createdMaterial: false,
+  updatedMaterial: false,
   error: null,
 };
 
@@ -53,6 +54,28 @@ const materialReducer = (state = initialState, action = {}) => {
         isLoadingMaterial: false,
         material: action.payload,
         createdMaterial: true,
+        error: null,
+      };
+    case MATERIAL.MATERIAL_EDIT:
+      return {
+        ...state,
+        tokenAccess: null,
+        isLoadingMaterial: true,
+        updatedMaterial: false,
+      };
+    case MATERIAL.MATERIAL_EDIT_FAILURE:
+      return {
+        ...state,
+        isLoadingMaterial: false,
+        updatedMaterial: false,
+        error: action.payload,
+      };
+    case MATERIAL.MATERIAL_EDIT_SUCCESS:
+      return {
+        ...state,
+        isLoadingMaterial: false,
+        material: action.payload,
+        updatedMaterial: true,
         error: null,
       };
     default:

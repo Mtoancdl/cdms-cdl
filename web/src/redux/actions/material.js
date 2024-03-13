@@ -97,9 +97,30 @@ let createMaterial = (body) => {
   };
 };
 
+let editMaterial = (id, body) => {
+  return async (dispatch) => {
+    dispatch({
+      type: MATERIAL.MATERIAL_EDIT,
+    });
+    try {
+      const results = await instance.put(`/material/${id}`, body);
+      dispatch({
+        type: MATERIAL.MATERIAL_EDIT_SUCCESS,
+        payload: results.data,
+      });
+    } catch (error) {
+      dispatch({
+        type: MATERIAL.MATERIAL_EDIT_FAILURE,
+        payload: error,
+      });
+    }
+  };
+}
+
 export {
   createMaterial,
   getMaterials,
   getMaterialsByCenter,
   getMaterialsForOrder,
+  editMaterial,
 };
