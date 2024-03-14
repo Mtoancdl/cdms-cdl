@@ -84,7 +84,6 @@ CREATE TABLE `materials` (
   `name` varchar(255) NOT NULL,
   `type` enum('material', 'reagent', 'document') NOT NULL,
   `status` varchar(255) DEFAULT NULL,
-  `amendment` varchar(255) DEFAULT NULL,
   `study_id` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   FOREIGN KEY (`study_id`) REFERENCES `studies` (`id`)

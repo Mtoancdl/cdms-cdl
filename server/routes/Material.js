@@ -200,7 +200,6 @@ module.exports = class RouteUser {
               name: material.name,
               type: material.type,
               status: material.status,
-              amendment: material.amendment,
               productionCount: material.getDataValue("productionCount"),
               expiringProductionCount: expiringProductionCount,
               expiredProductionCount: expiredProductionCount,

@@ -33,7 +33,7 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.STRING,
           allownull: false,
         },
-        // a user can have different roles (admin, manager, employee)
+        // a user can have different roles (admin, manager, employee, monitor)
         role: {
           type: DataTypes.STRING,
           allownull: false,
@@ -51,17 +51,17 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.INTEGER,
           allowNull: true,
           references: {
-            model: 'centers', 
-            key: 'id'
-          }
+            model: "centers",
+            key: "id",
+          },
         },
         sponsorId: {
           type: DataTypes.INTEGER,
           allowNull: true,
           references: {
-            model: 'sponsors', 
-            key: 'id'
-          }
+            model: "sponsors",
+            key: "id",
+          },
         },
       },
       {
@@ -80,35 +80,40 @@ module.exports = (sequelize, DataTypes) => {
         onDelete: "CASCADE",
         onUpdate: "CASCADE",
       });
-      // a sponsor employee belongs to a sponsor 
+      // a sponsor employee belongs to a sponsor
       models.User.belongsTo(models.Sponsor, {
-        foreignKey: 'sponsorId', 
-        as: 'sponsor'
+        foreignKey: "sponsorId",
+        as: "sponsor",
       });
       // an employee works in a center
       models.User.belongsTo(models.Center, {
-        foreignKey: 'centerId', 
-        as: 'center'
+        foreignKey: "centerId",
+        as: "center",
       });
       // a monitor can have many centers
       models.User.belongsToMany(models.Center, {
-        through: 'MonitorCenter', // this is the join table
-        as: 'centerMonitors',
-        foreignKey: 'userId', 
-        otherKey: 'centerId', 
+        through: "MonitorCenter", // this is the join table
+        as: "centerMonitors",
+        foreignKey: "userId",
+        otherKey: "centerId",
       });
       // a user can ship many shipments
       models.User.hasMany(models.Shipment, {
         foreignKey: "shippedById",
         as: "shippedShipments",
       });
-
       // a user can receive many shipments
       models.User.hasMany(models.Shipment, {
         foreignKey: "receivedById",
         as: "receivedShipments",
       });
-    
+      // A sponsor user can be associated with many studies
+      models.User.belongsToMany(models.Study, {
+        through: "sponsor_studies",
+        foreignKey: "userId",
+        otherKey: "studyId",
+        as: "studies",
+      });
     },
   };
   return User;

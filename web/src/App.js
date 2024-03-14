@@ -21,6 +21,7 @@ import { ScreenConfirmShippingForm } from "./components/screens/protected/Confir
 import { ScreenShippingInfo } from "./components/screens/protected/ShipmentInfo";
 import { ScreenAorForm } from "./components/screens/protected/AorForm";
 import ScreenAor from "./components/screens/protected/Aor";
+import { ScreenStudyInfo } from "./components/screens/protected/StudyInfo";
 
 const defaultTheme = createTheme({
   palette: {
@@ -56,90 +57,113 @@ export default function App() {
       setIsAdmin(user.role === "admin");
     }
   }, [user, tokenAccess]);
-  console.log(tokenAccess);
 
   return (
     <div data-testid="app">
-    <ThemeProvider theme={defaultTheme}>
-      <Routes>
-        {tokenAccess ? (
-          <Route path="/" element={<Protected />}>
-            <Route
-              path="/"
-              element={
-                centerUser ? (
-                  <Navigate to="/productions" />
-                ) : (
-                  <Navigate to="/studies" />
-                )
-              }
-            />
-            <Route
-              path="users"
-              element={
-                isAdmin ? (
-                  <ScreenUsers />
-                ) : (
-                  <Navigate to={centerUser ? "/productions" : "/studies"} />
-                )
-              }
-            />
-            <Route
-              path="studies"
-              element={
-                !centerUser ? <ScreenStudies /> : <Navigate to="/productions" />
-              }
-            />
-            <Route path="orders" element={<ScreenOrders />} />
-            <Route path="order" element={<ScreenOrderInfo />} />
-            <Route path="shipping" element={<ScreenShippingInfo />} />
-            <Route path="shipping/new" element={<ScreenCreateShippingForm />} />
-            <Route path="shipping/confirm" element={<ScreenConfirmShippingForm />} />
-            <Route path="aor" element={<ScreenAor />} />
-            <Route path="aor-form" element={<ScreenAorForm />} />
-            <Route path="productions" element={<ScreenProductions />} />
-            <Route path="materials" element={<ScreenMaterials />} />
-            <Route
-              path="centers"
-              element={
-                !centerUser ? <ScreenCenters /> : <Navigate to="/productions" />
-              }
-            />
-            <Route
-              path="center-info"
-              element={
-                isAdmin ? (
-                  <ScreenCenterInfo />
-                ) : (
-                  <Navigate to={centerUser ? "/productions" : "/studies"} />
-                )
-              }
-            />
-            <Route
-              path="sponsors"
-              element={
-                isAdmin ? (
-                  <ScreenSponsors />
-                ) : (
-                  <Navigate to={centerUser ? "/productions" : "/studies"} />
-                )
-              }
-            />
-            <Route path="orders/new" element={<ScreenCreateOrderForm />} />
-            <Route
-              path="/orders/confirm"
-              element={<ScreenConfirmOrderForm />}
-            />
-            <Route path="/*" element={<Navigate to="/" />} />
-          </Route>
-        ) : (
-          <>
-            <Route path="/" element={<Login />} />
-            <Route path="/*" element={<Navigate to="/" />} />
-          </>
-        )}
-      </Routes>
-    </ThemeProvider>
+      <ThemeProvider theme={defaultTheme}>
+        <Routes>
+          {tokenAccess ? (
+            <Route path="/" element={<Protected />}>
+              <Route
+                path="/"
+                element={
+                  centerUser ? (
+                    <Navigate to="/productions" />
+                  ) : (
+                    <Navigate to="/studies" />
+                  )
+                }
+              />
+              <Route
+                path="users"
+                element={
+                  isAdmin ? (
+                    <ScreenUsers />
+                  ) : (
+                    <Navigate to={centerUser ? "/productions" : "/studies"} />
+                  )
+                }
+              />
+              <Route
+                path="studies"
+                element={
+                  !centerUser ? (
+                    <ScreenStudies />
+                  ) : (
+                    <Navigate to="/productions" />
+                  )
+                }
+              />
+              <Route
+                path="study-info"
+                element={
+                  isAdmin ? (
+                    <ScreenStudyInfo />
+                  ) : (
+                    <Navigate to={centerUser ? "/productions" : "/studies"} />
+                  )
+                }
+              />
+              <Route path="orders" element={<ScreenOrders />} />
+              <Route path="order" element={<ScreenOrderInfo />} />
+              <Route path="shipping" element={<ScreenShippingInfo />} />
+              <Route
+                path="shipping/new"
+                element={<ScreenCreateShippingForm />}
+              />
+              <Route
+                path="shipping/confirm"
+                element={<ScreenConfirmShippingForm />}
+              />
+              <Route path="aor" element={<ScreenAor />} />
+              <Route path="aor-form" element={<ScreenAorForm />} />
+              <Route path="productions" element={<ScreenProductions />} />
+              <Route path="materials" element={<ScreenMaterials />} />
+              <Route
+                path="centers"
+                element={
+                  !centerUser ? (
+                    <ScreenCenters />
+                  ) : (
+                    <Navigate to="/productions" />
+                  )
+                }
+              />
+              <Route
+                path="center-info"
+                element={
+                  isAdmin ? (
+                    <ScreenCenterInfo />
+                  ) : (
+                    <Navigate to={centerUser ? "/productions" : "/studies"} />
+                  )
+                }
+              />
+              <Route
+                path="sponsors"
+                element={
+                  isAdmin ? (
+                    <ScreenSponsors />
+                  ) : (
+                    <Navigate to={centerUser ? "/productions" : "/studies"} />
+                  )
+                }
+              />
+              <Route path="orders/new" element={<ScreenCreateOrderForm />} />
+              <Route
+                path="/orders/confirm"
+                element={<ScreenConfirmOrderForm />}
+              />
+              <Route path="/*" element={<Navigate to="/" />} />
+            </Route>
+          ) : (
+            <>
+              <Route path="/" element={<Login />} />
+              <Route path="/*" element={<Navigate to="/" />} />
+            </>
+          )}
+        </Routes>
+      </ThemeProvider>
     </div>
   );
 }

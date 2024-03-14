@@ -93,10 +93,34 @@ let updateStudy = (id, body) => {
   };
 }
 
+const getStudyInfo = (studyId) => {
+  return (dispatch) => {
+    dispatch({
+      type: STUDY.STUDY_GET_ONE,
+    });
+    instance({
+      method: "GET",
+      url: `/study/${studyId}/info`,
+    })
+      .then((results) => {
+        dispatch({
+          type: STUDY.STUDY_GET_ONE_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: STUDY.STUDY_GET_ONE_FAILURE,
+          payload: error,
+        });
+      });
+  }
+}
+
 const resetStudy = () => {
   return {
     type: STUDY.STUDY_CLEAR,
   };
 };
 
-export { createStudy, getStudies, getStudiesBySponsor, updateStudy, resetStudy };
+export { createStudy, getStudies, getStudiesBySponsor, updateStudy, resetStudy, getStudyInfo };

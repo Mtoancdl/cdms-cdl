@@ -19,9 +19,6 @@ module.exports = (sequelize, DataTypes) => {
         status: {
           type: DataTypes.STRING,
         },
-        amendment: {
-          type: DataTypes.STRING,
-        },
         studyId: {
           type: DataTypes.INTEGER,
           allowNull: false,
@@ -56,6 +53,11 @@ module.exports = (sequelize, DataTypes) => {
       // one material has many aors
       models.Material.hasMany(models.AOR, {
         foreignKey: "materialId",
+      });
+      models.Material.belongsToMany(models.Protocol, {
+        through: "material_protocols",
+        foreignKey: "material_id",
+        otherKey: "protocol_id",
       });
     },
   };

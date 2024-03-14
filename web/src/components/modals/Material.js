@@ -20,7 +20,6 @@ import Swal from "sweetalert2";
 export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
   const [name, setName] = React.useState("");
   const [type, setType] = React.useState("");
-  const [amendment, setAmendment] = React.useState("");
   const [status, setStatus] = React.useState("");
   const isLoading = useSelector((state) => state.material.isLoadingMaterial);
   const created = useSelector((state) => state.material.createdMaterial);
@@ -32,13 +31,11 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
     if (name && type && status) {
       setName("");
       setType("");
-      setAmendment("");
       setStatus("");
       store.dispatch(
         createMaterial({
           name: name,
           type: type,
-          amendment: amendment,
           status: status,
           studyId: studyId,
         })
@@ -132,20 +129,6 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
                 <MenuItem value={"reagent"}>Reagent</MenuItem>
                 <MenuItem value={"document"}>Document</MenuItem>
               </Select>
-            </FormControl>
-          </Grid>
-          <Grid item xs={12}>
-            <FormControl fullWidth>
-              <TextField
-                name="amendment"
-                value={amendment}
-                onChange={(event) => {
-                  setAmendment(event.target.value);
-                }}
-                id="input-amendment"
-                label="Amendment"
-                type="number"
-              />
             </FormControl>
           </Grid>
           <Grid item xs={12}>

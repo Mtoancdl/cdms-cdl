@@ -34,6 +34,25 @@ const studyReducer = (state = initialState, action = {}) => {
         createdStudy: false,
         error: null,
       };
+    case STUDY.STUDY_GET_ONE:
+      return {
+        ...state,
+        tokenAccess: null,
+        isLoadingStudy: true,
+      };
+    case STUDY.STUDY_GET_ONE_FAILURE:
+      return {
+        ...state,
+        isLoadingStudy: false,
+        error: action.payload,
+      };
+    case STUDY.STUDY_GET_ONE_SUCCESS:
+      return {
+        ...state,
+        isLoadingStudy: false,
+        study: action.payload,
+        error: null,
+      };
     case STUDY.STUDY_CREATE:
       return {
         ...state,

@@ -48,7 +48,6 @@ export const ScreenMaterials = (props) => {
   const [selectedCell, setSelectedCell] = React.useState(null);
   const [name, setName] = React.useState("");
   const [type, setType] = React.useState("");
-  const [amendment, setAmendment] = React.useState("");
   const [status, setStatus] = React.useState("");
   const updatedMaterial = useSelector(
     (state) => state.material.updatedMaterial
@@ -62,7 +61,6 @@ export const ScreenMaterials = (props) => {
       );
       setName(selectedMaterial.name);
       setType(selectedMaterial.type);
-      setAmendment(selectedMaterial.amendment);
       setStatus(selectedMaterial.status);
       setOpen(true);
     }
@@ -77,7 +75,6 @@ export const ScreenMaterials = (props) => {
     const updatedMaterial = {
       name: name,
       type: type,
-      amendment: amendment,
       status: status,
     };
     store
@@ -279,15 +276,6 @@ export const ScreenMaterials = (props) => {
                         <MenuItem value={"document"}>Document</MenuItem>
                       </Select>
                     </FormControl>
-                  </Grid>
-                  <Grid item xs={12}>
-                    <TextField
-                      name="amendment"
-                      value={amendment}
-                      onChange={(event) => setAmendment(event.target.value)}
-                      label="Amendment"
-                      type="number"
-                    />
                   </Grid>
                   <Grid item xs={12}>
                     <FormControl fullWidth>

@@ -1,0 +1,51 @@
+module.exports = (sequelize, DataTypes) => {
+  let Protocol = {
+    definition: sequelize.define(
+      "Protocol",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        reference: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        studyId: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          references: {
+            model: "studies",
+            key: "id",
+          },
+        },
+      },
+      {
+        tableName: "protocols",
+        underscored: true,
+        timestamps: false,
+      }
+    ),
+    associate: (models) => {
+      // One protocol belongs to a study
+      models.Protocol.belongsTo(models.Study, {
+        foreignKey: "studyId",
+        targetKey: "id",
+      });
+      // Many-to-many relationship with Material
+      models.Protocol.belongsToMany(models.Material, {
+        through: 'material_protocols',
+        foreignKey: 'protocol_id',
+        otherKey: 'material_id'
+      });
+      // Many-to-many relationship with Center
+      models.Protocol.belongsToMany(models.Center, {
+        through: 'center_protocols',
+        foreignKey: 'protocol_id',
+        otherKey: 'center_id'
+      });
+    },
+  };
+  return Protocol;
+};

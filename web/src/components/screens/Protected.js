@@ -254,6 +254,26 @@ export const Protected = ({ children }) => {
                   <ListItemText primary="Orders" />
                 </ListItemButton>
 
+                <Divider />
+                { cdlUser  && (
+                <ListItemButton
+                  selected={location.pathname === "/study-info"}
+                  onClick={() => {
+                    navigate("/study-info", {
+                      state: { studyCode, studyId},
+                    });
+                    setStudySelected(true);
+                  }}
+                  sx={{ paddingLeft: 4 }}
+                >
+                  <ListItemIcon>
+                    <StudiesIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Study Info" />
+                </ListItemButton>
+              )
+            }
+
                 {adminUser && centerNumber && (
                   <>
                     <Divider />
@@ -269,7 +289,7 @@ export const Protected = ({ children }) => {
                       <ListItemIcon>
                         <CentersIcon />
                       </ListItemIcon>
-                      <ListItemText primary="Information" />
+                      <ListItemText primary="Center Info" />
                     </ListItemButton>
                   </>
                 )}

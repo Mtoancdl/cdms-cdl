@@ -78,10 +78,15 @@ module.exports = (sequelize, DataTypes) => {
         });
       // a center has many monitors
       models.Center.belongsToMany(models.User, {
-        through: "MonitorCenter", // this is the join table
+        through: "MonitorCenter",
         as: "monitors",
         foreignKey: "centerId",
         otherKey: "userId",
+      });
+      models.Center.belongsToMany(models.Protocol, {
+        through: "center_protocols",
+        foreignKey: "center_id",
+        otherKey: "protocol_id",
       });
     },
   };

@@ -2,6 +2,7 @@ const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const isAdminMiddleware = require("../lib/isAdminMiddleware"); 
 const express = require("express");
 const AuditLogger = require("../lib/AuditLogger.js");
+const Sequelize = require('sequelize');
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -78,6 +79,46 @@ module.exports = class RouteUser {
           include: this.includes.study,
         });
         res.status(200).json(study);
+      })
+    );
+
+    // Get a study, its sponsor managers and monitors, its protocols
+    router.get(
+      "/:studyId/info",
+      global.jsonParser,
+      errorMiddleware(async (req, res, next) => {
+        try {
+          let studyId = req.params.studyId;
+          let study = await this.models.Study.findOne({
+            where: { id: studyId },
+            include: [
+              {
+                model: this.models.User,
+                as: 'sponsors',
+                through: {
+                  model: this.models.sponsor_studies,
+                  attributes: [], // Exclude all attributes from the join table
+                },
+                required: false,
+                attributes: ['id', 'name', 'firstname', 'email', 'phoneNumber'], // Only include these fields
+              },
+              {
+                model: this.models.Sponsor, 
+                as: 'sponsor', 
+                attributes: ['name'], 
+              },
+              {
+                model: this.models.Protocol, 
+                as: 'protocols', 
+                required: false,
+              },
+            ]
+          });
+          res.status(200).json(study);
+        } catch (error) {
+          console.log(error);
+          next(error);
+        }
       })
     );
 

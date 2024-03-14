@@ -53,6 +53,19 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "studyId",
         sourceKey: "id",
       });
+      // One study has many sponsor employees
+      models.Study.belongsToMany(models.User, {
+        through: 'sponsor_studies',
+        foreignKey: 'studyId',
+        otherKey: 'userId',
+        as: 'sponsors'
+      });
+      // One study has many protocols
+      models.Study.hasMany(models.Protocol, {
+        foreignKey: "studyId",
+        sourceKey: "id",
+        as: "protocols",
+      });
     },
   };
 
