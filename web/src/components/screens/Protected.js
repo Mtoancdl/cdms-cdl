@@ -212,9 +212,7 @@ export const Protected = ({ children }) => {
             {(studyCode || centerUser) && (
               <>
                 <ListItemButton
-                  selected={
-                    location.pathname === "/productions" 
-                  }
+                  selected={location.pathname === "/productions"}
                   onClick={() => {
                     navigate("/productions", {
                       state: { studyId, studyCode, centerNumber, centerId },
@@ -254,25 +252,25 @@ export const Protected = ({ children }) => {
                   <ListItemText primary="Orders" />
                 </ListItemButton>
 
-                <Divider />
-                { cdlUser  && (
-                <ListItemButton
-                  selected={location.pathname === "/study-info"}
-                  onClick={() => {
-                    navigate("/study-info", {
-                      state: { studyCode, studyId},
-                    });
-                    setStudySelected(true);
-                  }}
-                  sx={{ paddingLeft: 4 }}
-                >
-                  <ListItemIcon>
-                    <StudiesIcon />
-                  </ListItemIcon>
-                  <ListItemText primary="Study Info" />
-                </ListItemButton>
-              )
-            }
+                {adminUser && !centerNumber && (
+                  <>
+                    <Divider />
+                    <ListItemButton
+                      selected={location.pathname === "/study-info"}
+                      onClick={() => {
+                        navigate("/study-info", {
+                          state: { studyCode, studyId },
+                        });
+                      }}
+                      sx={{ paddingLeft: 4 }}
+                    >
+                      <ListItemIcon>
+                        <StudiesIcon />
+                      </ListItemIcon>
+                      <ListItemText primary="Study Info" />
+                    </ListItemButton>
+                  </>
+                )}
 
                 {adminUser && centerNumber && (
                   <>
@@ -369,7 +367,7 @@ export const Protected = ({ children }) => {
       >
         <Toolbar />
         <Container maxWidth="xl" sx={{ mt: 2, mb: 4 }}>
-          <Grid container >
+          <Grid container>
             <Outlet />
           </Grid>
           <Copyright sx={{ pt: 4 }} />

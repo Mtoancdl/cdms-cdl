@@ -1,8 +1,8 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
-const isAdminMiddleware = require("../lib/isAdminMiddleware"); 
+const isAdminMiddleware = require("../lib/isAdminMiddleware");
 const express = require("express");
 const AuditLogger = require("../lib/AuditLogger.js");
-const Sequelize = require('sequelize');
+const Sequelize = require("sequelize");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -59,11 +59,9 @@ module.exports = class RouteUser {
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
-        let studyCreated = await this.models.Study.create(
-          req.body
-        );
-         // Log the creation of the study instance
-      AuditLogger.logInstanceCreate(studyCreated, req.user.id);
+        let studyCreated = await this.models.Study.create(req.body);
+        // Log the creation of the study instance
+        AuditLogger.logInstanceCreate(studyCreated, req.user.id);
 
         res.status(200).json(studyCreated);
       })
@@ -94,25 +92,50 @@ module.exports = class RouteUser {
             include: [
               {
                 model: this.models.User,
-                as: 'sponsors',
+                as: "sponsors",
                 through: {
                   model: this.models.sponsor_studies,
                   attributes: [], // Exclude all attributes from the join table
                 },
                 required: false,
-                attributes: ['id', 'name', 'firstname', 'email', 'phoneNumber'], // Only include these fields
+                attributes: ["id", "name", "firstname", "email", "phoneNumber"], // Only include these fields
               },
               {
-                model: this.models.Sponsor, 
-                as: 'sponsor', 
-                attributes: ['name'], 
+                model: this.models.Sponsor,
+                as: "sponsor",
+                attributes: ["name"],
               },
               {
-                model: this.models.Protocol, 
-                as: 'protocols', 
+                model: this.models.Protocol,
+                as: "protocols",
                 required: false,
               },
-            ]
+              {
+                model: this.models.Center,
+                as: "Centers",
+                where: { studyId: studyId },
+                required: false,
+                attributes: ["id", "centerNumber"],
+                include: [
+                  {
+                    model: this.models.User,
+                    as: "monitors",
+                    through: {
+                      model: this.models.MonitorCenter,
+                      attributes: [],
+                    },
+                    required: true,
+                    attributes: [
+                      "id",
+                      "name",
+                      "firstname",
+                      "email",
+                      "phoneNumber",
+                    ],
+                  },
+                ],
+              }
+            ],
           });
           res.status(200).json(study);
         } catch (error) {
@@ -126,7 +149,7 @@ module.exports = class RouteUser {
     router.put(
       "/:id",
       global.jsonParser,
-      isAdminMiddleware, 
+      isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let studyUpdated = await this.models.Study.update(
           {

@@ -12,6 +12,10 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.STRING,
           allowNull: false,
         },
+        startDate: {
+          type: DataTypes.DATE,
+          allowNull: false,
+        },
         studyId: {
           type: DataTypes.INTEGER,
           allowNull: false,
