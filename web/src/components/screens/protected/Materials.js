@@ -40,6 +40,7 @@ export const ScreenMaterials = (props) => {
   const cdlUser = user.organization === "CDL";
   const adminUser = user.role === "admin";
   const materials = useSelector((state) => state.material.materials);
+  console.log("materials", materials);
   const isLoading = useSelector((state) => state.material.isLoadingMaterials);
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
@@ -175,6 +176,14 @@ export const ScreenMaterials = (props) => {
             width: 100,
           },
           { field: "productionCount", headerName: "Total", width: 100 },
+          {
+            field: "Protocols",
+            headerName: "Used in protocols",
+            width: 200,
+            renderCell: (params) => {
+              return params.value.map(protocol => protocol.reference).join(', ');
+            },
+          }
         ];
       } else {
         return [{ field: "name", headerName: "MATERIAL", width: 500 }];

@@ -37,7 +37,7 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "studyId",
         targetKey: "id",
       });
-      // Many-to-many relationship with Material
+      // A protocol can be applicable to many materials
       models.Protocol.belongsToMany(models.Material, {
         through: 'material_protocols',
         foreignKey: 'protocol_id',

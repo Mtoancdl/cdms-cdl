@@ -54,6 +54,7 @@ module.exports = (sequelize, DataTypes) => {
       models.Material.hasMany(models.AOR, {
         foreignKey: "materialId",
       });
+      // One material can belong to many protocols
       models.Material.belongsToMany(models.Protocol, {
         through: "material_protocols",
         foreignKey: "material_id",

@@ -36,6 +36,7 @@ export const ScreenCenterInfo = (props) => {
   const employees = useSelector((state) => state.user?.employees);
   const monitors = useSelector((state) => state.user?.monitors);
   const isLoading = useSelector((state) => state.user.isLoadingUsers);
+  const protocols = center.Protocols;
 
   const [status, setStatus] = React.useState(center?.status || "");
   const [, setAddress] = React.useState(
@@ -413,6 +414,37 @@ export const ScreenCenterInfo = (props) => {
             ) : (
               <div style={{ display: "flex", justifyContent: "center" }}>
                 There are no monitors for this center yet
+              </div>
+            )}
+          </Box>
+          <Box m={4}>
+          
+            {protocols && protocols?.length > 0 ? (
+              <DataGrid
+                disableRowSelectionOnClick
+                slots={{
+                  noRowsOverlay: NoRowOverlay,
+                  loadingOverlay: LinearProgress,
+                }}
+                rows={protocols}
+                columns={[
+                  { 
+                    field: "reference", 
+                    headerName: 'CURRENT PROTOCOLS', 
+                    flex: 1,
+                    headerAlign: 'center',
+                    align: 'center',
+                    sortable: false,
+                    disableColumnMenu: true,
+                  },
+                ]}
+                loading={isLoading}
+                pageSizeOptions={[10, 20]}
+                hideFooter
+              />
+            ) : (
+              <div style={{ display: "flex", justifyContent: "center" }}>
+                There are no new protocols for this center yet
               </div>
             )}
           </Box>

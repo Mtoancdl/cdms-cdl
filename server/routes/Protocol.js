@@ -1,5 +1,6 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
+const isAdminMiddleware = require("../lib/isAdminMiddleware.js");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -16,11 +17,38 @@ module.exports = class RouteUser {
     router.post(
       "/",
       global.jsonParser,
+      isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let protocolCreated = await this.models.Protocol.create(req.body);
         res.status(200).json(protocolCreated);
       })
     );
+
+    // Add center to a protocol
+    router.post(
+      "/:protocolId/centers/:centerId",
+      global.jsonParser,
+      isAdminMiddleware,
+      errorMiddleware(async (req, res) => {
+        const { protocolId, centerId } = req.params;
+        const protocol = await this.models.Protocol.findByPk(protocolId);
+        const center = await this.models.Center.findByPk(centerId);
+
+        if (!protocol || !center) {
+          return res.status(404).json({ error: "Protocol or Center not found" });
+        }
+
+        // Check if the protocol and center are already linked
+        const existingLink = await protocol.hasCenter(center);
+        if (!existingLink) {
+          await protocol.addCenter(center);
+        }
+
+        res.status(200).json({ message: "Center added to Protocol successfully" });
+      })
+    );
+
+    // 
 
     // Get all protocols of a study
     router.get(
@@ -35,6 +63,22 @@ module.exports = class RouteUser {
             res.status(200).json(listProtocols);
         })
     );
+
+    // Delete protocol
+    router.delete(
+      "/:id",
+      global.jsonParser,
+      isAdminMiddleware,
+      errorMiddleware(async (req, res) => {
+        let protocolDeleted = await this.models.Protocol.destroy({
+          where: {
+            id: req.params.id,
+          },
+        });
+        res.status(200).json(protocolDeleted);
+      })
+    );
+
 
     return router;
   }

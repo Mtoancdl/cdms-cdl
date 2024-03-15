@@ -54,6 +54,7 @@ module.exports = class RouteUser {
     router.post(
       "/",
       global.jsonParser,
+      isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         const allowedFields = ['centerNumber', 'city', 'country', 'status', 'contactName', 'contactEmail', 'contactPhone', 'studyId'];
         const filteredBody = Object.keys(req.body)
@@ -68,7 +69,7 @@ module.exports = class RouteUser {
       })
     );
 
-    // Get a center, its employees
+    // Get a center, its employees and protocols 
     router.get(
       "/:id",
       global.jsonParser,
@@ -80,6 +81,10 @@ module.exports = class RouteUser {
             {
               model: this.models.User,
               as: "employees",
+            },
+            {
+              model: this.models.Protocol,
+              through: 'center_protocols',
             },
           ],
         });

@@ -41,7 +41,7 @@ module.exports = class RouteUser {
       })
     );
 
-    // Get all Materials by study - total count, attributed count, destroyed count, available count (cdl view )
+    // Get all Materials by study - total count, attributed count, destroyed count, available count, and protocols (cdl view )
     router.get(
       "/study/:studyId/stock",
       global.jsonParser,
@@ -65,6 +65,11 @@ module.exports = class RouteUser {
                 attributes: ["id", "status"],
                 separate: true,
               },
+              {
+                model: this.models.Protocol,
+                as: "Protocols",
+                through: { attributes: [] }, // exclude the join table attributes
+              },
             ],
           });
           const materialsWithProductionCount = materials.map((material) => {
@@ -86,8 +91,10 @@ module.exports = class RouteUser {
             const inTransitProductions = material.Productions.filter(
               (production) => production.status === "in transit"
             ).length;
+            const materialData = material.get({ plain: true });
+            delete materialData.Productions; // remove Productions from the material data
             return {
-              ...material.get({ plain: true }), // get material object without sequelize metadata
+              ...materialData,
               productionCount: totalProductions,
               availableCount: availableProductions,
               atCenterCount: atCenterProductions,
