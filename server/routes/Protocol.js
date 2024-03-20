@@ -48,7 +48,29 @@ module.exports = class RouteUser {
       })
     );
 
-    // 
+    // Add a material to a protocol
+    router.post(
+      "/:protocolId/materials/:materialId",
+      global.jsonParser,
+      isAdminMiddleware,
+      errorMiddleware(async (req, res) => {
+        const { protocolId, materialId } = req.params;
+        const protocol = await this.models.Protocol.findByPk(protocolId);
+        const material = await this.models.Material.findByPk(materialId);
+
+        if (!protocol || !material) {
+          return res.status(404).json({ error: "Protocol or Material not found" });
+        }
+
+        // Check if the protocol and material are already linked
+        const existingLink = await protocol.hasMaterial(material);
+        if (!existingLink) {
+          await protocol.addMaterial(material);
+        }
+
+        res.status(200).json({ message: "Material added to Protocol successfully" });
+      })
+    );
 
     // Get all protocols of a study
     router.get(
@@ -62,6 +84,22 @@ module.exports = class RouteUser {
             });
             res.status(200).json(listProtocols);
         })
+    );
+
+    // Get all centers for a protocol
+    router.get(
+      "/:id/centers",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        const protocol = await this.models.Protocol.findByPk(req.params.id, {
+          include: this.includes.protocol,
+        });
+        if (!protocol) {
+          return res.status(404).json({ error: "Protocol not found" });
+        }
+        const centers = await protocol.getCenters();
+        res.status(200).json(centers);
+      })
     );
 
     // Delete protocol

@@ -28,6 +28,7 @@ import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import Swal from "sweetalert2";
+import { addMaterialToProtocol, getProtocols } from "../../../services/protocolService";
 
 const SPACING = 50;
 
@@ -40,7 +41,6 @@ export const ScreenMaterials = (props) => {
   const cdlUser = user.organization === "CDL";
   const adminUser = user.role === "admin";
   const materials = useSelector((state) => state.material.materials);
-  console.log("materials", materials);
   const isLoading = useSelector((state) => state.material.isLoadingMaterials);
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
@@ -50,9 +50,41 @@ export const ScreenMaterials = (props) => {
   const [name, setName] = React.useState("");
   const [type, setType] = React.useState("");
   const [status, setStatus] = React.useState("");
+  const [selectedRows, setSelectedRows] = React.useState([]);
+  console.log("selectedRows", selectedRows);
+  const [showProtocolSelector, setShowProtocolSelector] = React.useState(false);
+  const [protocols, setProtocols] = React.useState([]); // TODO: get protocols
+
   const updatedMaterial = useSelector(
     (state) => state.material.updatedMaterial
   );
+
+  const handleProtocolSelect = (event) => {
+    const protocolId = event.target.value;// CHANGE THIS
+    handleAddMaterialToProtocol(protocolId);
+  };
+
+  const handleAddMaterialToProtocol = async (protocolId) => {
+    const materialIds = selectedRows.map((row) => row.id);
+    const response = await Promise.all(
+      materialIds.map((materialId) =>
+        store.dispatch(addMaterialToProtocol(protocolId, materialId))
+      )
+    );
+    if (response) {
+      Swal.fire({
+        title: "Success",
+        text: "Materials added to protocol successfully",
+        icon: "success",
+      });
+    } else {
+      Swal.fire({
+        title: "Error",
+        text: "Failed to add materials to protocol",
+        icon: "error",
+      });
+    }
+  };
 
   const handleCellDoubleClick = (params) => {
     if (params.field === "name") {
@@ -181,9 +213,15 @@ export const ScreenMaterials = (props) => {
             headerName: "Used in protocols",
             width: 200,
             renderCell: (params) => {
-              return params.value.map(protocol => protocol.reference).join(', ');
+              if (params.value) {
+                return params.value
+                  .map((protocol) => protocol.reference)
+                  .join(", ");
+              } else {
+                return "Loading...";
+              }
             },
-          }
+          },
         ];
       } else {
         return [{ field: "name", headerName: "MATERIAL", width: 500 }];
@@ -223,6 +261,14 @@ export const ScreenMaterials = (props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studyId, centerId, updatedMaterial]);
 
+  React.useEffect(() => {
+    if (showProtocolSelector) {
+      getProtocols(studyId).then((response) => {
+        setProtocols(response);
+      });
+    }
+  }, [showProtocolSelector, studyId]);
+
   return (
     <Grid item xs={12}>
       <Paper
@@ -242,6 +288,10 @@ export const ScreenMaterials = (props) => {
               columns={columns}
               loading={isLoading}
               hideFooter
+              checkboxSelection={adminUser && !centerId}
+              onRowSelectionModelChange={(selection) => {
+                setSelectedRows(selection);
+              }}
               initialState={{
                 pagination: {
                   paginationModel: { page: 0, pageSize: 100 },
@@ -249,7 +299,7 @@ export const ScreenMaterials = (props) => {
               }}
               pageSizeOptions={[50, 100]}
               rowHeight={30}
-              onCellDoubleClick={handleCellDoubleClick}
+              onCellDoubleClick={(adminUser && !centerId) ? handleCellDoubleClick : null}
             />
           ) : (
             <div>Loading...</div>
@@ -316,13 +366,35 @@ export const ScreenMaterials = (props) => {
             </DialogActions>
           </Dialog>
         </div>
-        <CSVDownloader
-          data={filteredMaterials}
-          filename={`${studyCode}${
-            centerNumber ? `_${centerNumber}` : ""
-          }_materials_${getToday()}.csv`}
-          name="material list"
-        />
+        <div style={{ display: "flex", justifyContent: "space-around" }}>
+          <CSVDownloader
+            data={filteredMaterials}
+            filename={`${studyCode}${
+              centerNumber ? `_${centerNumber}` : ""
+            }_materials_${getToday()}.csv`}
+            name="material list"
+          />
+
+
+          {!centerId && adminUser && selectedRows.length > 0 && (
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={isLoading}
+              sx={{ padding: "16px", margin: "16px" }}
+              onClick={() => setShowProtocolSelector(true)}
+            >
+              Add materials to a protocol
+            </Button>
+          )}
+          {showProtocolSelector && (
+            <select onChange={handleProtocolSelect}>
+              {protocols.map((protocol) => (
+                <option key={protocol.id} value={protocol.id}>{protocol.reference}</option>
+              ))}
+            </select>
+          )}
+        </div>
       </Paper>
       {adminUser && (
         <>

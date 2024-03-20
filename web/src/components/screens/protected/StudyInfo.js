@@ -20,6 +20,7 @@ import {
   addCenterToProtocol,
   createProtocol,
   deleteProtocol,
+  getCentersForProtocol,
 } from "../../../services/protocolService";
 import { Checkbox, FormControlLabel } from "@material-ui/core";
 import Swal from "sweetalert2";
@@ -35,6 +36,8 @@ export const ScreenStudyInfo = (props) => {
   const [centersDialogOpen, setCentersDialogOpen] = React.useState(false);
   const [selectedCenters, setSelectedCenters] = React.useState([]);
   const [currentProtocolId, setCurrentProtocolId] = React.useState(null);
+  const [addedCenters, setAddedCenters] = React.useState([]);
+
   const monitors = study.Centers.reduce((acc, center) => {
     center.monitors.forEach((monitor) => {
       // Find the monitor in the accumulator array
@@ -100,10 +103,16 @@ export const ScreenStudyInfo = (props) => {
     }
   };
 
-  const handleCentersDialogOpen = () => {
+  const handleCentersDialogOpen = async (protocolId) => {
+    try {
+      const linkedCenters = await getCentersForProtocol(protocolId);
+      const linkedCenterIds = linkedCenters.map(center => center.id.toString());
+      setSelectedCenters(linkedCenterIds);
+    } catch (error) {
+      console.error("Failed to fetch centers for protocol", error);
+    }
     setCentersDialogOpen(true);
   };
-
   const handleCentersDialogClose = () => {
     setCentersDialogOpen(false);
   };
@@ -118,34 +127,49 @@ export const ScreenStudyInfo = (props) => {
   };
 
   const handleConfirm = async () => {
-    for (const centerId of selectedCenters) {
-      try {
-        const response = await addCenterToProtocol(currentProtocolId, centerId);
-        if (response) {
+    if (selectedCenters.length === 0) {
+      handleCentersDialogClose();
+      Swal.fire({
+        icon: "info",
+        title: "No center selected",
+        timer: 2000,
+        timerProgressBar: true,
+        confirmButtonColor: "#1e3179",
+      });
+    } else {
+      for (const centerId of selectedCenters) {
+        try {
+          const response = await addCenterToProtocol(currentProtocolId, centerId);
+          if (response) {
+            Swal.fire({
+              icon: "success",
+              title: "Center added to protocol successfully",
+              timer: 2000,
+              timerProgressBar: true,
+              confirmButtonColor: "#1e3179",
+            });
+            setProtocolChanged(true);
+            // Update the addedCenters state
+            setAddedCenters(prevAddedCenters => [...prevAddedCenters, centerId]);
+          }
+        } catch (error) {
           Swal.fire({
-            icon: "success",
-            title: "Center added to protocol successfully",
-            timer: 2000,
-            timerProgressBar: true,
-            confirmButtonColor: "#1e3179",
+            icon: "error",
+            title: "Error",
+            text: "Failed to add center to protocol",
           });
-          setProtocolChanged(true);
         }
-      } catch (error) {
-        Swal.fire({
-          icon: "error",
-          title: "Error",
-          text: "Failed to add center to protocol",
-        });
       }
+      setSelectedCenters([]); // Clear selectedCenters array
     }
     handleCentersDialogClose();
   };
 
   const renderEditCell = (params) => {
     const onClick = () => {
-      setCurrentProtocolId(params.row.id);
-      handleCentersDialogOpen();
+      const protocolId = params.row.id;
+      setCurrentProtocolId(protocolId);
+      handleCentersDialogOpen(protocolId);
     };
 
     return (
@@ -166,6 +190,7 @@ export const ScreenStudyInfo = (props) => {
                   <Checkbox
                     onChange={handleCheckboxChange}
                     name={center.id.toString()}
+                    checked={selectedCenters.includes(center.id.toString())}
                   />
                 }
                 label={center.centerNumber}

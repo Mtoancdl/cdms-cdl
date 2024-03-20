@@ -24,6 +24,9 @@ const renderTitle = (location, studyCode, centerNumber, centerUser) => {
     case "/studies":
       title = <div style={{ display: "flex", alignItems: "center" }}><StudiesIcon key="icon" style={{ marginRight: '8px' }}/> Studies </div>;
       break;
+    case "/study-info":
+      title = <div style={{ display: "flex", alignItems: "center" }}><StudiesIcon key="icon" style={{ marginRight: '8px' }}/> Study Information </div>;
+      break;
     case "/materials":
       title = [<KitsIcon key="icon" style={{ marginRight: '4px' }}/>, " Material List"];
       break;

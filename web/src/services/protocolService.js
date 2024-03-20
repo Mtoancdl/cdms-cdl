@@ -14,3 +14,18 @@ export const addCenterToProtocol = async (protocolId, centerId) => {
   const response = await instance.post(`/protocol/${protocolId}/centers/${centerId}`);
   return response.data;
 }
+
+export const addMaterialToProtocol = async (protocolId, materialId) => {
+  const response = await instance.post(`/protocol/${protocolId}/materials/${materialId}`);
+  return response.data;
+}
+
+export const getProtocols = async (studyId) => {
+  const response = await instance.get(`/protocol/${studyId}`);
+  return response.data;
+}
+
+export const getCentersForProtocol = async (id) => {
+  const response = await instance.get(`/protocol/${id}/centers`);
+  return response.data;
+}
