@@ -444,7 +444,7 @@ export const ScreenCenterInfo = (props) => {
               />
             ) : (
               <div style={{ display: "flex", justifyContent: "center" }}>
-                There are no new protocols for this center yet
+                This center is on the initial protocol of the study
               </div>
             )}
           </Box>

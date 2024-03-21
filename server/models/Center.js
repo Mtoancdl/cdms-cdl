@@ -83,6 +83,7 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "centerId",
         otherKey: "userId",
       });
+      // One center can have many protocols
       models.Center.belongsToMany(models.Protocol, {
         through: "center_protocols",
         foreignKey: "center_id",
