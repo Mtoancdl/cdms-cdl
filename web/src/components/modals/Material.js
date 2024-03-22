@@ -16,6 +16,7 @@ import Select from "@mui/material/Select";
 import OutlinedInput from "@mui/material/OutlinedInput";
 import * as React from "react";
 import { showSuccessAlert } from "../ui/AlertUtils";
+import { getProtocols } from "../../services/protocolService";
 
 export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
   const [name, setName] = React.useState("");
@@ -24,11 +25,16 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
   const isLoading = useSelector((state) => state.material.isLoadingMaterial);
   const created = useSelector((state) => state.material.createdMaterial);
   const [errorMessage, setErrorMessage] = React.useState("");
+  const [protocols, setProtocols] = React.useState([]);
+  const [selectedProtocolId, setSelectedProtocolId] = React.useState("");
 
+  const handleProtocolChange = (event) => {
+    setSelectedProtocolId(event.target.value);
+  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (name && type && status) {
+    if (name && type && status && selectedProtocolId) {
       setName("");
       setType("");
       setStatus("");
@@ -38,6 +44,7 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
           type: type,
           status: status,
           studyId: studyId,
+          protocolId: selectedProtocolId,
         })
       ).then(() => onClose(true));
     } else {
@@ -50,6 +57,16 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
       showSuccessAlert("The material was successfully created");
     }
   }, [created]);
+
+  React.useEffect(() => {
+    const fetchProtocols = async () => {
+      const protocols = await getProtocols(studyId);
+      console.log(protocols);
+      setProtocols(protocols);
+    };
+
+    fetchProtocols();
+  }, [studyId]);
 
   return (
     <Modal open={visible}>
@@ -138,6 +155,25 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
                 <MenuItem value={"active"}>Active</MenuItem>
                 <MenuItem value={"finished"}>Finished</MenuItem>
                 <MenuItem value={"planned"}>Planned</MenuItem>
+              </Select>
+            </FormControl>
+          </Grid>
+          <Grid item xs={12}>
+            <FormControl fullWidth >
+              <InputLabel id="select-protocol">Protocol</InputLabel>
+              <Select
+                labelId="select-protocol"
+                id="select-protocol"
+                value={selectedProtocolId}
+                onChange={handleProtocolChange}
+                name="select-protocol"
+                label="Protocol"
+              >
+                {protocols.map((protocol) => (
+                  <MenuItem key={protocol.id} value={protocol.id}>
+                    {protocol.reference}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
           </Grid>

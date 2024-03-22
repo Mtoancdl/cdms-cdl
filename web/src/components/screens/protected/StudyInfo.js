@@ -25,7 +25,11 @@ import {
 } from "../../../services/protocolService";
 import { Checkbox, FormControlLabel } from "@material-ui/core";
 import Swal from "sweetalert2";
-import { showErrorAlert, showInfoAlert, showSuccessAlert } from "../../ui/AlertUtils";
+import {
+  showErrorAlert,
+  showInfoAlert,
+  showSuccessAlert,
+} from "../../ui/AlertUtils";
 
 export const ScreenStudyInfo = (props) => {
   const location = useLocation();
@@ -36,33 +40,38 @@ export const ScreenStudyInfo = (props) => {
   const protocols = study.protocols;
   const centers = useSelector((state) => state.center.centers);
   const [centersDialogOpen, setCentersDialogOpen] = React.useState(false);
-  const [dialog, setDialog] = React.useState({ open: false, date: null, protocolId: null });
+  const [dialog, setDialog] = React.useState({
+    open: false,
+    date: null,
+    protocolId: null,
+  });
   const [selectedCenters, setSelectedCenters] = React.useState([]);
   const [currentProtocolId, setCurrentProtocolId] = React.useState(null);
   const [, setAddedCenters] = React.useState([]);
-  const monitors = study.Centers ? study.Centers.reduce((acc, center) => {
-    const newAcc = [...acc];
-    center.monitors.forEach((monitor) => {
-      const existingMonitor = newAcc.find((m) => m.id === monitor.id);
-      if (existingMonitor) {
-        existingMonitor.centers.push({
-          id: center.id,
-          centerNumber: center.centerNumber,
+  const monitors = study.Centers
+    ? study.Centers.reduce((acc, center) => {
+        const newAcc = [...acc];
+        center.monitors.forEach((monitor) => {
+          const existingMonitor = newAcc.find((m) => m.id === monitor.id);
+          if (existingMonitor) {
+            existingMonitor.centers.push({
+              id: center.id,
+              centerNumber: center.centerNumber,
+            });
+          } else {
+            newAcc.push({
+              id: monitor.id,
+              name: monitor.name,
+              firstname: monitor.firstname,
+              email: monitor.email,
+              phoneNumber: monitor.phoneNumber,
+              centers: [{ id: center.id, centerNumber: center.centerNumber }],
+            });
+          }
         });
-      } else {
-        newAcc.push({
-          id: monitor.id,
-          name: monitor.name,
-          firstname: monitor.firstname,
-          email: monitor.email,
-          phoneNumber: monitor.phoneNumber,
-          centers: [{ id: center.id, centerNumber: center.centerNumber }],
-        });
-      }
-    });
-    return newAcc;
-  }, []) : [];
-  console.log(monitors);
+        return newAcc;
+      }, [])
+    : [];
 
   const [open, setOpen] = React.useState(false);
   const [startDate, setStartDate] = React.useState(
@@ -97,7 +106,9 @@ export const ScreenStudyInfo = (props) => {
   const handleCentersDialogOpen = async (protocolId) => {
     try {
       const linkedCenters = await getCentersForProtocol(protocolId);
-      const linkedCenterIds = linkedCenters.map(center => center.id.toString());
+      const linkedCenterIds = linkedCenters.map((center) =>
+        center.id.toString()
+      );
       setSelectedCenters(linkedCenterIds);
     } catch (error) {
       console.error("Failed to fetch centers for protocol", error);
@@ -124,12 +135,18 @@ export const ScreenStudyInfo = (props) => {
     } else {
       for (const centerId of selectedCenters) {
         try {
-          const response = await addCenterToProtocol(currentProtocolId, centerId);
+          const response = await addCenterToProtocol(
+            currentProtocolId,
+            centerId
+          );
           if (response) {
             showSuccessAlert("Center added to protocol successfully");
             setProtocolChanged(true);
             // Update the addedCenters state
-            setAddedCenters(prevAddedCenters => [...prevAddedCenters, centerId]);
+            setAddedCenters((prevAddedCenters) => [
+              ...prevAddedCenters,
+              centerId,
+            ]);
           }
         } catch (error) {
           showErrorAlert("Failed to add center to protocol");
@@ -141,6 +158,26 @@ export const ScreenStudyInfo = (props) => {
     handleCentersDialogClose();
   };
 
+  // Update the protocol start date
+  const handleCellEditCommit = async (params) => {
+    if (params.field === "startDate") {
+      const newDate = params.value;
+      const protocolId = params.id;
+
+      try {
+        await updateProtocolStartDate(protocolId, newDate);
+        showSuccessAlert("Protocol start date updated successfully");
+      } catch (error) {
+        console.error(
+          "An error occurred while updating the study start date:",
+          error
+        );
+        showErrorAlert("Failed to update protocol start date");
+      }
+    }
+  };
+
+  // cell to add Centers to protocol
   const renderEditCell = (params) => {
     const onClick = () => {
       const protocolId = params.row.id;
@@ -149,40 +186,79 @@ export const ScreenStudyInfo = (props) => {
     };
 
     return (
-      <div>
-        <Button onClick={onClick}>Add Center</Button>
+      <Box display="flex" justifyContent="center">
+        <Button
+          variant="contained"
+          color="primary"
+          size="large"
+          onClick={onClick}
+        >
+          Add Center
+        </Button>
         <Dialog
           open={centersDialogOpen}
           onClose={handleCentersDialogClose}
           aria-labelledby="add-centers-dialog-title"
           aria-describedby="add-centers-dialog-description"
-          BackdropProps={{ invisible: true }}
-          PaperProps={{ style: { padding: '20px' } }}
+          BackdropProps={{
+            style: {
+              backgroundColor: "rgba(30, 49, 121, 0.4)",
+            },
+          }}
+          PaperProps={{
+            elevation: 8,
+            style: { width: "80%", padding: "15px" },
+          }}
         >
           <DialogTitle id="add-centers-dialog-title">Add Centers</DialogTitle>
-          <DialogContent id="add-centers-dialog-description" style={{ display: "flex", flexDirection: "column" }}>
-            {centers.map((center) => (
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    onChange={handleCheckboxChange}
-                    name={center.id.toString()}
-                    checked={selectedCenters.includes(center.id.toString())}
+          <DialogContent>
+            <Grid container>
+              {centers.map((center) => (
+                <Grid item xs={12} sm={6}>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        onChange={handleCheckboxChange}
+                        name={center.id.toString()}
+                        checked={selectedCenters.includes(center.id.toString())}
+                      />
+                    }
+                    label={center.centerNumber}
                   />
-                }
-                label={center.centerNumber}
-              />
-            ))}
+                </Grid>
+              ))}
+            </Grid>
           </DialogContent>
-          <DialogActions style={{ justifyContent: "space-between", marginTop: '20px' }}>
-            <Button onClick={handleCentersDialogClose}>Cancel</Button>
-            <Button onClick={handleConfirm}>Confirm</Button>
+          <DialogActions>
+            <Button
+              onClick={handleCentersDialogClose}
+              color="primary"
+              variant="contained"
+              size="large"
+              style={{ padding: "16px 88px", margin: "16px" }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleConfirm}
+              color="primary"
+              variant="contained"
+              size="large"
+              style={{
+                padding: "16px 88px",
+                margin: "16px",
+                color: "#fff",
+                backgroundColor: "#1e3179",
+              }}
+            >
+              Confirm
+            </Button>
           </DialogActions>
         </Dialog>
-      </div>
+      </Box>
     );
   };
-
+  //sponsorManagers
   const columns = [
     { field: "name", headerName: "Name", flex: 1 },
     { field: "firstname", headerName: "First name", flex: 1 },
@@ -193,22 +269,26 @@ export const ScreenStudyInfo = (props) => {
   const monitorColumns = [
     ...columns,
     {
-      field: 'centers',
-      headerName: 'Centers',
-      valueGetter: (params) => 
-        params.row.centers.map(center => center.centerNumber).join(', ')
+      field: "centers",
+      headerName: "Centers",
+      valueGetter: (params) =>
+        params.row.centers.map((center) => center.centerNumber).join(", "),
     },
   ];
 
   const protocolColumns = [
     { field: "reference", headerName: "Reference", flex: 0.4 },
     {
-      field: 'startDate',
-      headerName: 'Start Date',
+      field: "startDate",
+      headerName: "Start Date",
       flex: 0.4,
       renderCell: (params) => (
-        <div onDoubleClick={() => setDialog({ open: true, date: params.value, protocolId: params.id })}>
-          {dayjs(params.value).format('DD/MM/YYYY')}
+        <div
+          onDoubleClick={() =>
+            setDialog({ open: true, date: params.value, protocolId: params.id })
+          }
+        >
+          {dayjs(params.value).format("DD/MM/YYYY")}
         </div>
       ),
     },
@@ -230,12 +310,12 @@ export const ScreenStudyInfo = (props) => {
         const onClick = async () => {
           const id = params.row.id;
           Swal.fire({
-            title: 'Are you sure?',
-            text: "You won't be able to revert this!",
-            icon: 'warning',
+            title: "Are you sure?",
+            text: "You are about to delete the protocol. You won't be able to revert this!",
+            icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "#1e3179",
-            confirmButtonText: 'Yes, delete it!'
+            confirmButtonText: "Yes, delete it!",
           }).then(async (result) => {
             if (result.isConfirmed) {
               try {
@@ -249,14 +329,17 @@ export const ScreenStudyInfo = (props) => {
                 console.error("Failed to delete protocol", error);
               }
             }
-          })
+          });
         };
 
-        return <Button onClick={onClick}>Delete PROTOCOL</Button>;
+        return (
+          <Button onClick={onClick} color="secondary" variant="contained">
+            Delete
+          </Button>
+        );
       },
     },
   ];
-
 
   React.useEffect(() => {
     if (protocolChanged) {
@@ -405,20 +488,7 @@ export const ScreenStudyInfo = (props) => {
                 loading={isLoading}
                 pageSizeOptions={[10, 20]}
                 hideFooter
-                onCellEditCommit={async (params) => {
-                  if (params.field === 'startDate') {
-                    const newDate = params.value;
-                    const protocolId = params.id;
-              
-                    try {
-                      await updateProtocolStartDate(protocolId, newDate);
-                      showSuccessAlert("Protocol start date updated successfully");
-                    } catch (error) {
-                      console.error("An error occurred while updating the study start date:", error);
-                     showErrorAlert("Failed to update protocol start date");
-                    }
-                  }
-                }}
+                onCellEditCommit={handleCellEditCommit}
               />
             ) : (
               <div style={{ display: "flex", justifyContent: "center" }}>
@@ -426,26 +496,41 @@ export const ScreenStudyInfo = (props) => {
               </div>
             )}
             <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <Dialog open={dialog.open} onClose={() => setDialog({ open: false, date: null, protocolId: null })}>
+              <Dialog
+                open={dialog.open}
+                onClose={() =>
+                  setDialog({ open: false, date: null, protocolId: null })
+                }
+              >
                 <DatePicker
                   value={dayjs(dialog.date)}
                   onChange={(newValue) => {
-                    const dateStr = newValue.format('YYYY-MM-DD');
+                    const dateStr = newValue.format("YYYY-MM-DD");
                     setDialog({ ...dialog, date: new Date(dateStr) });
                   }}
                   renderInput={(params) => <TextField {...params} />}
                 />
-                <Button onClick={async () => {
-                  try {
-                    await updateProtocolStartDate(dialog.protocolId, dialog.date);
-                    showSuccessAlert("Protocol start date updated successfully");
-                    setProtocolChanged(true);
-                    setDialog({ open: false, date: null, protocolId: null });
-                  } catch (error) {
-                    console.error("An error occurred while updating the study start date:", error);
-                    showErrorAlert("Failed to update protocol start date");
-                  }
-                }}>
+                <Button
+                  onClick={async () => {
+                    try {
+                      await updateProtocolStartDate(
+                        dialog.protocolId,
+                        dialog.date
+                      );
+                      showSuccessAlert(
+                        "Protocol start date updated successfully"
+                      );
+                      setProtocolChanged(true);
+                      setDialog({ open: false, date: null, protocolId: null });
+                    } catch (error) {
+                      console.error(
+                        "An error occurred while updating the study start date:",
+                        error
+                      );
+                      showErrorAlert("Failed to update protocol start date");
+                    }
+                  }}
+                >
                   Confirm
                 </Button>
               </Dialog>

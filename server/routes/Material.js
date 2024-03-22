@@ -314,7 +314,26 @@ module.exports = class RouteUser {
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
-        let materialCreated = await this.models.Material.create(req.body);
+        const allowedFields = ['name', 'studyId', 'protocolId', 'type', 'status'];
+        const filteredBody = Object.keys(req.body)
+          .filter(key => allowedFields.includes(key))
+          .reduce((obj, key) => {
+            obj[key] = req.body[key];
+            return obj;
+          }, {});
+
+        let materialCreated = await this.models.Material.create(filteredBody);
+
+        const protocolId = req.body.protocolId;
+        if (protocolId) {
+          const Protocol = this.models.Protocol;
+          const protocol = await Protocol.findByPk(protocolId);
+          // If the protocol was found, associate the material with the protocol
+          if (protocol) {
+            await materialCreated.addProtocol(protocol);
+          }
+        }
+
         AuditLogger.logInstanceCreate(materialCreated, req.user.id);
         res.status(200).json(materialCreated);
       })

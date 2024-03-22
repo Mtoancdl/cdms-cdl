@@ -20,6 +20,7 @@ import { createCenter } from "../../redux/actions/center";
 import { store } from "../../store";
 import countries from "i18n-iso-countries";
 import { showSuccessAlert } from "../ui/AlertUtils";
+import { getProtocols } from "../../services/protocolService";
 
 countries.registerLocale(require("i18n-iso-countries/langs/en.json"));
 const countryList = countries.getNames("en", { select: "official" });
@@ -36,6 +37,12 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
   const isLoading = useSelector((state) => state.center.isLoadingCenter);
   const created = useSelector((state) => state.center.createdCenter);
   const [errors, setErrors] = React.useState({});
+  const [protocols, setProtocols] = React.useState([]);
+  const [selectedProtocolId, setSelectedProtocolId] = React.useState("");
+
+  const handleProtocolChange = (event) => {
+    setSelectedProtocolId(event.target.value);
+  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -54,6 +61,8 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
       newErrors.contactEmail = "Contact email is required";
     if (!contactPhone.trim())
       newErrors.contactPhone = "Contact phone is required";
+    if (!selectedProtocolId)
+      newErrors.selectedProtocolId = "Current applicable protocol is required";
 
     setErrors(newErrors);
 
@@ -68,6 +77,7 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
           contactEmail: contactEmail,
           contactPhone: contactPhone,
           studyId: studyId,
+          protocolId: selectedProtocolId,
         })
       );
     }
@@ -86,9 +96,20 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
       setContactEmail("");
       setContactPhone("");
       setErrors({});
+      setSelectedProtocolId("");
       onClose(true);
     }
   }, [created, onClose]);
+
+  React.useEffect(() => {
+    const fetchProtocols = async () => {
+      const protocols = await getProtocols(studyId);
+      console.log(protocols);
+      setProtocols(protocols);
+    };
+
+    fetchProtocols();
+  }, [studyId]);
 
   return (
     <Modal open={visible}>
@@ -247,6 +268,28 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
                 <MenuItem value="active">Active</MenuItem>
                 <MenuItem value="closed">Closed</MenuItem>
               </Select>
+            </FormControl>
+          </Grid>
+          <Grid item xs={6}>
+            <FormControl fullWidth error={!!errors.selectedProtocolId}>
+              <InputLabel id="select-protocol">Protocol</InputLabel>
+              <Select
+                labelId="select-protocol"
+                id="select-protocol"
+                value={selectedProtocolId}
+                onChange={handleProtocolChange}
+                name="select-protocol"
+                label="Protocol"
+              >
+                {protocols.map((protocol) => (
+                  <MenuItem key={protocol.id} value={protocol.id}>
+                    {protocol.reference}
+                  </MenuItem>
+                ))}
+              </Select>
+              {errors.selectedProtocolId && (
+                <FormHelperText>{errors.selectedProtocolId}</FormHelperText>
+              )}
             </FormControl>
           </Grid>
           <Grid item xs={6}>

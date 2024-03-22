@@ -294,13 +294,13 @@ export const ScreenMaterials = (props) => {
             textAlign: 'right', 
             padding: '10px' 
           }}>
-            Currently in protocols {centerProtocols.map(protocol => protocol.reference).join(', ')}
+            Current protocols : {centerProtocols.map(protocol => protocol.reference).join(', ')}
           </div>
         )}
-        <div style={{ width: "100%", minHeight: "80vh" }}>
+        <div style={{ width: "100%", height: "80vh" }}>
           {materials ? (
             <DataGrid
-              style={{ width: "100%", minHeight: "80vh" }}
+            autoWidth
               slots={{
                 noRowsOverlay: NoRowOverlay,
                 loadingOverlay: LinearProgress,

@@ -56,7 +56,7 @@ module.exports = class RouteUser {
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
-        const allowedFields = ['centerNumber', 'city', 'country', 'status', 'contactName', 'contactEmail', 'contactPhone', 'studyId'];
+        const allowedFields = ['centerNumber', 'city', 'country', 'status', 'contactName', 'contactEmail', 'contactPhone', 'studyId', 'protocolId'];
         const filteredBody = Object.keys(req.body)
           .filter(key => allowedFields.includes(key))
           .reduce((obj, key) => {
@@ -65,10 +65,23 @@ module.exports = class RouteUser {
           }, {});
 
         let centerCreated = await this.models.Center.create(filteredBody);
+
+        // Get the protocolId from the request body
+        const protocolId = req.body.protocolId;
+
+        // Get the Protocol model
+        const Protocol = this.models.Protocol;
+
+        // Find the protocol by its ID
+        const protocol = await Protocol.findByPk(protocolId);
+
+        // Associate the center with the protocol
+        await centerCreated.addProtocol(protocol);
+
         res.status(200).json(centerCreated);
       })
     );
-
+    
     // Get a center, its employees and protocols 
     router.get(
       "/:id",
