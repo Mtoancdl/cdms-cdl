@@ -60,10 +60,21 @@ module.exports = class RouteUser {
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let studyCreated = await this.models.Study.create(req.body);
+
+        // Create a protocol 'initial' for the newly created study
+        let protocolInitial = await this.models.Protocol.create({
+          studyId: studyCreated.id,
+          reference: 'initial',
+          startDate: new Date(),
+        });
+
         // Log the creation of the study instance
         AuditLogger.logInstanceCreate(studyCreated, req.user.id);
 
-        res.status(200).json(studyCreated);
+        res.status(200).json({
+          study: studyCreated,
+          protocol: protocolInitial
+        });
       })
     );
 

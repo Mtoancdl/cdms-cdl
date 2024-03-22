@@ -12,7 +12,7 @@ import Image from "../../background.jpg";
 import { store } from "../../store";
 import { useSelector } from "react-redux";
 import { loginAction } from "../../redux/actions/root";
-import swal from 'sweetalert2';
+import { showErrorAlert } from "../ui/AlertUtils";
 
 export default function Login() {
   const error = useSelector((state) => state.root.error);
@@ -31,14 +31,9 @@ export default function Login() {
     if (error) {
       let errorMessage = error.message;
       if (error.message.includes('500')) {
-        errorMessage = 'Invalid email or password';
+        errorMessage = 'Invalid email or password. Try again.';
       }
-      swal.fire({
-        icon: 'error',
-        title: 'Oops...',
-        text: errorMessage,
-        confirmButtonColor: '#3085d6',
-      });
+      showErrorAlert(errorMessage);
     }
   }, [error]);
   return (

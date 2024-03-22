@@ -14,6 +14,7 @@ import Swal from "sweetalert2";
 import ReadOnlyTextField from "../../ui/ReadOnlyTextField";
 import UserInfo from "../../ui/UserInfo";
 import { fetchOrder, updateOrderStatus } from "../../../services/orderService";
+import { showSuccessAlert, showWarningAlert } from "../../ui/AlertUtils";
 
 export const ScreenOrderInfo = (props) => {
   const location = useLocation();
@@ -63,15 +64,7 @@ export const ScreenOrderInfo = (props) => {
 
         // Update the order
         await updateOrderStatus(orderId, "cancelled", newComment);
-
-        Swal.fire({
-          title: "Success!",
-          text: "The order was successfully cancelled",
-          icon: "success",
-          timer: 2000,
-          timerProgressBar: true,
-          confirmButtonColor: "#1e3179",
-        }).then(() => {
+        showSuccessAlert("The order was successfully cancelled").then(() => {
           window.location.reload();
         });
       } else {
@@ -182,43 +175,16 @@ export const ScreenOrderInfo = (props) => {
   };
 
   const confirmOrder = async () => {
-    Swal.fire({
-      title: "Are you sure?",
-      text: "The order will be confirmed and the center will be notified.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#1e3179",
-      confirmButtonText: "Yes, confirm it",
-    }).then(async (result) => {
+    showWarningAlert('This action will confirm the order and notify the center.').then(async (result) => {
       if (result.isConfirmed) {
         const confirmationDate = new Date();
         const confirmedById = user.id;
 
         try {
-          const response = await instance({
-            method: "PUT",
-            url: `/order/${orderId}`,
-            data: {
-              status: "confirmed",
-              confirmedById,
-              confirmationDate,
-            },
+          await updateOrderStatus(orderId, "confirmed", confirmedById, confirmationDate);
+          showSuccessAlert("The order was successfully confirmed").then(() => {
+            window.location.reload();
           });
-
-          if (response.status === 200) {
-            Swal.fire({
-              title: "Success!",
-              text: "The order was successfully confirmed",
-              icon: "success",
-              timer: 2000,
-              timerProgressBar: true,
-              confirmButtonColor: "#1e3179",
-            }).then(() => {
-              window.location.reload();
-            });
-          } else {
-            console.error("Failed to update order");
-          }
         } catch (error) {
           console.error("An error occurred while updating the order:", error);
         }

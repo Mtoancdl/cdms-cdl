@@ -19,9 +19,9 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import OutlinedInput from "@mui/material/OutlinedInput";
 import { getMaterials } from "../../redux/actions/material";
 import * as React from "react";
-import Swal from "sweetalert2";
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
+import { showErrorAlert, showSuccessAlert } from "../ui/AlertUtils";
 
 export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
   const isLoading = useSelector(
@@ -121,12 +121,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
         setErrorMessage("");
         onClose(true);
       } catch (err) {
-        Swal.fire({
-          title: "Error!",
-          text: "An error occurred while creating the production.",
-          icon: "error",
-          confirmButtonColor: "#1e3179",
-        });
+        showErrorAlert("An error occurred while creating the production.");
       }
     } else {
       setErrorMessage("Please fill all fields");
@@ -135,14 +130,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
 
   React.useEffect(() => {
     if (created) {
-      Swal.fire({
-        title: "Success!",
-        text: "The productions were successfully created",
-        icon: "success",
-        timer: 2000,
-        timerProgressBar: true,
-        confirmButtonColor: "#1e3179",
-      });
+      showSuccessAlert("The productions were successfully created");
     }
   }, [created]);
 

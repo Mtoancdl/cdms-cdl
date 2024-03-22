@@ -13,13 +13,13 @@ import { NoRowOverlay } from "../../table/NoRowOverlay";
 import UserInfo from "../../ui/UserInfo";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
-import Swal from "sweetalert2";
 import { updateOrderStatus } from "../../../services/orderService";
 import { createMultipleAORs } from "../../../services/aorService";
 import {
   getShipmentById,
   updateShipmentReceived,
 } from "../../../services/shipmentService";
+import { showErrorAlert, showSuccessAlert, showWarningAlert } from "../../ui/AlertUtils";
 
 export const ScreenAorForm = (props) => {
   const location = useLocation();
@@ -95,12 +95,7 @@ export const ScreenAorForm = (props) => {
     );
 
     if (invalidRow) {
-      Swal.fire({
-        title: "Error!",
-        text: "A material was not checked as conform. If not conform, please describe the error as comment.",
-        confirmButtonText: "OK",
-        confirmButtonColor: "#1e3179",
-      });
+      showErrorAlert("A material was not checked as conform. If not conform, please describe the error in the comment section.");
       return;
     }
     // Check if any quantityReceived is blank
@@ -112,25 +107,11 @@ export const ScreenAorForm = (props) => {
     );
     console.log("blank", blankQuantityRow);
     if (blankQuantityRow) {
-      Swal.fire({
-        title: "Error!",
-        text: "The quantity received cannot be blank",
-        confirmButtonText: "OK",
-        confirmButtonColor: "#1e3179",
-      });
+      showErrorAlert("The quantity received cannot be blank");
       return;
     }
 
-    const result = await Swal.fire({
-      title: "Are you sure?",
-      text: "The Acknowledgement of Receipt will not be editable after submission.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: "Yes, submit",
-      cancelButtonText: "No, cancel",
-      confirmButtonColor: "#1e3179",
-      reverseButtons: true,
-    });
+    const result = await showWarningAlert("The Acknowledgement of Receipt will not be editable after submission.");
 
     if (result.isConfirmed) {
       const aors = allRows.map((row) => ({
@@ -149,10 +130,13 @@ export const ScreenAorForm = (props) => {
         console.log("order.shipments:", order.shipments);
 
         // Calculate the total quantity shipped
-        const totalQuantityShipped = order.shipments.reduce((total, shipment) => {
-          console.log("shipment.shippedQuantity:", shipment.shippedQuantity);
-          return total + parseInt(shipment.shippedQuantity);
-        }, 0);
+        const totalQuantityShipped = order.shipments.reduce(
+          (total, shipment) => {
+            console.log("shipment.shippedQuantity:", shipment.shippedQuantity);
+            return total + parseInt(shipment.shippedQuantity);
+          },
+          0
+        );
 
         const totalQuantity = parseInt(order.totalQuantity);
         console.log("totalQuantityShipped:", totalQuantityShipped);
@@ -164,15 +148,9 @@ export const ScreenAorForm = (props) => {
         } else {
           await updateOrderStatus(order.id, "received 1/2");
         }
-        Swal.fire({
-          title: "Success!",
-          text: "The Acknowledgement of Receipt has been submitted.",
-          icon: "success",
-          confirmButtonText: "OK",
-          confirmButtonColor: "#1e3179",
-          timerProgressBar: true,
-          timer: 2000,
-        }).then(() => {
+        showSuccessAlert(
+          "The Acknowledgement of Receipt has been submitted"
+        ).then(() => {
           navigate(`/order`, { state: { orderId, centerNumber, studyCode } });
         });
       } catch (error) {

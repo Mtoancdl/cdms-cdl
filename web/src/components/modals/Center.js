@@ -1,11 +1,25 @@
-import { FormControl, TextField, FormHelperText, Button, Modal, Box, IconButton, Typography, InputLabel, Select, MenuItem, OutlinedInput, Grid } from "@mui/material";
+import {
+  FormControl,
+  TextField,
+  FormHelperText,
+  Button,
+  Modal,
+  Box,
+  IconButton,
+  Typography,
+  InputLabel,
+  Select,
+  MenuItem,
+  OutlinedInput,
+  Grid,
+} from "@mui/material";
 import { Close as CloseIcon } from "@mui/icons-material";
 import { useSelector } from "react-redux";
 import * as React from "react";
 import { createCenter } from "../../redux/actions/center";
 import { store } from "../../store";
-import Swal from "sweetalert2";
 import countries from "i18n-iso-countries";
+import { showSuccessAlert } from "../ui/AlertUtils";
 
 countries.registerLocale(require("i18n-iso-countries/langs/en.json"));
 const countryList = countries.getNames("en", { select: "official" });
@@ -25,15 +39,17 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    
+
     const newErrors = {};
 
     if (!centerNumber.trim())
       newErrors.centerNumber = "Center number is required";
     if (!city.trim()) newErrors.city = "City is required";
     if (!country.trim()) newErrors.country = "Country is required";
-    if (!contactFirstName.trim()) newErrors.contactFirstName = "Contact first name is required";
-    if (!contactLastName.trim()) newErrors.contactLastName = "Contact last name is required";
+    if (!contactFirstName.trim())
+      newErrors.contactFirstName = "Contact first name is required";
+    if (!contactLastName.trim())
+      newErrors.contactLastName = "Contact last name is required";
     if (!contactEmail.trim())
       newErrors.contactEmail = "Contact email is required";
     if (!contactPhone.trim())
@@ -59,27 +75,19 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
 
   React.useEffect(() => {
     if (created) {
-      Swal.fire({
-        title: "Success!",
-        text: "The center was successfully created",
-        icon: "success",
-        timer: 2000,
-        timerProgressBar: true,
-        confirmButtonColor: "#1e3179",
-      });
-
-       // Reset form fields
-    setCenterNumber("");
-    setCity("");
-    setCountry("");
-    setStatus("active");
-    setContactFirstName("");
-    setContactLastName("");
-    setContactEmail("");
-    setContactPhone("");
-    setErrors({});
-    onClose(true);
-  }
+      showSuccessAlert("The center was successfully created");
+      // Reset form fields
+      setCenterNumber("");
+      setCity("");
+      setCountry("");
+      setStatus("active");
+      setContactFirstName("");
+      setContactLastName("");
+      setContactEmail("");
+      setContactPhone("");
+      setErrors({});
+      onClose(true);
+    }
   }, [created, onClose]);
 
   return (
@@ -133,7 +141,7 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
                   }}
                   id="input-centerNumber"
                   label="Center Number"
-                  type="text" 
+                  type="text"
                   error={!!errors.centerNumber}
                   helperText={errors.centerNumber}
                   onKeyPress={(event) => {

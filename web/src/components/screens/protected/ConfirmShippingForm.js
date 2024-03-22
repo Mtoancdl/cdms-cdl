@@ -11,10 +11,10 @@ import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
 import { createShipment } from "../../../services/shipmentService";
-import Swal from "sweetalert2";
 import UserInfo from "../../ui/UserInfo";
 import { fetchOrder, updateOrderStatus } from "../../../services/orderService";
 import { updateProductionStatus } from "../../../services/productionService";
+import { showErrorAlert, showSuccessAlert } from "../../ui/AlertUtils";
 
 export const ScreenConfirmShippingForm = (props) => {
   const location = useLocation();
@@ -89,22 +89,10 @@ export const ScreenConfirmShippingForm = (props) => {
       // Update the order status
       await updateOrderStatus(orderId, newOrderStatus);
 
-      Swal.fire({
-        title: "Success!",
-        text: "Your shipment was successfully created",
-        icon: "success",
-        timer: 2000,
-        timerProgressBar: true,
-        confirmButtonColor: "#1e3179",
-      });
+      showSuccessAlert("Your shipment was successfully created");
       navigate(`/order`, { state: { orderId: orderId, shipmentId } });
     } catch (error) {
-      Swal.fire({
-        title: "Error!",
-        text: "An error occurred while creating the shipment",
-        icon: "error",
-        confirmButtonColor: "#1e3179",
-      });
+      showErrorAlert("An error occurred while creating the shipment");
       console.error("An error occurred while creating the order:", error);
       navigate(`/orders/`);
     }

@@ -33,6 +33,7 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import dayjs from "dayjs";
+import { showErrorAlert, showSuccessAlert } from "../../ui/AlertUtils";
 
 const SPACING = 50;
 
@@ -201,13 +202,7 @@ export const ScreenProductions = (props) => {
       if (result.isConfirmed) {
         try {
           await destroyProductions(selectedRows, destructionDate);
-          Swal.fire({
-            icon: "success",
-            title: "Productions destroyed successfully",
-            timer: 2000,
-            timerProgressBar: true,
-            confirmButtonColor: "#1e3179",
-          }).then(() => {
+          showSuccessAlert("Productions destroyed successfully").then(() => {
             window.location.reload();
           });
         } catch (error) {
@@ -284,11 +279,7 @@ export const ScreenProductions = (props) => {
         })
         .catch((error) => {
           console.error("Error:", error);
-          Swal.fire({
-            title: "Error",
-            text: "Failed to update comment",
-            icon: "error",
-          });
+          showErrorAlert("Failed to update comment");
         });
     }
   };

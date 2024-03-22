@@ -18,7 +18,7 @@ import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
-import Swal from "sweetalert2";
+import { showSuccessAlert } from "../../ui/AlertUtils";
 
 const columns = [
   { field: "name", headerName: "Name", flex: 1 },
@@ -115,15 +115,7 @@ export const ScreenCenterInfo = (props) => {
 
     store.dispatch(updateCenter(centerId, updatedCenter));
     setChangesMade(false);
-
-    Swal.fire({
-      title: "Saved!",
-      text: "Your changes have been saved.",
-      icon: "success",
-      timer: 2000,
-      timerProgressBar: true,
-      confirmButtonColor: "#1e3179",
-    });
+    showSuccessAlert("Your changes have been saved.");
   };
 
   const clearChanges = () => {

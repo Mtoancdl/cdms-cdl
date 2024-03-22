@@ -8,9 +8,9 @@ import { DataGrid } from "@mui/x-data-grid";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { useSelector } from "react-redux";
-import Swal from "sweetalert2";
 import UserInfo from "../../ui/UserInfo";
 import { createOrder, createSupply } from "../../../services/orderService";
+import { showErrorAlert, showSuccessAlert } from "../../ui/AlertUtils";
 
 export const ScreenConfirmOrderForm = (props) => {
   const location = useLocation();
@@ -84,23 +84,10 @@ export const ScreenConfirmOrderForm = (props) => {
         });
         console.log("supplyResponse", supplyResponse);
       }
-      // Display a popup message
-      Swal.fire({
-        title: "Success!",
-        text: "Your order was successfully created",
-        icon: "success",
-        timer: 2000,
-        timerProgressBar: true,
-        confirmButtonColor: "#1e3179",
-      });
+      showSuccessAlert("Your order was successfully created");
       navigate(`/order`, { state: { orderId, studyId, centerNumber, centerId, studyCode } });
     } catch (error) {
-      Swal.fire({
-        title: "Error!",
-        text: "An error occurred while creating the order",
-        icon: "error",
-        confirmButtonColor: "#1e3179",
-      });
+      showErrorAlert("An error occurred while creating the order");
       console.error("An error occurred while creating the order:", error);
     }
   };

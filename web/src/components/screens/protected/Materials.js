@@ -27,11 +27,12 @@ import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
-import Swal from "sweetalert2";
 import {
   addMaterialToProtocol,
+  getCenterProtocols,
   getProtocols,
 } from "../../../services/protocolService";
+import { showErrorAlert, showSuccessAlert } from "../../ui/AlertUtils";
 
 const SPACING = 50;
 
@@ -54,11 +55,10 @@ export const ScreenMaterials = (props) => {
   const [type, setType] = React.useState("");
   const [status, setStatus] = React.useState("");
   const [selectedRows, setSelectedRows] = React.useState([]);
-  console.log("selectedRows", selectedRows);
   const [showProtocolSelector, setShowProtocolSelector] = React.useState(false);
   const [protocols, setProtocols] = React.useState([]);
+  const [centerProtocols, setCenterProtocols] = React.useState([]);
   const [selectedProtocol, setSelectedProtocol] = React.useState(null);
-  console.log("protocols", protocols);
   const updatedMaterial = useSelector(
     (state) => state.material.updatedMaterial
   );
@@ -79,13 +79,11 @@ export const ScreenMaterials = (props) => {
 
   const handleConfirm = () => {
     if (selectedProtocol) {
-      handleAddMaterialToProtocol(selectedProtocol); 
+      handleAddMaterialToProtocol(selectedProtocol);
       setShowProtocolSelector(false);
-      Swal.fire({
-        icon: 'success',
-        title: 'Success',
-        text: 'Materials have successfully been added to the protocol.',
-      });
+      showSuccessAlert(
+        "Materials have successfully been added to the protocol."
+      );
     }
   };
 
@@ -119,19 +117,9 @@ export const ScreenMaterials = (props) => {
         setOpen(false);
         setTimeout(() => {
           if (updatedMaterial) {
-            Swal.fire({
-              title: "Success",
-              text: "Material updated successfully",
-              icon: "success",
-              timer: 2000,
-              timerProgressBar: true,
-            });
+            showSuccessAlert("Material successfully updated");
           } else {
-            Swal.fire({
-              title: "Error",
-              text: "Failed to update material",
-              icon: "error",
-            });
+            showErrorAlert("Failed to update material");
           }
         }, 100); // Delay of 100ms
       });
@@ -242,16 +230,19 @@ export const ScreenMaterials = (props) => {
   }, {});
 
   // Filter the data based on the visible columns and replace keys with headerName
-  const materialsToDownload = selectedRows.length > 0 
-    ? sortedMaterials.filter(material => selectedRows.includes(material.id))
-    : sortedMaterials;
+  const materialsToDownload =
+    selectedRows.length > 0
+      ? sortedMaterials.filter((material) => selectedRows.includes(material.id))
+      : sortedMaterials;
 
   const filteredMaterials = materialsToDownload.map((row) => {
     const filteredRow = {};
     for (const key in row) {
-      if (key === 'Protocols') {
+      if (key === "Protocols") {
         // Map over the array and join the elements into a string
-        filteredRow[headerMapping[key]] = row[key].map(protocol => protocol.reference).join(', ');
+        filteredRow[headerMapping[key]] = row[key]
+          .map((protocol) => protocol.reference)
+          .join(", ");
       } else if (visibleColumns.includes(key)) {
         filteredRow[headerMapping[key]] = row[key];
       }
@@ -281,6 +272,14 @@ export const ScreenMaterials = (props) => {
     }
   }, [showProtocolSelector, studyId]);
 
+  React.useEffect(() => {
+    if (centerId) {
+      getCenterProtocols(centerId).then((response) => {
+        setCenterProtocols(response);
+      });
+    }
+  } , [centerId]);
+
   return (
     <Grid item xs={12}>
       <Paper
@@ -289,9 +288,19 @@ export const ScreenMaterials = (props) => {
           flexDirection: "column",
         }}
       >
-        <div style={{ width: "100%", minHeight: "80vh", height: "auto" }}>
+        {centerId && (
+          <div style={{ 
+            color: 'grey', 
+            textAlign: 'right', 
+            padding: '10px' 
+          }}>
+            Currently in protocols {centerProtocols.map(protocol => protocol.reference).join(', ')}
+          </div>
+        )}
+        <div style={{ width: "100%", minHeight: "80vh" }}>
           {materials ? (
             <DataGrid
+              style={{ width: "100%", minHeight: "80vh" }}
               slots={{
                 noRowsOverlay: NoRowOverlay,
                 loadingOverlay: LinearProgress,
@@ -300,7 +309,7 @@ export const ScreenMaterials = (props) => {
               columns={columns}
               loading={isLoading}
               hideFooter
-              checkboxSelection={adminUser && !centerId }
+              checkboxSelection={adminUser && !centerId}
               onRowSelectionModelChange={(selection) => {
                 setSelectedRows(selection);
               }}
@@ -318,6 +327,8 @@ export const ScreenMaterials = (props) => {
           ) : (
             <div>Loading...</div>
           )}
+        </div>
+        <div>
           <Dialog open={open} onClose={handleClose}>
             <DialogTitle>Edit Material Type</DialogTitle>
             <DialogContent>
@@ -388,7 +399,7 @@ export const ScreenMaterials = (props) => {
             }_materials_${getToday()}.csv`}
             name="material list"
           />
-          {!centerId && adminUser && selectedRows.length > 0  && (
+          {!centerId && adminUser && selectedRows.length > 0 && (
             <Button
               type="submit"
               variant="contained"
@@ -406,16 +417,16 @@ export const ScreenMaterials = (props) => {
           >
             <DialogTitle>Add Materials to a Protocol</DialogTitle>
             <DialogContent>
-              <select 
-                onChange={handleProtocolSelect} 
+              <select
+                onChange={handleProtocolSelect}
                 value={selectedProtocol || protocols[0]?.id}
                 style={{
-                  width: '200px',
-                  height: '30px',
-                  padding: '5px',
-                  fontSize: '16px',
-                  border: '1px solid #ccc',
-                  borderRadius: '4px'
+                  width: "200px",
+                  height: "30px",
+                  padding: "5px",
+                  fontSize: "16px",
+                  border: "1px solid #ccc",
+                  borderRadius: "4px",
                 }}
               >
                 {protocols.map((protocol) => (

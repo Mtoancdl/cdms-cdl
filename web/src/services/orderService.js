@@ -26,10 +26,18 @@ export const fetchOrder = async (orderId) => {
   return response.data;
 };
 
-export const updateOrderStatus = async (orderId, newStatus, comment = null) => {
+export const updateOrderStatus = async (orderId, newStatus, confirmedById = null, confirmationDate = null, comment = null) => {
   const data = {
     status: newStatus,
   };
+
+  if (confirmedById) {
+    data.confirmedById = confirmedById;
+  }
+
+  if (confirmationDate) {
+    data.confirmationDate = confirmationDate;
+  }
 
   if (comment) {
     data.comment = comment;

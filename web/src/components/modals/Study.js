@@ -15,7 +15,7 @@ import { store } from "../../store";
 import Grid from "@mui/material/Grid";
 import { getSponsors } from "../../redux/actions/sponsor";
 import * as React from "react";
-import Swal from "sweetalert2";
+import { showSuccessAlert } from "../ui/AlertUtils";
 
 export const ModalStudy = ({ visible, onClose }) => {
   const [cdlStudyCode, setCdlStudyCode] = React.useState("");
@@ -46,14 +46,7 @@ export const ModalStudy = ({ visible, onClose }) => {
 
   React.useEffect(() => {
     if (created) {
-      Swal.fire({
-        title: "Success!",
-        text: "The study was successfully created",
-        icon: "success",
-        timer: 2000,
-        timerProgressBar: true,
-        confirmButtonColor: "#1e3179",
-      });
+      showSuccessAlert("The study was successfully created");
       onClose(true);
     }
   }, [created, onClose]);

@@ -29,3 +29,19 @@ export const getCentersForProtocol = async (id) => {
   const response = await instance.get(`/protocol/${id}/centers`);
   return response.data;
 }
+
+export const updateProtocolStartDate = async (id, date) => {
+  const response = await instance({
+    method: "PUT",
+    url: `/protocol/${id}`,
+    data: {
+      startDate: date,
+    },
+  });
+  return response.data;
+}
+
+export const getCenterProtocols = async (centerId) => {
+  const response = await instance.get(`protocol/center/${centerId}`);
+  return response.data;
+}

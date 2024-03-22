@@ -10,7 +10,6 @@ import { store } from "../../../store";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
-import Swal from "sweetalert2";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -27,6 +26,7 @@ import {
 } from "../../../services/shipmentService";
 import { updateProductionStatus } from "../../../services/productionService";
 import { updateOrderStatus } from "../../../services/orderService";
+import { showErrorAlert, showSuccessAlert, showWarningAlert } from "../../ui/AlertUtils";
 
 export const ScreenShippingInfo = (props) => {
   const location = useLocation();
@@ -179,14 +179,7 @@ export const ScreenShippingInfo = (props) => {
   };
 
   const handleLostShipment = async () => {
-    const result = await Swal.fire({
-      title: "Are you sure the shipment is lost?",
-      showCancelButton: true,
-      confirmButtonText: "Yes, it's lost",
-      confirmButtonColor: "#1e3179",
-      cancelButtonText: "No, cancel",
-      reverseButtons: true,
-    });
+    const result = await showWarningAlert("You are about to mark the shipment as lost. This action is not reversible");
 
     if (result.isConfirmed) {
       try {
@@ -208,41 +201,20 @@ export const ScreenShippingInfo = (props) => {
         );
         await Promise.all(updateProductions);
 
-        Swal.fire({
-          title: "Confirmed!",
-          text: "The shipment has been marked as lost.",
-          icon: "success",
-          timer: 2000,
-          timerProgressBar: true,
-          showConfirmButton: false,
-        });
+        showSuccessAlert("The shipment has been marked as lost");
 
         navigate("/order", {
           state: { orderId, order, centerNumber, studyCode },
         });
       } catch (error) {
         console.error(error);
-        Swal.fire({
-          title: "Error!",
-          text: "An error occurred. Please try again.",
-          icon: "error",
-          timer: 2000,
-          timerProgressBar: true,
-          showConfirmButton: false,
-        });
+        showErrorAlert("An error occurred. Please try again.");
       }
     }
   };
 
   const confirmDelivery = async () => {
-    const result = await Swal.fire({
-      title: "Are you confirming the delivery?",
-      showCancelButton: true,
-      confirmButtonText: "Yes, confirm it",
-      confirmButtonColor: "#1e3179",
-      cancelButtonText: "No, cancel",
-      reverseButtons: true,
-    });
+    const result = await showWarningAlert("You're about to confirm the delivery");
 
     if (result.isConfirmed) {
       try {
@@ -266,29 +238,14 @@ export const ScreenShippingInfo = (props) => {
         }
 
         await updateOrderStatus(order.id, orderStatus);
-
-        Swal.fire({
-          title: "Success",
-          text: "The shipment has been delivered.",
-          icon: "success",
-          timer: 2000,
-          timerProgressBar: true,
-          showConfirmButton: false,
-        });
+        showSuccessAlert("The shipment has been confirmed as delivered");
 
         navigate("/order", {
           state: { orderId, order, centerNumber, studyCode },
         });
       } catch (error) {
         console.error(error);
-        Swal.fire({
-          title: "Error!",
-          text: "An error occurred. Please try again.",
-          icon: "error",
-          timer: 2000,
-          timerProgressBar: true,
-          showConfirmButton: false,
-        });
+        showErrorAlert("An error occurred. Please try again.");
       }
     }
   };

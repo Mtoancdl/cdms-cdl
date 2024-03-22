@@ -124,6 +124,7 @@ module.exports = class RouteUser {
           }
           let studyId = center.studyId;
 
+          // get materials that have the same protocols as the center
           let materials = await this.models.Material.findAll({
             where: { studyId: studyId },
             include: [
@@ -133,6 +134,25 @@ module.exports = class RouteUser {
                 where: { centerId: centerId, status: "at center" },
                 required: false,
                 attributes: [],
+              },
+              {
+                model: this.models.Protocol,
+                as: "Protocols",
+                required: true,
+                through: {
+                  attributes: [],
+                },
+                include: [
+                  {
+                    model: this.models.Center,
+                    as: "Centers",
+                    where: { id: centerId },
+                    attributes: [],
+                    through: {
+                      attributes: [],
+                    },
+                  },
+                ],
               },
             ],
             attributes: {
@@ -237,6 +257,34 @@ module.exports = class RouteUser {
 
           let materials = await this.models.Material.findAll({
             where: { studyId: studyId },
+            include: [
+              {
+                model: this.models.Production,
+                as: "Productions",
+                where: { centerId: centerId, status: "at center" },
+                required: false,
+                attributes: [],
+              },
+              {
+                model: this.models.Protocol,
+                as: "Protocols",
+                required: true,
+                through: {
+                  attributes: [],
+                },
+                include: [
+                  {
+                    model: this.models.Center,
+                    as: "Centers",
+                    where: { id: centerId },
+                    attributes: [],
+                    through: {
+                      attributes: [],
+                    },
+                  },
+                ],
+              },
+            ],
           });
 
           res.status(200).json(materials);
@@ -267,7 +315,7 @@ module.exports = class RouteUser {
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let materialCreated = await this.models.Material.create(req.body);
-      AuditLogger.logInstanceCreate(materialCreated, req.user.id);
+        AuditLogger.logInstanceCreate(materialCreated, req.user.id);
         res.status(200).json(materialCreated);
       })
     );

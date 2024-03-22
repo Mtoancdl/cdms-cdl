@@ -12,11 +12,11 @@ import { useSelector } from "react-redux";
 import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
-import Swal from "sweetalert2";
 import countries from "i18n-iso-countries";
 import { store } from "../../store";
 import { createSponsor } from "../../redux/actions/sponsor";
 import * as React from "react";
+import { showSuccessAlert } from "../ui/AlertUtils";
 
 countries.registerLocale(require("i18n-iso-countries/langs/en.json"));
 const countryList = countries.getNames("en", { select: "official" });
@@ -43,15 +43,7 @@ export const ModalSponsor = ({ visible, onClose }) => {
     } else {
       const created = await store.dispatch(createSponsor({name: name, address: address, city: city, country: country}));
       if (created) {
-        Swal.fire({
-          icon: 'success',
-          title: 'Success',
-          text: "The sponsor was successfully created",
-          confirmButtonColor: "#1e3179",
-          timer: 2000,
-          timerProgressBar: true,
-        });
-
+        showSuccessAlert("The sponsor was successfully created");
         // Reset form fields
         setName("");
         setAddress("");

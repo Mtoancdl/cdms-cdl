@@ -117,6 +117,40 @@ module.exports = class RouteUser {
       })
     );
 
+    // Update protocol start date
+    router.put(
+      "/:id",
+      global.jsonParser,
+      isAdminMiddleware,
+      errorMiddleware(async (req, res) => {
+        const { id } = req.params;
+        const { startDate } = req.body;
+
+        const protocol = await this.models.Protocol.findByPk(id);
+        if (!protocol) {
+          return res.status(404).json({ error: "Protocol not found" });
+        }
+
+        await protocol.update({ startDate });
+        res.status(200).json({ message: "Protocol updated successfully" });
+      })
+    );
+
+    // Get all protocols for a center
+    router.get(
+      "/center/:centerId",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        const center = await this.models.Center.findByPk(req.params.centerId);
+        if (!center) {
+          return res.status(404).json({ error: "Center not found" });
+        }
+
+        const protocols = await center.getProtocols();
+        res.status(200).json(protocols);
+      })
+    );
+
 
     return router;
   }

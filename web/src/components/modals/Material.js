@@ -15,7 +15,7 @@ import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import OutlinedInput from "@mui/material/OutlinedInput";
 import * as React from "react";
-import Swal from "sweetalert2";
+import { showSuccessAlert } from "../ui/AlertUtils";
 
 export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
   const [name, setName] = React.useState("");
@@ -47,14 +47,7 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
 
   React.useEffect(() => {
     if (created) {
-      Swal.fire({
-        title: "Success!",
-        text: "The material was successfully created",
-        icon: "success",
-        timer: 2000,
-        timerProgressBar: true,
-        confirmButtonColor: "#1e3179",
-      });
+      showSuccessAlert("The material was successfully created");
     }
   }, [created]);
 

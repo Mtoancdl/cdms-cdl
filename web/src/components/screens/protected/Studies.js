@@ -19,9 +19,9 @@ import { useNavigate } from "react-router-dom";
 import { getCenters } from "../../../redux/actions/center";
 import { Select, MenuItem, Button } from "@mui/material";
 import { Typography } from "@mui/material";
-import Swal from "sweetalert2";
 import CSVDownloader from "../../ui/CSVDownloader";
 import { getToday } from "../../ui/DateUtils";
+import { showSuccessAlert, showWarningAlert } from "../../ui/AlertUtils";
 
 const SPACING = 50;
 
@@ -44,15 +44,7 @@ export const ScreenStudies = (props) => {
   const updated = useSelector((state) => state.study.updatedStudy);
 
   const saveChanges = async () => {
-    const result = await Swal.fire({
-      title: "Are you sure?",
-      text: "You're about to update a study",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#1e3179",
-      confirmButtonText: "Yes, update it!",
-    });
-
+    const result = await showWarningAlert("You're about to update a study");
     if (result.isConfirmed) {
       for (const id in changes) {
         const newStatus = changes[id];
@@ -68,14 +60,7 @@ export const ScreenStudies = (props) => {
 
   React.useEffect(() => {
     if (updated) {
-      Swal.fire({
-        title: "Success!",
-        text: "The study was successfully updated",
-        icon: "success",
-        timer: 2000,
-        timerProgressBar: true,
-        confirmButtonColor: "#1e3179",
-      });
+      showSuccessAlert("The study was successfully updated");
       store.dispatch(resetStudy());
     }
   }, [updated]);
@@ -149,7 +134,7 @@ export const ScreenStudies = (props) => {
       field: "status",
       headerName: "Status",
       width: 200,
-      renderCell: (params) => (
+      renderCell: (params) =>
         adminUser ? (
           <Select
             fullWidth
@@ -161,7 +146,9 @@ export const ScreenStudies = (props) => {
                 [params.row.id]: e.target.value,
               });
             }}
-            disabled={Object.keys(changes).length > 0 && !changes[params.row.id]}
+            disabled={
+              Object.keys(changes).length > 0 && !changes[params.row.id]
+            }
           >
             <MenuItem value="active">Active</MenuItem>
             <MenuItem value="cancelled">Cancelled</MenuItem>
@@ -170,8 +157,7 @@ export const ScreenStudies = (props) => {
           </Select>
         ) : (
           <div>{params.row.status}</div>
-        )
-      ),
+        ),
     },
   ];
 
