@@ -396,7 +396,7 @@ export const ScreenStudyInfo = (props) => {
               <Grid item xs={4}>
                 <TextField
                   label="CDL Study Code"
-                  value={study.cdlStudyCode || ""}
+                  value={study?.cdlStudyCode || ""}
                   inputProps={{
                     style: { textAlign: "center" },
                   }}
@@ -406,7 +406,7 @@ export const ScreenStudyInfo = (props) => {
               <Grid item xs={4}>
                 <TextField
                   label="Sponsor Study Code"
-                  value={study.sponsorStudyCode || ""}
+                  value={study?.sponsorStudyCode || ""}
                   inputProps={{
                     style: { textAlign: "center" },
                   }}
@@ -416,7 +416,7 @@ export const ScreenStudyInfo = (props) => {
               <Grid item xs={4}>
                 <TextField
                   label="Sponsor"
-                  value={study.sponsor?.name || ""}
+                  value={study?.sponsor?.name || ""}
                   inputProps={{
                     style: { textAlign: "center" },
                   }}
