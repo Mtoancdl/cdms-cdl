@@ -37,8 +37,8 @@ export const ScreenStudyInfo = (props) => {
   const studyId = location.state.studyId;
   const study = useSelector((state) => state.study.study);
   const isLoading = useSelector((state) => state.study.isLoading);
-  const sponsorManagers = study.sponsors;
-  const protocols = study.protocols;
+  const sponsorManagers = study?.sponsors;
+  const protocols = study?.protocols;
   const centers = useSelector((state) => state.center.centers);
   const [centersDialogOpen, setCentersDialogOpen] = React.useState(false);
   const [dialog, setDialog] = React.useState({
