@@ -24,6 +24,7 @@ export const CustomTextField = ({
         inputProps={{
           style: { height: "15px" }, // Set the height of the input element
         }}
+        InputLabelProps={props.InputLabelProps} 
         value={value}
         onChange={onChange}
         {...props}

@@ -202,9 +202,8 @@ export const ScreenProductions = (props) => {
       if (result.isConfirmed) {
         try {
           await destroyProductions(selectedRows, destructionDate);
-          showSuccessAlert("Productions destroyed successfully").then(() => {
-            window.location.reload();
-          });
+          showSuccessAlert("Productions destroyed successfully");
+          setCommentUpdated(true);
         } catch (error) {
           console.error("Error destroying productions:", error);
         }

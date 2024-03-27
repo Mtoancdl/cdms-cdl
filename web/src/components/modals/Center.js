@@ -104,7 +104,6 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
   React.useEffect(() => {
     const fetchProtocols = async () => {
       const protocols = await getProtocols(studyId);
-      console.log(protocols);
       setProtocols(protocols);
     };
 

@@ -34,6 +34,7 @@ import {
 } from "../../../services/protocolService";
 import { showErrorAlert, showSuccessAlert } from "../../ui/AlertUtils";
 
+
 const SPACING = 50;
 
 export const ScreenMaterials = (props) => {
@@ -231,7 +232,7 @@ export const ScreenMaterials = (props) => {
 
   // Filter the data based on the visible columns and replace keys with headerName
   const materialsToDownload =
-    selectedRows.length > 0
+    adminUser && selectedRows.length > 0
       ? sortedMaterials.filter((material) => selectedRows.includes(material.id))
       : sortedMaterials;
 
@@ -278,7 +279,7 @@ export const ScreenMaterials = (props) => {
         setCenterProtocols(response);
       });
     }
-  } , [centerId]);
+  }, [centerId]);
 
   return (
     <Grid item xs={12}>
@@ -289,18 +290,21 @@ export const ScreenMaterials = (props) => {
         }}
       >
         {centerId && (
-          <div style={{ 
-            color: 'grey', 
-            textAlign: 'right', 
-            padding: '10px' 
-          }}>
-            Current protocols : {centerProtocols.map(protocol => protocol.reference).join(', ')}
+          <div
+            style={{
+              color: "grey",
+              textAlign: "right",
+              padding: "10px",
+            }}
+          >
+            Current protocols :{" "}
+            {centerProtocols.map((protocol) => protocol.reference).join(", ")}
           </div>
         )}
         <div style={{ width: "100%", height: "80vh" }}>
           {materials ? (
             <DataGrid
-            autoWidth
+              autoWidth
               slots={{
                 noRowsOverlay: NoRowOverlay,
                 loadingOverlay: LinearProgress,

@@ -22,6 +22,13 @@ module.exports = class RouteUser {
           let studyId = req.params.studyId;
           let centers = await this.models.Center.findAll({
             where: { studyId: studyId },
+            include: [
+              {
+                model: this.models.Protocol,
+                as: 'Protocols', 
+                through: { attributes: [] } // omit the join table attributes
+              }
+            ],
             order: [["id", "DESC"]],
           });
           res.status(200).json(centers);
@@ -86,7 +93,6 @@ module.exports = class RouteUser {
     router.get(
       "/:id",
       global.jsonParser,
-      isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let center = await this.models.Center.findOne({
           where: { id: req.params.id },

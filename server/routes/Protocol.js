@@ -102,6 +102,30 @@ module.exports = class RouteUser {
       })
     );
 
+    // Remove center from protocol
+    router.delete(
+      "/:protocolId/centers/:centerId",
+      global.jsonParser,
+      isAdminMiddleware,
+      errorMiddleware(async (req, res) => {
+        const { protocolId, centerId } = req.params;
+        const protocol = await this.models.Protocol.findByPk(protocolId);
+        const center = await this.models.Center.findByPk(centerId);
+
+        if (!protocol || !center) {
+          return res.status(404).json({ error: "Protocol or Center not found" });
+        }
+
+        // Check if the protocol and center are linked
+        const existingLink = await protocol.hasCenter(center);
+        if (existingLink) {
+          await protocol.removeCenter(center);
+        }
+
+        res.status(200).json({ message: "Center removed from Protocol successfully" });
+      })
+    );
+
     // Delete protocol
     router.delete(
       "/:id",

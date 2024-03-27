@@ -21,6 +21,7 @@ import {
   createProtocol,
   deleteProtocol,
   getCentersForProtocol,
+  removeCenterFromProtocol,
   updateProtocolStartDate,
 } from "../../../services/protocolService";
 import { Checkbox, FormControlLabel } from "@material-ui/core";
@@ -46,8 +47,18 @@ export const ScreenStudyInfo = (props) => {
     protocolId: null,
   });
   const [selectedCenters, setSelectedCenters] = React.useState([]);
+  const [initiallySelectedCenters, setInitiallySelectedCenters] =
+    React.useState([]);
+  const [removedCenters, setRemovedCenters] = React.useState([]);
   const [currentProtocolId, setCurrentProtocolId] = React.useState(null);
+  const [selectedProtocol, setSelectedProtocol] = React.useState(null);
   const [, setAddedCenters] = React.useState([]);
+  const [open, setOpen] = React.useState(false);
+  const [startDate, setStartDate] = React.useState(
+    dayjs().format("YYYY-MM-DD")
+  );
+  const [reference, setReference] = React.useState("");
+  const [protocolChanged, setProtocolChanged] = React.useState(false);
   const monitors = study.Centers
     ? study.Centers.reduce((acc, center) => {
         const newAcc = [...acc];
@@ -72,13 +83,6 @@ export const ScreenStudyInfo = (props) => {
         return newAcc;
       }, [])
     : [];
-
-  const [open, setOpen] = React.useState(false);
-  const [startDate, setStartDate] = React.useState(
-    dayjs().format("YYYY-MM-DD")
-  );
-  const [reference, setReference] = React.useState("");
-  const [protocolChanged, setProtocolChanged] = React.useState(false);
 
   const handleNewProtocol = () => {
     setOpen(true);
@@ -110,14 +114,17 @@ export const ScreenStudyInfo = (props) => {
         center.id.toString()
       );
       setSelectedCenters(linkedCenterIds);
+      setInitiallySelectedCenters(linkedCenterIds);
     } catch (error) {
       console.error("Failed to fetch centers for protocol", error);
     }
     setCentersDialogOpen(true);
   };
+
   const handleCentersDialogClose = () => {
     setCentersDialogOpen(false);
   };
+
   const handleCheckboxChange = (event) => {
     if (event.target.checked) {
       setSelectedCenters([...selectedCenters, event.target.name]);
@@ -125,35 +132,49 @@ export const ScreenStudyInfo = (props) => {
       setSelectedCenters(
         selectedCenters.filter((centerId) => centerId !== event.target.name)
       );
+      if (initiallySelectedCenters.includes(event.target.name)) {
+        setRemovedCenters((prevRemovedCenters) => [
+          ...prevRemovedCenters,
+          event.target.name,
+        ]);
+      }
     }
   };
 
   const handleConfirm = async () => {
-    if (selectedCenters.length === 0) {
+    if (selectedCenters.length === 0 && removedCenters.length === 0) {
       handleCentersDialogClose();
-      showInfoAlert("No center selected");
+      showInfoAlert("No changes made");
     } else {
       for (const centerId of selectedCenters) {
-        try {
-          const response = await addCenterToProtocol(
-            currentProtocolId,
-            centerId
-          );
-          if (response) {
-            showSuccessAlert("Center added to protocol successfully");
-            setProtocolChanged(true);
-            // Update the addedCenters state
-            setAddedCenters((prevAddedCenters) => [
-              ...prevAddedCenters,
-              centerId,
-            ]);
+        if (!initiallySelectedCenters.includes(centerId)) {
+          try {
+            const response = await addCenterToProtocol(
+              currentProtocolId,
+              centerId
+            );
+            if (response) {
+              setProtocolChanged(true);
+              // Update the addedCenters state
+              setAddedCenters((prevAddedCenters) => [
+                ...prevAddedCenters,
+                centerId,
+              ]);
+            }
+          } catch (error) {
+            showErrorAlert("Failed to add center to protocol");
+            console.log(error);
           }
-        } catch (error) {
-          showErrorAlert("Failed to add center to protocol");
-          console.log(error);
         }
       }
-      setSelectedCenters([]); // Clear selectedCenters array
+      for (const centerId of removedCenters) {
+        removeCenterFromProtocol(currentProtocolId, centerId);
+      }
+      if (selectedCenters.length > 0 || removedCenters.length > 0) {
+        showSuccessAlert("Changes saved successfully");
+      }
+      setSelectedCenters([]); // Clear selectedCenters
+      setRemovedCenters([]); // Clear removedCenters
     }
     handleCentersDialogClose();
   };
@@ -183,8 +204,16 @@ export const ScreenStudyInfo = (props) => {
       const protocolId = params.row.id;
       setCurrentProtocolId(protocolId);
       handleCentersDialogOpen(protocolId);
+
+      const selectedProtocol = protocols.find(
+        (protocol) => protocol.id === protocolId
+      );
+      setSelectedProtocol(selectedProtocol); // Update the state
+      console.log("selectedProtocol", selectedProtocol);
     };
 
+    console.log("params", params);
+    console.log(currentProtocolId);
     return (
       <Box display="flex" justifyContent="center">
         <Button
@@ -193,7 +222,7 @@ export const ScreenStudyInfo = (props) => {
           size="large"
           onClick={onClick}
         >
-          Add Center
+          Manage Centers
         </Button>
         <Dialog
           open={centersDialogOpen}
@@ -202,7 +231,7 @@ export const ScreenStudyInfo = (props) => {
           aria-describedby="add-centers-dialog-description"
           BackdropProps={{
             style: {
-              backgroundColor: "rgba(30, 49, 121, 0.4)",
+              backgroundColor: "rgba(30, 49, 121, 0.6)",
             },
           }}
           PaperProps={{
@@ -210,7 +239,11 @@ export const ScreenStudyInfo = (props) => {
             style: { width: "80%", padding: "15px" },
           }}
         >
-          <DialogTitle id="add-centers-dialog-title">Add Centers</DialogTitle>
+          <DialogTitle id="add-centers-dialog-title">
+            {`Add or remove centers for protocol ${
+              selectedProtocol ? selectedProtocol.reference : ""
+            }`}
+          </DialogTitle>{" "}
           <DialogContent>
             <Grid container>
               {centers.map((center) => (

@@ -57,6 +57,18 @@ export const ScreenCenters = (props) => {
     { field: "city", headerName: "City", width: 100 },
     { field: "status", headerName: "Status", width: 100 },
     { field: "contactName", headerName: "Contact", width: 200 },
+    {
+      field: "Protocols",
+      headerName: "Protocol",
+      width: 200,
+      renderCell: (params) => {
+        const protocols = params.row.Protocols;
+        const references = protocols.map(protocol => protocol.reference);
+        const referencesString = references.join(', ');
+        return referencesString;
+      }
+    }
+
   ];
 
   React.useEffect(() => {

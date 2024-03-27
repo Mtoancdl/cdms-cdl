@@ -12,7 +12,7 @@ import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
 import { CustomTextField } from "../../ui/CustomTextField";
-import { getCenter } from "../../../redux/actions/center";
+import { getCenterData } from "../../../redux/actions/center";
 
 export const ScreenCreateOrderForm = (props) => {
   const location = useLocation();
@@ -210,7 +210,7 @@ React.useEffect(() => {
   React.useEffect(() => {
     if (centerId) {
       store.dispatch(getMaterialsForOrder(centerId));
-      store.dispatch(getCenter(centerId));
+      store.dispatch(getCenterData(centerId));
     }
   }, [centerId]);
 
@@ -281,8 +281,8 @@ React.useEffect(() => {
               error={!!fieldErrors.zipcode}
               helperText={fieldErrors.zipcode}
             />
-            <CustomTextField name="city" value={center?.city} readOnly />
-            <CustomTextField name="country" value={center?.country} readOnly />
+            <CustomTextField name="city" value={center?.city} readOnly InputLabelProps={{ shrink: true }} />
+            <CustomTextField name="country" value={center?.country} readOnly InputLabelProps={{ shrink: true }} />
             <CustomTextField
               name="phone"
               value={phone}

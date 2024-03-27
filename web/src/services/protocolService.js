@@ -15,6 +15,16 @@ export const addCenterToProtocol = async (protocolId, centerId) => {
   return response.data;
 }
 
+export const removeCenterFromProtocol = async (protocolId, centerId) => {
+  try {
+    const response = await instance.delete(`/protocol/${protocolId}/centers/${centerId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error removing center from protocol:", error);
+    throw error;
+  }
+}
+
 export const addMaterialToProtocol = async (protocolId, materialId) => {
   const response = await instance.post(`/protocol/${protocolId}/materials/${materialId}`);
   return response.data;
