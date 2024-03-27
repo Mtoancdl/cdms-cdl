@@ -59,7 +59,7 @@ export const ScreenStudyInfo = (props) => {
   );
   const [reference, setReference] = React.useState("");
   const [protocolChanged, setProtocolChanged] = React.useState(false);
-  const monitors = study.Centers
+  const monitors = study?.Centers
     ? study.Centers.reduce((acc, center) => {
         const newAcc = [...acc];
         center.monitors.forEach((monitor) => {
