@@ -34,7 +34,6 @@ import {
 } from "../../../services/protocolService";
 import { showErrorAlert, showSuccessAlert } from "../../ui/AlertUtils";
 
-
 const SPACING = 50;
 
 export const ScreenMaterials = (props) => {
@@ -59,10 +58,12 @@ export const ScreenMaterials = (props) => {
   const [showProtocolSelector, setShowProtocolSelector] = React.useState(false);
   const [protocols, setProtocols] = React.useState([]);
   const [centerProtocols, setCenterProtocols] = React.useState([]);
-  const [selectedProtocol, setSelectedProtocol] = React.useState(null);
+  const [selectedProtocol, setSelectedProtocol] = React.useState("");
   const updatedMaterial = useSelector(
     (state) => state.material.updatedMaterial
   );
+  const [updatedProtocolMaterials, setUpdatedProtocolMaterials] =
+    React.useState(false);
 
   const handleAddMaterialToProtocol = async (protocolId) => {
     const materialIds = selectedRows;
@@ -74,7 +75,7 @@ export const ScreenMaterials = (props) => {
   };
 
   const handleProtocolSelect = (event) => {
-    const protocolId = event.currentTarget.value;
+    const protocolId = event.target.value;
     setSelectedProtocol(protocolId);
   };
 
@@ -85,6 +86,7 @@ export const ScreenMaterials = (props) => {
       showSuccessAlert(
         "Materials have successfully been added to the protocol."
       );
+      setUpdatedProtocolMaterials(true);
     }
   };
 
@@ -251,6 +253,7 @@ export const ScreenMaterials = (props) => {
     return filteredRow;
   });
 
+  // Fetch materials
   React.useEffect(() => {
     const fetchData = async () => {
       if (centerId) {
@@ -263,8 +266,20 @@ export const ScreenMaterials = (props) => {
     };
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [studyId, centerId, updatedMaterial]);
+  }, [studyId, centerId]);
 
+  // Fetch materials when a material is updated
+  React.useEffect(() => {
+    const fetchData = async () => {
+      if (studyId) {
+        await store.dispatch(getMaterials(studyId));
+        console.log("fetching materials");
+      }
+    };
+    fetchData();
+  }, [studyId, updatedMaterial, updatedProtocolMaterials]);
+
+  // Fetch protocols
   React.useEffect(() => {
     if (showProtocolSelector) {
       getProtocols(studyId).then((response) => {
@@ -273,6 +288,7 @@ export const ScreenMaterials = (props) => {
     }
   }, [showProtocolSelector, studyId]);
 
+  // Fetch center protocols
   React.useEffect(() => {
     if (centerId) {
       getCenterProtocols(centerId).then((response) => {
@@ -280,6 +296,15 @@ export const ScreenMaterials = (props) => {
       });
     }
   }, [centerId]);
+
+  // Set the selected protocol to the first protocol in the list by default
+  React.useEffect(() => {
+    if (protocols.length > 0) {
+      setSelectedProtocol(protocols[0].id);
+    } else {
+      setSelectedProtocol("");
+    }
+  }, [protocols]);
 
   return (
     <Grid item xs={12}>
@@ -418,27 +443,27 @@ export const ScreenMaterials = (props) => {
           <Dialog
             open={showProtocolSelector}
             onClose={() => setShowProtocolSelector(false)}
+            PaperProps={{
+              style: { padding: "20px" },
+            }}
           >
             <DialogTitle>Add Materials to a Protocol</DialogTitle>
             <DialogContent>
-              <select
-                onChange={handleProtocolSelect}
-                value={selectedProtocol || protocols[0]?.id}
-                style={{
-                  width: "200px",
-                  height: "30px",
-                  padding: "5px",
-                  fontSize: "16px",
-                  border: "1px solid #ccc",
-                  borderRadius: "4px",
-                }}
-              >
-                {protocols.map((protocol) => (
-                  <option key={protocol.id} value={protocol.id}>
-                    {protocol.reference}
-                  </option>
-                ))}
-              </select>
+              <FormControl style={{ minWidth: 200 }}>
+                <InputLabel id="protocol-select-label">Protocol</InputLabel>
+                <Select
+                  labelId="protocol-select-label"
+                  label="Protocol"
+                  value={selectedProtocol || protocols[0]?.id}
+                  onChange={handleProtocolSelect}
+                >
+                  {protocols.map((protocol) => (
+                    <MenuItem key={protocol.id} value={protocol.id}>
+                      {protocol.reference}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
             </DialogContent>
             <DialogActions>
               <Button
@@ -447,7 +472,11 @@ export const ScreenMaterials = (props) => {
               >
                 Cancel
               </Button>
-              <Button onClick={handleConfirm} color="primary">
+              <Button
+                onClick={handleConfirm}
+                color="primary"
+                variant="contained"
+              >
                 Confirm
               </Button>
             </DialogActions>

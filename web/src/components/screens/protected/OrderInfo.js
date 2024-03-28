@@ -9,7 +9,6 @@ import { store } from "../../../store";
 import { getOrder } from "../../../redux/actions/order";
 import { useLocation, useNavigate } from "react-router-dom";
 import OrderTable from "../../ui/OrderTable";
-import { instance } from "../../../axios";
 import Swal from "sweetalert2";
 import ReadOnlyTextField from "../../ui/ReadOnlyTextField";
 import UserInfo from "../../ui/UserInfo";

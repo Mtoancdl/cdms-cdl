@@ -9,12 +9,15 @@ import LinearProgress from "@mui/material/LinearProgress";
 import AddIcon from "@mui/icons-material/Add";
 import { getUsers } from "../../../redux/actions/user";
 import { store } from "../../../store";
+import { ModalUser } from "../../modals/User";
 
 const SPACING = 50;
 
 export const ScreenUsers = (props) => {
   const users = useSelector((state) => state.user.users);
   const isLoading = useSelector((state) => state.user.isLoadingUsers);
+  const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
+
 
   const columns = [
     { field: "name", headerName: "Name", flex: 1 },
@@ -49,11 +52,11 @@ export const ScreenUsers = (props) => {
             loading={isLoading}
             initialState={{
               pagination: {
-                paginationModel: { page: 0, pageSize: 10 },
+                paginationModel: { page: 0, pageSize: 30 },
               },
             }}
             rowHeight={40}
-            pageSizeOptions={[10, 20]}
+            pageSizeOptions={[30, 50]}
             checkboxSelection
           />
         </div>
@@ -61,11 +64,20 @@ export const ScreenUsers = (props) => {
       <Fab
         color="primary"
         aria-label="add"
-        onClick={() => {}}
+        onClick={() =>  setVisibleCreateEdit(true)}
         style={{ position: "absolute", right: SPACING, bottom: SPACING }}
       >
         <AddIcon />
       </Fab>
+      <ModalUser
+        visible={visibleCreateEdit}
+        onClose={(refresh) => {
+          setVisibleCreateEdit(false);
+          if (refresh) {
+            store.dispatch(getUsers());
+          }
+        }}
+      ></ModalUser>
     </Grid>
   );
 };

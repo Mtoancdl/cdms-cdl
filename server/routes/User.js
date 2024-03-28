@@ -68,6 +68,7 @@ module.exports = class RouteUser {
     router.post(
       "/",
       global.jsonParser,
+      isAdminMiddleware,
       errorMiddleware(async (req, res) => {
         let hash = crypto.createHash("sha512");
         let data = hash.update(req.body.password, "utf-8");
@@ -77,7 +78,6 @@ module.exports = class RouteUser {
           ...req.body,
           password: gen_hash,
         });
-
         res.status(201).json(newUser);
       })
     );

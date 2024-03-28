@@ -69,4 +69,32 @@ let cleanUserAction = () => {
   };
 };
 
-export { setUserAction, cleanUserAction, getUsers, getCenterUsers };
+let createUser = (user) => {
+  return (dispatch) => {
+    dispatch({
+      type: USER.USER_CREATE,
+    });
+    return instance({
+      method: "POST",
+      url: "/user",
+      data: user,
+    })
+      .then((results) => {
+        dispatch({
+          type: USER.USER_CREATE_SUCCESS,
+          payload: results.data,
+        });
+        return true;
+      })
+      .catch((error) => {
+        dispatch({
+          type: USER.USER_CREATE_FAILURE,
+          payload: error,
+        });
+        return false;
+      });
+  };
+}
+
+
+export { setUserAction, cleanUserAction, getUsers, getCenterUsers, createUser };
