@@ -116,7 +116,7 @@ cron.schedule('0 16 * * *', async () => {
     const [result, metadata] = await modelAutoloaderApi.sequelize.query(`
       UPDATE shipments
       SET status = 'shipped'
-      WHERE sendingDate <= CURDATE()
+      WHERE sending_date <= CURDATE()
         AND status = 'programmed'
     `);
 

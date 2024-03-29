@@ -3,6 +3,7 @@ const express = require("express");
 const crypto = require("crypto");
 const isAdminMiddleware = require("../lib/isAdminMiddleware.js");
 const { Sequelize } = require('sequelize');
+const AuditLogger = require("../lib/AuditLogger.js");
 
 module.exports = class RouteUser {
   constructor(models) {

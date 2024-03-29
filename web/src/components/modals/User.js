@@ -102,6 +102,32 @@ export const ModalUser = ({ visible, onClose }) => {
     }
   };
 
+  // Email validation regex
+  const emailRegex = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i;
+
+  const handleEmailChange = (event) => {
+    setEmail(event.target.value);
+
+    // Validate email
+    if (!emailRegex.test(event.target.value)) {
+      setErrors({ ...errors, email: "Invalid email address" });
+    } else {
+      setErrors({ ...errors, email: "" });
+    }
+  };
+
+  const handlePhoneNumberChange = (event) => {
+    setPhoneNumber(event.target.value);
+  
+    // Validate phone number
+    const phoneRegex = /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s./0-9]*$/g;
+    if (!phoneRegex.test(event.target.value)) {
+      setErrors({ ...errors, phoneNumber: 'Invalid phone number, enter digits only' });
+    } else {
+      setErrors({ ...errors, phoneNumber: '' });
+    }
+  };
+
   function generatePassword() {
     const length = 8; // minimum 8 characters
     const charset =
@@ -221,9 +247,7 @@ export const ModalUser = ({ visible, onClose }) => {
                 required
                 name="input-email"
                 value={email}
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                }}
+                onChange={handleEmailChange}
                 id="input-email"
                 label="Email"
                 error={!!errors.email}
@@ -237,9 +261,7 @@ export const ModalUser = ({ visible, onClose }) => {
                 required
                 name="input-phoneNumber"
                 value={phoneNumber}
-                onChange={(event) => {
-                  setPhoneNumber(event.target.value);
-                }}
+                onChange={handlePhoneNumberChange}
                 id="input-phoneNumber"
                 label="Phone Number"
                 error={!!errors.phoneNumber}
@@ -276,7 +298,15 @@ export const ModalUser = ({ visible, onClose }) => {
               />
             </FormControl>
           </Grid>
-          <Grid item xs={6} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Grid
+            item
+            xs={6}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
             <Button
               variant="contained"
               color="primary"
@@ -415,29 +445,29 @@ export const ModalUser = ({ visible, onClose }) => {
             </>
           )}
           {organization === "Sponsor" && (
-              <Grid item xs={6}>
-                <FormControl fullWidth>
-                  <InputLabel id="sponsor-select-label">Sponsor</InputLabel>
-                  <Select
-                    required
-                    name="input-sponsorId"
-                    value={sponsorId}
-                    onChange={(event) => {
-                      setSponsorId(event.target.value);
-                      setStudyId("");
-                      setCheckedCenters([]);
-                    }}
-                    id="input-sponsorId"
-                    label="Sponsor"
-                  >
-                    {sponsors.map((sponsor) => (
-                      <MenuItem key={sponsor.id} value={sponsor.id}>
-                        {sponsor.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Grid>
+            <Grid item xs={6}>
+              <FormControl fullWidth>
+                <InputLabel id="sponsor-select-label">Sponsor</InputLabel>
+                <Select
+                  required
+                  name="input-sponsorId"
+                  value={sponsorId}
+                  onChange={(event) => {
+                    setSponsorId(event.target.value);
+                    setStudyId("");
+                    setCheckedCenters([]);
+                  }}
+                  id="input-sponsorId"
+                  label="Sponsor"
+                >
+                  {sponsors.map((sponsor) => (
+                    <MenuItem key={sponsor.id} value={sponsor.id}>
+                      {sponsor.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
           )}
           {role === "monitor" && sponsorId && (
             <>
@@ -467,7 +497,9 @@ export const ModalUser = ({ visible, onClose }) => {
                 <Grid item xs={6}>
                   <FormControl component="fieldset">
                     <FormLabel component="legend">Centers</FormLabel>
-                    <FormGroup style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                    <FormGroup
+                      style={{ flexDirection: "row", flexWrap: "wrap" }}
+                    >
                       {centers.map((center) => (
                         <FormControlLabel
                           key={center.id}

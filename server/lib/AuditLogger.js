@@ -92,6 +92,7 @@
     },
 
     checkHttpRequestsTable: function (callback) {
+      callback = callback || function() {};
       var sqlCreateTable =
         "CREATE TABLE IF NOT EXISTS http_requests (" +
         " `id` int(11) NOT NULL AUTO_INCREMENT," +
