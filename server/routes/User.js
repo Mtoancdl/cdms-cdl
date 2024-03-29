@@ -2,6 +2,7 @@ const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
 const crypto = require("crypto");
 const isAdminMiddleware = require("../lib/isAdminMiddleware.js");
+const { Sequelize } = require('sequelize');
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -53,18 +54,29 @@ module.exports = class RouteUser {
         });
 
         let monitors = await this.models.User.findAll({
+          include: [
+            ...this.includes.user,
+            {
+              model: this.models.Center,
+              as: 'centerMonitors',
+              through: this.models.MonitorCenter,
+            },
+          ],
           where: {
-            centerId: req.params.centerId,
-            organization: "Sponsor",
+            role: "monitor",
+            [Sequelize.Op.and]: [
+              Sequelize.where(
+                Sequelize.col('centerMonitors.MonitorCenter.center_id'),
+                req.params.centerId
+              )
+            ]
           },
-          include: this.includes.user,
         });
 
         res.status(200).json({ employees, monitors });
       })
     );
 
-    // Create user
     router.post(
       "/",
       global.jsonParser,
@@ -84,7 +96,12 @@ module.exports = class RouteUser {
           req.body.role === "monitor" &&
           Array.isArray(req.body.checkedCenters)
         ) {
-          await newUser.setCenterMonitors(req.body.checkedCenters);
+          const centers = await this.models.Center.findAll({
+            where: {
+              id: req.body.checkedCenters
+            }
+          });
+          await newUser.setCenterMonitors(centers);
         }
         res.status(201).json(newUser);
       })
@@ -116,7 +133,7 @@ module.exports = class RouteUser {
       })
     );
 
-    router.post(
+    router.delete(
       "/delete/:id",
       global.jsonParser,
       isAdminMiddleware,

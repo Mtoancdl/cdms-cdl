@@ -7,9 +7,17 @@ const path = require("path");
 const config = require("./config/config.json");
 var fs = require("fs");
 var logger = require("./lib/Logger");
+const AuditLogger = require("./lib/AuditLogger");
 const crypto = require("crypto");
 
 const app = express();
+
+AuditLogger.checkHttpRequestsTable((err) => {
+  if (err) {
+    console.error('Error creating http_requests table:', err);
+    process.exit(1);
+  }
+});
 
 global.jsonParser = bodyParser.json();
 

@@ -10,7 +10,6 @@ jest.mock('jspdf', () => {
     return {
       autoTable: jest.fn(),
       save: jest.fn(),
-      // add any other methods you need to mock
     };
   };
 });
@@ -45,7 +44,7 @@ const initialState = {
 const store = createStore(rootReducer, initialState);
 
 test('renders App component', () => {
-    // Wrap component in a Provider
+    // Wrap component in Provider
     render(
       <Provider store={store}>
       <MemoryRouter>
@@ -54,7 +53,7 @@ test('renders App component', () => {
     </Provider>
     );
     
-    // Check that the App component has been rendered
+    // Check App component has been rendered
     const appElement = screen.getByTestId('app');
     expect(appElement).toBeInTheDocument();
 });
