@@ -148,7 +148,6 @@ export const ScreenCenters = (props) => {
             onClose={(refresh) => {
               setVisibleCreateEdit(false);
               if (refresh) {
-                console.log("load centers after closing modal");
                 store.dispatch(getCenters(studyId));
               }
             }}

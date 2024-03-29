@@ -34,7 +34,6 @@ export const ScreenShippingInfo = (props) => {
   const order = useSelector((state) => state.order.order);
   const orderId = location.state?.orderId;
   const centerId = location.state?.centerId;
-  console.log("centerId", centerId);
   const [isLoading, setIsLoading] = React.useState(true);
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
@@ -44,7 +43,6 @@ export const ScreenShippingInfo = (props) => {
   const [deliveryDate, setDeliveryDate] = React.useState(
     new Date().toISOString().split("T")[0]
   );
-  console.log(shipment);
 
   React.useEffect(() => {
     const fetchShipment = async () => {

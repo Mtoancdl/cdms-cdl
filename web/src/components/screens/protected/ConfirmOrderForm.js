@@ -19,13 +19,9 @@ export const ScreenConfirmOrderForm = (props) => {
   const orderData = location.state?.orderData;
   const materials = location.state.materials;
   const centerId = location.state?.centerId;
-  console.log(centerId);
   const studyId = location.state?.studyId;
-  console.log(studyId);
   const centerNumber = location.state?.centerNumber;
-  console.log(centerNumber)
   const studyCode = location.state?.studyCode;
-  console.log(studyCode);
 
   if (!orderData) {
     return null;

@@ -273,7 +273,6 @@ export const ScreenMaterials = (props) => {
     const fetchData = async () => {
       if (studyId) {
         await store.dispatch(getMaterials(studyId));
-        console.log("fetching materials");
       }
     };
     fetchData();

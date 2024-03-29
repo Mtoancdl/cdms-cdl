@@ -123,12 +123,11 @@
     logHttpRequest: function() {
       return async function(req, res, next) {
         try {
-          const user = req.user ? req.user.username : 'Unauthenticated user';
-          console.log('user', user);
+          const user = req.user ? req.user.id : 'Unauthenticated user';
           const sqlInsertHttpRequest =
             "INSERT INTO http_requests (`user`, `ip`, `method`, `url`)" +
             "VALUES (?, ?, ?, ?)";
-          const connection = await pool.getConnection();
+          const connection = await pool.promise().getConnection();
           await connection.query(
             sqlInsertHttpRequest,
             [user, req.ip, req.method, req.originalUrl]
@@ -136,6 +135,7 @@
           connection.release();
           next();
         } catch (err) {
+          console.error(err);
           next(err);
         }
       };

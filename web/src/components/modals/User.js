@@ -68,15 +68,7 @@ export const ModalUser = ({ visible, onClose }) => {
     const isValid = validateForm(); // call the validateForm function
 
     if (!isValid) {
-      console.log("Form is invalid");
     } else {
-      console.log("creating user");
-      console.log("centerId", centerId);
-      console.log("sponsorId", sponsorId);
-      console.log("studyId", studyId);
-      console.log("checkedCenters", checkedCenters);
-      console.log("role", role);
-      console.log("organization", organization);
       const created = await store.dispatch(
         createUser({
           name: name,

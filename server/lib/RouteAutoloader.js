@@ -3,6 +3,7 @@ const path = require("path");
 const config = require("../config/config.json");
 const { expressjwt: jwt } = require("express-jwt");
 var logger = require("./Logger");
+const AuditLogger = require("./AuditLogger");
 
 module.exports = class RouteAutoloader {
   constructor(pathDir, prefix) {
@@ -12,6 +13,8 @@ module.exports = class RouteAutoloader {
   }
 
   load(app) {
+    const logHttpRequest = AuditLogger.logHttpRequest();
+
     const jwtMW = jwt({
       secret: config.secret,
       algorithms: ["HS256"],
@@ -53,11 +56,11 @@ module.exports = class RouteAutoloader {
               "Bind route [SECURED] %s",
               this.prefix + "/" + routeName
             );
-            app.use(this.prefix + "/" + routeName, jwtMW, fileRoute.private());
+            app.use(this.prefix + "/" + routeName, jwtMW, logHttpRequest, fileRoute.private());
           }
           if (typeof fileRoute.public === "function") {
             logger.info("Bind route [PUBLIC]  %s", "/" + routeName);
-            app.use("/" + routeName, fileRoute.public());
+            app.use("/" + routeName, logHttpRequest, fileRoute.public());
           }
         });
     } catch (error) {

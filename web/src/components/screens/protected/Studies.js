@@ -267,7 +267,6 @@ export const ScreenStudies = (props) => {
             onClose={async (refresh) => {
               setVisibleStudyCreateEdit(false);
               if (refresh) {
-                console.log("load studies after closing modal");
                 await store.dispatch(getStudies());
               }
             }}

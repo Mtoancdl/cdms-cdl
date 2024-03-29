@@ -105,7 +105,6 @@ export const ScreenAorForm = (props) => {
         row.quantityReceived === null ||
         row.quantityReceived === undefined
     );
-    console.log("blank", blankQuantityRow);
     if (blankQuantityRow) {
       showErrorAlert("The quantity received cannot be blank");
       return;
@@ -126,21 +125,16 @@ export const ScreenAorForm = (props) => {
       try {
         await createMultipleAORs(aors);
         await updateShipmentReceived(shipment.id, user.id);
-        console.log("order.totalQuantity:", order.totalQuantity);
-        console.log("order.shipments:", order.shipments);
 
         // Calculate the total quantity shipped
         const totalQuantityShipped = order.shipments.reduce(
           (total, shipment) => {
-            console.log("shipment.shippedQuantity:", shipment.shippedQuantity);
             return total + parseInt(shipment.shippedQuantity);
           },
           0
         );
 
         const totalQuantity = parseInt(order.totalQuantity);
-        console.log("totalQuantityShipped:", totalQuantityShipped);
-        console.log("totalQuantity:", totalQuantity);
 
         // Check if total quantity shipped equals order total quantity
         if (totalQuantityShipped === totalQuantity) {

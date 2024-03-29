@@ -209,11 +209,8 @@ export const ScreenStudyInfo = (props) => {
         (protocol) => protocol.id === protocolId
       );
       setSelectedProtocol(selectedProtocol); // Update the state
-      console.log("selectedProtocol", selectedProtocol);
     };
 
-    console.log("params", params);
-    console.log(currentProtocolId);
     return (
       <Box display="flex" justifyContent="center">
         <Button

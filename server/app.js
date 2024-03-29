@@ -54,6 +54,7 @@ app.all("/*", (req, res, next) => {
   }
 });
 
+
 app.use("/encode", global.jsonParser, async (req, res) => {
   let hash = crypto.createHash("sha512");
   let data = hash.update(req.body.password, "utf-8");
@@ -67,6 +68,7 @@ let modelAutoloaderApi = new ModelsAutoloader(config);
 modelAutoloaderApi.load();
 app.models = modelAutoloaderApi.getModels();
 routesAutoloader.load(app);
+
 
 app.use((req, res, next) => {
   res.render("index");
