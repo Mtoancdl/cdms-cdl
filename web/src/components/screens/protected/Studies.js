@@ -74,12 +74,14 @@ export const ScreenStudies = (props) => {
   }, [sponsorUser, user, updated]);
 
   React.useEffect(() => {
-    setStudiesWithSponsorName(
-      studies.map((study) => ({
-        ...study,
-        sponsorName: study.sponsor ? study.sponsor.name : "",
-      }))
-    );
+    if (studies) {
+      setStudiesWithSponsorName(
+        studies.map((study) => ({
+          ...study,
+          sponsorName: study.sponsor ? study.sponsor.name : "",
+        }))
+      );
+    }
   }, [studies]);
 
   // on click, navigate to the centers page

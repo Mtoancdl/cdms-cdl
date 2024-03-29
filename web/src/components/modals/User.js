@@ -8,17 +8,21 @@ import {
   Button,
   IconButton,
 } from "@mui/material";
+import FormGroup from "@mui/material/FormGroup";
+import FormHelperText from "@mui/material/FormHelperText";
+import FormLabel from "@mui/material/FormLabel";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import InputLabel from "@mui/material/InputLabel";
-import FormHelperText from "@mui/material/FormHelperText";
 import CloseIcon from "@mui/icons-material/Close";
 import Typography from "@mui/material/Typography";
 import { useSelector } from "react-redux";
 import { store } from "../../store";
 import { showSuccessAlert } from "../ui/AlertUtils";
 import { createUser } from "../../redux/actions/user";
-import { getStudies } from "../../redux/actions/study";
+import { getStudies, getStudiesBySponsor } from "../../redux/actions/study";
 import { getCenters } from "../../redux/actions/center";
 import { getSponsors } from "../../redux/actions/sponsor";
 
@@ -26,7 +30,6 @@ export const ModalUser = ({ visible, onClose }) => {
   const [name, setName] = React.useState("");
   const [firstname, setFirstname] = React.useState("");
   const [email, setEmail] = React.useState("");
-  const [password, setPassword] = React.useState("");
   const [role, setRole] = React.useState("");
   const [organization, setOrganization] = React.useState("");
   const [phoneNumber, setPhoneNumber] = React.useState("");
@@ -36,14 +39,13 @@ export const ModalUser = ({ visible, onClose }) => {
   const [centerId, setCenterId] = React.useState("");
   const [studyId, setStudyId] = React.useState("");
   const [sponsorId, setSponsorId] = React.useState("");
+  const [checkedCenters, setCheckedCenters] = React.useState([]);
   const [errors, setErrors] = React.useState({});
-  const [confirmPassword, setConfirmPassword] = React.useState("");
-  const [confirmPasswordTouched, setConfirmPasswordTouched] = React.useState(false);
+  const [password, setPassword] = React.useState(generatePassword());
+  const [showPassword, setShowPassword] = React.useState(false);
   const isLoading = useSelector((state) => state.user.isLoadingUser);
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    console.log('button clicked');
+  const validateForm = () => {
     const newErrors = {};
 
     if (!name.trim()) newErrors.name = "Name is required";
@@ -54,12 +56,27 @@ export const ModalUser = ({ visible, onClose }) => {
     if (!organization.trim())
       newErrors.organization = "Organization is required";
     if (!phoneNumber.trim()) newErrors.phoneNumber = "Phone number is required";
-    // if (!centerNumber.trim()) newErrors.centerId = "Center Number is required";
-    // if (!sponsorId.trim()) newErrors.sponsorId = "Sponsor ID is required";
 
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0; // returns true if no errors
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    console.log("button clicked");
+
+    const isValid = validateForm(); // call the validateForm function
+
+    if (!isValid) {
+      console.log("Form is invalid");
     } else {
+      console.log("creating user");
+      console.log("centerId", centerId);
+      console.log("sponsorId", sponsorId);
+      console.log("studyId", studyId);
+      console.log("checkedCenters", checkedCenters);
+      console.log("role", role);
+      console.log("organization", organization);
       const created = await store.dispatch(
         createUser({
           name: name,
@@ -69,8 +86,9 @@ export const ModalUser = ({ visible, onClose }) => {
           role: role,
           organization: organization,
           phoneNumber: phoneNumber,
-          centerId: centerId === '' ? null : centerId,
-          sponsorId: sponsorId === '' ? null : sponsorId,
+          centerId: centerId === "" ? null : centerId,
+          sponsorId: sponsorId === "" ? null : sponsorId,
+          checkedCenters: checkedCenters,
         })
       );
       if (created) {
@@ -84,27 +102,59 @@ export const ModalUser = ({ visible, onClose }) => {
         setOrganization("");
         setPhoneNumber("");
         setSponsorId("");
+        setStudyId("");
+        setCenterId("");
+        setCheckedCenters([]);
       }
       onClose(true);
     }
   };
 
+  function generatePassword() {
+    const length = 8; // minimum 8 characters
+    const charset =
+      "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let returnValue = "";
+    for (let i = 0, n = charset.length; i < length; ++i) {
+      returnValue += charset.charAt(Math.floor(Math.random() * n));
+    }
+    if (
+      /[a-z]/.test(returnValue) &&
+      /[A-Z]/.test(returnValue) &&
+      /[0-9]/.test(returnValue)
+    ) {
+      return returnValue;
+    }
+    return generatePassword();
+  }
+
   // Fetch all studies
   React.useEffect(() => {
-    store.dispatch(getStudies());
-  }, []);
+    if (organization === "Center") {
+      store.dispatch(getStudies());
+    }
+  }, [organization]);
 
+  // fetch a center for center User
   React.useEffect(() => {
     if (studyId) {
       store.dispatch(getCenters(studyId));
-    } 
-  } , [studyId]);
+    }
+  }, [studyId]);
 
+  // fetch all sponsors for sponsor User
   React.useEffect(() => {
-    if (organization === 'Sponsor') {
+    if (organization === "Sponsor") {
       store.dispatch(getSponsors());
     }
-  }, []);
+  }, [organization]);
+
+  // fetch all studies for sponsor User
+  React.useEffect(() => {
+    if (role === "monitor") {
+      store.dispatch(getStudiesBySponsor(sponsorId));
+    }
+  }, [role, sponsorId]);
 
   return (
     <Modal open={visible}>
@@ -152,6 +202,8 @@ export const ModalUser = ({ visible, onClose }) => {
                 }}
                 id="input-name"
                 label="Name"
+                error={!!errors.name}
+                helperText={errors.name}
               />
             </FormControl>
           </Grid>
@@ -166,6 +218,8 @@ export const ModalUser = ({ visible, onClose }) => {
                 }}
                 id="input-firstname"
                 label="First Name"
+                error={!!errors.firstname}
+                helperText={errors.firstname}
               />
             </FormControl>
           </Grid>
@@ -180,6 +234,8 @@ export const ModalUser = ({ visible, onClose }) => {
                 }}
                 id="input-email"
                 label="Email"
+                error={!!errors.email}
+                helperText={errors.email}
               />
             </FormControl>
           </Grid>
@@ -194,9 +250,12 @@ export const ModalUser = ({ visible, onClose }) => {
                 }}
                 id="input-phoneNumber"
                 label="Phone Number"
+                error={!!errors.phoneNumber}
+                helperText={errors.phoneNumber}
               />
             </FormControl>
           </Grid>
+
           <Grid item xs={6}>
             <FormControl fullWidth>
               <TextField
@@ -209,46 +268,47 @@ export const ModalUser = ({ visible, onClose }) => {
                 }}
                 id="input-password"
                 label="Password"
-                type="password"
+                type={showPassword ? "text" : "password"}
+                error={!!errors.password}
+                helperText={errors.password}
+              />
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={showPassword}
+                    onChange={(event) => setShowPassword(event.target.checked)}
+                    name="show-password"
+                  />
+                }
+                label="Show password"
               />
             </FormControl>
           </Grid>
-
-          <Grid item xs={6}>
-            <FormControl fullWidth error={password !== confirmPassword && confirmPasswordTouched}>
-              <TextField
-                required
-                name="confirm-password"
-                value={confirmPassword}
-                onChange={(event) => {
-                  setConfirmPassword(event.target.value);
-                }}
-                onBlur={() => {
-                  setConfirmPasswordTouched(true);
-                }}
-                id="confirm-password"
-                label="Confirm Password"
-                type="password"
-              />
-              {password !== confirmPassword && confirmPasswordTouched && (
-                <FormHelperText style={{ color: 'red' }}>
-                  Passwords do not match
-                </FormHelperText>
-              )}
-            </FormControl>
+          <Grid item xs={6} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={() => setPassword(generatePassword())}
+            >
+              Generate Password
+            </Button>
           </Grid>
           <Grid item xs={6}>
-            <FormControl fullWidth>
-              <InputLabel id="organization-select-label">Organization</InputLabel>
+            <FormControl fullWidth error={!!errors.organization}>
+              <InputLabel id="organization-select-label">
+                Organization
+              </InputLabel>
               <Select
                 required
                 name="input-organization"
                 value={organization}
                 onChange={(event) => {
                   setOrganization(event.target.value);
-                  setRole('');
-                  setCenterId('');
-                  setSponsorId('');
+                  setRole("");
+                  setStudyId("");
+                  setCheckedCenters([]);
+                  setCenterId("");
+                  setSponsorId("");
                 }}
                 id="input-organization"
                 label="Organization"
@@ -257,105 +317,196 @@ export const ModalUser = ({ visible, onClose }) => {
                 <MenuItem value="Sponsor">Sponsor</MenuItem>
                 <MenuItem value="Center">Center</MenuItem>
               </Select>
+              {errors.organization && (
+                <FormHelperText>{errors.organization}</FormHelperText>
+              )}
             </FormControl>
           </Grid>
           <Grid item xs={6}>
-          <FormControl fullWidth>
-            <InputLabel id="role-select-label">Role</InputLabel>
-            <Select
-              required
-              name="input-role"
-              value={role}
-              onChange={(event) => {
-                setRole(event.target.value);
-              }}
-              id="input-role"
-              label="Role"
-            >
-              {organization === 'CDL' ? [
-                <MenuItem key="admin" value="admin">Admin</MenuItem>,
-                <MenuItem key="technician" value="technician">Technician</MenuItem>
-              ] : organization === 'Center' ? [
-                <MenuItem key="manager" value="manager">Manager</MenuItem>,
-                <MenuItem key="employee" value="employee">Employee</MenuItem>
-              ] : [
-                <MenuItem key="manager" value="manager">Manager</MenuItem>,
-                <MenuItem key="monitor" value="monitor">Monitor</MenuItem>
-              ]}
-            </Select>
-          </FormControl>
+            <FormControl fullWidth error={!!errors.role}>
+              <InputLabel id="role-select-label">Role</InputLabel>
+              <Select
+                required
+                name="input-role"
+                value={role}
+                onChange={(event) => {
+                  setRole(event.target.value);
+                }}
+                id="input-role"
+                label="Role"
+              >
+                {organization === "CDL"
+                  ? [
+                      <MenuItem key="admin" value="admin">
+                        Admin
+                      </MenuItem>,
+                      <MenuItem key="technician" value="technician">
+                        Technician
+                      </MenuItem>,
+                    ]
+                  : organization === "Center"
+                  ? [
+                      <MenuItem key="manager" value="manager">
+                        Manager
+                      </MenuItem>,
+                      <MenuItem key="employee" value="employee">
+                        Employee
+                      </MenuItem>,
+                    ]
+                  : [
+                      <MenuItem key="manager" value="manager">
+                        Manager
+                      </MenuItem>,
+                      <MenuItem key="monitor" value="monitor">
+                        Monitor
+                      </MenuItem>,
+                    ]}
+              </Select>
+              {errors.role && <FormHelperText>{errors.role}</FormHelperText>}
+            </FormControl>
           </Grid>
-          {organization === 'Center' && (
+          {organization === "Center" && (
             <>
-            <Grid item xs={6}>
-              <FormControl fullWidth>
-                <InputLabel id="study-select-label">Study</InputLabel>
-                <Select
-                  required
-                  name="input-studyId"
-                  value={studyId}
-                  onChange={(event) => {
-                    const selectedStudy = studies.find(study => study.id === event.target.value);
-                    setStudyId(selectedStudy.id);
-                    setCenterId('');
-                  }}
-                  id="input-studyId"
-                  label="Study"
-                >
-                  {studies.map((study) => (
-                    <MenuItem key={study.id} value={study.id}>
-                      {study.cdlStudyCode}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={6}>
+              <Grid item xs={6}>
                 <FormControl fullWidth>
-                  <InputLabel id="center-select-label">Center Number</InputLabel>
+                  <InputLabel id="study-select-label">Study</InputLabel>
                   <Select
                     required
-                    name="input-centerId"
-                    value={centerId}
+                    name="input-studyId"
+                    value={studyId}
                     onChange={(event) => {
-                      const selectedCenter = centers.find(center => center.id === event.target.value);
-                      setCenterId(selectedCenter.id);
+                      const selectedStudy = studies.find(
+                        (study) => study.id === event.target.value
+                      );
+                      setStudyId(selectedStudy.id);
+                      setCenterId("");
                     }}
-                    id="input-centerId"
-                    label="Center Number"
+                    id="input-studyId"
+                    label="Study"
                   >
-                    {centers.map((center) => (
-                      <MenuItem key={center.id} value={center.id}>
-                        {center.centerNumber}
+                    {studies.map((study) => (
+                      <MenuItem key={study.id} value={study.id}>
+                        {study.cdlStudyCode}
                       </MenuItem>
                     ))}
                   </Select>
                 </FormControl>
-            </Grid>
+              </Grid>
+              {studyId && (
+                <Grid item xs={6}>
+                  <FormControl fullWidth>
+                    <InputLabel id="center-select-label">
+                      Center Number
+                    </InputLabel>
+                    <Select
+                      required
+                      name="input-centerId"
+                      value={centerId}
+                      onChange={(event) => {
+                        const selectedCenter = centers.find(
+                          (center) => center.id === event.target.value
+                        );
+                        setCenterId(selectedCenter.id);
+                      }}
+                      id="input-centerId"
+                      label="Center Number"
+                    >
+                      {centers.map((center) => (
+                        <MenuItem key={center.id} value={center.id}>
+                          {center.centerNumber}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+              )}
             </>
           )}
-          {organization === 'Sponsor' && (
-            <Grid item xs={6}>
-              <FormControl fullWidth>
-                <InputLabel id="sponsor-select-label">Sponsor</InputLabel>
-                <Select
-                  required
-                  name="input-sponsorId"
-                  value={sponsorId}
-                  onChange={(event) => {
-                    setSponsorId(event.target.value);
-                  }}
-                  id="input-sponsorId"
-                  label="Sponsor"
-                >
-                  {sponsors.map((sponsor) => (
-                    <MenuItem key={sponsor.id} value={sponsor.id}>
-                      {sponsor.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Grid>
+          {organization === "Sponsor" && (
+              <Grid item xs={6}>
+                <FormControl fullWidth>
+                  <InputLabel id="sponsor-select-label">Sponsor</InputLabel>
+                  <Select
+                    required
+                    name="input-sponsorId"
+                    value={sponsorId}
+                    onChange={(event) => {
+                      setSponsorId(event.target.value);
+                      setStudyId("");
+                      setCheckedCenters([]);
+                    }}
+                    id="input-sponsorId"
+                    label="Sponsor"
+                  >
+                    {sponsors.map((sponsor) => (
+                      <MenuItem key={sponsor.id} value={sponsor.id}>
+                        {sponsor.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+          )}
+          {role === "monitor" && sponsorId && (
+            <>
+              <Grid item xs={6}>
+                <FormControl fullWidth variant="outlined">
+                  <InputLabel id="study-label">Study</InputLabel>
+                  <Select
+                    labelId="study-label"
+                    id="study-select"
+                    value={studyId}
+                    onChange={(event) => {
+                      setStudyId(event.target.value);
+                      setCheckedCenters([]);
+                    }}
+                    label="Study"
+                  >
+                    {studies &&
+                      studies.map((study) => (
+                        <MenuItem key={study.id} value={study.id}>
+                          {study.cdlStudyCode}
+                        </MenuItem>
+                      ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+              {studyId && (
+                <Grid item xs={6}>
+                  <FormControl component="fieldset">
+                    <FormLabel component="legend">Centers</FormLabel>
+                    <FormGroup style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                      {centers.map((center) => (
+                        <FormControlLabel
+                          key={center.id}
+                          control={
+                            <Checkbox
+                              checked={checkedCenters.includes(center.id)}
+                              onChange={(event) => {
+                                if (event.target.checked) {
+                                  setCheckedCenters([
+                                    ...checkedCenters,
+                                    center.id,
+                                  ]);
+                                } else {
+                                  setCheckedCenters(
+                                    checkedCenters.filter(
+                                      (id) => id !== center.id
+                                    )
+                                  );
+                                }
+                              }}
+                              name={center.centerNumber}
+                            />
+                          }
+                          label={center.centerNumber}
+                        />
+                      ))}
+                    </FormGroup>
+                  </FormControl>
+                </Grid>
+              )}
+            </>
           )}
           <Grid item xs={12}>
             <Button

@@ -107,7 +107,7 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "receivedById",
         as: "receivedShipments",
       });
-      // A sponsor user can be associated with many studies
+      // A sponsor manager can be associated with many studies
       models.User.belongsToMany(models.Study, {
         through: "sponsor_studies",
         foreignKey: "userId",

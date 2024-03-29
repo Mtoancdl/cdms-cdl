@@ -78,6 +78,14 @@ module.exports = class RouteUser {
           ...req.body,
           password: gen_hash,
         });
+
+        // If user is monitor, associate with centers
+        if (
+          req.body.role === "monitor" &&
+          Array.isArray(req.body.checkedCenters)
+        ) {
+          await newUser.setCenterMonitors(req.body.checkedCenters);
+        }
         res.status(201).json(newUser);
       })
     );

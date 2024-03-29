@@ -14,6 +14,18 @@
     port: config.sequelizeOptions.port,
   });
 
+  async function executeQuery(query, params) {
+    const connection = await pool.getConnection();
+    try {
+      await connection.query(query, params);
+    } catch (err) {
+      debug("Error executing query %s", err);
+      throw err;
+    } finally {
+      connection.release();
+    }
+  }
+
   var AuditLogger = {
     action: {
       create: "CREATE",
@@ -79,17 +91,15 @@
       );
     },
 
-    checkTable: function (tableName, callback) {
+    checkHttpRequestsTable: function (callback) {
       var sqlCreateTable =
-        "CREATE TABLE IF NOT EXISTS " +
-        tableName +
-        " (" +
+        "CREATE TABLE IF NOT EXISTS http_requests (" +
         " `id` int(11) NOT NULL AUTO_INCREMENT," +
-        " `user_id` int(11) NOT NULL," +
+        " `user` varchar(255) NOT NULL," +
+        " `ip` varchar(50) NOT NULL," +
+        " `method` varchar(10) NOT NULL," +
+        " `url` varchar(2048) NOT NULL," +
         " `datetime` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP," +
-        " `object` varchar(50) NOT NULL," +
-        " `action` enum('LINK', 'READ','CREATE','UPDATE','DELETE') NOT NULL," +
-        " `content` longtext NOT NULL," +
         " PRIMARY KEY (id) " +
         ") ENGINE=InnoDB DEFAULT CHARSET=utf8;";
       pool.getConnection(function (err, connection) {
@@ -102,11 +112,54 @@
             callback(err);
             return;
           }
-          debug("Verify if table %s exists", tableName);
+          debug("Verify if table http_requests exists");
           connection.release();
           callback(null);
         });
       });
+    },
+
+    // log connections
+    logHttpRequest: function() {
+      return async function(req, res, next) {
+        try {
+          const user = req.user ? req.user.username : 'Unauthenticated user';
+          const sqlInsertHttpRequest =
+            "INSERT INTO http_requests (`user`, `ip`, `method`, `url`)" +
+            "VALUES (?, ?, ?, ?)";
+          const connection = await pool.getConnection();
+          await connection.query(
+            sqlInsertHttpRequest,
+            [user, req.ip, req.method, req.originalUrl]
+          );
+          connection.release();
+          next();
+        } catch (err) {
+          next(err);
+        }
+      };
+    },
+
+    checkTable : async function (tableName) {
+      const sqlCreateTable =
+        "CREATE TABLE IF NOT EXISTS " +
+        tableName +
+        " (" +
+        " `id` int(11) NOT NULL AUTO_INCREMENT," +
+        " `user_id` int(11) NOT NULL," +
+        " `datetime` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP," +
+        " `object` varchar(50) NOT NULL," +
+        " `action` enum('LINK', 'READ','CREATE','UPDATE','DELETE') NOT NULL," +
+        " `content` longtext NOT NULL," +
+        " PRIMARY KEY (id) " +
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8;";
+      try {
+        await executeQuery(sqlCreateTable, []);
+        debug("Verify if table %s exists", tableName);
+      } catch (err) {
+        debug("Error checking/creating table %s", err);
+        throw err;
+      }
     },
 
     _getLastLogDetails: function (sequelizeInstance) {
@@ -145,16 +198,12 @@
       });
     },
 
-    _executeInsertRequest: function (
+    _executeInsertRequest: async function (
       sequelizeInstance,
       action,
       userId,
       content
     ) {
-      console.log("Action:", action);
-      console.log("UserId:", userId);
-      console.log("Content:", content);
-
       var tableName = sequelizeInstance.constructor.tableName + "_audit";
       var modelName = sequelizeInstance.constructor.name;
       var sqlInsertData =
@@ -163,43 +212,21 @@
         " (`user_id`, `action`, `object`, `content`)" +
         "VALUES " +
         " (? ,? ,?, ? )";
-      console.log("Table Name:", tableName);
-      console.log("SQL Insert Data:", sqlInsertData);
 
-      this.checkTable(tableName, (err) => { 
-        if (err) {
-          console.error("Error checking/creating table:", err);
-          throw err;
-        }
-    
-        pool.getConnection(function (err, connection) {
-          if (err) {
-            console.error("Error getting connection:", err);
-            throw err;
-          }
-          connection.query(
-            sqlInsertData,
-            [userId, action, modelName, content],
-            function (err) {
-              if (err) {
-                console.error("Error executing query:", err);
-                debug("Error in logger process %s", err);
-              } else {
-                debug(
-                  "Registered action %s for user %s on object %s",
-                  action,
-                  userId,
-                  modelName
-                );
-              }
-              connection.release();
-            }
-          );
-        });
+      try {
+        await this.checkTable(tableName);
+        await executeQuery(sqlInsertData, [userId, action, modelName, content]);
+        debug(
+          "Registered action %s for user %s on object %s",
+          action,
+          userId,
+          modelName
+        );
+      } catch (err) {
+        debug("Error in logger process %s", err);
+        throw err;
       }
-      );
     },
-
     logModelLoad: function (modelName) {
       console.log(`Model ${modelName} loaded`);
     },
