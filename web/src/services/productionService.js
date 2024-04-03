@@ -50,3 +50,17 @@ export const updateProductionComment = async (productionId, comment) => {
     throw new Error("Failed to update comment");
   }
 };
+
+export const attributeProduction = async (productionId, attributionDate, patientNumber) => {
+  const response = await instance.put(`/production/${productionId}`, {
+    status: "attributed to patient",
+    attributionDate: attributionDate,
+    patientNumber: patientNumber,
+  });
+
+  if (response.status === 200) {
+    return response.data;
+  } else {
+    throw new Error("Failed to attribute production");
+  }
+}

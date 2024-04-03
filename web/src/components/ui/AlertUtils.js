@@ -2,28 +2,31 @@ import Swal from 'sweetalert2';
 
 // success alert
 export function showSuccessAlert(text) {
-    Swal.fire({
-        title: "Success!",
+    return Swal.fire({
+        title: "Success",
         text: text,
         icon: "success",
-        timer: 2000,
-        timerProgressBar: true,
+        timer: 2000, 
+        timerProgressBar: true, 
+        confirmButtonText: "OK",
         confirmButtonColor: "#1e3179",
     });
 }
 
 // info alert
 export function showInfoAlert(text) {
-    Swal.fire({
+    return Swal.fire({
         text: text,
         icon: "info",
+        timer: 2000, 
+        timerProgressBar: true, 
         confirmButtonColor: "#1e3179",
     });
 }
 
 // warning alert
 export function showWarningAlert(text) {
-    Swal.fire({
+    return Swal.fire({
         title: "Are you sure?",
         text: text,
         icon: "warning",
@@ -37,7 +40,7 @@ export function showWarningAlert(text) {
 
 // error alert
 export function showErrorAlert(text) {
-    Swal.fire({
+    return Swal.fire({
         title: "Error!",
         text: text,
         icon: "error",

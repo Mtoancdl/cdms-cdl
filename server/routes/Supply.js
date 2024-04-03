@@ -1,6 +1,5 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
-const AuditLogger = require("../lib/AuditLogger.js");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -20,9 +19,6 @@ router.post(
     errorMiddleware(async (req, res) => {
       let supplyCreated = await this.models.Supply.create(req.body);
       
-      // Log the creation of the supply instance
-      AuditLogger.logInstanceCreate(supplyCreated, req.user.id);
-
       res.status(200).json(supplyCreated);
     })
 );

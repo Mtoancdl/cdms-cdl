@@ -22,6 +22,7 @@ module.exports = (sequelize, DataTypes) => {
             "in transit",
             "stored",
             "destroyed",
+            "lost",
           ],
           allowNull: false,
           defaultValue: "produced",
@@ -42,6 +43,14 @@ module.exports = (sequelize, DataTypes) => {
               }
             },
           },
+        },
+        attributionDate: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+        patientNumber: {
+          type: DataTypes.STRING,
+          allowNull: true,
         },
         destructionDate: {
           type: DataTypes.DATE,

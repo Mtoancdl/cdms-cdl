@@ -22,18 +22,27 @@ import CSVDownloader from "../../ui/CSVDownloader";
 import {
   destroyProductions,
   updateProductionComment,
+  attributeProduction,
 } from "../../../services/productionService";
 import { getToday } from "../../ui/DateUtils";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import TextField from "@mui/material/TextField";
-import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
+import {
+  TextField,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  Box,
+} from "@mui/material";
 import dayjs from "dayjs";
-import { showErrorAlert, showSuccessAlert } from "../../ui/AlertUtils";
+import {
+  showErrorAlert,
+  showSuccessAlert,
+  showWarningAlert,
+} from "../../ui/AlertUtils";
 
 const SPACING = 50;
 
@@ -60,9 +69,17 @@ export const ScreenProductions = (props) => {
   const [selectedRows, setSelectedRows] = React.useState([]);
   const [commentUpdated, setCommentUpdated] = React.useState(false);
   const [showSuccessMessage, setShowSuccessMessage] = React.useState(false);
+  const [showAlert, setShowAlert] = React.useState(false); // if patient number is empty
+  const [showDateAlert, setShowDateAlert] = React.useState(false);
   const centerNumber = location.state?.centerNumber;
   const [destructionDate, setDestructionDate] = React.useState(dayjs());
   const [openDialog, setOpenDialog] = React.useState(false);
+  const [statusDialogOpen, setStatusDialogOpen] = React.useState(false);
+  const [selectedStatusRow, setSelectedStatusRow] = React.useState(null);
+  const [patientNumber, setPatientNumber] = React.useState("");
+  const [attributionDate, setAttributionDate] = React.useState(
+    dayjs().format("YYYY-MM-DD")
+  );
 
   const columns = [
     {
@@ -153,6 +170,45 @@ export const ScreenProductions = (props) => {
       },
     },
     {
+      field: "patientNumber",
+      headerName: "Patient Number",
+      flex: 1,
+      minWidth: 150,
+    },
+    {
+      field: "attributionDate",
+      headerName: "Attribution Date",
+      headerAlign: "left",
+      renderHeader: () => (
+        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+          {"Attribution Date"}
+        </div>
+      ),
+      valueGetter: (params) => {
+        return params.value ? moment(params.value).format("DD/MM/YYYY") : "";
+      },
+      renderCell: (params) => {
+        if (params.value === null) {
+          return null;
+        }
+
+        const attributionDate = moment(params.value, "DD/MM/YYYY");
+        const expirationDate = moment(params.row.expirationDate);
+        const isAfterExpiration = attributionDate.isAfter(expirationDate);
+        return (
+          <div
+            style={
+              isAfterExpiration
+                ? { color: "red" }
+                : {}
+            }
+          >
+            {params.value}
+          </div>
+        );
+      },
+    },
+    {
       field: "destructionDate",
       headerName: "Destruction date",
       headerAlign: "left",
@@ -230,12 +286,21 @@ export const ScreenProductions = (props) => {
     const printableData = selectedProductions.map((production) =>
       visibleColumns.reduce((obj, column) => {
         if (
-          column.field === "expirationDate" ||
-          column.field === "destructionDate"
+          (column.field === "expirationDate" ||
+            column.field === "destructionDate" ||
+            column.field === "attributionDate") &&
+          production[column.field] != null
         ) {
           obj[column.headerName] = new Date(
             production[column.field]
           ).toLocaleDateString();
+        } else if (
+          (column.field === "expirationDate" ||
+            column.field === "destructionDate" ||
+            column.field === "attributionDate") &&
+          production[column.field] == null
+        ) {
+          obj[column.headerName] = "";
         } else {
           obj[column.headerName] = column.valueGetter
             ? column.valueGetter({ row: production })
@@ -282,6 +347,48 @@ export const ScreenProductions = (props) => {
         });
     }
   };
+
+  const handleStatusCellDoubleClick = (params) => {
+    if (params.field === "status" && params.value === "at center" && cdlUser) {
+      setSelectedStatusRow(params.row);
+      setStatusDialogOpen(true);
+    }
+  };
+
+  const handleCloseStatusDialog = () => {
+    setStatusDialogOpen(false);
+    setSelectedStatusRow(null);
+    setPatientNumber("");
+    setAttributionDate(dayjs().format("YYYY-MM-DD"));
+  };
+
+  const handleStatusFormSubmit = async (patientNumber, attributionDate) => {
+    if (selectedStatusRow && patientNumber !== "") {
+      const productionId = selectedStatusRow.id;
+      handleCloseStatusDialog();
+      setShowAlert(false);
+
+      const result = await showWarningAlert(
+        "You won't be able to revert this!"
+      );
+      if (result.isConfirmed) {
+        try {
+          await attributeProduction(
+            productionId,
+            attributionDate,
+            patientNumber
+          );
+          showSuccessAlert("Production attributed to patient successfully");
+        } catch (error) {
+          console.error(error);
+          showErrorAlert("Failed to attribute production to patient");
+        }
+      }
+    } else if (patientNumber === "") {
+      setShowAlert(true);
+    }
+  };
+
   // Fetch productions
   React.useEffect(() => {
     const fetchData = async () => {
@@ -344,13 +451,22 @@ export const ScreenProductions = (props) => {
           column.field !== "productionDate" &&
           column.field !== "sendingAuthorization" &&
           column.field !== "comment" &&
-          column.field !== "destructionDate"
+          column.field !== "destructionDate" &&
+          column.field !== "patientNumber" &&
+          column.field !== "attributionDate"
       );
     }
-
     return filteredColumns;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [centerId, cdlUser]);
+
+  React.useEffect(() => {
+    if (selectedStatusRow !== null && dayjs().isAfter(dayjs(selectedStatusRow.expirationDate))) {
+      setShowDateAlert(true);
+    } else {
+      setShowDateAlert(false);
+    }
+  }, [selectedStatusRow]);
 
   return (
     <Grid item xs={12}>
@@ -390,6 +506,7 @@ export const ScreenProductions = (props) => {
             onRowSelectionModelChange={(selection) => {
               setSelectedRows(selection);
             }}
+            onCellDoubleClick={handleStatusCellDoubleClick}
             sx={{
               "& .my-datagrid-cell": {
                 fontSize: "0.75rem",
@@ -397,6 +514,65 @@ export const ScreenProductions = (props) => {
             }}
           />
         </div>
+        <Dialog open={statusDialogOpen} onClose={handleCloseStatusDialog}>
+          <DialogTitle>Attribute to a patient :</DialogTitle>
+          <DialogContent>
+            <DialogContentText>
+              {selectedStatusRow ? selectedStatusRow.Material.name : ""}{" "}
+            </DialogContentText>
+            <DialogContentText>
+              Reference: {selectedStatusRow ? selectedStatusRow.reference : ""}
+            </DialogContentText>
+            <Box display="flex" justifyContent="space-between" sx={{ mt: 2 }}>
+              <TextField
+                label="Patient Number"
+                onChange={(e) => setPatientNumber(e.target.value)}
+                sx={{ marginRight: 1 }}
+              />
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  label="Attribution Date"
+                  name="attributionDate"
+                  value={dayjs(attributionDate)}
+                  onChange={(newValue) => {
+                    if (
+                      dayjs(newValue).isAfter(
+                        dayjs(selectedStatusRow.expirationDate)
+                      )
+                    ) {
+                      setShowDateAlert(true);
+                    } else {
+                      setShowDateAlert(false);
+                      setAttributionDate(newValue.format("YYYY-MM-DD"));
+                    }
+                  }}
+                  maxDate={dayjs()} // Disable dates after today
+                  sx={{ width: "50%" }}
+                />
+              </LocalizationProvider>
+            </Box>
+            {showAlert && (
+              <div style={{ color: "red", marginTop: "10px" }}>
+                Please enter a patient number
+              </div>
+            )}
+            {showDateAlert && (
+              <div style={{ color: "red", marginTop: "10px" }}>
+                Selected date is after the expiration date
+              </div>
+            )}
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={handleCloseStatusDialog}>Cancel</Button>
+            <Button
+              onClick={() =>
+                handleStatusFormSubmit(patientNumber, attributionDate)
+              }
+            >
+              Submit
+            </Button>
+          </DialogActions>
+        </Dialog>
 
         {showSuccessMessage && (
           <div
@@ -410,7 +586,7 @@ export const ScreenProductions = (props) => {
               borderRadius: ".25rem",
             }}
           >
-            Your production comment has been updated
+            The production comment has been updated
           </div>
         )}
         {selectedRows.length > 0 && (

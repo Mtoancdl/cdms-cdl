@@ -235,10 +235,9 @@ module.exports = class RouteUser {
             materialId: req.body.materialId,
             centerId: req.body.centerId,
           });
-          AuditLogger.logInstanceCreate(productionCreated, req.user.id);
+          // AuditLogger.logInstanceCreate(productionCreated, req.user.id);
           res.status(200).json(productionCreated);
         } catch (err) {
-          // Send a custom error message
           res.status(500).send('An error occurred while creating the production.');
         }
       })
@@ -287,7 +286,11 @@ module.exports = class RouteUser {
           { where: { id: req.params.id } }
         );
         const productionUpdated = await this.models.Production.findOne({ where: { id: req.params.id } });
-        AuditLogger.logInstanceUpdate(productionUpdated, req.user.id);
+        if (!productionUpdated) {
+          console.log('No Production instance found with id:', req.params.id);
+          return res.status(404).json({ error: 'Not Found' });
+        }
+        // AuditLogger.logInstanceUpdate(productionUpdated, req.user.id);
         res.status(200).json(productionUpdated);
       })
     );

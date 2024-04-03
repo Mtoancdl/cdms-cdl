@@ -244,7 +244,7 @@ export const ScreenStudyInfo = (props) => {
           <DialogContent>
             <Grid container>
               {centers.map((center) => (
-                <Grid item xs={12} sm={6}>
+                <Grid item xs={12} sm={6} key={center.id}>
                   <FormControlLabel
                     control={
                       <Checkbox

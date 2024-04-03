@@ -17,7 +17,8 @@
   async function executeQuery(query, params) {
     const connection = await pool.getConnection();
     try {
-      await connection.query(query, params);
+      const [results] = await connection.query(query, params);
+      return results;
     } catch (err) {
       debug("Error executing query %s", err);
       throw err;
@@ -25,7 +26,6 @@
       connection.release();
     }
   }
-
   var AuditLogger = {
     action: {
       create: "CREATE",
@@ -92,7 +92,7 @@
     },
 
     checkHttpRequestsTable: function (callback) {
-      callback = callback || function() {};
+      callback = callback || function () {};
       var sqlCreateTable =
         "CREATE TABLE IF NOT EXISTS http_requests (" +
         " `id` int(11) NOT NULL AUTO_INCREMENT," +
@@ -121,18 +121,20 @@
     },
 
     // log connections
-    logHttpRequest: function() {
-      return async function(req, res, next) {
+    logHttpRequest: function () {
+      return async function (req, res, next) {
         try {
-          const user = req.user ? req.user.id : 'Unauthenticated user';
+          const user = req.user ? req.user.id : "Unauthenticated user";
           const sqlInsertHttpRequest =
             "INSERT INTO http_requests (`user`, `ip`, `method`, `url`)" +
             "VALUES (?, ?, ?, ?)";
           const connection = await pool.promise().getConnection();
-          await connection.query(
-            sqlInsertHttpRequest,
-            [user, req.ip, req.method, req.originalUrl]
-          );
+          await connection.query(sqlInsertHttpRequest, [
+            user,
+            req.ip,
+            req.method,
+            req.originalUrl,
+          ]);
           connection.release();
           next();
         } catch (err) {
@@ -142,7 +144,7 @@
       };
     },
 
-    checkTable : async function (tableName) {
+    checkTable: async function (tableName) {
       const sqlCreateTable =
         "CREATE TABLE IF NOT EXISTS " +
         tableName +
