@@ -20,11 +20,12 @@ import CloseIcon from "@mui/icons-material/Close";
 import Typography from "@mui/material/Typography";
 import { useSelector } from "react-redux";
 import { store } from "../../store";
-import { showSuccessAlert } from "../ui/AlertUtils";
+import { showErrorAlert, showSuccessAlert } from "../ui/utils/AlertUtils";
 import { createUser } from "../../redux/actions/user";
 import { getStudies, getStudiesBySponsor } from "../../redux/actions/study";
 import { getCenters } from "../../redux/actions/center";
 import { getSponsors } from "../../redux/actions/sponsor";
+import { generatePassword } from "../ui/utils/PasswordGenerator";
 
 export const ModalUser = ({ visible, onClose }) => {
   const [name, setName] = React.useState("");
@@ -38,6 +39,7 @@ export const ModalUser = ({ visible, onClose }) => {
   const sponsors = useSelector((state) => state.sponsor.sponsors);
   const [centerId, setCenterId] = React.useState("");
   const [studyId, setStudyId] = React.useState("");
+  const [checkedStudies, setCheckedStudies] = React.useState([]);
   const [sponsorId, setSponsorId] = React.useState("");
   const [checkedCenters, setCheckedCenters] = React.useState([]);
   const [errors, setErrors] = React.useState({});
@@ -49,7 +51,14 @@ export const ModalUser = ({ visible, onClose }) => {
     const newErrors = {};
 
     if (!name.trim()) newErrors.name = "Name is required";
+    else if (/[\d!@#$%^&*(),.?":{}|<>]/g.test(name))
+      newErrors.name = "Name can't contain digits or special characters";
+
     if (!firstname.trim()) newErrors.firstname = "First name is required";
+    else if (/[\d!@#$%^&*(),.?":{}|<>]/g.test(firstname))
+      newErrors.firstname =
+        "First name can't contain digits or special characters";
+
     if (!email.trim()) newErrors.email = "Email is required";
     if (!password.trim()) newErrors.password = "Password is required";
     if (!role.trim()) newErrors.role = "Role is required";
@@ -63,42 +72,47 @@ export const ModalUser = ({ visible, onClose }) => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    console.log("button clicked");
-
-    const isValid = validateForm(); // call the validateForm function
+    const isValid = validateForm();
 
     if (!isValid) {
     } else {
-      const created = await store.dispatch(
-        createUser({
-          name: name,
-          firstname: firstname,
-          email: email,
-          password: password,
-          role: role,
-          organization: organization,
-          phoneNumber: phoneNumber,
-          centerId: centerId === "" ? null : centerId,
-          sponsorId: sponsorId === "" ? null : sponsorId,
-          checkedCenters: checkedCenters,
-        })
-      );
-      if (created) {
-        showSuccessAlert("The user was successfully created");
-        // Reset form fields
-        setName("");
-        setFirstname("");
-        setEmail("");
-        setPassword("");
-        setRole("");
-        setOrganization("");
-        setPhoneNumber("");
-        setSponsorId("");
-        setStudyId("");
-        setCenterId("");
-        setCheckedCenters([]);
+      try {
+        const created = await store.dispatch(
+          createUser({
+            name: name,
+            firstname: firstname,
+            email: email,
+            password: password,
+            role: role,
+            organization: organization,
+            phoneNumber: phoneNumber,
+            centerId: centerId === "" ? null : centerId,
+            sponsorId: sponsorId === "" ? null : sponsorId,
+            checkedCenters: checkedCenters,
+            checkedStudies: checkedStudies,
+          })
+        );
+        if (created) {
+          showSuccessAlert("The user was successfully created");
+          // Reset form fields
+          setName("");
+          setFirstname("");
+          setEmail("");
+          setPassword("");
+          setRole("");
+          setOrganization("");
+          setPhoneNumber("");
+          setSponsorId("");
+          setStudyId("");
+          setCenterId("");
+          setCheckedCenters([]);
+          setCheckedStudies([]);
+        }
+        onClose(true);
+      } catch (error) {
+        console.error(error);
+        showErrorAlert("An error occurred while creating the user");
       }
-      onClose(true);
     }
   };
 
@@ -118,40 +132,18 @@ export const ModalUser = ({ visible, onClose }) => {
 
   const handlePhoneNumberChange = (event) => {
     setPhoneNumber(event.target.value);
-  
+
     // Validate phone number
     const phoneRegex = /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s./0-9]*$/g;
     if (!phoneRegex.test(event.target.value)) {
-      setErrors({ ...errors, phoneNumber: 'Invalid phone number, enter digits only' });
+      setErrors({
+        ...errors,
+        phoneNumber: "Invalid phone number, enter digits only",
+      });
     } else {
-      setErrors({ ...errors, phoneNumber: '' });
+      setErrors({ ...errors, phoneNumber: "" });
     }
   };
-
-  function generatePassword() {
-    const length = 8; // minimum 8 characters
-    const charset =
-      "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    let returnValue = "";
-    for (let i = 0, n = charset.length; i < length; ++i) {
-      returnValue += charset.charAt(Math.floor(Math.random() * n));
-    }
-    if (
-      /[a-z]/.test(returnValue) &&
-      /[A-Z]/.test(returnValue) &&
-      /[0-9]/.test(returnValue)
-    ) {
-      return returnValue;
-    }
-    return generatePassword();
-  }
-
-  // Fetch all studies
-  React.useEffect(() => {
-    if (organization === "Center") {
-      store.dispatch(getStudies());
-    }
-  }, [organization]);
 
   // fetch a center for center User
   React.useEffect(() => {
@@ -167,12 +159,14 @@ export const ModalUser = ({ visible, onClose }) => {
     }
   }, [organization]);
 
-  // fetch all studies for sponsor User
+  // fetch all studies for sponsor
   React.useEffect(() => {
-    if (role === "monitor") {
+    if (sponsorId) {
       store.dispatch(getStudiesBySponsor(sponsorId));
+    } else {
+      store.dispatch(getStudies());
     }
-  }, [role, sponsorId]);
+  }, [sponsorId]);
 
   return (
     <Modal open={visible}>
@@ -329,6 +323,7 @@ export const ModalUser = ({ visible, onClose }) => {
                   setRole("");
                   setStudyId("");
                   setCheckedCenters([]);
+                  setCheckedStudies([]);
                   setCenterId("");
                   setSponsorId("");
                 }}
@@ -364,6 +359,9 @@ export const ModalUser = ({ visible, onClose }) => {
                       </MenuItem>,
                       <MenuItem key="technician" value="technician">
                         Technician
+                      </MenuItem>,
+                      <MenuItem key="employee" value="employee">
+                        Employee
                       </MenuItem>,
                     ]
                   : organization === "Center"
@@ -417,28 +415,38 @@ export const ModalUser = ({ visible, onClose }) => {
               {studyId && (
                 <Grid item xs={6}>
                   <FormControl fullWidth>
-                    <InputLabel id="center-select-label">
-                      Center Number
-                    </InputLabel>
-                    <Select
-                      required
-                      name="input-centerId"
-                      value={centerId}
-                      onChange={(event) => {
-                        const selectedCenter = centers.find(
-                          (center) => center.id === event.target.value
-                        );
-                        setCenterId(selectedCenter.id);
-                      }}
-                      id="input-centerId"
-                      label="Center Number"
-                    >
-                      {centers.map((center) => (
-                        <MenuItem key={center.id} value={center.id}>
-                          {center.centerNumber}
-                        </MenuItem>
-                      ))}
-                    </Select>
+                    {centers.length > 0 ? (
+                      <>
+                        <InputLabel id="center-select-label">
+                          Center Number
+                        </InputLabel>
+                        <Select
+                          required
+                          name="input-centerId"
+                          value={centerId}
+                          onChange={(event) => {
+                            const selectedCenter = centers.find(
+                              (center) => center.id === event.target.value
+                            );
+                            setCenterId(selectedCenter.id);
+                          }}
+                          id="input-centerId"
+                          label="Center Number"
+                        >
+                          {centers.map((center) => (
+                            <MenuItem key={center.id} value={center.id}>
+                              {center.centerNumber}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      </>
+                    ) : (
+                      <Box mt={2}>
+                        <Typography variant="body1">
+                          No centers for this study
+                        </Typography>
+                      </Box>
+                    )}
                   </FormControl>
                 </Grid>
               )}
@@ -469,6 +477,46 @@ export const ModalUser = ({ visible, onClose }) => {
               </FormControl>
             </Grid>
           )}
+        {((role === "manager" && sponsorId) ||
+  (organization === "CDL" && role === "employee")) && (
+              <Grid item xs={12}>
+                <FormControl component="fieldset">
+                  <FormLabel component="legend">Studies</FormLabel>
+                  <FormGroup row wrap="wrap">
+                    {studies && studies.length > 0 ? (
+                      studies.map((study) => (
+                        <FormControlLabel
+                          key={study.id}
+                          control={
+                            <Checkbox
+                              checked={checkedStudies.includes(study.id)}
+                              onChange={(event) => {
+                                if (event.target.checked) {
+                                  setCheckedStudies([
+                                    ...checkedStudies,
+                                    study.id,
+                                  ]);
+                                } else {
+                                  setCheckedStudies(
+                                    checkedStudies.filter(
+                                      (id) => id !== study.id
+                                    )
+                                  );
+                                }
+                              }}
+                            />
+                          }
+                          label={study.cdlStudyCode}
+                        />
+                      ))
+                    ) : (
+                      <FormHelperText>No studies</FormHelperText>
+                    )}
+                  </FormGroup>
+                </FormControl>
+              </Grid>
+            )}
+
           {role === "monitor" && sponsorId && (
             <>
               <Grid item xs={6}>

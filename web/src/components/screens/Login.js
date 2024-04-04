@@ -12,7 +12,7 @@ import Image from "../../background.jpg";
 import { store } from "../../store";
 import { useSelector } from "react-redux";
 import { loginAction } from "../../redux/actions/root";
-import { showErrorAlert } from "../ui/AlertUtils";
+import { showErrorAlert } from "../ui/utils/AlertUtils";
 
 export default function Login() {
   const error = useSelector((state) => state.root.error);

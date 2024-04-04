@@ -15,7 +15,7 @@ import { store } from "../../store";
 import Grid from "@mui/material/Grid";
 import { getSponsors } from "../../redux/actions/sponsor";
 import * as React from "react";
-import { showSuccessAlert } from "../ui/AlertUtils";
+import { showSuccessAlert } from "../ui/utils/AlertUtils";
 
 export const ModalStudy = ({ visible, onClose }) => {
   const [cdlStudyCode, setCdlStudyCode] = React.useState("");

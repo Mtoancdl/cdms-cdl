@@ -11,6 +11,11 @@ const initialState = {
 
 const userReducer = (state = initialState, action = {}) => {
   switch (action.type) {
+    case USER.USER_CREATE_FAILURE:
+      return {
+        ...state,
+        createUserError: action.payload,
+      };
     case USER.USER_GET_ALL:
       return {
         ...state,

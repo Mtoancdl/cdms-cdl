@@ -60,6 +60,13 @@ module.exports = (sequelize, DataTypes) => {
         otherKey: 'userId',
         as: 'sponsors'
       });
+      // One study can be associated with many employees (VELA)
+      models.Study.belongsToMany(models.User, {
+        through: 'employee_studies',
+        foreignKey: 'studyId',
+        otherKey: 'userId',
+        as: 'employees'
+      });
       // One study has many protocols
       models.Study.hasMany(models.Protocol, {
         foreignKey: "studyId",

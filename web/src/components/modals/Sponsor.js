@@ -16,7 +16,7 @@ import countries from "i18n-iso-countries";
 import { store } from "../../store";
 import { createSponsor } from "../../redux/actions/sponsor";
 import * as React from "react";
-import { showSuccessAlert } from "../ui/AlertUtils";
+import { showSuccessAlert } from "../ui/utils/AlertUtils";
 
 countries.registerLocale(require("i18n-iso-countries/langs/en.json"));
 const countryList = countries.getNames("en", { select: "official" });

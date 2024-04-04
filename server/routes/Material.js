@@ -419,7 +419,7 @@ module.exports = class RouteUser {
           }
         }
 
-        AuditLogger.logInstanceCreate(materialCreated, req.user.id);
+        // AuditLogger.logInstanceCreate(materialCreated, req.user.id);
         res.status(200).json(materialCreated);
       })
     );

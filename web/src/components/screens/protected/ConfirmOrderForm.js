@@ -10,7 +10,7 @@ import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { useSelector } from "react-redux";
 import UserInfo from "../../ui/UserInfo";
 import { createOrder, createSupply } from "../../../services/orderService";
-import { showErrorAlert, showSuccessAlert } from "../../ui/AlertUtils";
+import { showErrorAlert, showSuccessAlert } from "../../ui/utils/AlertUtils";
 
 export const ScreenConfirmOrderForm = (props) => {
   const location = useLocation();

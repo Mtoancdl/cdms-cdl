@@ -53,6 +53,52 @@ module.exports = class RouteUser {
       })
     );
 
+    // Get all studies of a user
+    router.get(
+      "/employee/:userId",
+      global.jsonParser,
+      errorMiddleware(async (req, res, next) => {
+        try {
+          let userId = req.params.userId;
+          let userWithStudies = await this.models.User.findOne({
+            where: { id: userId },
+            include: [{ model: this.models.Study, as: 'employeeStudies' }]
+          });
+          if (userWithStudies) {
+            res.status(200).json(userWithStudies.employeeStudies);
+          } else {
+            res.status(404).json({ message: 'User not found' });
+          }
+        } catch (error) {
+          console.log(error);
+          next(error);
+        }
+      })
+    );
+
+    // Get all studies of a sponsor manager
+    router.get(
+      "/sponsor-user/:userId",
+      global.jsonParser,
+      errorMiddleware(async (req, res, next) => {
+        try {
+          let userId = req.params.userId;
+          let userWithStudies = await this.models.User.findOne({
+            where: { id: userId },
+            include: [{ model: this.models.Study, as: 'studies' }]
+          });
+          if (userWithStudies) {
+            res.status(200).json(userWithStudies.studies);
+          } else {
+            res.status(404).json({ message: 'User not found' });
+          }
+        } catch (error) {
+          console.log(error);
+          next(error);
+        }
+      })
+    );
+
     // Create a study
     router.post(
       "/",
@@ -69,7 +115,7 @@ module.exports = class RouteUser {
         });
 
         // Log the creation of the study instance
-        AuditLogger.logInstanceCreate(studyCreated, req.user.id);
+        // AuditLogger.logInstanceCreate(studyCreated, req.user.id);
 
         res.status(200).json({
           study: studyCreated,

@@ -12,14 +12,14 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.STRING,
           allownull: false,
           validate: {
-            is: /^[a-zA-Z\s-]*$/i, // only allow letters, spaces, and dashes for the last name
+            not: /[\d!@#$%^&*(),.?":{}|<>]/g, // don't accept digits and special characters
           },
         },
         firstname: {
           type: DataTypes.STRING,
           allownull: false,
           validate: {
-            is: /^[a-zA-Z\s-]*$/i, // only allow letters, spaces, and dashes for the first name
+            not: /[\d!@#$%^&*(),.?":{}|<>]/g, 
           },
         },
         email: {
@@ -112,7 +112,14 @@ module.exports = (sequelize, DataTypes) => {
         through: "sponsor_studies",
         foreignKey: "userId",
         otherKey: "studyId",
-        as: "studies",
+        as: "sponsorStudies",
+      });
+      // An employee can be associated with many studies (VELA)
+      models.User.belongsToMany(models.Study, {
+        through: "employee_studies",
+        foreignKey: "userId",
+        otherKey: "studyId",
+        as: "employeeStudies",
       });
     },
   };

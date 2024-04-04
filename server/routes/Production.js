@@ -268,7 +268,7 @@ module.exports = class RouteUser {
               }
             );
             const updatedProduction = await this.models.Production.findOne({ where: { id } });
-            AuditLogger.logInstanceUpdate(updatedProduction, req.user.id);
+            // AuditLogger.logInstanceUpdate(updatedProduction, req.user.id);
           }
         }
 

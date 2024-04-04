@@ -15,7 +15,7 @@ import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import OutlinedInput from "@mui/material/OutlinedInput";
 import * as React from "react";
-import { showSuccessAlert } from "../ui/AlertUtils";
+import { showSuccessAlert } from "../ui/utils/AlertUtils";
 import { getProtocols } from "../../services/protocolService";
 
 export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {

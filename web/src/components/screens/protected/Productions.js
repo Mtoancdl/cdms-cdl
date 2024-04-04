@@ -42,7 +42,7 @@ import {
   showErrorAlert,
   showSuccessAlert,
   showWarningAlert,
-} from "../../ui/AlertUtils";
+} from "../../ui/utils/AlertUtils";
 
 const SPACING = 50;
 
@@ -379,6 +379,7 @@ export const ScreenProductions = (props) => {
             patientNumber
           );
           showSuccessAlert("Production attributed to patient successfully");
+          setCommentUpdated(true);
         } catch (error) {
           console.error(error);
           showErrorAlert("Failed to attribute production to patient");
@@ -514,8 +515,11 @@ export const ScreenProductions = (props) => {
             }}
           />
         </div>
-        <Dialog open={statusDialogOpen} onClose={handleCloseStatusDialog}>
-          <DialogTitle>Attribute to a patient :</DialogTitle>
+        <Dialog PaperProps={{
+              style: { padding: "20px" },
+            }}
+        open={statusDialogOpen} onClose={handleCloseStatusDialog}>
+          <DialogTitle>Attribute to a patient </DialogTitle>
           <DialogContent>
             <DialogContentText>
               {selectedStatusRow ? selectedStatusRow.Material.name : ""}{" "}
@@ -565,6 +569,10 @@ export const ScreenProductions = (props) => {
           <DialogActions>
             <Button onClick={handleCloseStatusDialog}>Cancel</Button>
             <Button
+             variant="contained"
+             color="primary"
+             size="large"
+             style={{ padding: "16px", margin: "16px"}}
               onClick={() =>
                 handleStatusFormSubmit(patientNumber, attributionDate)
               }
@@ -602,7 +610,9 @@ export const ScreenProductions = (props) => {
               >
                 Destroy Selected Productions
               </Button>
-              <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
+              <Dialog   PaperProps={{
+              style: { padding: "20px" },
+            }} open={openDialog} onClose={() => setOpenDialog(false)}>
                 <DialogTitle>Select a destruction date</DialogTitle>
                 <DialogContent>
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -618,7 +628,10 @@ export const ScreenProductions = (props) => {
                 </DialogContent>
                 <DialogActions>
                   <Button onClick={() => setOpenDialog(false)}>Cancel</Button>
-                  <Button onClick={handleConfirmDestruction}>Confirm</Button>
+                  <Button   variant="contained"
+             color="primary"
+             size="large"
+             style={{ padding: "16px", margin: "16px"}} onClick={handleConfirmDestruction}>Confirm</Button>
                 </DialogActions>
               </Dialog>
             </Grid>

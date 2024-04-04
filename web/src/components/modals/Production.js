@@ -21,7 +21,7 @@ import { getMaterials } from "../../redux/actions/material";
 import * as React from "react";
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
-import { showErrorAlert, showSuccessAlert } from "../ui/AlertUtils";
+import { showErrorAlert, showSuccessAlert } from "../ui/utils/AlertUtils";
 
 export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
   const isLoading = useSelector(

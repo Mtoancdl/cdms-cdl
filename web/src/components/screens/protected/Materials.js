@@ -32,7 +32,7 @@ import {
   getCenterProtocols,
   getProtocols,
 } from "../../../services/protocolService";
-import { showErrorAlert, showSuccessAlert } from "../../ui/AlertUtils";
+import { showErrorAlert, showSuccessAlert } from "../../ui/utils/AlertUtils";
 
 const SPACING = 50;
 
@@ -430,12 +430,14 @@ export const ScreenMaterials = (props) => {
           {!centerId && adminUser && selectedRows.length > 0 && (
             <Button
               type="submit"
-              variant="contained"
               disabled={isLoading}
-              sx={{ padding: "16px", margin: "16px" }}
               onClick={() => setShowProtocolSelector(true)}
+              variant="contained"
+              color="primary"
+              size="large"
+              style={{ padding: "16px 88px", margin: "16px" }}
             >
-              Add materials to a protocol
+              Add to a protocol
             </Button>
           )}
 

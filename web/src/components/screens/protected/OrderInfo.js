@@ -13,7 +13,7 @@ import Swal from "sweetalert2";
 import ReadOnlyTextField from "../../ui/ReadOnlyTextField";
 import UserInfo from "../../ui/UserInfo";
 import { fetchOrder, updateOrderStatus } from "../../../services/orderService";
-import { showSuccessAlert, showWarningAlert } from "../../ui/AlertUtils";
+import { showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
 
 export const ScreenOrderInfo = (props) => {
   const location = useLocation();

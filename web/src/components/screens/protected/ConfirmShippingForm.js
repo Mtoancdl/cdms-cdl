@@ -14,7 +14,7 @@ import { createShipment } from "../../../services/shipmentService";
 import UserInfo from "../../ui/UserInfo";
 import { fetchOrder, updateOrderStatus } from "../../../services/orderService";
 import { updateProductionStatus } from "../../../services/productionService";
-import { showErrorAlert, showSuccessAlert } from "../../ui/AlertUtils";
+import { showErrorAlert, showSuccessAlert } from "../../ui/utils/AlertUtils";
 
 export const ScreenConfirmShippingForm = (props) => {
   const location = useLocation();

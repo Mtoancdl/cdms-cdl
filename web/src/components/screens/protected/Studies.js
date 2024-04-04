@@ -21,7 +21,7 @@ import { Select, MenuItem, Button } from "@mui/material";
 import { Typography } from "@mui/material";
 import CSVDownloader from "../../ui/CSVDownloader";
 import { getToday } from "../../ui/DateUtils";
-import { showSuccessAlert, showWarningAlert } from "../../ui/AlertUtils";
+import { showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
 
 const SPACING = 50;
 

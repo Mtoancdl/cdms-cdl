@@ -19,7 +19,7 @@ import * as React from "react";
 import { createCenter } from "../../redux/actions/center";
 import { store } from "../../store";
 import countries from "i18n-iso-countries";
-import { showSuccessAlert } from "../ui/AlertUtils";
+import { showSuccessAlert } from "../ui/utils/AlertUtils";
 import { getProtocols } from "../../services/protocolService";
 
 countries.registerLocale(require("i18n-iso-countries/langs/en.json"));

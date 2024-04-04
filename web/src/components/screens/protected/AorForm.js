@@ -19,7 +19,7 @@ import {
   getShipmentById,
   updateShipmentReceived,
 } from "../../../services/shipmentService";
-import { showErrorAlert, showSuccessAlert, showWarningAlert } from "../../ui/AlertUtils";
+import { showErrorAlert, showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
 
 export const ScreenAorForm = (props) => {
   const location = useLocation();

@@ -18,7 +18,7 @@ import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
-import { showSuccessAlert } from "../../ui/AlertUtils";
+import { showSuccessAlert } from "../../ui/utils/AlertUtils";
 
 const columns = [
   { field: "name", headerName: "Name", flex: 1 },

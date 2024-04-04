@@ -26,7 +26,7 @@ import {
 } from "../../../services/shipmentService";
 import { updateProductionStatus } from "../../../services/productionService";
 import { updateOrderStatus } from "../../../services/orderService";
-import { showErrorAlert, showSuccessAlert, showWarningAlert } from "../../ui/AlertUtils";
+import { showErrorAlert, showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
 
 export const ScreenShippingInfo = (props) => {
   const location = useLocation();

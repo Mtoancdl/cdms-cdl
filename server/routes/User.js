@@ -83,28 +83,51 @@ module.exports = class RouteUser {
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
-        let hash = crypto.createHash("sha512");
-        let data = hash.update(req.body.password, "utf-8");
-        let gen_hash = data.digest("hex");
+        try {
+          let hash = crypto.createHash("sha512");
+          let data = hash.update(req.body.password, "utf-8");
+          let gen_hash = data.digest("hex");
 
-        let newUser = await this.models.User.create({
-          ...req.body,
-          password: gen_hash,
-        });
-
-        // If user is monitor, associate with centers
-        if (
-          req.body.role === "monitor" &&
-          Array.isArray(req.body.checkedCenters)
-        ) {
-          const centers = await this.models.Center.findAll({
-            where: {
-              id: req.body.checkedCenters
-            }
+          let newUser = await this.models.User.create({
+            ...req.body,
+            password: gen_hash,
           });
-          await newUser.setCenterMonitors(centers);
+
+          // If user is monitor, associate with centers
+          if (
+            req.body.role === "monitor" &&
+            Array.isArray(req.body.checkedCenters)
+          ) {
+            const centers = await this.models.Center.findAll({
+              where: {
+                id: req.body.checkedCenters
+              }
+            });
+            await newUser.setCenterMonitors(centers);
+          }
+
+          // If organization is Sponsor or CDL, associate with studies
+          if (
+            (req.body.organization === "Sponsor" || req.body.organization === "CDL") &&
+            Array.isArray(req.body.checkedStudies)
+          ) {
+            const studies = await this.models.Study.findAll({
+              where: {
+                id: req.body.checkedStudies
+              }
+            });
+            if (req.body.organization === "Sponsor") {
+              await newUser.setSponsorStudies(studies); 
+            } else {
+              await newUser.setEmployeeStudies(studies);
+            }
+          }
+
+          res.status(201).json(newUser);
+        } catch (error) {
+          console.error(error);
+          res.status(500).json({ message: 'An error occurred while processing the request.' });
         }
-        res.status(201).json(newUser);
       })
     );
 

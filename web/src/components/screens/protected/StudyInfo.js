@@ -30,7 +30,7 @@ import {
   showErrorAlert,
   showInfoAlert,
   showSuccessAlert,
-} from "../../ui/AlertUtils";
+} from "../../ui/utils/AlertUtils";
 
 export const ScreenStudyInfo = (props) => {
   const location = useLocation();
@@ -301,6 +301,7 @@ export const ScreenStudyInfo = (props) => {
     {
       field: "centers",
       headerName: "Centers",
+      flex: 1,
       valueGetter: (params) =>
         params.row.centers.map((center) => center.centerNumber).join(", "),
     },
