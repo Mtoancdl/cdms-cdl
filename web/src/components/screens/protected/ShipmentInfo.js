@@ -43,7 +43,10 @@ export const ScreenShippingInfo = (props) => {
   const [deliveryDate, setDeliveryDate] = React.useState(
     new Date().toISOString().split("T")[0]
   );
-
+  const study = useSelector((state) => 
+    state.study.studies.find((study) => study.cdlStudyCode === studyCode)
+  );
+  
   React.useEffect(() => {
     const fetchShipment = async () => {
       const fetchedShipment = await getShipmentById(
@@ -71,58 +74,86 @@ export const ScreenShippingInfo = (props) => {
     fetchShipment();
   }, [order.shipments, shipmentIndex]);
 
+  const generatePdfFromCanvas = (canvas, yOffset, pdf) => {
+    const imgData = canvas.toDataURL("image/png");
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+  
+    const imageWidth = canvas.width;
+    const imageHeight = canvas.height;
+  
+    const ratio =
+      imageWidth / imageHeight >= (pageWidth - 20) / pageHeight
+        ? (pageWidth - 20) / imageWidth // subtract 20 for left and right margins
+        : pageHeight / imageHeight;
+  
+    const scaledWidth = imageWidth * ratio;
+    const scaledHeight = imageHeight * ratio;
+  
+    pdf.addImage(imgData, "PNG", 10, yOffset, scaledWidth, scaledHeight); 
+  
+    // Return the y-offset for the next element
+    return yOffset + scaledHeight;
+  };
+
+  const addLogoToPdf = (pdf) => {
+    const logoWidth = 50;
+    const logoAspectRatio = 310 / 63; // image dimensions
+    const logoHeight = logoWidth / logoAspectRatio;
+    pdf.addImage(logo, "PNG", 10, 10, logoWidth, logoHeight);
+    return logoHeight;
+  };
+
   const printCdlTracking = () => {
-    const element = document.getElementById("packing-list");
-
-    html2canvas(element).then((canvas) => {
-      const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF("p", "mm", "a4"); // A4 size page of PDF
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-
-      const imageWidth = canvas.width;
-      const imageHeight = canvas.height;
-
-      const ratio =
-        imageWidth / imageHeight >= (pageWidth - 20) / pageHeight
-          ? (pageWidth - 20) / imageWidth // subtract 20 for left and right margins
-          : pageHeight / imageHeight;
-
-      const scaledWidth = imageWidth * ratio;
-      const scaledHeight = imageHeight * ratio;
-
-      const logoWidth = 50;
-      const logoAspectRatio = 310 / 63; // image dimensions
-      const logoHeight = logoWidth / logoAspectRatio;
-
-      // Parameters: ImageData, Format, X, Y, Width, Height
-      pdf.addImage(logo, "PNG", 10, 10, logoWidth, logoHeight);
-
-      pdf.addImage(imgData, "PNG", 10, logoHeight + 60, scaledWidth, scaledHeight); 
-      const textY = pageHeight / 2;
-      pdf.text("DOCUMENT GENERATOR IN PROGRESS ", 10, textY);
-     // TODO : CDL TRACKING
-      pdf.save("download.pdf");
+    const packingList = document.getElementById("packing-list");
+    const shipmentInformation = document.getElementsByClassName("shipping-information")[0];
+  
+    const pdf = new jsPDF("p", "mm", "a4"); // A4 size page of PDF
+    const logoHeight = addLogoToPdf(pdf);
+  
+    const pageCenter = pdf.internal.pageSize.getWidth() / 2;
+    pdf.setFontSize(16); 
+    pdf.text("Shipping file of sampling kits, specific materials and documents", pageCenter, logoHeight + 30, { align: 'center' });    
+    pdf.line(10, logoHeight + 35, pdf.internal.pageSize.getWidth() - 10, logoHeight + 35); // line under title
+  
+    pdf.setFontSize(12);
+    pdf.text(`Study: ${studyCode} - Center Number: ${centerNumber}`, pageCenter, logoHeight + 45, { align: 'center' });
+    pdf.text(`Placed by: ${order.placedBy.firstname} ${order.placedBy.name} - Shipped by ${shipment.shippedBy.firstname} ${shipment.shippedBy.name}`, pageCenter, logoHeight + 55, { align: 'center' });  
+    
+    html2canvas(packingList).then((canvas) => {
+      const yOffsetAfterFirstElement = generatePdfFromCanvas(canvas, logoHeight + 60, pdf);
+      html2canvas(shipmentInformation).then((canvas) => {
+        generatePdfFromCanvas(canvas, yOffsetAfterFirstElement, pdf);
+        pdf.save(`cdltracking_${order.orderNumber}.pdf`);
+      });
     });
   };
 
   const printPackingList = () => {
-    const doc = new jsPDF();
+    const element = document.getElementById("packing-list");
 
-    const width = 50;
-    const aspectRatio = 310 / 63; // image dimensions
-    const height = width / aspectRatio;
+    html2canvas(element).then((canvas) => {
+      const pdf = new jsPDF("p", "mm", "a4"); // A4 size page of PDF
+      const logoHeight = addLogoToPdf(pdf);
 
-    // Parameters: ImageData, Format, X, Y, Width, Height
-    doc.addImage(logo, "PNG", 10, 10, width, height);
+      const sendingDate = new Date(shipment.sendingDate);
+      const formattedDate = `${sendingDate.getDate().toString().padStart(2, '0')}/${(sendingDate.getMonth() + 1).toString().padStart(2, '0')}/${sendingDate.getFullYear()}`;
+    
+      const pageCenter = pdf.internal.pageSize.getWidth() / 2;   // Calculate the center of the page
+      pdf.setFontSize(20); 
+      pdf.text("PACKING LIST", pageCenter, logoHeight + 30, { align: 'center' });
 
-    doc.setFontSize(12);
-    doc.text("DOCUMENT GENERATOR IN PROGRESS ", 10, height + 20);
-     
+      pdf.line(10, logoHeight + 35, pdf.internal.pageSize.getWidth() - 10, logoHeight + 35); // line under title
 
-    // TODO : PACKING LIST 
+      pdf.setFontSize(12); // Set font size for study code
+      pdf.text(`Study ${study.sponsorStudyCode}`, pageCenter, logoHeight + 45, { align: 'center' });
+      pdf.text(`Order ${order.orderNumber} - ${formattedDate} `, pageCenter, logoHeight + 55, { align: 'center' });
+      pdf.text(`Center ${centerNumber}`, pageCenter, logoHeight + 65, { align: 'center' });
 
-    doc.save("PackingList.pdf");
+      generatePdfFromCanvas(canvas, logoHeight + 80, pdf);
+
+      pdf.save(`PackingList_${order.orderNumber}.pdf`);
+    });
   };
 
   const printShippingLabel = (order, centerNumber) => {
@@ -459,7 +490,7 @@ export const ScreenShippingInfo = (props) => {
             </div>
           </Box>
 
-          <Box sx={{ p: 2 }}>
+          <Box className="shipping-information" sx={{ p: 2 }} >
             <TextField
               value="SHIPPING INFORMATION"
               InputProps={{
@@ -619,6 +650,8 @@ export const ScreenShippingInfo = (props) => {
                 </React.Fragment>
               ))}
             </Grid>
+            </Box>
+            <Box sx={{ p: 2 }}>
 
             {shipment?.comment && (
               <TextField
