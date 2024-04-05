@@ -75,7 +75,7 @@ export const ScreenStudies = (props) => {
     } else {
       store.dispatch(getStudies());
     }
-  }, [sponsorUser, user, updated]);
+  }, [sponsorUser, user, employeeUser, updated]);
 
   React.useEffect(() => {
     if (studies) {

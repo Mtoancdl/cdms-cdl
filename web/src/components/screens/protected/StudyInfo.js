@@ -527,7 +527,9 @@ export const ScreenStudyInfo = (props) => {
               </div>
             )}
             <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <Dialog
+              <Dialog  PaperProps={{
+              style: { padding: "20px" },
+            }}
                 open={dialog.open}
                 onClose={() =>
                   setDialog({ open: false, date: null, protocolId: null })
@@ -541,7 +543,7 @@ export const ScreenStudyInfo = (props) => {
                   }}
                   renderInput={(params) => <TextField {...params} />}
                 />
-                <Button
+                <Button variant="contained" color="primary" size="large"
                   onClick={async () => {
                     try {
                       await updateProtocolStartDate(
@@ -581,6 +583,9 @@ export const ScreenStudyInfo = (props) => {
                 open={open}
                 onClose={handleClose}
                 aria-labelledby="form-dialog-title"
+                PaperProps={{
+                  style: { padding: "20px" },
+                }}
               >
                 <DialogTitle id="form-dialog-title">New Protocol</DialogTitle>
                 <DialogContent>
@@ -612,7 +617,8 @@ export const ScreenStudyInfo = (props) => {
                   <Button onClick={handleClose} color="primary">
                     Cancel
                   </Button>
-                  <Button onClick={handleCreateProtocol} color="primary">
+                  <Button onClick={handleCreateProtocol} color="primary" variant="contained" 
+                  >
                     Create
                   </Button>
                 </DialogActions>

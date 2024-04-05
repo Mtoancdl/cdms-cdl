@@ -23,6 +23,7 @@ import {
   destroyProductions,
   updateProductionComment,
   attributeProduction,
+  updateProductionStatus,
 } from "../../../services/productionService";
 import { getToday } from "../../ui/DateUtils";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -36,6 +37,8 @@ import {
   DialogContentText,
   DialogTitle,
   Box,
+  Select,
+  MenuItem,
 } from "@mui/material";
 import dayjs from "dayjs";
 import {
@@ -53,12 +56,16 @@ export const ScreenProductions = (props) => {
   const cdlUser = useSelector(
     (state) => state.user.user.organization === "CDL"
   );
+  const admin = useSelector((state) => state.user.user.role === "admin");
   const employeeUser = useSelector(
-    (state) => state.user.user.organization === "CDL" && state.user.user.role === "employee"
+    (state) =>
+      state.user.user.organization === "CDL" &&
+      state.user.user.role === "employee"
   );
   const centerUser = useSelector(
     (state) => state.user.user.organization === "Center"
   );
+  const centers = useSelector((state) => state.center.centers);
   const reduxCenterId = useSelector((state) => state.user.user.centerId);
   const studyId = location.state?.studyId;
   const studyCode = location.state?.studyCode;
@@ -78,6 +85,9 @@ export const ScreenProductions = (props) => {
   const [destructionDate, setDestructionDate] = React.useState(dayjs());
   const [openDialog, setOpenDialog] = React.useState(false);
   const [statusDialogOpen, setStatusDialogOpen] = React.useState(false);
+  const [centerDialogOpen, setCenterDialogOpen] = React.useState(false);
+  const [selectedProduction, setSelectedProduction] = React.useState(null);
+  const [selectedCenterId, setSelectedCenterId] = React.useState("");
   const [selectedStatusRow, setSelectedStatusRow] = React.useState(null);
   const [patientNumber, setPatientNumber] = React.useState("");
   const [attributionDate, setAttributionDate] = React.useState(
@@ -199,13 +209,7 @@ export const ScreenProductions = (props) => {
         const expirationDate = moment(params.row.expirationDate);
         const isAfterExpiration = attributionDate.isAfter(expirationDate);
         return (
-          <div
-            style={
-              isAfterExpiration
-                ? { color: "red" }
-                : {}
-            }
-          >
+          <div style={isAfterExpiration ? { color: "red" } : {}}>
             {params.value}
           </div>
         );
@@ -333,7 +337,7 @@ export const ScreenProductions = (props) => {
       updateProductionComment(productionId, updatedComment)
         .then((data) => {
           if (data) {
-            setCommentUpdated(true); // Set commentUpdated to true to trigger the useEffect hook
+            setCommentUpdated(true); //trigger the useEffect hook
             setShowSuccessMessage(true);
 
             // Hide the success message after 3 seconds
@@ -349,10 +353,28 @@ export const ScreenProductions = (props) => {
     }
   };
 
-  const handleStatusCellDoubleClick = (params) => {
+  const handleCellDoubleClick = (params) => {
     if (params.field === "status" && params.value === "at center" && cdlUser) {
       setSelectedStatusRow(params.row);
       setStatusDialogOpen(true);
+    } else if (params.field === "centerNumber" && admin) {
+      setSelectedProduction(params.row);
+      setCenterDialogOpen(true);
+    }
+  };
+
+  const handleTransferProduction = async () => {
+    setCenterDialogOpen(false);
+    const productionId = selectedProduction.id;
+    const centerId = selectedCenterId;
+    const status = "at center";
+    try {
+      await updateProductionStatus(productionId, status, centerId);
+      showSuccessAlert("Production transfered to center successfully");
+      setCommentUpdated(true);
+    } catch (error) {
+      console.error(error);
+      showErrorAlert("Failed to transfer production to center");
     }
   };
 
@@ -463,12 +485,20 @@ export const ScreenProductions = (props) => {
   }, [centerId, cdlUser]);
 
   React.useEffect(() => {
-    if (selectedStatusRow !== null && dayjs().isAfter(dayjs(selectedStatusRow.expirationDate))) {
+    if (
+      selectedStatusRow !== null &&
+      dayjs().isAfter(dayjs(selectedStatusRow.expirationDate))
+    ) {
       setShowDateAlert(true);
     } else {
       setShowDateAlert(false);
     }
   }, [selectedStatusRow]);
+
+  // to assign center to production
+  React.useEffect(() => {
+    setSelectedCenterId(selectedProduction?.centerId || "");
+  }, [selectedProduction]);
 
   return (
     <Grid item xs={12}>
@@ -508,7 +538,7 @@ export const ScreenProductions = (props) => {
             onRowSelectionModelChange={(selection) => {
               setSelectedRows(selection);
             }}
-            onCellDoubleClick={handleStatusCellDoubleClick}
+            onCellDoubleClick={handleCellDoubleClick}
             sx={{
               "& .my-datagrid-cell": {
                 fontSize: "0.75rem",
@@ -516,10 +546,13 @@ export const ScreenProductions = (props) => {
             }}
           />
         </div>
-        <Dialog PaperProps={{
-              style: { padding: "20px" },
-            }}
-        open={statusDialogOpen} onClose={handleCloseStatusDialog}>
+        <Dialog
+          PaperProps={{
+            style: { padding: "20px" },
+          }}
+          open={statusDialogOpen}
+          onClose={handleCloseStatusDialog}
+        >
           <DialogTitle>Attribute to a patient </DialogTitle>
           <DialogContent>
             <DialogContentText>
@@ -570,10 +603,10 @@ export const ScreenProductions = (props) => {
           <DialogActions>
             <Button onClick={handleCloseStatusDialog}>Cancel</Button>
             <Button
-             variant="contained"
-             color="primary"
-             size="large"
-             style={{ padding: "16px", margin: "16px"}}
+              variant="contained"
+              color="primary"
+              size="large"
+              style={{ padding: "16px", margin: "16px" }}
               onClick={() =>
                 handleStatusFormSubmit(patientNumber, attributionDate)
               }
@@ -582,17 +615,62 @@ export const ScreenProductions = (props) => {
             </Button>
           </DialogActions>
         </Dialog>
-
+        <Dialog
+          PaperProps={{
+            style: { padding: "20px" },
+          }}
+          open={centerDialogOpen}
+          onClose={() => setCenterDialogOpen(false)}
+        >
+          <DialogTitle>Transfer a production to a center</DialogTitle>
+          <DialogContent>
+            <DialogContentText>
+              {selectedProduction ? selectedProduction.Material.name : ""}{" "}
+            </DialogContentText>
+            <DialogContentText>
+              Reference:{" "}
+              {selectedProduction ? selectedProduction.reference : ""}
+            </DialogContentText>
+          </DialogContent>
+          <DialogContent>
+            <DialogContentText>Select a center</DialogContentText>
+            <Select
+              value={selectedCenterId || "At CDL"}
+              onChange={(e) => setSelectedCenterId(e.target.value)}
+            >
+              {selectedProduction?.centerId === null && (
+                <MenuItem value="At CDL">At CDL</MenuItem>
+              )}
+              {centers.map((center) => (
+                <MenuItem key={center.id} value={center.id}>
+                  {center.centerNumber}
+                </MenuItem>
+              ))}
+            </Select>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setCenterDialogOpen(false)}>Cancel</Button>
+            <Button
+              variant="contained"
+              color="primary"
+              size="large"
+              style={{ padding: "16px", margin: "16px" }}
+              onClick={handleTransferProduction}
+            >
+              Confirm
+            </Button>
+          </DialogActions>
+        </Dialog>
         {showSuccessMessage && (
           <div
             style={{
               color: "#155724",
               backgroundColor: "#d4edda",
               borderColor: "#c3e6cb",
-              padding: "0.75rem 1.25rem",
-              marginBottom: "1rem",
+              padding: "0.75em",
+              marginBottom: "1em",
               border: "1px solid transparent",
-              borderRadius: ".25rem",
+              borderRadius: ".25em",
             }}
           >
             The production comment has been updated
@@ -611,9 +689,13 @@ export const ScreenProductions = (props) => {
               >
                 Destroy Selected Productions
               </Button>
-              <Dialog   PaperProps={{
-              style: { padding: "20px" },
-            }} open={openDialog} onClose={() => setOpenDialog(false)}>
+              <Dialog
+                PaperProps={{
+                  style: { padding: "20px" },
+                }}
+                open={openDialog}
+                onClose={() => setOpenDialog(false)}
+              >
                 <DialogTitle>Select a destruction date</DialogTitle>
                 <DialogContent>
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -629,10 +711,15 @@ export const ScreenProductions = (props) => {
                 </DialogContent>
                 <DialogActions>
                   <Button onClick={() => setOpenDialog(false)}>Cancel</Button>
-                  <Button   variant="contained"
-             color="primary"
-             size="large"
-             style={{ padding: "16px", margin: "16px"}} onClick={handleConfirmDestruction}>Confirm</Button>
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    size="large"
+                    style={{ padding: "16px", margin: "16px" }}
+                    onClick={handleConfirmDestruction}
+                  >
+                    Confirm
+                  </Button>
                 </DialogActions>
               </Dialog>
             </Grid>

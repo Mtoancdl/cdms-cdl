@@ -32,6 +32,7 @@ const materialReducer = (state = initialState, action = {}) => {
         isLoadingMaterials: false,
         materials: action.payload,
         createdMaterial: false,
+        updatedMaterial: false,
         error: null,
       };
     case MATERIAL.MATERIAL_CREATE:

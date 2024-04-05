@@ -124,7 +124,6 @@ module.exports = class RouteUser {
           }
           let studyId = center.studyId;
 
-          // get materials that have the same protocols as the center
           let materials = await this.models.Material.findAll({
             where: { studyId: studyId },
             include: [
@@ -133,25 +132,7 @@ module.exports = class RouteUser {
                 as: "Productions",
                 where: { centerId: centerId, status: "at center" },
                 required: false,
-              },
-              {
-                model: this.models.Protocol,
-                as: "Protocols",
-                required: true,
-                through: {
-                  attributes: [],
-                },
-                include: [
-                  {
-                    model: this.models.Center,
-                    as: "Centers",
-                    where: { id: centerId },
-                    attributes: [],
-                    through: {
-                      attributes: [],
-                    },
-                  },
-                ],
+                attributes: [],
               },
             ],
             attributes: {
@@ -226,12 +207,11 @@ module.exports = class RouteUser {
               name: material.name,
               type: material.type,
               status: material.status,
+              amendment: material.amendment,
               productionCount: material.getDataValue("productionCount"),
               expiringProductionCount: expiringProductionCount,
               expiredProductionCount: expiredProductionCount,
               notes: notes,
-              productions: material.Productions 
-
             };
           });
 

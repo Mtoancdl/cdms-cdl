@@ -44,7 +44,6 @@ export const ScreenMaterials = (props) => {
   const user = useSelector((state) => state.user.user);
   const cdlUser = user.organization === "CDL";
   const adminUser = user.role === "admin";
-  const materials = useSelector((state) => state.material.materials);
   const isLoading = useSelector((state) => state.material.isLoadingMaterials);
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
@@ -59,11 +58,16 @@ export const ScreenMaterials = (props) => {
   const [protocols, setProtocols] = React.useState([]);
   const [centerProtocols, setCenterProtocols] = React.useState([]);
   const [selectedProtocol, setSelectedProtocol] = React.useState("");
+  const materials = useSelector((state) => state.material.materials);
   const updatedMaterial = useSelector(
     (state) => state.material.updatedMaterial
   );
+  console.log("updatedMaterial", updatedMaterial);
   const [updatedProtocolMaterials, setUpdatedProtocolMaterials] =
     React.useState(false);
+  console.log("updatedProtocolMaterials", updatedProtocolMaterials);
+  console.log("materials", materials);
+  console.log(centerId);
 
   const handleAddMaterialToProtocol = async (protocolId) => {
     const materialIds = selectedRows;
@@ -254,6 +258,15 @@ export const ScreenMaterials = (props) => {
   });
 
   // Fetch materials
+
+  // Fetch materials when a material is updated
+  React.useEffect(() => {
+    const fetchData = async () => {
+      await store.dispatch(getMaterials(studyId));
+    };
+    fetchData();
+  }, [updatedMaterial, updatedProtocolMaterials]);
+
   React.useEffect(() => {
     const fetchData = async () => {
       if (centerId) {
@@ -267,16 +280,6 @@ export const ScreenMaterials = (props) => {
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studyId, centerId]);
-
-  // Fetch materials when a material is updated
-  React.useEffect(() => {
-    const fetchData = async () => {
-      if (studyId) {
-        await store.dispatch(getMaterials(studyId));
-      }
-    };
-    fetchData();
-  }, [studyId, updatedMaterial, updatedProtocolMaterials]);
 
   // Fetch protocols
   React.useEffect(() => {
@@ -357,7 +360,13 @@ export const ScreenMaterials = (props) => {
           )}
         </div>
         <div>
-          <Dialog open={open} onClose={handleClose}>
+          <Dialog
+            PaperProps={{
+              style: { padding: "20px" },
+            }}
+            open={open}
+            onClose={handleClose}
+          >
             <DialogTitle>Edit Material Type</DialogTitle>
             <DialogContent>
               <form onSubmit={handleSubmit}>
@@ -413,7 +422,11 @@ export const ScreenMaterials = (props) => {
               <Button onClick={handleClose} color="primary">
                 Cancel
               </Button>
-              <Button onClick={handleSubmit} color="primary">
+              <Button
+                onClick={handleSubmit}
+                color="primary"
+                variant="contained"
+              >
                 Save
               </Button>
             </DialogActions>
