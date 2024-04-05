@@ -95,7 +95,7 @@ module.exports = class RouteUser {
             delete materialData.Productions; // remove Productions from the material data
             return {
               ...materialData,
-              productionCount: totalProductions,
+              totalCount: totalProductions,
               availableCount: availableProductions,
               atCenterCount: atCenterProductions,
               destructionCount: destroyedProductions,
@@ -207,7 +207,7 @@ module.exports = class RouteUser {
               name: material.name,
               type: material.type,
               status: material.status,
-              amendment: material.amendment,
+              protocols: material.Protocols,
               productionCount: material.getDataValue("productionCount"),
               expiringProductionCount: expiringProductionCount,
               expiredProductionCount: expiredProductionCount,
@@ -222,91 +222,6 @@ module.exports = class RouteUser {
         }
       })
     );
-
-    // Get materials stock by center from old protocols 
-    router.get(
-      "/center/:centerId/old-protocols",
-      global.jsonParser,
-      errorMiddleware(async (req, res, next) => {
-        try {
-          let centerId = req.params.centerId;
-          let center = await this.models.Center.findByPk(centerId);
-          if (!center) {
-            return res.status(404).json({ error: "Center not found" });
-          }
-          let currentProtocols = await center.getProtocols();
-
-          // get all materials that have productions associated with the center
-          let materials = await this.models.Material.findAll({
-            include: [
-              {
-                model: this.models.Production,
-                as: "Productions",
-                where: { centerId: centerId },
-                required: true,
-                attributes: [],
-              },
-            ],
-          });
-
-          let oldProtocolMaterials = await Promise.all(
-            materials.map(async (material) => {
-              let materialProtocols = await material.getProtocols();
-              if (!currentProtocols.some((protocol) =>
-                materialProtocols.includes(protocol)
-              )) {
-                // fetch the productions associated with the center
-                let productions = await material.getProductions({ where: { centerId: centerId, status: "at center" } });
-                let productionCount = productions.length;
-                let expiringProductionCount = productions.filter(production => 
-                  new Date(production.expiration_date) >= new Date() &&
-                  new Date(production.expiration_date) <= new Date().setMonth(new Date().getMonth() + 1)
-                ).length;
-                let expiredProductionCount = productions.filter(production => 
-                  new Date(production.expiration_date) < new Date()
-                ).length;
-
-                // generate the notes
-                let notes = "";
-                if (expiredProductionCount > 0) {
-                  notes +=
-                    expiredProductionCount === 1
-                      ? "⚠️ 1 has expired"
-                      : `⚠️ ${expiredProductionCount} have expired`;
-                }
-                if (expiringProductionCount > 0) {
-                  if (notes) notes += " and ";
-                  notes +=
-                    expiringProductionCount === 1
-                      ? "1 is expiring in the next 30 days"
-                      : `${expiringProductionCount} are expiring in the next 30 days`;
-                }
-
-                return {
-                  id: material.id,
-                  name: material.name,
-                  type: material.type,
-                  status: material.status,
-                  productionCount: productionCount,
-                  expiringProductionCount: expiringProductionCount,
-                  expiredProductionCount: expiredProductionCount,
-                  notes: notes,
-                };
-              } else {
-                return null;
-              }
-            })
-          );
-
-          oldProtocolMaterials = oldProtocolMaterials.filter(material => material !== null);
-          res.status(200).json(oldProtocolMaterials);
-        } catch (error) {
-          console.log(error);
-          next(error);
-        }
-      })
-    );
-
 
     // Get all Materials by center for an order
     router.get(

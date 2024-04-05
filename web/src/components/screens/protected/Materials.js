@@ -62,12 +62,8 @@ export const ScreenMaterials = (props) => {
   const updatedMaterial = useSelector(
     (state) => state.material.updatedMaterial
   );
-  console.log("updatedMaterial", updatedMaterial);
   const [updatedProtocolMaterials, setUpdatedProtocolMaterials] =
     React.useState(false);
-  console.log("updatedProtocolMaterials", updatedProtocolMaterials);
-  console.log("materials", materials);
-  console.log(centerId);
 
   const handleAddMaterialToProtocol = async (protocolId) => {
     const materialIds = selectedRows;
@@ -207,7 +203,7 @@ export const ScreenMaterials = (props) => {
             headerName: "Destroyed",
             width: 100,
           },
-          { field: "productionCount", headerName: "Total", width: 100 },
+          { field: "totalCount", headerName: "Total", width: 100 },
           {
             field: "Protocols",
             headerName: "Used in protocols",
@@ -257,8 +253,6 @@ export const ScreenMaterials = (props) => {
     return filteredRow;
   });
 
-  // Fetch materials
-
   // Fetch materials when a material is updated
   React.useEffect(() => {
     const fetchData = async () => {
@@ -267,6 +261,7 @@ export const ScreenMaterials = (props) => {
     fetchData();
   }, [updatedMaterial, updatedProtocolMaterials]);
 
+  // Fetch materials
   React.useEffect(() => {
     const fetchData = async () => {
       if (centerId) {

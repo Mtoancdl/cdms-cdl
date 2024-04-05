@@ -13,6 +13,7 @@ import { DataGrid } from "@mui/x-data-grid";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import LinearProgress from "@mui/material/LinearProgress";
 import Dialog from "@material-ui/core/Dialog";
+import Typography from "@material-ui/core/Typography";
 import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
@@ -96,7 +97,6 @@ export const ScreenCenterInfo = (props) => {
   };
 
   const saveChanges = () => {
-    // Create the updated center object
     const updatedCenter = {
       ...center,
       officePhone: officePhone,
@@ -197,10 +197,17 @@ export const ScreenCenterInfo = (props) => {
               </Grid>
             </Grid>
           </Box>
+          {!center?.address && (
+            <Box m={4} style={{ backgroundColor: '#fcf8e3', padding: '15px', borderRadius: '4px' }}>
+                <Typography variant="body1" align="center" style={{ color: '#8a6d3b' }}>
+                    The full address is missing. Enter it below : 
+                </Typography>
+            </Box>
+          )}
           <Box m={4}>
             <TextField
               label="Address"
-              value={`${center?.address}, ${center?.city}, ${center?.country}`}
+              value={center?.address ? `${center.address}, ${center.city}, ${center.country}` : `${center.city}, ${center.country}`}
               onClick={handleClickOpen}
               InputProps={{
                 readOnly: true,
