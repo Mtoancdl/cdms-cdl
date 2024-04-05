@@ -26,7 +26,11 @@ import {
 } from "../../../services/shipmentService";
 import { updateProductionStatus } from "../../../services/productionService";
 import { updateOrderStatus } from "../../../services/orderService";
-import { showErrorAlert, showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
+import {
+  showErrorAlert,
+  showSuccessAlert,
+  showWarningAlert,
+} from "../../ui/utils/AlertUtils";
 
 export const ScreenShippingInfo = (props) => {
   const location = useLocation();
@@ -43,10 +47,10 @@ export const ScreenShippingInfo = (props) => {
   const [deliveryDate, setDeliveryDate] = React.useState(
     new Date().toISOString().split("T")[0]
   );
-  const study = useSelector((state) => 
+  const study = useSelector((state) =>
     state.study.studies.find((study) => study.cdlStudyCode === studyCode)
   );
-  
+
   React.useEffect(() => {
     const fetchShipment = async () => {
       const fetchedShipment = await getShipmentById(
@@ -78,20 +82,20 @@ export const ScreenShippingInfo = (props) => {
     const imgData = canvas.toDataURL("image/png");
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
-  
+
     const imageWidth = canvas.width;
     const imageHeight = canvas.height;
-  
+
     const ratio =
       imageWidth / imageHeight >= (pageWidth - 20) / pageHeight
         ? (pageWidth - 20) / imageWidth // subtract 20 for left and right margins
         : pageHeight / imageHeight;
-  
+
     const scaledWidth = imageWidth * ratio;
     const scaledHeight = imageHeight * ratio;
-  
-    pdf.addImage(imgData, "PNG", 10, yOffset, scaledWidth, scaledHeight); 
-  
+
+    pdf.addImage(imgData, "PNG", 10, yOffset, scaledWidth, scaledHeight);
+
     // Return the y-offset for the next element
     return yOffset + scaledHeight;
   };
@@ -106,22 +110,44 @@ export const ScreenShippingInfo = (props) => {
 
   const printCdlTracking = () => {
     const packingList = document.getElementById("packing-list");
-    const shipmentInformation = document.getElementsByClassName("shipping-information")[0];
-  
+    const shipmentInformation = document.getElementsByClassName(
+      "shipping-information"
+    )[0];
+
     const pdf = new jsPDF("p", "mm", "a4"); // A4 size page of PDF
     const logoHeight = addLogoToPdf(pdf);
-  
+
     const pageCenter = pdf.internal.pageSize.getWidth() / 2;
-    pdf.setFontSize(16); 
-    pdf.text("Shipping file of sampling kits, specific materials and documents", pageCenter, logoHeight + 30, { align: 'center' });    
-    pdf.line(10, logoHeight + 35, pdf.internal.pageSize.getWidth() - 10, logoHeight + 35); // line under title
-  
+    pdf.setFontSize(16);
+    pdf.text(
+      "Shipping file of sampling kits, specific materials and documents",
+      pageCenter,
+      logoHeight + 30,
+      { align: "center" }
+    );
+    pdf.line(
+      10,
+      logoHeight + 35,
+      pdf.internal.pageSize.getWidth() - 10,
+      logoHeight + 35
+    ); // line under title
+
     pdf.setFontSize(12);
-    pdf.text(`Study: ${studyCode} - Center Number: ${centerNumber}`, pageCenter, logoHeight + 45, { align: 'center' });
-    pdf.text(`Placed by: ${order.placedBy.firstname} ${order.placedBy.name} - Shipped by ${shipment.shippedBy.firstname} ${shipment.shippedBy.name}`, pageCenter, logoHeight + 55, { align: 'center' });  
-    
+    pdf.text(
+      `Study: ${studyCode} - Center Number: ${centerNumber}`,
+      pageCenter,
+      logoHeight + 45,
+      { align: "center" }
+    );
+    pdf.text(`Placed by: ${order.placedBy.firstname} ${order.placedBy.name}`, pageCenter, logoHeight + 55, { align: 'center' });
+    pdf.text(`Shipped by: ${shipment.shippedBy.firstname} ${shipment.shippedBy.name}`, pageCenter, logoHeight + 65, { align: 'center' });
+
     html2canvas(packingList).then((canvas) => {
-      const yOffsetAfterFirstElement = generatePdfFromCanvas(canvas, logoHeight + 60, pdf);
+      const yOffsetAfterFirstElement = generatePdfFromCanvas(
+        canvas,
+        logoHeight + 75,
+        pdf
+      );
       html2canvas(shipmentInformation).then((canvas) => {
         generatePdfFromCanvas(canvas, yOffsetAfterFirstElement, pdf);
         pdf.save(`cdltracking_${order.orderNumber}.pdf`);
@@ -137,18 +163,39 @@ export const ScreenShippingInfo = (props) => {
       const logoHeight = addLogoToPdf(pdf);
 
       const sendingDate = new Date(shipment.sendingDate);
-      const formattedDate = `${sendingDate.getDate().toString().padStart(2, '0')}/${(sendingDate.getMonth() + 1).toString().padStart(2, '0')}/${sendingDate.getFullYear()}`;
-    
-      const pageCenter = pdf.internal.pageSize.getWidth() / 2;   // Calculate the center of the page
-      pdf.setFontSize(20); 
-      pdf.text("PACKING LIST", pageCenter, logoHeight + 30, { align: 'center' });
+      const formattedDate = `${sendingDate
+        .getDate()
+        .toString()
+        .padStart(2, "0")}/${(sendingDate.getMonth() + 1)
+        .toString()
+        .padStart(2, "0")}/${sendingDate.getFullYear()}`;
 
-      pdf.line(10, logoHeight + 35, pdf.internal.pageSize.getWidth() - 10, logoHeight + 35); // line under title
+      const pageCenter = pdf.internal.pageSize.getWidth() / 2; // Calculate the center of the page
+      pdf.setFontSize(20);
+      pdf.text("PACKING LIST", pageCenter, logoHeight + 30, {
+        align: "center",
+      });
+
+      pdf.line(
+        10,
+        logoHeight + 35,
+        pdf.internal.pageSize.getWidth() - 10,
+        logoHeight + 35
+      ); // line under title
 
       pdf.setFontSize(12); // Set font size for study code
-      pdf.text(`Study ${study.sponsorStudyCode}`, pageCenter, logoHeight + 45, { align: 'center' });
-      pdf.text(`Order ${order.orderNumber} - ${formattedDate} `, pageCenter, logoHeight + 55, { align: 'center' });
-      pdf.text(`Center ${centerNumber}`, pageCenter, logoHeight + 65, { align: 'center' });
+      pdf.text(`Study ${study.sponsorStudyCode}`, pageCenter, logoHeight + 45, {
+        align: "center",
+      });
+      pdf.text(
+        `Order ${order.orderNumber} - ${formattedDate} `,
+        pageCenter,
+        logoHeight + 55,
+        { align: "center" }
+      );
+      pdf.text(`Center ${centerNumber}`, pageCenter, logoHeight + 65, {
+        align: "center",
+      });
 
       generatePdfFromCanvas(canvas, logoHeight + 80, pdf);
 
@@ -208,7 +255,9 @@ export const ScreenShippingInfo = (props) => {
   };
 
   const handleLostShipment = async () => {
-    const result = await showWarningAlert("You are about to mark the shipment as lost. This action is not reversible");
+    const result = await showWarningAlert(
+      "You are about to mark the shipment as lost. This action is not reversible"
+    );
 
     if (result.isConfirmed) {
       try {
@@ -243,7 +292,9 @@ export const ScreenShippingInfo = (props) => {
   };
 
   const confirmDelivery = async () => {
-    const result = await showWarningAlert("You're about to confirm the delivery");
+    const result = await showWarningAlert(
+      "You're about to confirm the delivery"
+    );
 
     if (result.isConfirmed) {
       try {
@@ -490,7 +541,7 @@ export const ScreenShippingInfo = (props) => {
             </div>
           </Box>
 
-          <Box className="shipping-information" sx={{ p: 2 }} >
+          <Box className="shipping-information" sx={{ p: 2 }}>
             <TextField
               value="SHIPPING INFORMATION"
               InputProps={{
@@ -650,9 +701,8 @@ export const ScreenShippingInfo = (props) => {
                 </React.Fragment>
               ))}
             </Grid>
-            </Box>
-            <Box sx={{ p: 2 }}>
-
+          </Box>
+          <Box sx={{ p: 2 }}>
             {shipment?.comment && (
               <TextField
                 id="comment"

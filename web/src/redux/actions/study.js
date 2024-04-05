@@ -47,7 +47,55 @@ let getStudiesBySponsor = (sponsorId) => {
         });
       });
   };
+}
+
+let getStudiesBySponsorUser = (userId) => {
+  return (dispatch) => {
+    dispatch({
+      type: STUDY.STUDY_GET_ALL,
+    });
+    instance({
+      method: "GET",
+      url: `/study/sponsor-user/${userId}`,
+    })
+      .then((results) => {
+        dispatch({
+          type: STUDY.STUDY_GET_ALL_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: STUDY.STUDY_GET_ALL_FAILURE,
+          payload: error,
+        });
+      });
+  };
 };
+
+let getStudiesByEmployee = (userId) => {
+  return (dispatch) => {
+    dispatch({
+      type: STUDY.STUDY_GET_ALL,
+    });
+    instance({
+      method: "GET",
+      url: `/study/employee/${userId}`,
+    })
+      .then((results) => {
+        dispatch({
+          type: STUDY.STUDY_GET_ALL_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: STUDY.STUDY_GET_ALL_FAILURE,
+          payload: error,
+        });
+      });
+  };
+}
 
 let createStudy = (body) => {
   return (dispatch) => {
@@ -123,4 +171,4 @@ const resetStudy = () => {
   };
 };
 
-export { createStudy, getStudies, getStudiesBySponsor, updateStudy, resetStudy, getStudyInfo };
+export { createStudy, getStudies, getStudiesBySponsor, getStudiesBySponsorUser, getStudiesByEmployee, updateStudy, resetStudy, getStudyInfo };

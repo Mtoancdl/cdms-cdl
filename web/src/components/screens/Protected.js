@@ -38,6 +38,7 @@ export const Protected = ({ children }) => {
   const user = useSelector((state) => state.user.user);
   const adminUser = user.role === "admin";
   const cdlUser = user.organization === "CDL";
+  const employeeUser = user.role === "employee" && cdlUser;
   const sponsorUser = user.organization === "Sponsor";
   const centerUser = user.organization === "Center";
   const center = useSelector((state) => state.center.center);
@@ -174,7 +175,7 @@ export const Protected = ({ children }) => {
               </ListItemButton>
             ) : null}
 
-            {studyCode && !centerNumber && (adminUser || sponsorUser) && (
+            {studyCode && !centerNumber && (cdlUser || sponsorUser) && (
               <ListItemButton
                 selected={location.pathname === "/centers"}
                 onClick={() => {
@@ -234,24 +235,25 @@ export const Protected = ({ children }) => {
 
                 <Divider />
 
-                <ListItemButton
-                  selected={
-                    location.pathname === "/orders/" ||
-                    location.pathname === "/order"
-                  }
-                  onClick={() => {
-                    navigate("/orders/", {
-                      state: { centerNumber, studyCode, studyId, centerId },
-                    });
-                  }}
-                  sx={{ paddingLeft: 4 }}
-                >
-                  <ListItemIcon>
-                    <ShoppingCartIcon />
-                  </ListItemIcon>
-                  <ListItemText primary="Orders" />
-                </ListItemButton>
-
+                {!employeeUser && (
+                  <ListItemButton
+                    selected={
+                      location.pathname === "/orders/" ||
+                      location.pathname === "/order"
+                    }
+                    onClick={() => {
+                      navigate("/orders/", {
+                        state: { centerNumber, studyCode, studyId, centerId },
+                      });
+                    }}
+                    sx={{ paddingLeft: 4 }}
+                  >
+                    <ListItemIcon>
+                      <ShoppingCartIcon />
+                    </ListItemIcon>
+                    <ListItemText primary="Orders" />
+                  </ListItemButton>
+                )}
                 {adminUser && !centerNumber && (
                   <>
                     <Divider />
@@ -325,7 +327,7 @@ export const Protected = ({ children }) => {
                 <Divider />
               </>
             )}
-            {cdlUser && (
+            {cdlUser && !employeeUser && (
               <ListItemButton
                 selected={location.pathname === "/orders"}
                 onClick={() => {

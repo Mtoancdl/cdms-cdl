@@ -10,7 +10,8 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import {
   getStudies,
-  getStudiesBySponsor,
+  getStudiesByEmployee,
+  getStudiesBySponsorUser,
   resetStudy,
   updateStudy,
 } from "../../../redux/actions/study";
@@ -30,6 +31,7 @@ export const ScreenStudies = (props) => {
   const user = useSelector((state) => state.user.user);
   const sponsorUser = user.organization === "Sponsor";
   const adminUser = user.role === "admin";
+  const employeeUser = user.role === "employee" && user.organization === "CDL";  
   const studies = useSelector((state) => state.study.studies);
   const isLoading = useSelector((state) => state.study.isLoadingStudies);
   const [changes, setChanges] = React.useState({});
@@ -67,7 +69,9 @@ export const ScreenStudies = (props) => {
 
   React.useEffect(() => {
     if (sponsorUser) {
-      store.dispatch(getStudiesBySponsor(user.sponsorId));
+      store.dispatch(getStudiesBySponsorUser(user.id));
+    } else if (employeeUser) {
+      store.dispatch(getStudiesByEmployee(user.id));
     } else {
       store.dispatch(getStudies());
     }

@@ -53,7 +53,7 @@ module.exports = class RouteUser {
       })
     );
 
-    // Get all studies of a user
+    // Get all studies of a VELA employee
     router.get(
       "/employee/:userId",
       global.jsonParser,
@@ -62,7 +62,19 @@ module.exports = class RouteUser {
           let userId = req.params.userId;
           let userWithStudies = await this.models.User.findOne({
             where: { id: userId },
-            include: [{ model: this.models.Study, as: 'employeeStudies' }]
+            include: [
+              { 
+                model: this.models.Study, 
+                as: 'employeeStudies',
+                include: [
+                  {
+                    model: this.models.Sponsor,
+                    as: "sponsor",
+                    attributes: ["name"],
+                  },
+                ]
+              }
+            ]
           });
           if (userWithStudies) {
             res.status(200).json(userWithStudies.employeeStudies);
@@ -85,10 +97,10 @@ module.exports = class RouteUser {
           let userId = req.params.userId;
           let userWithStudies = await this.models.User.findOne({
             where: { id: userId },
-            include: [{ model: this.models.Study, as: 'studies' }]
+            include: [{ model: this.models.Study, as: 'sponsorStudies' }]
           });
           if (userWithStudies) {
-            res.status(200).json(userWithStudies.studies);
+            res.status(200).json(userWithStudies.sponsorStudies); 
           } else {
             res.status(404).json({ message: 'User not found' });
           }

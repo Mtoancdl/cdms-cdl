@@ -53,6 +53,9 @@ export const ScreenProductions = (props) => {
   const cdlUser = useSelector(
     (state) => state.user.user.organization === "CDL"
   );
+  const employeeUser = useSelector(
+    (state) => state.user.user.organization === "CDL" && state.user.user.role === "employee"
+  );
   const centerUser = useSelector(
     (state) => state.user.user.organization === "Center"
   );
@@ -314,8 +317,6 @@ export const ScreenProductions = (props) => {
   };
 
   const handleRowUpdate = (params) => {
-    console.log("handleRowUpdate called with params:", params);
-
     const updatedComment = params.comment;
     const productionId = params.id;
 
@@ -645,7 +646,7 @@ export const ScreenProductions = (props) => {
           </Grid>
         )}
       </Paper>
-      {cdlUser && !centerId && (
+      {cdlUser && !centerId && !employeeUser && (
         <>
           <Fab
             color="primary"
@@ -664,7 +665,6 @@ export const ScreenProductions = (props) => {
             onClose={(refresh) => {
               setVisibleCreateEdit(false);
               if (refresh) {
-                console.log("load productions after closing modal");
                 store.dispatch(getProductions(studyId));
               }
             }}

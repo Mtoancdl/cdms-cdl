@@ -133,7 +133,6 @@ module.exports = class RouteUser {
                 as: "Productions",
                 where: { centerId: centerId, status: "at center" },
                 required: false,
-                attributes: [],
               },
               {
                 model: this.models.Protocol,
@@ -231,6 +230,8 @@ module.exports = class RouteUser {
               expiringProductionCount: expiringProductionCount,
               expiredProductionCount: expiredProductionCount,
               notes: notes,
+              productions: material.Productions 
+
             };
           });
 
