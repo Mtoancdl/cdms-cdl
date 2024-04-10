@@ -110,7 +110,7 @@
           image: node:17.1.0
           container_name: cdms-cdl-web
           ports:
-            - "3004:3000"
+            - "3005:3000"
           volumes:
             - "{{ sources_path }}/web:/sources"
           networks:
