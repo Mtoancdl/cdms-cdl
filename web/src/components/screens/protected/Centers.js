@@ -63,8 +63,8 @@ export const ScreenCenters = (props) => {
       width: 200,
       renderCell: (params) => {
         const protocols = params.row.Protocols;
-        const references = protocols.map(protocol => protocol.reference);
-        const referencesString = references.join(', ');
+        const references = protocols?.map(protocol => protocol.reference);
+        const referencesString = references?.join(', ');
         return referencesString;
       }
     }
@@ -108,8 +108,7 @@ export const ScreenCenters = (props) => {
             checkboxSelection
             rowHeight={40}
             onRowSelectionModelChange={(newSelection) => {
-              const selectedCenters = centers
-                .filter((center) => newSelection.includes(center.id))
+              const selectedCenters = centers?.filter((center) => newSelection.includes(center.id))
                 .map((center) => {
                   const filteredCenter = {};
                   columns.forEach((column) => {

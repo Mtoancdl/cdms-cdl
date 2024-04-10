@@ -108,7 +108,7 @@ export const ScreenStudies = (props) => {
     {
       field: "sponsorName",
       headerName: "Sponsor",
-      width: 200,
+      flex: 0.4,
       renderCell: (params) => (
         <Typography variant="body1">{params.value}</Typography>
       ),
@@ -116,7 +116,7 @@ export const ScreenStudies = (props) => {
     {
       field: "cdlStudyCode",
       headerName: "CDL study code",
-      width: 180,
+      flex: 0.2,
       renderCell: (params) => (
         <div
           style={{ cursor: "pointer" }}
@@ -129,7 +129,7 @@ export const ScreenStudies = (props) => {
     {
       field: "sponsorStudyCode",
       headerName: "Sponsor study code",
-      width: 170,
+      flex: 0.3,
       renderCell: (params) => (
         <div style={{ cursor: "pointer" }}>
           <Typography variant="body1">{params.value}</Typography>
@@ -139,7 +139,7 @@ export const ScreenStudies = (props) => {
     {
       field: "status",
       headerName: "Status",
-      width: 200,
+      flex: 0.2,
       renderCell: (params) =>
         adminUser ? (
           <Select
@@ -172,12 +172,12 @@ export const ScreenStudies = (props) => {
       {
         field: "sponsorStudyCode",
         headerName: "Study code",
-        width: 170,
+       flex: 0.4,
         renderCell: (params) => (
           <div style={{ cursor: "pointer" }}>{params.value}</div>
         ),
       },
-      { field: "status", headerName: "Status", width: 130 },
+      { field: "status", headerName: "Status", flex: 0.3},
     ];
   }
 

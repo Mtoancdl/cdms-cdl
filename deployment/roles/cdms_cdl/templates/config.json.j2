@@ -10,7 +10,18 @@
     "secret": "{{crypt_secret}}",
     "sequelizeOptions" : {
       "host": "cdms-cdl-database",
-      "dialect": "mysql",
+      "dialect": "mysql",ALTER TABLE orders
+CHANGE COLUMN name status VARCHAR(255) NOT NULL,
+ADD COLUMN order_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN confirmation_date DATETIME,
+ADD COLUMN user_id INT(11),
+ADD COLUMN confirmed_by_id INT(11),
+ADD COLUMN comment VARCHAR(255),
+ADD COLUMN center_id INT(11) NOT NULL,
+ADD COLUMN total_quantity INT(11) DEFAULT 0,
+ADD COLUMN shipping_address VARCHAR(255),
+ADD COLUMN order_number VARCHAR(255),
+ADD COLUMN contact_phone VARCHAR(255);
       "logging": false,
       "port": 3306
     }

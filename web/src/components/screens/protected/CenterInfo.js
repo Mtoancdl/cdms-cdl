@@ -37,7 +37,7 @@ export const ScreenCenterInfo = (props) => {
   const employees = useSelector((state) => state.user?.employees);
   const monitors = useSelector((state) => state.user?.monitors);
   const isLoading = useSelector((state) => state.user.isLoadingUsers);
-  const protocols = center.Protocols;
+  const protocols = center?.Protocols;
 
   const [status, setStatus] = React.useState(center?.status || "");
   const [, setAddress] = React.useState(
