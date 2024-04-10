@@ -52,6 +52,33 @@ let getCenterUsers = (centerId) => {
   };
 };
 
+let updateUser = ({ id, updates }) => {
+  return (dispatch) => {
+    dispatch({
+      type: USER.USER_UPDATE,
+    });
+    return instance({
+      method: "PUT",
+      url: `user/update/${id}`,
+      data: updates,
+    })
+      .then((results) => {
+        dispatch({
+          type: USER.USER_UPDATE_SUCCESS,
+          payload: results.data,
+        });
+        return true;
+      })
+      .catch((error) => {
+        dispatch({
+          type: USER.USER_UPDATE_FAILURE,
+          payload: error,
+        });
+        return false;
+      });
+  };
+} 
+
 let setUserAction = (user) => {
   return (dispatch) => {
     dispatch({
@@ -97,4 +124,4 @@ let createUser = (user) => {
 }
 
 
-export { setUserAction, cleanUserAction, getUsers, getCenterUsers, createUser };
+export { setUserAction, cleanUserAction, getUsers, getCenterUsers, createUser, updateUser };
