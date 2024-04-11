@@ -374,7 +374,7 @@ export const ScreenShippingInfo = (props) => {
       {
         field: "materialName",
         headerName: headerName,
-        flex: 0.2,
+        flex: 0.3,
         sortable: false,
         filterable: false,
         disableColumnMenu: true,
@@ -398,7 +398,7 @@ export const ScreenShippingInfo = (props) => {
       {
         field: "productionsSent",
         headerName: "Selected Productions",
-        flex: 0.2,
+        flex: 0.3,
         sortable: false,
         filterable: false,
         disableColumnMenu: true,
@@ -622,7 +622,7 @@ export const ScreenShippingInfo = (props) => {
                   label="Number of Packages"
                   type="number"
                   name="numPackages"
-                  value={packages.length}
+                  value={packages?.length}
                   fullWidth
                   disabled
                 />
@@ -634,7 +634,7 @@ export const ScreenShippingInfo = (props) => {
               alignItems="center"
               style={{ marginTop: "8px" }}
             >
-              {Array.from({ length: packages.length }, (_, index) => (
+              {Array.from({ length: packages?.length }, (_, index) => (
                 <React.Fragment key={index}>
                   <Grid item xs={3}>
                     <Typography variant="body1">

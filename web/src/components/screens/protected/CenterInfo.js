@@ -198,16 +198,33 @@ export const ScreenCenterInfo = (props) => {
             </Grid>
           </Box>
           {!center?.address && (
-            <Box m={4} style={{ backgroundColor: '#fcf8e3', padding: '15px', borderRadius: '4px' }}>
-                <Typography variant="body1" align="center" style={{ color: '#8a6d3b' }}>
-                    The full address is missing. Enter it below : 
-                </Typography>
+            <Box
+              m={4}
+              style={{
+                backgroundColor: "#fcf8e3",
+                padding: "15px",
+                borderRadius: "4px",
+              }}
+            >
+              <Typography
+                variant="body1"
+                align="center"
+                style={{ color: "#8a6d3b" }}
+              >
+                The full address is missing. Enter it below :
+              </Typography>
             </Box>
           )}
           <Box m={4}>
             <TextField
               label="Address"
-              value={center?.address ? `${center.address}, ${center.city}, ${center.country}` : `${center.city}, ${center.country}`}
+              value={
+                center
+                  ? center.address
+                    ? `${center.address}, ${center.city}, ${center.country}`
+                    : `${center.city}, ${center.country}`
+                  : ""
+              }
               onClick={handleClickOpen}
               InputProps={{
                 readOnly: true,
@@ -417,7 +434,6 @@ export const ScreenCenterInfo = (props) => {
             )}
           </Box>
           <Box m={4}>
-          
             {protocols && protocols?.length > 0 ? (
               <DataGrid
                 disableRowSelectionOnClick
@@ -427,12 +443,12 @@ export const ScreenCenterInfo = (props) => {
                 }}
                 rows={protocols}
                 columns={[
-                  { 
-                    field: "reference", 
-                    headerName: 'CURRENT PROTOCOLS', 
+                  {
+                    field: "reference",
+                    headerName: "CURRENT PROTOCOLS",
                     flex: 1,
-                    headerAlign: 'center',
-                    align: 'center',
+                    headerAlign: "center",
+                    align: "center",
                     sortable: false,
                     disableColumnMenu: true,
                   },
