@@ -34,7 +34,7 @@ export const ScreenCenters = (props) => {
     {
       field: "centerNumber",
       headerName: "Center number",
-      width: 130,
+      flex: 0.2,
       renderCell: (params) => (
         <div
           style={{ cursor: "pointer" }}
@@ -53,18 +53,18 @@ export const ScreenCenters = (props) => {
         </div>
       ),
     },
-    { field: "country", headerName: "Country", width: 130 },
-    { field: "city", headerName: "City", width: 100 },
-    { field: "status", headerName: "Status", width: 100 },
-    { field: "contactName", headerName: "Contact", width: 200 },
+    { field: "country", headerName: "Country", flex: 0.2, },
+    { field: "city", headerName: "City", flex: 0.2, },
+    { field: "status", headerName: "Status", flex: 0.1, },
+    { field: "contactName", headerName: "Contact", flex: 0.3, },
     {
       field: "Protocols",
       headerName: "Protocol",
-      width: 200,
+      flex: 0.2,
       renderCell: (params) => {
         const protocols = params.row.Protocols;
-        const references = protocols.map(protocol => protocol.reference);
-        const referencesString = references.join(', ');
+        const references = protocols?.map(protocol => protocol.reference);
+        const referencesString = references?.join(', ');
         return referencesString;
       }
     }
@@ -108,8 +108,7 @@ export const ScreenCenters = (props) => {
             checkboxSelection
             rowHeight={40}
             onRowSelectionModelChange={(newSelection) => {
-              const selectedCenters = centers
-                .filter((center) => newSelection.includes(center.id))
+              const selectedCenters = centers?.filter((center) => newSelection.includes(center.id))
                 .map((center) => {
                   const filteredCenter = {};
                   columns.forEach((column) => {

@@ -90,7 +90,7 @@ export const ScreenOrders = (props) => {
         ),
         minWidth: 130,
       },
-      { field: "comment", headerName: "Comment", minWidth: 130 }
+      { field: "comment", headerName: "Comment", minWidth: 300 }
     );
   }
 

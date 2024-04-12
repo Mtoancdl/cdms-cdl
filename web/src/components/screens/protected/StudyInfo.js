@@ -163,7 +163,6 @@ export const ScreenStudyInfo = (props) => {
             }
           } catch (error) {
             showErrorAlert("Failed to add center to protocol");
-            console.log(error);
           }
         }
       }

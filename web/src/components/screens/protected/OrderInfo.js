@@ -32,7 +32,6 @@ export const ScreenOrderInfo = (props) => {
     : order?.Center?.Study?.sponsorStudyCode;
   const sponsorStudyCode = order?.Center?.Study?.sponsorStudyCode;
   const centerId = location.state?.centerId;
-  console.log(centerId);
 
   const cancelOrder = async () => {
     try {
@@ -123,7 +122,7 @@ export const ScreenOrderInfo = (props) => {
     (supply) => supply.Material.type === "reagent"
   );
   const materialsTypeDocuments = order?.Supplies.filter(
-    (supply) => supply.Material.type === "documents"
+    (supply) => supply.Material.type === "document"
   );
 
   const CustomDataGrid = ({ rows, headerName }) => {
