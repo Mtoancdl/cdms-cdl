@@ -6,4 +6,4 @@ ansible_host: cdms-cdl.int.ablsa.com
 sources_path: "/var/opt/cdms_cdl/sources"
 database_path: "/var/opt/cdms_cdl/sources/database"
 database_port: 3310
-api_port: 3005
+api_port: 3004
