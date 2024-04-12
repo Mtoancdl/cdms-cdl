@@ -193,8 +193,6 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                   const newSelectedMaterial = materials.find(
                     (material) => material.id === event.target.value
                   );
-                  // TODO : exclude some material data fetched from the server
-                  console.log(newSelectedMaterial);
                   setSelectedMaterial(newSelectedMaterial);
                 }}
               >

@@ -32,7 +32,6 @@ export const ScreenCenterInfo = (props) => {
   const location = useLocation();
   const centerId = location.state?.centerId;
   const studyId = location.state?.studyId;
-  console.log("studyId:", studyId);
   const center = useSelector((state) => state.center.center);
   const employees = useSelector((state) => state.user?.employees);
   const monitors = useSelector((state) => state.user?.monitors);

@@ -78,7 +78,6 @@ export const ScreenConfirmOrderForm = (props) => {
           quantity: material.quantity,
           orderId: orderId,
         });
-        console.log("supplyResponse", supplyResponse);
       }
       showSuccessAlert("Your order was successfully created");
       navigate(`/order`, { state: { orderId, studyId, centerNumber, centerId, studyCode } });
@@ -98,7 +97,7 @@ export const ScreenConfirmOrderForm = (props) => {
     (material) => material.type === "reagent"
   );
   const materialsTypeDocuments = materials.filter(
-    (material) => material.type === "documents"
+    (material) => material.type === "document"
   );
 
   const CustomDataGrid = ({ rows, headerName, disabled }) => {

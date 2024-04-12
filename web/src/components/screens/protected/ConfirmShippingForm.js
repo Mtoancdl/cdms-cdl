@@ -65,7 +65,6 @@ export const ScreenConfirmShippingForm = (props) => {
             order?.centerId,
             shipmentId
           );
-          console.log("production", production);
         }
       }
 
@@ -108,7 +107,7 @@ export const ScreenConfirmShippingForm = (props) => {
     (supply) => supply.Material.type === "reagent"
   );
   const materialsTypeDocuments = order.Supplies.filter(
-    (supply) => supply.Material.type === "documents"
+    (supply) => supply.Material.type === "document"
   );
 
   const CustomDataGrid = ({ rows, headerName }) => {

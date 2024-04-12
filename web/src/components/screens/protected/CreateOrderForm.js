@@ -98,7 +98,7 @@ React.useEffect(() => {
     (material) => material.type === "reagent"
   );
   const materialsTypeDocuments = materialsWithId.filter(
-    (material) => material.type === "documents"
+    (material) => material.type === "document"
   );
 
   const CustomDataGrid = ({ rows, headerName }) => {

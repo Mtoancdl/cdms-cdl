@@ -17,31 +17,35 @@ module.exports = class RouteUser {
     let router = express.Router();
 
     // get all productions for a study
-    router.get(
-      "/study/:id",
-      global.jsonParser,
-      errorMiddleware(async (req, res) => {
-        let listProductions = await this.models.Production.findAll({
-          include: [
-            {
-              model: this.models.Material,
-              where: {
-                studyId: req.params.id,
-                type: "material", // Only include materials with type 'material'
-              },
-              attributes: ["name"], // get the 'name' of material
-            },
-            {
-              model: this.models.Center,
-              attributes: ["centerNumber"], // get the 'centerNumber'
-            },
-            ...this.includes.production,
-          ],
-          order: [["id", "ASC"]],
-        });
-        res.status(200).json(listProductions);
-      })
-    );
+   router.get(
+  "/study/:id",
+  global.jsonParser,
+  errorMiddleware(async (req, res) => {
+    let listProductions = await this.models.Production.findAll({
+      include: [
+        {
+          model: this.models.Material,
+          where: {
+            studyId: req.params.id,
+            type: "material", // Only include materials with type 'material'
+          },
+          attributes: ["name"], // get the 'name' of material
+        },
+        {
+          model: this.models.Center,
+          attributes: ["centerNumber"], // get the 'centerNumber'
+        },
+        {
+          model: this.models.Shipment,
+          attributes: ["packingSlip"], // get the 'packingSlip'
+        },
+        ...this.includes.production,
+      ],
+      order: [["id", "ASC"]],
+    });
+    res.status(200).json(listProductions);
+  })
+);
 
     // get productions for a center
     router.get(

@@ -27,7 +27,6 @@ export const ScreenAorForm = (props) => {
   const orderId = location.state.orderId;
   const centerNumber = location.state.centerNumber;
   const studyCode = location.state.studyCode;
-  console.log(centerNumber, studyCode);
   const user = useSelector((state) => state.user.user);
   const order = useSelector((state) => state.order.order);
   const [isLoading, setIsLoading] = React.useState(true);

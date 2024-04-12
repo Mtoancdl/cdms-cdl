@@ -136,6 +136,9 @@ export const ScreenProductions = (props) => {
         </div>
       ),
       valueGetter: (params) => {
+        if (!params.value) {
+          return "NA";
+        }
         if (!cdlUser && params.row.status === "attributed to patient") {
           return "Used";
         } else {
@@ -143,6 +146,9 @@ export const ScreenProductions = (props) => {
         }
       },
       renderCell: (params) => {
+        if (!params.value || params.value === "NA") {
+          return <div>NA</div>;
+        }
         const expirationDate = moment(params.value, "DD/MM/YYYY");
         const now = moment();
         const isExpired =
@@ -181,6 +187,14 @@ export const ScreenProductions = (props) => {
       valueGetter: (params) => {
         return moment(params.value).format("DD/MM/YYYY");
       },
+    },
+    {
+      field: "Shipment.packingSlip",
+      headerName: "Packing Slip",
+      flex: 1,
+      minWidth: 150,
+      valueGetter: (params) =>
+        params.row.Shipment ? params.row.Shipment.packingSlip : "",
     },
     {
       field: "patientNumber",
@@ -468,7 +482,7 @@ export const ScreenProductions = (props) => {
     }
 
     if (!cdlUser) {
-      // If not cdlUser, filter out the batch, sendingAuthorization, and comment columns
+      // If not cdlUser, filter out columns
       filteredColumns = filteredColumns.filter(
         (column) =>
           column.field !== "batchNumber" &&
@@ -477,7 +491,8 @@ export const ScreenProductions = (props) => {
           column.field !== "comment" &&
           column.field !== "destructionDate" &&
           column.field !== "patientNumber" &&
-          column.field !== "attributionDate"
+          column.field !== "attributionDate" &&
+          column.field !== "Shipment.packingSlip"
       );
     }
     return filteredColumns;

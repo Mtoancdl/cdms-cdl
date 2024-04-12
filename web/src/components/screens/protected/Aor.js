@@ -23,12 +23,10 @@ export const ScreenAor = (props) => {
   const orderId = location.state.orderId;
   const centerNumber = location.state.centerNumber;
   const studyCode = location.state.studyCode;
-  console.log(centerNumber, studyCode);
   const order = useSelector((state) => state.order.order);
   const [isLoading, setIsLoading] = React.useState(true);
   const [shipment, setShipment] = React.useState(null);
   const [AORs, setAORs] = React.useState([]);
-  console.log(AORs);
 
   const shipmentIndex = location.state.shipmentIndex;
 
