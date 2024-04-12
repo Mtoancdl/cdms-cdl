@@ -49,45 +49,49 @@ module.exports = class RouteUser {
 
     // get productions for a center
     router.get(
-      "/center/:id",
-      global.jsonParser,
-      errorMiddleware(async (req, res) => {
-        let listProductions = await this.models.Production.findAll({
+  "/center/:id",
+  global.jsonParser,
+  errorMiddleware(async (req, res) => {
+    let listProductions = await this.models.Production.findAll({
+      where: {
+        centerId: req.params.id,
+        status: {
+          [Sequelize.Op.in]: [
+            "at center",
+            "attributed to patient",
+            "destroyed",
+          ],
+        },
+      },
+      include: [
+        {
+          model: this.models.Material,
+          attributes: ["name"],
           where: {
-            centerId: req.params.id,
-            status: {
-              [Sequelize.Op.in]: [
-                "at center",
-                "attributed to patient",
-                "destroyed",
-              ],
-            },
+            type: "material",
           },
-          include: [
-            {
-              model: this.models.Material,
-              attributes: ["name"],
-              where: {
-                type: "material",
-              },
-            },
-            {
-              model: this.models.Center,
-              attributes: ["centerNumber"],
-            },
-          ],
-          order: [
-            [
-              Sequelize.literal(
-                `FIELD(Production.status, 'at center', 'attributed to patient', 'destroyed')`
-              ),
-            ],
-            ["id", "DESC"],
-          ],
-        });
-        res.status(200).json(listProductions);
-      })
-    );
+        },
+        {
+          model: this.models.Center,
+          attributes: ["centerNumber"],
+        },
+        {
+          model: this.models.Shipment,
+          attributes: ["packingSlip"], 
+        },
+      ],
+      order: [
+        [
+          Sequelize.literal(
+            `FIELD(Production.status, 'at center', 'attributed to patient', 'destroyed')`
+          ),
+        ],
+        ["id", "DESC"],
+      ],
+    });
+    res.status(200).json(listProductions);
+  })
+);
 
     // get expired and expiring productions for a center
     router.get(
