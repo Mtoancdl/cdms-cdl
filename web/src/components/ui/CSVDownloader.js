@@ -1,32 +1,42 @@
 import React from "react";
-import Papa from "papaparse";
+import { saveAs } from "file-saver";
+import { utils, write } from "xlsx";
 import { Button, Grid } from "@mui/material";
 
 const CSVDownloader = ({ data, filename, name }) => {
   const handleDownload = () => {
-    const modifiedData = data.map((row) => {
-      const modifiedRow = {};
-      for (const key in row) {
-        modifiedRow[key] = row[key] === null ? "" : `="${row[key]}"`;
-      }
-      return modifiedRow;
+    const headers = Object.keys(data[0]);
+    const aoaData = [headers];
+
+    data.forEach((row) => {
+      const rowData = [];
+      headers.forEach((header) => {
+        if (Object.prototype.toString.call(row[header]) === "[object Date]") {
+          rowData.push({ v: row[header], t: "d" });
+        } else {
+          rowData.push(row[header]);
+        }
+      });
+      aoaData.push(rowData);
     });
 
-    const csv = Papa.unparse(modifiedData, { delimiter: ";" }); 
+    const worksheet = utils.aoa_to_sheet(aoaData);
+    const workbook = utils.book_new();
+    utils.book_append_sheet(workbook, worksheet, "Sheet1");
 
-    const BOM = "\uFEFF";
-    const csvWithBOM = BOM + csv;
-
-    const blob = new Blob([csvWithBOM], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    const url = URL.createObjectURL(blob);
-    link.setAttribute("href", url);
-    link.setAttribute("download", filename);
-    link.style.visibility = "hidden";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const wbout = write(workbook, { bookType: "xlsx", type: "binary" });
+    saveAs(
+      new Blob([s2ab(wbout)], { type: "application/octet-stream" }),
+      `${filename}.xlsx`
+    );
   };
+
+  function s2ab(s) {
+    const buf = new ArrayBuffer(s.length);
+    const view = new Uint8Array(buf);
+    for (let i = 0; i < s.length; i++) view[i] = s.charCodeAt(i) & 0xff;
+    return buf;
+  }
 
   return (
     <Grid item xs={12} sm={6} md={4}>

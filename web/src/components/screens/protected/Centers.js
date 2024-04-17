@@ -53,22 +53,21 @@ export const ScreenCenters = (props) => {
         </div>
       ),
     },
-    { field: "country", headerName: "Country", flex: 0.2, },
-    { field: "city", headerName: "City", flex: 0.2, },
-    { field: "status", headerName: "Status", flex: 0.1, },
-    { field: "contactName", headerName: "Contact", flex: 0.3, },
+    { field: "country", headerName: "Country", flex: 0.2 },
+    { field: "city", headerName: "City", flex: 0.2 },
+    { field: "status", headerName: "Status", flex: 0.1 },
+    { field: "contactName", headerName: "Contact", flex: 0.3 },
     {
       field: "Protocols",
       headerName: "Protocol",
       flex: 0.2,
       renderCell: (params) => {
         const protocols = params.row.Protocols;
-        const references = protocols?.map(protocol => protocol.reference);
-        const referencesString = references?.join(', ');
+        const references = protocols?.map((protocol) => protocol.reference);
+        const referencesString = references?.join(", ");
         return referencesString;
-      }
-    }
-
+      },
+    },
   ];
 
   React.useEffect(() => {
@@ -108,11 +107,21 @@ export const ScreenCenters = (props) => {
             checkboxSelection
             rowHeight={40}
             onRowSelectionModelChange={(newSelection) => {
-              const selectedCenters = centers?.filter((center) => newSelection.includes(center.id))
+              const selectedCenters = centers
+                ?.filter((center) => newSelection.includes(center.id))
                 .map((center) => {
                   const filteredCenter = {};
                   columns.forEach((column) => {
-                    filteredCenter[column.headerName] = center[column.field];
+                    if (column.field === "Protocols") {
+                      const protocols = center[column.field];
+                      const references = protocols?.map(
+                        (protocol) => protocol.reference
+                      );
+                      const referencesString = references?.join(", ");
+                      filteredCenter[column.headerName] = referencesString;
+                    } else {
+                      filteredCenter[column.headerName] = center[column.field];
+                    }
                   });
                   return filteredCenter;
                 });

@@ -15,6 +15,7 @@ import {
 import { store } from "../../../store";
 import moment from "moment";
 import { useLocation, useNavigate } from "react-router-dom";
+import CSVDownloader from "../../ui/CSVDownloader";
 
 const SPACING = 50;
 
@@ -30,6 +31,12 @@ export const ScreenOrders = (props) => {
   const cdlUser = useSelector(
     (state) => state.user.user.organization === "CDL"
   );
+  const [selectedRows, setSelectedRows] = React.useState([]);
+  const today = new Date();
+  const formattedDate = `${today.getFullYear()}-${
+    today.getMonth() + 1
+  }-${today.getDate()}`;
+  const filename = `selected_orders_${formattedDate}`;
 
   const columns = [
     {
@@ -61,31 +68,35 @@ export const ScreenOrders = (props) => {
         </div>
       ),
     },
-    { field: "status", headerName: "Status", flex: 2, minWidth: 150},
-    { field: "orderDate", headerName: "Order Date", minWidth: 130},
-    { field: "sendingDate", headerName: "Sending Date", minWidth: 130},
+    { field: "status", headerName: "Status", flex: 2, minWidth: 150 },
+    { field: "orderDate", headerName: "Order Date", minWidth: 130 },
+    { field: "sendingDate", headerName: "Sending Date", minWidth: 130 },
     { field: "deliveryDate", headerName: "Delivery Date", minWidth: 130 },
     {
       field: "quantity",
       headerName: "Total Quantity",
-      headerAlign: 'left',
+      headerAlign: "left",
       renderHeader: () => (
-        <div style={{ whiteSpace: 'normal', lineHeight: 'normal' }}>
-          {"Total"}<br />{"Quantity"}
+        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+          {"Total"}
+          <br />
+          {"Quantity"}
         </div>
       ),
     },
   ];
   if (cdlUser) {
     columns.push(
-      { field: "carrier", headerName: "Carrier", minWidth: 130},
+      { field: "carrier", headerName: "Carrier", minWidth: 130 },
       {
         field: "packingSlip",
         headerName: "Tracking Number",
-        headerAlign: 'left',
+        headerAlign: "left",
         renderHeader: () => (
-          <div style={{ whiteSpace: 'normal', lineHeight: 'normal' }}>
-            {"Tracking"}<br />{"Number"}
+          <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+            {"Tracking"}
+            <br />
+            {"Number"}
           </div>
         ),
         minWidth: 130,
@@ -104,7 +115,7 @@ export const ScreenOrders = (props) => {
   if (!studyId && cdlUser) {
     columns.unshift({
       field: "studyCode",
-      headerName: "Study code", 
+      headerName: "Study code",
     });
   }
 
@@ -171,8 +182,27 @@ export const ScreenOrders = (props) => {
             rowHeight={40}
             pageSizeOptions={[10, 20]}
             checkboxSelection
+            onRowSelectionModelChange={(newSelection) => {
+              const selectedOrders = ordersWithFormattedDates
+                .filter((order) => newSelection.includes(order.id))
+                .map((order) => {
+                  const filteredOrder = {};
+                  columns.forEach((column) => {
+                    filteredOrder[column.field] = order[column.field];
+                  });
+                  return filteredOrder;
+                });
+              setSelectedRows(selectedOrders);
+            }}
           />
         </div>
+        {selectedRows.length > 0 && (
+          <CSVDownloader
+            data={selectedRows}
+            filename={filename}
+            name="Selected Orders"
+          />
+        )}
       </Paper>
       {centerId && (
         <Fab

@@ -190,7 +190,7 @@ export const ScreenProductions = (props) => {
     },
     {
       field: "Shipment.packingSlip",
-      headerName: "Packing Slip",
+      headerName: "Airwaybill",
       flex: 1,
       minWidth: 150,
       valueGetter: (params) =>
@@ -289,12 +289,10 @@ export const ScreenProductions = (props) => {
   };
 
   const handleCSVSelectedProductions = () => {
-    // Filter the productions and the columns to include in the CSV
     const selectedProductions = productions.filter((production) =>
       selectedRows.includes(production.id)
     );
 
-    // If cdlUser, include all column fields, otherwise, include only specified columns
     const includedColumns = cdlUser
       ? columns.map((column) => column.field)
       : ["reference", "expirationDate", "materialName", "status"].concat(
@@ -309,7 +307,9 @@ export const ScreenProductions = (props) => {
         if (
           (column.field === "expirationDate" ||
             column.field === "destructionDate" ||
-            column.field === "attributionDate") &&
+            column.field === "attributionDate" ||
+            column.field === "productionDate" ||
+            column.field === "sendingAuthorization") &&
           production[column.field] != null
         ) {
           obj[column.headerName] = new Date(
@@ -318,7 +318,9 @@ export const ScreenProductions = (props) => {
         } else if (
           (column.field === "expirationDate" ||
             column.field === "destructionDate" ||
-            column.field === "attributionDate") &&
+            column.field === "attributionDate" ||
+            column.field === "productionDate" ||
+            column.field === "sendingAuthorization") &&
           production[column.field] == null
         ) {
           obj[column.headerName] = "";
