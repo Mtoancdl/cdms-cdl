@@ -35,9 +35,8 @@ export const ScreenAorForm = (props) => {
   const [materialsTypeMaterial, setMaterialsTypeMaterial] = React.useState([]);
   const [materialsTypeSupply, setMaterialsTypeSupply] = React.useState([]);
   const [materialsTypeReagent, setMaterialsTypeReagent] = React.useState([]);
-  const [materialsTypeDocuments, setMaterialsTypeDocuments] = React.useState(
-    []
-  );
+  const [materialsTypeDocuments, setMaterialsTypeDocuments] = React.useState([]);
+  const [confirmedDate, setConfirmedDate] = React.useState(new Date().toISOString());
 
   const getShippingQuantity = React.useCallback(
     (supply) => {
@@ -123,7 +122,7 @@ export const ScreenAorForm = (props) => {
 
       try {
         await createMultipleAORs(aors);
-        await updateShipmentReceived(shipment.id, user.id);
+        await updateShipmentReceived(shipment.id, user.id, confirmedDate);
 
         // Calculate the total quantity shipped
         const totalQuantityShipped = order.shipments.reduce(
@@ -340,6 +339,7 @@ export const ScreenAorForm = (props) => {
         }}
         rows={rows}
         columns={columns}
+        rowHeight={40}
         initialState={{
           pagination: {
             paginationModel: { page: 0, pageSize: 30 },

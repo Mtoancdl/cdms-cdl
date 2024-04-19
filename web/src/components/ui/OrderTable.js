@@ -110,7 +110,7 @@ export default function OrderTable({
                 </TableCell>
                 {cdlUser && (
                   <TableCell style={{ fontWeight: "800" }}>
-                    Packing Slip
+                    Airwaybill
                   </TableCell>
                 )}
                 <TableCell style={{ fontWeight: "800" }}>

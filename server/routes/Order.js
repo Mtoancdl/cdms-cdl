@@ -45,6 +45,7 @@ module.exports = class RouteUser {
                 "deliveryDate",
                 "carrier",
                 "packingSlip",
+                "confirmedDeliveryDate",
               ],
             },
             {
@@ -83,6 +84,7 @@ module.exports = class RouteUser {
                   "deliveryDate",
                   "carrier",
                   "packingSlip",
+                  "confirmedDeliveryDate"
                 ],
               },
               {
@@ -134,6 +136,7 @@ module.exports = class RouteUser {
                 "deliveryDate",
                 "carrier",
                 "packingSlip",
+                "confirmedDeliveryDate",
               ],
             },
           ],
