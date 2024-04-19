@@ -20,8 +20,9 @@ import { ScreenCreateShippingForm } from "./components/screens/protected/CreateS
 import { ScreenConfirmShippingForm } from "./components/screens/protected/ConfirmShippingForm";
 import { ScreenShippingInfo } from "./components/screens/protected/ShipmentInfo";
 import { ScreenAorForm } from "./components/screens/protected/AorForm";
-import ScreenAor from "./components/screens/protected/Aor";
+import { ScreenAor } from "./components/screens/protected/Aor";
 import { ScreenStudyInfo } from "./components/screens/protected/StudyInfo";
+import { ScreenProfile } from "./components/screens/protected/Profile";
 
 const defaultTheme = createTheme({
   palette: {
@@ -151,9 +152,10 @@ export default function App() {
               />
               <Route path="orders/new" element={<ScreenCreateOrderForm />} />
               <Route
-                path="/orders/confirm"
+                path="orders/confirm"
                 element={<ScreenConfirmOrderForm />}
               />
+              <Route path="profile" element={<ScreenProfile />} />
               <Route path="/*" element={<Navigate to="/" />} />
             </Route>
           ) : (

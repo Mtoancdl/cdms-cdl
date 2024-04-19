@@ -75,6 +75,22 @@ const userReducer = (state = initialState, action = {}) => {
         isLoadingUser: false,
         user: action.payload,
       };
+    case USER.USER_CHANGE_PASSWORD:
+      return {
+        ...state,
+        isLoadingUsers: true,
+      };
+    case USER.USER_CHANGE_PASSWORD_SUCCESS:
+      return {
+        ...state,
+        isLoadingUsers: false,
+      };
+    case USER.USER_CHANGE_PASSWORD_FAILURE:
+      return {
+        ...state,
+        isLoadingUsers: false,
+        error: action.payload,
+      };
     case USER.CLEAN_USER:
       return {
         ...state,

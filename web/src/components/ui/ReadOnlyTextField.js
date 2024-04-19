@@ -15,7 +15,6 @@ const ReadOnlyTextField = ({ title, value, multiline, maxRows }) => (
                 style: { textAlign: "center" },
             }}
             fullWidth
-            
         />
 
         <TextField

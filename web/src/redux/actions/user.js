@@ -96,6 +96,33 @@ let cleanUserAction = () => {
   };
 };
 
+let changePassword = (id, newPassword) => {
+  return (dispatch) => {
+    dispatch({
+      type: USER.USER_CHANGE_PASSWORD,
+    });
+    return instance({
+      method: "PUT",
+      url: `user/${id}`,
+      data: { newPassword: newPassword },
+    })
+      .then((results) => {
+        dispatch({
+          type: USER.USER_CHANGE_PASSWORD_SUCCESS,
+          payload: results.data,
+        });
+        return true;
+      })
+      .catch((error) => {
+        dispatch({
+          type: USER.USER_CHANGE_PASSWORD_FAILURE,
+          payload: error.message,
+        });
+        return false;
+      });
+  };
+};
+
 let createUser = (user) => {
   return (dispatch) => {
     dispatch({
@@ -124,4 +151,4 @@ let createUser = (user) => {
 }
 
 
-export { setUserAction, cleanUserAction, getUsers, getCenterUsers, createUser, updateUser };
+export { setUserAction, cleanUserAction, getUsers, getCenterUsers, createUser, updateUser, changePassword };

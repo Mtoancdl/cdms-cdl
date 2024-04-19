@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useNavigate } from "react-router-dom";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
@@ -9,7 +10,6 @@ import Stack from "@mui/material/Stack";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 // import Badge from "@mui/material/Badge";
 import Avatar from "@mui/material/Avatar";
-import { deepPurple } from "@mui/material/colors";
 import { styled } from "@mui/material/styles";
 import MuiAppBar from "@mui/material/AppBar";
 import { drawerWidth } from "./Drawer";
@@ -33,6 +33,8 @@ const AppBar = styled(MuiAppBar, {
 }));
 
 const AppBarComponent = ({ open, toggleDrawer, showTitle, user }) => {
+  const navigate = useNavigate();
+
   return (
     <AppBar position="absolute" open={open}>
       <Toolbar>
@@ -68,11 +70,14 @@ const AppBarComponent = ({ open, toggleDrawer, showTitle, user }) => {
             disabled
           >
             {/* <Badge badgeContent={3} color="error"> */}
-              <NotificationsIcon />
+            <NotificationsIcon />
             {/* </Badge> */}
           </IconButton>
           {user && (
-            <Avatar sx={{ bgcolor: deepPurple[500] }}>
+            <Avatar
+              sx={{ bgcolor: "#DAA520" }}
+              onClick={() => navigate("/profile")}
+            >
               {user.firstname.charAt(0).toUpperCase() +
                 user.name.charAt(0).toUpperCase()}
             </Avatar>

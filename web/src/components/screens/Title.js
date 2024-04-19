@@ -72,6 +72,14 @@ const renderTitle = (location, studyCode, centerNumber, centerUser) => {
     case "/order":
       title = [<ShoppingCartIcon key="icon" />, " Order Information"];
       break;
+    case "/profile":
+  title = (
+    <div style={{ display: "flex", alignItems: "center" }}>
+      <UsersIcon key="icon" style={{ marginRight: '8px' }}/>
+      {"My profile"}
+    </div>
+  );
+      break;
     default:
       title = "Dashboard";
   }

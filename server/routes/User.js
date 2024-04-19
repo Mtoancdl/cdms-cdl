@@ -144,11 +144,9 @@ module.exports = class RouteUser {
           res.status(201).json(newUser);
         } catch (error) {
           console.error(error);
-          res
-            .status(500)
-            .json({
-              message: "An error occurred while processing the request.",
-            });
+          res.status(500).json({
+            message: "An error occurred while processing the request.",
+          });
         }
       })
     );
@@ -158,12 +156,28 @@ module.exports = class RouteUser {
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
+        const userIdFromToken = req.user.id;
+
+        if (Number(req.params.id) !== Number(userIdFromToken)) {
+          return res.status(403).json({ message: "Unauthorized" });
+        }
+
+        // Fetch user from db
+        let user = await this.models.User.findOne({
+          where: { id: req.params.id },
+        });
+
+        if (!user) {
+          return res.status(404).json({ message: "User not found" });
+        }
+
+        // Update the password
         let hash = crypto.createHash("sha512");
-        let data = hash.update(req.body.password, "utf-8");
-        let gen_hash = data.digest("hex");
+        let data = hash.update(req.body.newPassword, "utf-8");
+        let newPasswordHash = data.digest("hex");
 
         await this.models.User.update(
-          { password: gen_hash },
+          { password: newPasswordHash },
           { where: { id: req.params.id } }
         );
 
