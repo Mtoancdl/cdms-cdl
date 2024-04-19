@@ -1,3 +1,4 @@
+const AuditLogger = require("../lib/AuditLogger.js");
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
 
@@ -12,16 +13,18 @@ module.exports = class RouteUser {
   private() {
     let router = express.Router();
 
-// Create a supply for an order
-router.post(
-    "/",
-    global.jsonParser,
-    errorMiddleware(async (req, res) => {
-      let supplyCreated = await this.models.Supply.create(req.body);
-      
-      res.status(200).json(supplyCreated);
-    })
-);
+    // Create a supply for an order
+    router.post(
+      "/",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let supplyCreated = await this.models.Supply.create(req.body);
+
+        AuditLogger.logInstanceCreate(supplyCreated, req.user.id);
+
+        res.status(200).json(supplyCreated);
+      })
+    );
 
     return router;
   }

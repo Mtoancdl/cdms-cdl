@@ -1,3 +1,4 @@
+const AuditLogger = require("../lib/AuditLogger.js");
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
 
@@ -30,6 +31,9 @@ module.exports = class RouteUser {
 
         // Associate shipment + order
         await order.addShipment(shipmentCreated);
+
+        // Audit trail
+        AuditLogger.logInstanceCreate(shipmentCreated, req.user.id);
 
         res.status(200).json(shipmentCreated);
       })
@@ -95,6 +99,7 @@ module.exports = class RouteUser {
         }
 
         await shipment.save();
+        AuditLogger.logInstanceUpdate(shipment, req.user.id);
 
         res.status(200).json(shipment);
       })

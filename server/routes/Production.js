@@ -1,7 +1,7 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
 const Sequelize = require("sequelize");
-const { Op } = require('sequelize');
+const { Op } = require("sequelize");
 const isAdminMiddleware = require("../lib/isAdminMiddleware.js");
 const AuditLogger = require("../lib/AuditLogger.js");
 
@@ -17,80 +17,80 @@ module.exports = class RouteUser {
     let router = express.Router();
 
     // get all productions for a study
-   router.get(
-  "/study/:id",
-  global.jsonParser,
-  errorMiddleware(async (req, res) => {
-    let listProductions = await this.models.Production.findAll({
-      include: [
-        {
-          model: this.models.Material,
-          where: {
-            studyId: req.params.id,
-          },
-          attributes: ["name"], // get the 'name' of material
-        },
-        {
-          model: this.models.Center,
-          attributes: ["centerNumber"], // get the 'centerNumber'
-        },
-        {
-          model: this.models.Shipment,
-          attributes: ["packingSlip"], // get the 'packingSlip'
-        },
-        ...this.includes.production,
-      ],
-      order: [["id", "ASC"]],
-    });
-    res.status(200).json(listProductions);
-  })
-);
+    router.get(
+      "/study/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let listProductions = await this.models.Production.findAll({
+          include: [
+            {
+              model: this.models.Material,
+              where: {
+                studyId: req.params.id,
+              },
+              attributes: ["name"], // get the 'name' of material
+            },
+            {
+              model: this.models.Center,
+              attributes: ["centerNumber"], // get the 'centerNumber'
+            },
+            {
+              model: this.models.Shipment,
+              attributes: ["packingSlip"], // get the 'packingSlip'
+            },
+            ...this.includes.production,
+          ],
+          order: [["id", "ASC"]],
+        });
+        res.status(200).json(listProductions);
+      })
+    );
 
     // get productions for a center
     router.get(
-  "/center/:id",
-  global.jsonParser,
-  errorMiddleware(async (req, res) => {
-    let listProductions = await this.models.Production.findAll({
-      where: {
-        centerId: req.params.id,
-        status: {
-          [Sequelize.Op.in]: [
-            "at center",
-            "attributed to patient",
-            "destroyed",
-          ],
-        },
-      },
-      include: [
-        {
-          model: this.models.Material,
-          attributes: ["name"],
+      "/center/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let listProductions = await this.models.Production.findAll({
           where: {
-            type: "material",
+            centerId: req.params.id,
+            status: {
+              [Sequelize.Op.in]: [
+                "at center",
+                "attributed to patient",
+                "destroyed",
+              ],
+            },
           },
-        },
-        {
-          model: this.models.Center,
-          attributes: ["centerNumber"],
-        },
-        {
-          model: this.models.Shipment,
-          attributes: ["packingSlip"], 
-        },
-      ],
-      order: [
-        [
-          Sequelize.literal(
-            `FIELD(Production.status, 'at center', 'attributed to patient', 'destroyed')`
-          ),
-        ],
-        ["id", "DESC"],
-      ],
-    });
-    res.status(200).json(listProductions);
-  })
-);
+          include: [
+            {
+              model: this.models.Material,
+              attributes: ["name"],
+              where: {
+                type: "material",
+              },
+            },
+            {
+              model: this.models.Center,
+              attributes: ["centerNumber"],
+            },
+            {
+              model: this.models.Shipment,
+              attributes: ["packingSlip"],
+            },
+          ],
+          order: [
+            [
+              Sequelize.literal(
+                `FIELD(Production.status, 'at center', 'attributed to patient', 'destroyed')`
+              ),
+            ],
+            ["id", "DESC"],
+          ],
+        });
+        res.status(200).json(listProductions);
+      })
+    );
 
     // get expired and expiring productions for a center
     router.get(
@@ -125,7 +125,7 @@ module.exports = class RouteUser {
       })
     );
 
-    // Get productions status "produced" to assign to an order from material_id 
+    // Get productions status "produced" to assign to an order from material_id
     router.get(
       "/produced/material/:materialId",
       global.jsonParser,
@@ -150,7 +150,7 @@ module.exports = class RouteUser {
         res.status(200).json(listProductions);
       })
     );
-    
+
     // Get a production
     router.get(
       "/:id",
@@ -171,7 +171,7 @@ module.exports = class RouteUser {
       errorMiddleware(async (req, res) => {
         let listProductions = await this.models.Production.findAll({
           where: {
-            shipmentId: req.params.shipmentId
+            shipmentId: req.params.shipmentId,
           },
           include: [
             {
@@ -185,7 +185,6 @@ module.exports = class RouteUser {
       })
     );
 
-
     router.get(
       "/order/:orderId",
       errorMiddleware(async (req, res) => {
@@ -196,7 +195,7 @@ module.exports = class RouteUser {
           include: [
             {
               model: this.models.Order,
-              as: 'Orders',
+              as: "Orders",
               where: { id: orderId },
               through: {
                 attributes: [], // Exclude join table from output
@@ -206,7 +205,7 @@ module.exports = class RouteUser {
         });
 
         // Extract shipmentIds from the shipments
-        const shipmentIds = shipments.map(shipment => shipment.id);
+        const shipmentIds = shipments.map((shipment) => shipment.id);
 
         // Find all productions that were shipped for the order
         const productions = await this.models.Production.findAll({
@@ -214,7 +213,7 @@ module.exports = class RouteUser {
           include: [
             {
               model: this.models.Shipment,
-              as: 'Shipment',
+              as: "Shipment",
             },
           ],
         });
@@ -242,15 +241,20 @@ module.exports = class RouteUser {
             materialId: req.body.materialId,
             centerId: req.body.centerId,
           });
-          // AuditLogger.logInstanceCreate(productionCreated, req.user.id);
+
+          // Audit trail
+          AuditLogger.logInstanceCreate(productionCreated, req.user.id);
+
           res.status(200).json(productionCreated);
         } catch (err) {
-          res.status(500).send('An error occurred while creating the production.');
+          res
+            .status(500)
+            .send("An error occurred while creating the production.");
         }
       })
     );
 
-    // Edit production status to 'destroyed' with a date 
+    // Edit production status to 'destroyed' with a date
     router.put(
       "/destroy",
       global.jsonParser,
@@ -258,28 +262,32 @@ module.exports = class RouteUser {
         const { ids, destructionDate } = req.body; // array of productions, destructionDate
 
         for (const id of ids) {
-          const production = await this.models.Production.findOne({ where: { id } });
+          const production = await this.models.Production.findOne({
+            where: { id },
+          });
           if (production) {
             await this.models.Production.update(
               {
-                status: 'destroyed',
-                destructionDate: new Date(destructionDate)
+                status: "destroyed",
+                destructionDate: new Date(destructionDate),
               },
               {
                 where: {
                   id: id,
                   status: {
-                    [Sequelize.Op.ne]: 'destroyed' // Only update rows where status is not already 'destroyed'
-                  }
+                    [Sequelize.Op.ne]: "destroyed", // Only update rows where status is not already 'destroyed'
+                  },
                 },
               }
             );
-            const updatedProduction = await this.models.Production.findOne({ where: { id } });
-            // AuditLogger.logInstanceUpdate(updatedProduction, req.user.id);
+            const updatedProduction = await this.models.Production.findOne({
+              where: { id },
+            });
+            AuditLogger.logInstanceUpdate(updatedProduction, req.user.id);
           }
         }
 
-        res.status(200).json({ message: 'Productions destroyed successfully' });
+        res.status(200).json({ message: "Productions destroyed successfully" });
       })
     );
 
@@ -288,16 +296,17 @@ module.exports = class RouteUser {
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        await this.models.Production.update(
-          req.body,
-          { where: { id: req.params.id } }
-        );
-        const productionUpdated = await this.models.Production.findOne({ where: { id: req.params.id } });
+        await this.models.Production.update(req.body, {
+          where: { id: req.params.id },
+        });
+        const productionUpdated = await this.models.Production.findOne({
+          where: { id: req.params.id },
+        });
         if (!productionUpdated) {
-          console.log('No Production instance found with id:', req.params.id);
-          return res.status(404).json({ error: 'Not Found' });
+          console.log("No Production instance found with id:", req.params.id);
+          return res.status(404).json({ error: "Not Found" });
         }
-        // AuditLogger.logInstanceUpdate(productionUpdated, req.user.id);
+        AuditLogger.logInstanceUpdate(productionUpdated, req.user.id);
         res.status(200).json(productionUpdated);
       })
     );
@@ -308,13 +317,26 @@ module.exports = class RouteUser {
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
+        // Find the production to delete
+        let productionToDelete = await this.models.Production.findByPk(
+          req.params.id
+        );
+
+        if (!productionToDelete) {
+          return res.status(404).json({ message: "Production not found" });
+        }
+
+        // Log the deletion of the production - audit trail
+        AuditLogger.logInstanceDelete(productionToDelete, req.user.id);
+
+        // Delete the production
         let productionDeleted = await this.models.Production.destroy({
           where: { id: req.params.id },
         });
+
         res.status(200).json(productionDeleted);
       })
     );
-
     return router;
   }
 };

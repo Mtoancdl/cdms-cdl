@@ -295,9 +295,15 @@ module.exports = class RouteUser {
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
-        const allowedFields = ['name', 'studyId', 'protocolId', 'type', 'status'];
+        const allowedFields = [
+          "name",
+          "studyId",
+          "protocolId",
+          "type",
+          "status",
+        ];
         const filteredBody = Object.keys(req.body)
-          .filter(key => allowedFields.includes(key))
+          .filter((key) => allowedFields.includes(key))
           .reduce((obj, key) => {
             obj[key] = req.body[key];
             return obj;
@@ -315,7 +321,7 @@ module.exports = class RouteUser {
           }
         }
 
-        // AuditLogger.logInstanceCreate(materialCreated, req.user.id);
+        AuditLogger.logInstanceCreate(materialCreated, req.user.id);
         res.status(200).json(materialCreated);
       })
     );
@@ -344,28 +350,37 @@ module.exports = class RouteUser {
           },
         });
 
-        // After updating, retrieve the updated material
         let updatedMaterial = await this.models.Material.findOne({
           where: {
             id: req.params.id,
           },
         });
+        AuditLogger.logInstanceUpdate(updatedMaterial, req.user.id);
 
         res.status(200).json(updatedMaterial);
       })
     );
 
-    // Delete a Material
+    // Delete a material
     router.delete(
       "/:id",
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
+        let materialToDelete = await this.models.Material.findByPk(
+          req.params.id
+        );
+
+        if (!materialToDelete) {
+          return res.status(404).json({ message: "Material not found" });
+        }
+
+        AuditLogger.logInstanceDelete(materialToDelete, req.user.id);
+
         let materialDeleted = await this.models.Material.destroy({
-          where: {
-            id: req.params.id,
-          },
+          where: { id: req.params.id },
         });
+
         res.status(200).json(materialDeleted);
       })
     );

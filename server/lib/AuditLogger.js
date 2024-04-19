@@ -14,18 +14,26 @@
     port: config.sequelizeOptions.port,
   });
 
-  async function executeQuery(query, params) {
-    const connection = await pool.getConnection();
-    try {
-      const [results] = await connection.query(query, params);
-      return results;
-    } catch (err) {
-      debug("Error executing query %s", err);
-      throw err;
-    } finally {
-      connection.release();
-    }
-  }
+  function executeQuery(query, params) {
+  return new Promise((resolve, reject) => {
+    pool.getConnection((err, connection) => {
+      if (err) {
+        console.error("Error getting connection", err);
+        reject(err);
+      } else {
+        connection.query(query, params, (err, results) => {
+          connection.release();
+          if (err) {
+            console.error("Error executing query", err);
+            reject(err);
+          } else {
+            resolve(results);
+          }
+        });
+      }
+    });
+  });
+}
   var AuditLogger = {
     action: {
       create: "CREATE",

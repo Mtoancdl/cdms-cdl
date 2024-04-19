@@ -63,23 +63,23 @@ module.exports = class RouteUser {
           let userWithStudies = await this.models.User.findOne({
             where: { id: userId },
             include: [
-              { 
-                model: this.models.Study, 
-                as: 'employeeStudies',
+              {
+                model: this.models.Study,
+                as: "employeeStudies",
                 include: [
                   {
                     model: this.models.Sponsor,
                     as: "sponsor",
                     attributes: ["name"],
                   },
-                ]
-              }
-            ]
+                ],
+              },
+            ],
           });
           if (userWithStudies) {
             res.status(200).json(userWithStudies.employeeStudies);
           } else {
-            res.status(404).json({ message: 'User not found' });
+            res.status(404).json({ message: "User not found" });
           }
         } catch (error) {
           console.log(error);
@@ -97,12 +97,12 @@ module.exports = class RouteUser {
           let userId = req.params.userId;
           let userWithStudies = await this.models.User.findOne({
             where: { id: userId },
-            include: [{ model: this.models.Study, as: 'sponsorStudies' }]
+            include: [{ model: this.models.Study, as: "sponsorStudies" }],
           });
           if (userWithStudies) {
-            res.status(200).json(userWithStudies.sponsorStudies); 
+            res.status(200).json(userWithStudies.sponsorStudies);
           } else {
-            res.status(404).json({ message: 'User not found' });
+            res.status(404).json({ message: "User not found" });
           }
         } catch (error) {
           console.log(error);
@@ -122,16 +122,16 @@ module.exports = class RouteUser {
         // Create a protocol 'initial' for the newly created study
         let protocolInitial = await this.models.Protocol.create({
           studyId: studyCreated.id,
-          reference: 'initial',
+          reference: "initial",
           startDate: new Date(),
         });
 
-        // Log the creation of the study instance
-        // AuditLogger.logInstanceCreate(studyCreated, req.user.id);
+        // Log the creation of the study - audit trail
+        AuditLogger.logInstanceCreate(studyCreated, req.user.id);
 
         res.status(200).json({
           study: studyCreated,
-          protocol: protocolInitial
+          protocol: protocolInitial,
         });
       })
     );
@@ -203,7 +203,7 @@ module.exports = class RouteUser {
                     ],
                   },
                 ],
-              }
+              },
             ],
           });
           res.status(200).json(study);
@@ -220,7 +220,7 @@ module.exports = class RouteUser {
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
-        let studyUpdated = await this.models.Study.update(
+        await this.models.Study.update(
           {
             cdlStudyCode: req.body.cdlStudyCode,
             sponsorStudyCode: req.body.sponsorStudyCode,
@@ -229,6 +229,13 @@ module.exports = class RouteUser {
           },
           { where: { id: req.params.id } }
         );
+
+        // Get the updated study
+        let studyUpdated = await this.models.Study.findByPk(req.params.id);
+
+        // Log the update of the study - audit trail
+        AuditLogger.logInstanceUpdate(studyUpdated, req.user.id);
+
         res.status(200).json(studyUpdated);
       })
     );
@@ -239,9 +246,26 @@ module.exports = class RouteUser {
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
+        // Find the study to delete
+        let studyToDelete = await this.models.Study.findByPk(req.params.id);
+
+        if (!studyToDelete) {
+          return res.status(404).json({ message: "Study not found" });
+        }
+
+        // Delete associated protocols
+        await this.models.Protocol.destroy({
+          where: { study_id: req.params.id },
+        });
+
+        // Log the deletion of the study - audit trail
+        AuditLogger.logInstanceDelete(studyToDelete, req.user.id);
+
+        // Delete the study
         let studyDeleted = await this.models.Study.destroy({
           where: { id: req.params.id },
         });
+
         res.status(200).json(studyDeleted);
       })
     );

@@ -2,6 +2,7 @@ const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
 const Joi = require("joi");
 const isAdminMiddleware = require("../lib/isAdminMiddleware.js");
+const AuditLogger = require("../lib/AuditLogger.js");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -171,6 +172,9 @@ module.exports = class RouteUser {
         orderCreated = await this.models.Order.findOne({
           where: { id: orderCreated.id },
         });
+
+        AuditLogger.logInstanceCreate(orderCreated, req.user.id);
+
         res.status(200).json(orderCreated);
       })
     );
@@ -182,7 +186,7 @@ module.exports = class RouteUser {
       errorMiddleware(async (req, res) => {
         let order = await this.models.Order.findOne({
           where: { id: req.params.id },
-          attributes: { exclude: ['UserId', 'confirmedById'] }, // Exclude UserId and confirmedById
+          attributes: { exclude: ["UserId", "confirmedById"] }, // Exclude UserId and confirmedById
           include: [
             ...this.includes.order,
             {
@@ -213,7 +217,7 @@ module.exports = class RouteUser {
                 {
                   model: this.models.Study,
                   as: "Study",
-                  attributes: ["id", "cdlStudyCode", "sponsorStudyCode"], 
+                  attributes: ["id", "cdlStudyCode", "sponsorStudyCode"],
                 },
               ],
             },
@@ -235,15 +239,14 @@ module.exports = class RouteUser {
               include: [
                 {
                   model: this.models.User,
-                  as: 'shippedBy',
+                  as: "shippedBy",
                   attributes: ["firstname", "name", "email"],
                 },
                 {
                   model: this.models.User,
-                  as: 'receivedBy',
+                  as: "receivedBy",
                   attributes: ["firstname", "name", "email"],
                 },
-               
               ],
             },
           ],
@@ -262,9 +265,10 @@ module.exports = class RouteUser {
         });
 
         if (updateCount[0] === 1) {
-          let orderUpdated = await this.models.Order.findOne({
-            where: { id: req.params.id },
-          });
+          // Get the updated order
+          let orderUpdated = await this.models.Order.findByPk(req.params.id);
+          AuditLogger.logInstanceUpdate(orderUpdated, req.user.id);
+
           res.status(200).json(orderUpdated);
         } else {
           res.status(404).json({ message: "Order not found" });
@@ -278,9 +282,26 @@ module.exports = class RouteUser {
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
+        // Find the order to delete
+        let orderToDelete = await this.models.Order.findByPk(req.params.id);
+
+        if (!orderToDelete) {
+          return res.status(404).json({ message: "Order not found" });
+        }
+
+        // Delete associated supplies
+        await this.models.Supply.destroy({
+          where: { order_id: req.params.id },
+        });
+
+        // Log the deletion of the order - audit trail
+        AuditLogger.logInstanceDelete(orderToDelete, req.user.id);
+
+        // Delete the order
         let orderDeleted = await this.models.Order.destroy({
           where: { id: req.params.id },
         });
+
         res.status(200).json(orderDeleted);
       })
     );

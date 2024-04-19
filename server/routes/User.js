@@ -141,6 +141,8 @@ module.exports = class RouteUser {
             }
           }
 
+          AuditLogger.logInstanceCreate(newUser, req.user.id);
+
           res.status(201).json(newUser);
         } catch (error) {
           console.error(error);
@@ -193,7 +195,7 @@ module.exports = class RouteUser {
       })
     );
 
-    // update user
+    // update user center monitors or sponsor studies or employee studies
     router.put(
       "/update/:id",
       global.jsonParser,

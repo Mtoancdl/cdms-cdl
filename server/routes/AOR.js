@@ -1,3 +1,4 @@
+const AuditLogger = require("../lib/AuditLogger.js");
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
 
@@ -19,6 +20,8 @@ module.exports = class RouteUser {
       errorMiddleware(async (req, res) => {
         console.log(req.body);
         let aorCreated = await this.models.AOR.create(req.body);
+
+        AuditLogger.logInstanceCreate(aorCreated, req.user.id); // audit trail
         res.status(200).json(aorCreated);
       })
     );

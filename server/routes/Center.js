@@ -1,6 +1,7 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
 const isAdminMiddleware = require("../lib/isAdminMiddleware.js");
+const AuditLogger = require("../lib/AuditLogger.js");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -25,9 +26,9 @@ module.exports = class RouteUser {
             include: [
               {
                 model: this.models.Protocol,
-                as: 'Protocols', 
-                through: { attributes: [] } // omit the join table attributes
-              }
+                as: "Protocols",
+                through: { attributes: [] }, // omit the join table attributes
+              },
             ],
             order: [["id", "DESC"]],
           });
@@ -63,9 +64,19 @@ module.exports = class RouteUser {
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
-        const allowedFields = ['centerNumber', 'city', 'country', 'status', 'contactName', 'contactEmail', 'contactPhone', 'studyId', 'protocolId'];
+        const allowedFields = [
+          "centerNumber",
+          "city",
+          "country",
+          "status",
+          "contactName",
+          "contactEmail",
+          "contactPhone",
+          "studyId",
+          "protocolId",
+        ];
         const filteredBody = Object.keys(req.body)
-          .filter(key => allowedFields.includes(key))
+          .filter((key) => allowedFields.includes(key))
           .reduce((obj, key) => {
             obj[key] = req.body[key];
             return obj;
@@ -73,23 +84,18 @@ module.exports = class RouteUser {
 
         let centerCreated = await this.models.Center.create(filteredBody);
 
-        // Get the protocolId from the request body
-        const protocolId = req.body.protocolId;
-
-        // Get the Protocol model
-        const Protocol = this.models.Protocol;
-
-        // Find the protocol by its ID
+        const protocolId = req.body.protocolId; // Get the protocolId from the request body
+        const Protocol = this.models.Protocol; // Get the Protocol model
         const protocol = await Protocol.findByPk(protocolId);
+        await centerCreated.addProtocol(protocol); // Add the protocol to the center
 
-        // Associate the center with the protocol
-        await centerCreated.addProtocol(protocol);
+        AuditLogger.logInstanceCreate(centerCreated, req.user.id);
 
         res.status(200).json(centerCreated);
       })
     );
-    
-    // Get a center, its employees and protocols 
+
+    // Get a center, its employees and protocols
     router.get(
       "/:id",
       global.jsonParser,
@@ -103,7 +109,7 @@ module.exports = class RouteUser {
             },
             {
               model: this.models.Protocol,
-              through: 'center_protocols',
+              through: "center_protocols",
             },
           ],
         });
@@ -121,7 +127,7 @@ module.exports = class RouteUser {
           include: [
             {
               model: this.models.Study,
-              as: "Study", 
+              as: "Study",
               attributes: ["sponsorStudyCode"], // get the sponsorStudyCode from the studies table
             },
           ],
@@ -129,7 +135,7 @@ module.exports = class RouteUser {
         if (center) {
           res.status(200).json(center);
         } else {
-          res.status(404).json({ message: 'Center not found' });
+          res.status(404).json({ message: "Center not found" });
         }
       })
     );
@@ -140,7 +146,7 @@ module.exports = class RouteUser {
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
-        let centerUpdated = await this.models.Center.update(
+        await this.models.Center.update(
           {
             centerNumber: req.body.centerNumber,
             status: req.body.status,
@@ -156,6 +162,11 @@ module.exports = class RouteUser {
           },
           { where: { id: req.params.id } }
         );
+
+        // Get the updated center and log the update - audit trail
+        let centerUpdated = await this.models.Center.findByPk(req.params.id);
+        AuditLogger.logInstanceUpdate(centerUpdated, req.user.id);
+
         res.status(200).json(centerUpdated);
       })
     );
@@ -166,9 +177,19 @@ module.exports = class RouteUser {
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
+        let centerToDelete = await this.models.Center.findByPk(req.params.id);
+
+        if (!centerToDelete) {
+          return res.status(404).json({ message: "Center not found" });
+        }
+
+        // audit trail
+        AuditLogger.logInstanceDelete(centerToDelete, req.user.id);
+
         let centerDeleted = await this.models.Center.destroy({
           where: { id: req.params.id },
         });
+
         res.status(200).json(centerDeleted);
       })
     );

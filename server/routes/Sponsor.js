@@ -1,7 +1,7 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
-const isAdminMiddleware = require("../lib/isAdminMiddleware"); 
+const isAdminMiddleware = require("../lib/isAdminMiddleware");
 const express = require("express");
-
+const AuditLogger = require("../lib/AuditLogger.js");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -39,6 +39,9 @@ module.exports = class RouteUser {
           city: req.body.city,
           country: req.body.country,
         });
+
+        AuditLogger.logInstanceCreate(sponsorCreated, req.user.id);
+
         res.status(200).json(sponsorCreated);
       })
     );
@@ -76,7 +79,7 @@ module.exports = class RouteUser {
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
-        let sponsorUpdated = await this.models.Sponsor.update(
+        await this.models.Sponsor.update(
           {
             name: req.body.name,
             address: req.body.address,
@@ -89,6 +92,11 @@ module.exports = class RouteUser {
             },
           }
         );
+
+        let sponsorUpdated = await this.models.Sponsor.findByPk(req.params.id);
+
+        AuditLogger.logInstanceUpdate(sponsorUpdated, req.user.id);
+
         res.status(200).json(sponsorUpdated);
       })
     );
@@ -99,11 +107,20 @@ module.exports = class RouteUser {
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
+        let sponsorToDelete = await this.models.Sponsor.findByPk(req.params.id);
+
+        if (!sponsorToDelete) {
+          return res.status(404).json({ message: "Sponsor not found" });
+        }
+
+        // Log the deletion of the sponsor - audit trail
+        AuditLogger.logInstanceDelete(sponsorToDelete, req.user.id);
+
+        // Delete the sponsor
         let sponsorDeleted = await this.models.Sponsor.destroy({
-          where: {
-            id: req.params.id,
-          },
+          where: { id: req.params.id },
         });
+
         res.status(200).json(sponsorDeleted);
       })
     );
