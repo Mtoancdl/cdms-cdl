@@ -38,8 +38,6 @@ export const ScreenOrders = (props) => {
   }-${today.getDate()}`;
   const filename = `selected_orders_${formattedDate}`;
 
-  console.log("orders", orders);
-
   const columns = [
     {
       field: "orderNumber",
@@ -74,18 +72,19 @@ export const ScreenOrders = (props) => {
     { field: "orderDate", headerName: "Order Date", minWidth: 130 },
     { field: "sendingDate", headerName: "Sending Date", minWidth: 130 },
     { field: "deliveryDate", headerName: "Delivery Date", minWidth: 130 },
-{
-  field: "centerValidatedDate",
-  headerName: "Center Validated Date",
-  minWidth: 130,
-  renderHeader: () => (
-    <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-      {"Center"}
-      <br />
-      {"Validated Date"}
-    </div>
-  ),
-},    {
+    {
+      field: "centerValidatedDate",
+      headerName: "Center Validated Date",
+      minWidth: 130,
+      renderHeader: () => (
+        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+          {"Center"}
+          <br />
+          {"Validated Date"}
+        </div>
+      ),
+    },
+    {
       field: "quantity",
       headerName: "Total Quantity",
       headerAlign: "left",
@@ -156,12 +155,15 @@ export const ScreenOrders = (props) => {
           ? moment(order.shipments[0].deliveryDate).format("DD/MM/YYYY")
           : "Not delivered yet"
         : "",
-centerValidatedDate:
-  order.shipments && order.shipments.length > 0
-    ? order.shipments[0].confirmedDeliveryDate
-      ? moment(order.shipments[0].confirmedDeliveryDate).format("DD/MM/YYYY")
-      : "Not validated yet"
-    : "",    quantity: order.totalQuantity,
+    centerValidatedDate:
+      order.shipments && order.shipments.length > 0
+        ? order.shipments[0].confirmedDeliveryDate
+          ? moment(order.shipments[0].confirmedDeliveryDate).format(
+              "DD/MM/YYYY"
+            )
+          : "Not validated yet"
+        : "",
+    quantity: order.totalQuantity,
     carrier: order.shipments.length > 0 ? order.shipments[0].carrier : null,
     packingSlip:
       order.shipments.length > 0 ? order.shipments[0].packingSlip : null,

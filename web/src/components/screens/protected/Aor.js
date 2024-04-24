@@ -191,6 +191,7 @@ export const ScreenAor = (props) => {
             paginationModel: { page: 0, pageSize: 30 },
           },
         }}
+        rowHeight={40}
         pageSizeOptions={[30, 50]}
         disableSelectionOnClick
         hideFooter

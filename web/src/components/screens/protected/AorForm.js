@@ -19,7 +19,15 @@ import {
   getShipmentById,
   updateShipmentReceived,
 } from "../../../services/shipmentService";
-import { showErrorAlert, showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
+import {
+  showErrorAlert,
+  showSuccessAlert,
+  showWarningAlert,
+} from "../../ui/utils/AlertUtils";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import dayjs from "dayjs";
 
 export const ScreenAorForm = (props) => {
   const location = useLocation();
@@ -36,7 +44,7 @@ export const ScreenAorForm = (props) => {
   const [materialsTypeSupply, setMaterialsTypeSupply] = React.useState([]);
   const [materialsTypeReagent, setMaterialsTypeReagent] = React.useState([]);
   const [materialsTypeDocuments, setMaterialsTypeDocuments] = React.useState([]);
-  const [confirmedDate, setConfirmedDate] = React.useState(new Date().toISOString());
+  const [confirmedDate, setConfirmedDate] = React.useState(dayjs().format("YYYY-MM-DD"));
 
   const getShippingQuantity = React.useCallback(
     (supply) => {
@@ -73,7 +81,7 @@ export const ScreenAorForm = (props) => {
     setMaterialsTypeDocuments(
       order.Supplies.filter(
         (supply) =>
-          supply.Material.type === "documents" &&
+          supply.Material.type === "document" &&
           getShippingQuantity(supply) !== 0
       )
     );
@@ -93,7 +101,9 @@ export const ScreenAorForm = (props) => {
     );
 
     if (invalidRow) {
-      showErrorAlert("A material was not checked as conform. If not conform, please describe the error in the comment section.");
+      showErrorAlert(
+        "A material was not checked as conform. If not conform, please describe the error in the comment section."
+      );
       return;
     }
     // Check if any quantityReceived is blank
@@ -108,7 +118,9 @@ export const ScreenAorForm = (props) => {
       return;
     }
 
-    const result = await showWarningAlert("The Acknowledgement of Receipt will not be editable after submission.");
+    const result = await showWarningAlert(
+      "The Acknowledgement of Receipt will not be editable after submission."
+    );
 
     if (result.isConfirmed) {
       const aors = allRows.map((row) => ({
@@ -414,6 +426,25 @@ export const ScreenAorForm = (props) => {
               setRows={setMaterialsTypeDocuments}
               headerName="Document"
             />
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                marginTop: 4,
+              }}
+            >
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  label="Date of Reception"
+                  name="confirmedDate"
+                  value={dayjs(confirmedDate)}
+                  onChange={(newValue) => {
+                    setConfirmedDate(newValue.format("YYYY-MM-DD"));
+                  }}
+                  maxDate={dayjs()}
+                />
+              </LocalizationProvider>
+            </Box>
           </div>
           <UserInfo
             title={"PERSON IN CHARGE OF RECEPTION"}
