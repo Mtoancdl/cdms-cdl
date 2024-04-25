@@ -139,8 +139,18 @@ export const ScreenShippingInfo = (props) => {
       logoHeight + 45,
       { align: "center" }
     );
-    pdf.text(`Placed by: ${order.placedBy.firstname} ${order.placedBy.name}`, pageCenter, logoHeight + 55, { align: 'center' });
-    pdf.text(`Shipped by: ${shipment.shippedBy.firstname} ${shipment.shippedBy.name}`, pageCenter, logoHeight + 65, { align: 'center' });
+    pdf.text(
+      `Placed by: ${order.placedBy.firstname} ${order.placedBy.name}`,
+      pageCenter,
+      logoHeight + 55,
+      { align: "center" }
+    );
+    pdf.text(
+      `Shipped by: ${shipment.shippedBy.firstname} ${shipment.shippedBy.name}`,
+      pageCenter,
+      logoHeight + 65,
+      { align: "center" }
+    );
 
     html2canvas(packingList).then((canvas) => {
       const yOffsetAfterFirstElement = generatePdfFromCanvas(
@@ -408,10 +418,16 @@ export const ScreenShippingInfo = (props) => {
               (production) => production.materialId === params.row.Material.id
             ) || [];
           const references = productionsWithSameMaterial?.map(
-            (production) => production.reference
+            (production) =>
+              `(${production.batchNumber}) ${production.reference}`
           );
           return references.join(", ");
         },
+        renderCell: (params) => (
+          <div style={{ whiteSpace: "normal", wordWrap: "break-word" }}>
+            {params.value}
+          </div>
+        ),
       },
     ];
 

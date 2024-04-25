@@ -16,6 +16,7 @@ import { store } from "../../store";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import dayjs from "dayjs";
 import OutlinedInput from "@mui/material/OutlinedInput";
 import { getMaterials } from "../../redux/actions/material";
 import * as React from "react";
@@ -40,6 +41,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
   const [comment, setComment] = React.useState("");
   const [firstReference, setFirstReference] = React.useState("");
   const [errorMessage, setErrorMessage] = React.useState("");
+  const refName = `${studyCode?.replace('-', '').slice(2)}NA`;
 
   const generateReferences = React.useCallback(() => {
     if (!firstReference || !quantity) {
@@ -47,8 +49,8 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
     }
 
     // If firstReference is "NA", return an array of "NA" of length quantity
-    if (firstReference === 'NA') {
-      return Array.from({ length: parseInt(quantity) }, () => 'NA');
+    if (firstReference === refName) {
+      return Array.from({ length: parseInt(quantity) }, () => refName);
     }
 
     // Split the firstReference into parts
@@ -63,9 +65,11 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
 
     return Array.from({ length: count }, (_, i) => {
       // Pad the numeric part with zeros if necessary
-      const numericPart = String(start + i).padStart(match[2].length, '0');
+      const numericPart = String(start + i).padStart(match[2].length, "0");
       return firstPart + numericPart;
     });
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firstReference, quantity]);
 
   // update references when quantity changes
@@ -209,7 +213,9 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
             <FormControl fullWidth>
               <TextField
                 required={
-                  selectedMaterial && selectedMaterial.type === "material" ? true : false
+                  selectedMaterial && selectedMaterial.type === "material"
+                    ? true
+                    : false
                 }
                 name="batchNumber"
                 value={batchNumber}
@@ -254,9 +260,9 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
               <FormControlLabel
                 control={
                   <Checkbox
-                    checked={firstReference === 'NA'}
+                    checked={firstReference === refName}
                     onChange={(event) => {
-                      setFirstReference(event.target.checked ? 'NA' : '');
+                      setFirstReference(event.target.checked ? refName : "");
                     }}
                   />
                 }
@@ -264,7 +270,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
               />
             )}
           </Grid>
-          {firstReference && firstReference !== 'NA' && (
+          {firstReference && firstReference !== refName && (
             <Grid item xs={12}>
               <FormControl fullWidth>
                 <TextField
@@ -313,10 +319,12 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                 onChange={(newValue) => {
                   setExpirationDate(newValue);
                 }}
-                required={selectedMaterial && selectedMaterial.type === 'material'}
+                required={
+                  selectedMaterial && selectedMaterial.type === "material"
+                }
               />
             </LocalizationProvider>
-            {selectedMaterial && selectedMaterial.type !== 'material' && (
+            {selectedMaterial && selectedMaterial.type !== "material" && (
               <FormControlLabel
                 control={
                   <Checkbox
@@ -324,7 +332,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                     onChange={(event) => {
                       setIsExpirationDateNA(event.target.checked);
                       if (event.target.checked) {
-                        setExpirationDate(null);
+                        setExpirationDate(dayjs('2999-01-01'));
                       }
                     }}
                   />

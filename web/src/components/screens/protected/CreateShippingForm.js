@@ -281,7 +281,7 @@ export const ScreenCreateShippingForm = (props) => {
                 onClose={() => handleClose(params.row.Material.id)}
                 aria-labelledby="form-dialog-title"
               >
-                <DialogTitle id="form-dialog-title">Select Options</DialogTitle>
+                <DialogTitle id="form-dialog-title">Select Productions to Send</DialogTitle>
                 <DialogContent>
                   <FormGroup>
                     {options
@@ -326,11 +326,7 @@ export const ScreenCreateShippingForm = (props) => {
                             />
                           }
                           label={
-                            option.reference === "NA"
-                              ? option.batchNumber === "NA"
-                                ? "1 unit"
-                                : option.batchNumber
-                              : option.reference
+                            `(${option.batchNumber}) ${option.reference}`
                           }
                         />
                       ))}
@@ -360,11 +356,7 @@ export const ScreenCreateShippingForm = (props) => {
           const selectedProductions = (
             productionsSent[params.row.Material.id] || []
           )
-            .map((production) =>
-              production.reference === "NA"
-                ? production.batchNumber
-                : production.reference
-            )
+            .map((production) => `(${production.batchNumber}) ${production.reference}`)
             .join(", ");
           return (
             <div

@@ -157,9 +157,7 @@ export const ScreenConfirmShippingForm = (props) => {
         valueGetter: (params) => {
           const productionsSent =
             newShipment?.productionsSent[params.row.Material.id] || [];
-          const references = productionsSent.map(
-            (production) => production.reference
-          );
+          const references = productionsSent.map((production) => `(${production.batchNumber}) ${production.reference}`)
           return references.join(", ");
         },
       },
