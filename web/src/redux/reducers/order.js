@@ -6,6 +6,7 @@ const initialState = {
   isLoadingOrders: false,
   isLoadingOrder: false,
   createdOrder: false,
+  updatedOrder: false,
   error: null,
 };
 
@@ -75,6 +76,28 @@ const orderReducer = (state = initialState, action = {}) => {
         isLoadingOrder: false,
         order: action.payload,
         createdOrder: true,
+        error: null,
+      };
+    case ORDER.ORDER_UPDATE:
+      return {
+        ...state,
+        tokenAccess: null,
+        isLoadingOrder: true,
+        updatedOrder: false,
+      };
+    case ORDER.ORDER_UPDATE_FAILURE:
+      return {
+        ...state,
+        isLoadingOrder: false,
+        updatedOrder: false,
+        error: action.payload,
+      };
+    case ORDER.ORDER_UPDATE_SUCCESS:
+      return {
+        ...state,
+        isLoadingOrder: false,
+        order: action.payload,
+        updatedOrder: true,
         error: null,
       };
     default:

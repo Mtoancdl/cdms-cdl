@@ -80,6 +80,10 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.INTEGER,
           defaultValue: 0,
         },
+        isFirstSupply: {
+          type: DataTypes.BOOLEAN,
+          defaultValue: false,
+        },
       },
       {
         tableName: "orders",

@@ -11,11 +11,23 @@ import {
   getOrders,
   getOrdersbyCenter,
   getOrdersbyStudy,
+  updateOrder,
 } from "../../../redux/actions/order";
 import { store } from "../../../store";
 import moment from "moment";
 import { useLocation, useNavigate } from "react-router-dom";
 import CSVDownloader from "../../ui/CSVDownloader";
+import { isWeekend } from "date-fns";
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+} from "@mui/material";
+import FormControlLabel from "@material-ui/core/FormControlLabel";
+import { showSuccessAlert } from "../../ui/utils/AlertUtils";
 
 const SPACING = 50;
 
@@ -37,6 +49,17 @@ export const ScreenOrders = (props) => {
     today.getMonth() + 1
   }-${today.getDate()}`;
   const filename = `selected_orders_${formattedDate}`;
+  const [FSDialogOpen, setFSDialogOpen] = React.useState(false);
+  const [isFirstSupply, setIsFirstSupply] = React.useState(false);
+  const [selectedOrder, setSelectedOrder] = React.useState({});
+  const updatedOrder = useSelector((state) => state.order.updatedOrder);
+
+  const handleFSConfirm = () => {
+    console.log(selectedOrder.id, isFirstSupply);
+    store.dispatch(updateOrder(selectedOrder.id, { isFirstSupply }));
+    setFSDialogOpen(false);
+    showSuccessAlert("Order updated successfully");
+  };
 
   const columns = [
     {
@@ -96,6 +119,37 @@ export const ScreenOrders = (props) => {
         </div>
       ),
     },
+    {
+      field: "processingTime",
+      headerName: "Processing Time",
+      minWidth: 130,
+      valueGetter: (params) => {
+        if (params.row.sendingDate === "Not sent yet") {
+          return null;
+        }
+        if (params.row.isFirstSupply) {
+          return "FS";
+        }
+        const orderDate = moment(params.row.orderDate, "DD/MM/YYYY").toDate();
+        const sendingDate = moment(
+          params.row.sendingDate,
+          "DD/MM/YYYY"
+        ).toDate();
+        let workingDays = 0;
+
+        for (
+          let day = new Date(orderDate);
+          day <= sendingDate;
+          day.setDate(day.getDate() + 1)
+        ) {
+          if (!isWeekend(day)) {
+            workingDays++;
+          }
+        }
+
+        return workingDays - 1;
+      },
+    },
   ];
   if (cdlUser) {
     columns.push(
@@ -132,7 +186,7 @@ export const ScreenOrders = (props) => {
     } else {
       store.dispatch(getOrders());
     }
-  }, [studyId, centerId]);
+  }, [studyId, centerId, updatedOrder]);
 
   // Map over the orders and format the dates
   const ordersWithFormattedDates = orders.map((order) => ({
@@ -143,6 +197,7 @@ export const ScreenOrders = (props) => {
     centerId: order.centerId,
     orderNumber: order.orderNumber,
     status: order.status,
+    isFirstSupply: order.isFirstSupply,
     orderDate: moment(order.orderDate).format("DD/MM/YYYY"),
     centerNumber: order.Center.centerNumber,
     sendingDate:
@@ -207,7 +262,41 @@ export const ScreenOrders = (props) => {
                 });
               setSelectedRows(selectedOrders);
             }}
+            onCellDoubleClick={(params) => {
+              if (params.field === "processingTime" && cdlUser) {
+                setIsFirstSupply(params.row.isFirstSupply);
+                setFSDialogOpen(true);
+                setSelectedOrder(params.row);
+              }
+            }}
           />
+          <Dialog
+            PaperProps={{
+              style: { padding: "20px" },
+            }}
+            open={FSDialogOpen}
+            onClose={() => setFSDialogOpen(false)}
+          >
+            <DialogTitle>Is this order First Supply ?</DialogTitle>
+            <DialogContent>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={isFirstSupply}
+                    onChange={(event) => setIsFirstSupply(event.target.checked)}
+                    aria-label="FirstSupply"
+                  />
+                }
+                label="First Supply"
+              />
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={() => setFSDialogOpen(false)}>Close</Button>
+              <Button onClick={handleFSConfirm} variant="contained">
+                Confirm
+              </Button>
+            </DialogActions>
+          </Dialog>
         </div>
         {selectedRows.length > 0 && (
           <CSVDownloader

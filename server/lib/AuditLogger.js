@@ -253,13 +253,6 @@
     },
 
     logSequelizeObject: function (sequelizeInstance, action, userId) {
-      console.log(
-        "Received sequelizeInstance in logSequelizeObject:",
-        sequelizeInstance
-      );
-      console.log("Received action:", action);
-      console.log("Received userId:", userId);
-
       // Add a check to see if sequelizeInstance and _modelOptions are defined
       if (!sequelizeInstance || !sequelizeInstance.dataValues) {
         console.error("Invalid sequelizeInstance:", sequelizeInstance);

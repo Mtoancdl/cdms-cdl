@@ -121,4 +121,26 @@ let createOrder = (body) => {
   };
 };
 
-export { createOrder, getOrder, getOrders, getOrdersbyCenter, getOrdersbyStudy };
+let updateOrder = (orderId, body) => {
+  return (dispatch) => {
+    dispatch({
+      type: ORDER.ORDER_UPDATE,
+    });
+    instance
+      .put(`/order/${orderId}`, body)
+      .then((results) => {
+        dispatch({
+          type: ORDER.ORDER_UPDATE_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: ORDER.ORDER_UPDATE_FAILURE,
+          payload: error,
+        });
+      });
+  };
+}
+
+export { createOrder, getOrder, getOrders, getOrdersbyCenter, getOrdersbyStudy, updateOrder };
