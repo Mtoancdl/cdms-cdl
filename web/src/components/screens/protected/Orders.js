@@ -61,6 +61,30 @@ export const ScreenOrders = (props) => {
     showSuccessAlert("Order updated successfully");
   };
 
+  function calculateProcessingTime(order) {
+    if (order.sendingDate === "Not sent yet") {
+      return null;
+    }
+    if (order.isFirstSupply) {
+      return "FS";
+    }
+    const orderDate = moment(order.orderDate, "DD/MM/YYYY").toDate();
+    const sendingDate = moment(order.sendingDate, "DD/MM/YYYY").toDate();
+    let workingDays = 0;
+
+    for (
+      let day = new Date(orderDate);
+      day <= sendingDate;
+      day.setDate(day.getDate() + 1)
+    ) {
+      if (!isWeekend(day)) {
+        workingDays++;
+      }
+    }
+
+    return workingDays - 1;
+  }
+
   const columns = [
     {
       field: "orderNumber",
@@ -123,32 +147,7 @@ export const ScreenOrders = (props) => {
       field: "processingTime",
       headerName: "Processing Time",
       minWidth: 130,
-      valueGetter: (params) => {
-        if (params.row.sendingDate === "Not sent yet") {
-          return null;
-        }
-        if (params.row.isFirstSupply) {
-          return "FS";
-        }
-        const orderDate = moment(params.row.orderDate, "DD/MM/YYYY").toDate();
-        const sendingDate = moment(
-          params.row.sendingDate,
-          "DD/MM/YYYY"
-        ).toDate();
-        let workingDays = 0;
-
-        for (
-          let day = new Date(orderDate);
-          day <= sendingDate;
-          day.setDate(day.getDate() + 1)
-        ) {
-          if (!isWeekend(day)) {
-            workingDays++;
-          }
-        }
-
-        return workingDays - 1;
-      },
+      valueGetter: (params) => calculateProcessingTime(params.row),
     },
   ];
   if (cdlUser) {
@@ -248,7 +247,7 @@ export const ScreenOrders = (props) => {
               },
             }}
             rowHeight={40}
-            pageSizeOptions={[10, 20]}
+            pageSizeOptions={[20, 50]}
             checkboxSelection
             onRowSelectionModelChange={(newSelection) => {
               const selectedOrders = ordersWithFormattedDates
@@ -256,7 +255,12 @@ export const ScreenOrders = (props) => {
                 .map((order) => {
                   const filteredOrder = {};
                   columns.forEach((column) => {
-                    filteredOrder[column.headerName] = order[column.field];
+                    if (column.field === "processingTime") {
+                      filteredOrder[column.headerName] =
+                        calculateProcessingTime(order);
+                    } else {
+                      filteredOrder[column.headerName] = order[column.field];
+                    }
                   });
                   return filteredOrder;
                 });

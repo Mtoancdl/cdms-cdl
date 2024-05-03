@@ -6,7 +6,7 @@ import Button from "@mui/material/Button";
 import * as React from "react";
 import { useSelector } from "react-redux";
 import { store } from "../../../store";
-import { getOrder } from "../../../redux/actions/order";
+import { getOrder, updateOrder } from "../../../redux/actions/order";
 import { useLocation, useNavigate } from "react-router-dom";
 import OrderTable from "../../ui/OrderTable";
 import Swal from "sweetalert2";
@@ -32,6 +32,7 @@ export const ScreenOrderInfo = (props) => {
     : order?.Center?.Study?.sponsorStudyCode;
   const sponsorStudyCode = order?.Center?.Study?.sponsorStudyCode;
   const centerId = location.state?.centerId;
+  const [comment, setComment] = React.useState(order?.comment);
 
   const cancelOrder = async () => {
     try {
@@ -112,16 +113,16 @@ export const ScreenOrderInfo = (props) => {
     return new Date(dateString).toLocaleDateString(undefined, options);
   };
 
-  const materialsTypeMaterial = order?.Supplies.filter(
+  const materialsTypeMaterial = order?.Supplies?.filter(
     (supply) => supply.Material.type === "material"
   );
-  const materialsTypeSupply = order?.Supplies.filter(
+  const materialsTypeSupply = order?.Supplies?.filter(
     (supply) => supply.Material.type === "supply"
   );
-  const materialsTypeReagent = order?.Supplies.filter(
+  const materialsTypeReagent = order?.Supplies?.filter(
     (supply) => supply.Material.type === "reagent"
   );
-  const materialsTypeDocuments = order?.Supplies.filter(
+  const materialsTypeDocuments = order?.Supplies?.filter(
     (supply) => supply.Material.type === "document"
   );
 
@@ -173,13 +174,20 @@ export const ScreenOrderInfo = (props) => {
   };
 
   const confirmOrder = async () => {
-    showWarningAlert('This action will confirm the order and notify the center.').then(async (result) => {
+    showWarningAlert(
+      "This action will confirm the order and notify the center."
+    ).then(async (result) => {
       if (result.isConfirmed) {
         const confirmationDate = new Date();
         const confirmedById = user.id;
 
         try {
-          await updateOrderStatus(orderId, "confirmed", confirmedById, confirmationDate);
+          await updateOrderStatus(
+            orderId,
+            "confirmed",
+            confirmedById,
+            confirmationDate
+          );
           showSuccessAlert("The order was successfully confirmed").then(() => {
             window.location.reload();
           });
@@ -329,18 +337,42 @@ export const ScreenOrderInfo = (props) => {
             </div>
           </Box>
 
-          {order.comment && (
-            <Box sx={{ display: "flex", justifyContent: "center" }}>
+          {cdlUser && (
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
               <TextField
                 id="comment"
                 name="comment"
                 label="Comment"
                 multiline
                 rows={4}
-                sx={{ m: 1, width: "80%" }}
-                value={order.comment}
-                readOnly
+                sx={{ m: 1, width: "70%" }}
+                value={comment}
+                onChange={(event) => {
+                  setComment(event.target.value);
+                }}
               />
+              <Button
+                variant="contained"
+                color="primary"
+                sx={{
+                  height: "fit-content",
+                  width: "20%",
+                  m: 1,
+                  padding: "16px",
+                }}
+                onClick={() => {
+                  store.dispatch(updateOrder(order.id, { comment }));
+                  showSuccessAlert("The comment was successfully updated");
+                }}
+              >
+                Update comment
+              </Button>
             </Box>
           )}
 

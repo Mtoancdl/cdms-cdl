@@ -15,12 +15,10 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
 import UserInfo from "../../ui/UserInfo";
-import jsPDF from "jspdf";
 import "jspdf-autotable";
-import html2canvas from "html2canvas";
-import logo from "../../../images/cdl-pharma.png";
 import {
   getShipmentById,
+  updateShipmentComment,
   updateShipmentDelivery,
   updateShipmentStatus,
 } from "../../../services/shipmentService";
@@ -31,6 +29,12 @@ import {
   showSuccessAlert,
   showWarningAlert,
 } from "../../ui/utils/AlertUtils";
+import {
+  printCdlTracking,
+  printShippingLabel,
+  printPackingList,
+  printAorForm,
+} from "../../ui/PrintFunctions";
 
 export const ScreenShippingInfo = (props) => {
   const location = useLocation();
@@ -43,6 +47,7 @@ export const ScreenShippingInfo = (props) => {
   const studyCode = location.state?.studyCode;
   const shipmentIndex = location.state.shipmentIndex;
   const [shipment, setShipment] = React.useState(null);
+  const [comment, setComment] = React.useState("");
   const [packages, setPackages] = React.useState([]);
   const [deliveryDate, setDeliveryDate] = React.useState(
     new Date().toISOString().split("T")[0]
@@ -77,192 +82,6 @@ export const ScreenShippingInfo = (props) => {
 
     fetchShipment();
   }, [order.shipments, shipmentIndex]);
-
-  const generatePdfFromCanvas = (canvas, yOffset, pdf) => {
-    const imgData = canvas.toDataURL("image/png");
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-
-    const imageWidth = canvas.width;
-    const imageHeight = canvas.height;
-
-    const ratio =
-      imageWidth / imageHeight >= (pageWidth - 20) / pageHeight
-        ? (pageWidth - 20) / imageWidth // subtract 20 for left and right margins
-        : pageHeight / imageHeight;
-
-    const scaledWidth = imageWidth * ratio;
-    const scaledHeight = imageHeight * ratio;
-
-    pdf.addImage(imgData, "PNG", 10, yOffset, scaledWidth, scaledHeight);
-
-    // Return the y-offset for the next element
-    return yOffset + scaledHeight;
-  };
-
-  const addLogoToPdf = (pdf) => {
-    const logoWidth = 50;
-    const logoAspectRatio = 310 / 63; // image dimensions
-    const logoHeight = logoWidth / logoAspectRatio;
-    pdf.addImage(logo, "PNG", 10, 10, logoWidth, logoHeight);
-    return logoHeight;
-  };
-
-  const printCdlTracking = () => {
-    const packingList = document.getElementById("packing-list");
-    const shipmentInformation = document.getElementsByClassName(
-      "shipping-information"
-    )[0];
-
-    const pdf = new jsPDF("p", "mm", "a4"); // A4 size page of PDF
-    const logoHeight = addLogoToPdf(pdf);
-
-    const pageCenter = pdf.internal.pageSize.getWidth() / 2;
-    pdf.setFontSize(16);
-    pdf.text(
-      "Shipping file of sampling kits, specific materials and documents",
-      pageCenter,
-      logoHeight + 30,
-      { align: "center" }
-    );
-    pdf.line(
-      10,
-      logoHeight + 35,
-      pdf.internal.pageSize.getWidth() - 10,
-      logoHeight + 35
-    ); // line under title
-
-    pdf.setFontSize(12);
-    pdf.text(
-      `Study: ${studyCode} - Center Number: ${centerNumber}`,
-      pageCenter,
-      logoHeight + 45,
-      { align: "center" }
-    );
-    pdf.text(
-      `Placed by: ${order.placedBy.firstname} ${order.placedBy.name}`,
-      pageCenter,
-      logoHeight + 55,
-      { align: "center" }
-    );
-    pdf.text(
-      `Shipped by: ${shipment.shippedBy.firstname} ${shipment.shippedBy.name}`,
-      pageCenter,
-      logoHeight + 65,
-      { align: "center" }
-    );
-
-    html2canvas(packingList).then((canvas) => {
-      const yOffsetAfterFirstElement = generatePdfFromCanvas(
-        canvas,
-        logoHeight + 75,
-        pdf
-      );
-      html2canvas(shipmentInformation).then((canvas) => {
-        generatePdfFromCanvas(canvas, yOffsetAfterFirstElement, pdf);
-        pdf.save(`cdltracking_${order.orderNumber}.pdf`);
-      });
-    });
-  };
-
-  const printPackingList = () => {
-    const element = document.getElementById("packing-list");
-
-    html2canvas(element).then((canvas) => {
-      const pdf = new jsPDF("p", "mm", "a4"); // A4 size page of PDF
-      const logoHeight = addLogoToPdf(pdf);
-
-      const sendingDate = new Date(shipment.sendingDate);
-      const formattedDate = `${sendingDate
-        .getDate()
-        .toString()
-        .padStart(2, "0")}/${(sendingDate.getMonth() + 1)
-        .toString()
-        .padStart(2, "0")}/${sendingDate.getFullYear()}`;
-
-      const pageCenter = pdf.internal.pageSize.getWidth() / 2; // Calculate the center of the page
-      pdf.setFontSize(20);
-      pdf.text("PACKING LIST", pageCenter, logoHeight + 30, {
-        align: "center",
-      });
-
-      pdf.line(
-        10,
-        logoHeight + 35,
-        pdf.internal.pageSize.getWidth() - 10,
-        logoHeight + 35
-      ); // line under title
-
-      pdf.setFontSize(12); // Set font size for study code
-      pdf.text(`Study ${study.sponsorStudyCode}`, pageCenter, logoHeight + 45, {
-        align: "center",
-      });
-      pdf.text(
-        `Order ${order.orderNumber} - ${formattedDate} `,
-        pageCenter,
-        logoHeight + 55,
-        { align: "center" }
-      );
-      pdf.text(`Center ${centerNumber}`, pageCenter, logoHeight + 65, {
-        align: "center",
-      });
-
-      generatePdfFromCanvas(canvas, logoHeight + 80, pdf);
-
-      pdf.save(`PackingList_${order.orderNumber}.pdf`);
-    });
-  };
-
-  const printShippingLabel = (order, centerNumber) => {
-    const doc = new jsPDF();
-
-    const width = 50;
-    const aspectRatio = 310 / 63; // image dimensions
-    const height = width / aspectRatio;
-
-    // Parameters: ImageData, Format, X, Y, Width, Height
-    doc.addImage(logo, "PNG", 10, 10, width, height);
-
-    // Sender
-    doc.setFontSize(14);
-    doc.text("Sender:", 10, 40);
-    doc.setFontSize(12);
-    doc.text("CDL PHARMA ", 10, 45);
-    doc.text("34 RUE PEYSSONNEL", 10, 50);
-    doc.text("13003 MARSEILLE", 10, 55);
-    doc.text("FRANCE", 10, 60);
-
-    // Recipient
-    doc.setFontSize(14);
-    doc.text("Recipient:", 110, 40);
-    doc.setFontSize(12);
-
-    // Split the address into components
-    const addressComponents = order.shippingAddress
-      .split(",")
-      .map((component) => component.trim().toUpperCase());
-
-    // Format the address lines
-    const addressLines = [
-      `${addressComponents[0]}, ${addressComponents[1]}`, // ward and Floor
-      `${addressComponents[2]}`, // Building
-      `${addressComponents[3]}`, // hospital
-      `${addressComponents[4] || ""}`, // Street
-      [addressComponents[5], addressComponents[6], addressComponents[7]]
-        .filter((component) => component)
-        .join(", "),
-    ];
-
-    addressLines.forEach((line, index) => {
-      doc.text(line, 110, 45 + index * 5);
-    });
-    doc.text(
-      `Contact Phone: ${order.contactPhone}`,
-      110,
-      45 + addressLines.length * 5
-    );
-    doc.save("ShippingLabel.pdf"); // save the PDF
-  };
 
   const handleLostShipment = async () => {
     const result = await showWarningAlert(
@@ -462,6 +281,12 @@ export const ScreenShippingInfo = (props) => {
     store.dispatch(getOrder(orderId)).then(() => setIsLoading(false));
   }, [orderId]);
 
+  React.useEffect(() => {
+    if (shipment) {
+      setComment(shipment.comment);
+    }
+  }, [shipment]);
+
   if (isLoading) {
     return <div>Loading...</div>;
   }
@@ -487,33 +312,44 @@ export const ScreenShippingInfo = (props) => {
                 color="primary"
                 size="large"
                 onClick={() => {
-                  printCdlTracking();
+                  printCdlTracking(order, shipment, studyCode, centerNumber);
                 }}
                 style={{ padding: "16px 32px", margin: "16px" }}
               >
-                PRINT CDL TRACKING
+                CDL TRACKING
               </Button>
               <Button
                 variant="contained"
                 color="primary"
                 size="large"
                 onClick={() => {
-                  printPackingList();
+                  printAorForm(order, shipment, centerNumber, study);
                 }}
                 style={{ padding: "16px 32px", margin: "16px" }}
               >
-                PRINT PACKING LIST
+                AOR FORM
               </Button>
               <Button
                 variant="contained"
                 color="primary"
                 size="large"
                 onClick={() => {
-                  printShippingLabel(order, centerNumber);
+                  printPackingList(shipment, study, order, centerNumber);
                 }}
                 style={{ padding: "16px 32px", margin: "16px" }}
               >
-                PRINT SHIPPING LABEL
+                PACKING LIST
+              </Button>
+              <Button
+                variant="contained"
+                color="primary"
+                size="large"
+                onClick={() => {
+                  printShippingLabel(order);
+                }}
+                style={{ padding: "16px 32px", margin: "16px" }}
+              >
+                SHIPPING LABEL
               </Button>
             </Grid>
           )}
@@ -557,7 +393,7 @@ export const ScreenShippingInfo = (props) => {
             </div>
           </Box>
 
-          <Box className="shipping-information" sx={{ p: 2 }}>
+          <Box sx={{ p: 2 }}>
             <TextField
               value="SHIPPING INFORMATION"
               InputProps={{
@@ -645,6 +481,7 @@ export const ScreenShippingInfo = (props) => {
               </Grid>
             </Grid>
             <Grid
+              className="shipping-information"
               container
               spacing={2}
               alignItems="center"
@@ -719,18 +556,44 @@ export const ScreenShippingInfo = (props) => {
             </Grid>
           </Box>
           <Box sx={{ p: 2 }}>
-            {shipment?.comment && (
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
               <TextField
                 id="comment"
                 name="comment"
                 label="Comment"
                 multiline
-                rows={3}
-                fullWidth
-                sx={{ m: 2 }}
-                value={shipment?.comment}
+                rows={4}
+                sx={{ m: 1, width: "70%" }}
+                value={comment}
+                onChange={(event) => {
+                  setComment(event.target.value);
+                }}
               />
-            )}
+              <Button
+                variant="contained"
+                color="primary"
+                sx={{
+                  height: "fit-content",
+                  width: "20%",
+                  m: 1,
+                  padding: "16px",
+                }}
+                onClick={() => {
+                  console.log("comment", comment);
+                  console.log("shipment.id", shipment.id);
+                  updateShipmentComment(shipment.id, comment);
+                  showSuccessAlert("The comment was successfully updated");
+                }}
+              >
+                Update comment
+              </Button>
+            </Box>
             <UserInfo
               title="PERSON IN CHARGE OF SHIPPING"
               user={shipment?.shippedBy}

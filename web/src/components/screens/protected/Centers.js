@@ -100,10 +100,10 @@ export const ScreenCenters = (props) => {
             getRowId={(row) => row.id}
             initialState={{
               pagination: {
-                paginationModel: { page: 0, pageSize: 10 },
+                paginationModel: { page: 0, pageSize: 20 },
               },
             }}
-            pageSizeOptions={[10, 20]}
+            pageSizeOptions={[20, 50]}
             checkboxSelection
             rowHeight={40}
             onRowSelectionModelChange={(newSelection) => {

@@ -48,6 +48,12 @@ export const updateShipmentDelivery = async (
   });
 };
 
+export const updateShipmentComment = async (shipmentId, comment) => {
+  await instance.put(`/shipment/${shipmentId}`, {
+    comment: comment,
+  });
+}
+
 export const updateShipmentReceived = async (shipmentId, userId, confirmedDate) => {
   await instance.put(`/shipment/${shipmentId}`, {
     confirmedDeliveryDate: confirmedDate,
