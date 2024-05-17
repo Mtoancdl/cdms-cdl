@@ -1,0 +1,143 @@
+- hosts: cdms_cdl_testing
+  gather_facts: yes
+  become: false
+  tasks:
+  - name: Print python interpreter
+    debug:
+      var: ansible_python_interpreter
+
+  - name: Remove folders
+    file:
+      path: "{{ item }}"
+      state: absent
+    with_items:
+      - "/tmp/cdms-cdl"
+    when: inventory_hostname != "local"
+    delegate_to: localhost
+
+  - name: Create folders
+    file:
+      path: "{{ item }}"
+      state: directory
+    with_items:
+      - "/var/opt/cdms_cdl/sources"
+      - "/var/opt/cdms_cdl/database"
+    when: inventory_hostname != "local"
+    become : true
+
+  - name: Retrieve version
+    git:
+      repo: git@code.int.ablsa.com:cdl/cdms-cdl.git
+      version: "{{ cdms_cdl_versions }}"
+      dest: /tmp/cdms-cdl
+    when: inventory_hostname != "local"
+    delegate_to: localhost
+
+  - name: Check mandatory packets are installed
+    apt:
+      name:
+        - "rsync"
+      state: present
+      update_cache: yes
+      autoclean: yes
+    when: inventory_hostname != "local"
+    become: true
+
+  - name: Rsync server code
+    ansible.posix.synchronize:
+      src: /tmp/cdms-cdl/server
+      recursive: true
+      dest: /var/opt/cdms_cdl/sources/
+    when: inventory_hostname != "local"
+    become: true
+
+  - name: Rsync deployment code
+    ansible.posix.synchronize:
+      src: /tmp/cdms-cdl/deployment
+      recursive: true
+      dest: /var/opt/cdms_cdl/sources/
+    when: inventory_hostname != "local"
+    become: true
+
+  - name: Rsync web code
+    ansible.posix.synchronize:
+      src: /tmp/cdms-cdl/web
+      recursive: true
+      dest: /var/opt/cdms_cdl/sources/
+    when: inventory_hostname != "local"
+    become: true
+
+  - name: Generate configuration files
+    template: src={{ item.src }}
+      dest={{ item.dest }}
+    with_items:
+      - {
+          src: config.json.j2,
+          dest: "{{ sources_path }}/server/config/config.json",
+        }
+    become: true
+
+  - name: Create backend network
+    community.docker.docker_network:
+      name: backend
+    become: true
+
+  - name: Create frontend network
+    community.docker.docker_network:
+      name: frontend
+    become: true
+
+  - name: Deploy docker containers
+    community.docker.docker_compose:
+      project_name: cdms-cdl
+      restarted: true
+      definition:
+        version: "3"
+        services:
+          database:
+            image: mariadb:10.6.14
+            container_name: cdms-cdl-database-testing
+            environment:
+              - MARIADB_ROOT_PASSWORD="changeme"
+              - MARIADB_USER={{ database_user }}
+              - MARIADB_PASSWORD={{ database_password }}
+            ports:
+              - "{{ database_port }}:3306"
+            volumes:
+              - "{{ database_path }}:/var/lib/mysql"
+              - "{{ sources_path }}/deployment/roles/cdms_cdl/files:/docker-entrypoint-initdb.d"
+            networks:
+              - backend
+
+          web:
+            image: node:17.1.0
+            container_name: cdms-cdl-web
+            ports:
+              - "3004:3000"
+            volumes:
+              - "{{ sources_path }}/web:/sources"
+            networks:
+              - frontend
+            command: sh -c "cd sources && yarn install --ignore-engines && yarn build && yarn global add serve && serve -s build"
+
+          server:
+            image: node:20.7.0
+            container_name: cdms-cdl-server
+            command: sh -c "cd sources && yarn install && yarn run start"
+            user: root
+            volumes:
+              - "{{ sources_path }}/server:/sources"
+            ports:
+              - "{{ api_port }}:{{ api_port }}"
+            networks:
+              - backend
+              - frontend
+            depends_on:
+              - database
+        networks:
+          backend:
+            external: true
+          frontend:
+            external: true
+    register: output
+    become: true
