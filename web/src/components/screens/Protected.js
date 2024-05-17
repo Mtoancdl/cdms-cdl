@@ -41,6 +41,7 @@ export const Protected = ({ children }) => {
   const employeeUser = user.role === "employee" && cdlUser;
   const sponsorUser = user.organization === "Sponsor";
   const centerUser = user.organization === "Center";
+  const monitorUser = user.role === "monitor";
   const center = useSelector((state) => state.center.center);
   const [open, setOpen] = React.useState(true);
   const location = useLocation();
@@ -130,7 +131,7 @@ export const Protected = ({ children }) => {
                 </Box>
               </ListItemButton>
             ) : (
-              (cdlUser || sponsorUser) && (
+              (cdlUser || sponsorUser) && !monitorUser &&(
                 <ListItemButton
                   selected={location.pathname === "/"}
                   onClick={() => {
@@ -175,7 +176,7 @@ export const Protected = ({ children }) => {
               </ListItemButton>
             ) : null}
 
-            {studyCode && !centerNumber && (cdlUser || sponsorUser) && (
+            { !centerNumber && ((studyCode &&(cdlUser || sponsorUser))|| monitorUser )&& (
               <ListItemButton
                 selected={location.pathname === "/centers"}
                 onClick={() => {
@@ -190,7 +191,7 @@ export const Protected = ({ children }) => {
               </ListItemButton>
             )}
             <Divider />
-            {(studyCode || centerUser) && (
+            {((studyCode || centerUser)|| (monitorUser && centerId))&& (
               <>
                 <ListItemButton
                   selected={location.pathname === "/materials"}
@@ -210,7 +211,7 @@ export const Protected = ({ children }) => {
               </>
             )}
 
-            {(studyCode || centerUser) && (
+            {((studyCode || centerUser) || (monitorUser && centerId)) && (
               <>
                 <ListItemButton
                   selected={location.pathname === "/productions"}

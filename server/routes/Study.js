@@ -167,7 +167,7 @@ module.exports = class RouteUser {
                   attributes: [], // Exclude all attributes from the join table
                 },
                 required: false,
-                attributes: ["id", "name", "firstname", "email", "phoneNumber"], // Only include these fields
+                attributes: ["id", "name", "firstname", "email", "phoneNumber", "role"], // Only include these fields
               },
               {
                 model: this.models.Sponsor,

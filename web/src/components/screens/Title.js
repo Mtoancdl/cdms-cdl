@@ -85,16 +85,19 @@ const renderTitle = (location, studyCode, centerNumber, centerUser) => {
   }
 
   // If a center is selected, display studyCode + centerNumber + title
-  if (studyCode && centerNumber) {
+  if (centerNumber) {
     title = (
       <div style={{ display: "flex", alignItems: "center" }}>
-        <StudiesIcon style={{ marginRight: '8px' }} />
-        <span style={{ marginRight: '20px' }} >{studyCode}</span> <CentersIcon style={{ marginRight: '4px' }}/>
-        <span style={{ marginRight: '20px' }} > {`Center ${centerNumber} `}</span>
+        {studyCode && <>
+          <StudiesIcon style={{ marginRight: '8px' }} />
+          <span style={{ marginRight: '20px' }}>{studyCode}</span>
+        </>}
+        <CentersIcon style={{ marginRight: '4px' }}/>
+        <span style={{ marginRight: '20px' }}> {`Center ${centerNumber} `}</span>
         {title}
       </div>
     );
-  }
+}
   // If only a study is selected, display studyCode + title
   else if (studyCode) {
     title = (

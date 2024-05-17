@@ -8,7 +8,7 @@ import Fab from "@mui/material/Fab";
 import LinearProgress from "@mui/material/LinearProgress";
 import AddIcon from "@mui/icons-material/Add";
 import { ModalCenter } from "../../modals/Center";
-import { getCenters } from "../../../redux/actions/center";
+import { getCenters, getMonitorCenters } from "../../../redux/actions/center";
 import { store } from "../../../store";
 import { useNavigate } from "react-router-dom";
 import { useLocation } from "react-router-dom";
@@ -21,6 +21,7 @@ export const ScreenCenters = (props) => {
   const navigate = useNavigate();
   const location = useLocation();
   const user = useSelector((state) => state.user.user);
+  const isMonitor = user.role === "monitor";
   const adminUser = user.role === "admin";
   const studyId = location.state?.studyId;
   const studyCode = location.state?.studyCode;
@@ -71,11 +72,14 @@ export const ScreenCenters = (props) => {
   ];
 
   React.useEffect(() => {
-    if (studyId) {
+    if (isMonitor) {
+      store.dispatch(getMonitorCenters(user.id));
+    } else if (studyId) {
       store.dispatch(getCenters(studyId));
     } else {
       navigate("/studies");
     }
+    
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studyId]);
 

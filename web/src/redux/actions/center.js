@@ -75,6 +75,30 @@ let getCenterData = (centerId) => {
   };
 };
 
+let getMonitorCenters = (userId) => {
+  return (dispatch) => {
+    dispatch({
+      type: CENTER.CENTER_GET_ALL,
+    });
+    instance({
+      method: "GET",
+      url: `/center/monitor/${userId}`,
+    })
+      .then((results) => {
+        dispatch({
+          type: CENTER.CENTER_GET_ALL_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: CENTER.CENTER_GET_ALL_FAILURE,
+          payload: error,
+        });
+      });
+  };
+}
+
 let createCenter = (body) => {
   return (dispatch) => {
     dispatch({
@@ -119,4 +143,4 @@ let updateCenter = (centerId, body) => {
   };
 }
 
-export { getCenters, getCenter, getCenterData, createCenter, updateCenter };
+export { getCenters, getCenter, getCenterData, getMonitorCenters, createCenter, updateCenter };

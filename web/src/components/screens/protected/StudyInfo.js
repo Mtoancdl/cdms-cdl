@@ -37,7 +37,10 @@ export const ScreenStudyInfo = (props) => {
   const studyId = location.state.studyId;
   const study = useSelector((state) => state.study.study);
   const isLoading = useSelector((state) => state.study.isLoading);
-  const sponsorManagers = study?.sponsors;
+  const sponsorManagers = study?.sponsors.filter(
+    (user) => user.role !== "monitor"
+  );
+  console.log(sponsorManagers);
   const protocols = study?.protocols;
   const centers = useSelector((state) => state.center.centers);
   const [centersDialogOpen, setCentersDialogOpen] = React.useState(false);
@@ -526,9 +529,10 @@ export const ScreenStudyInfo = (props) => {
               </div>
             )}
             <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <Dialog  PaperProps={{
-              style: { padding: "20px" },
-            }}
+              <Dialog
+                PaperProps={{
+                  style: { padding: "20px" },
+                }}
                 open={dialog.open}
                 onClose={() =>
                   setDialog({ open: false, date: null, protocolId: null })
@@ -542,7 +546,10 @@ export const ScreenStudyInfo = (props) => {
                   }}
                   renderInput={(params) => <TextField {...params} />}
                 />
-                <Button variant="contained" color="primary" size="large"
+                <Button
+                  variant="contained"
+                  color="primary"
+                  size="large"
                   onClick={async () => {
                     try {
                       await updateProtocolStartDate(
@@ -616,7 +623,10 @@ export const ScreenStudyInfo = (props) => {
                   <Button onClick={handleClose} color="primary">
                     Cancel
                   </Button>
-                  <Button onClick={handleCreateProtocol} color="primary" variant="contained" 
+                  <Button
+                    onClick={handleCreateProtocol}
+                    color="primary"
+                    variant="contained"
                   >
                     Create
                   </Button>

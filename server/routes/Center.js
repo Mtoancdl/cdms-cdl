@@ -58,6 +58,28 @@ module.exports = class RouteUser {
       })
     );
 
+    // Get all centers of a monitor
+    router.get(
+      "/monitor/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res, next) => {
+        try {
+          let monitorId = req.params.id;
+          let monitor = await this.models.User.findByPk(monitorId);
+          if (!monitor) {
+            return res.status(404).json({ message: "Monitor not found" });
+          }
+          let centers = await monitor.getCenterMonitors({
+            include: this.includes.center,
+          });
+          res.status(200).json(centers);
+        } catch (error) {
+          console.log(error);
+          next(error);
+        }
+      })
+    );
+
     // Create a center
     router.post(
       "/",

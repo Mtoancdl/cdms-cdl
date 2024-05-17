@@ -1,5 +1,4 @@
 import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import html2canvas from "html2canvas";
 import logo from "./../../images/cdl-pharma.png";
 import { addLogoToPdf, generatePdfFromCanvas } from "./utils/PdfUtils";
@@ -324,14 +323,8 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
   // Split the instructions text into multiple lines
   const splitInstructions = pdf.splitTextToSize(instructions, rectWidth - 10);
 
-  const lineHeight = pdf.getLineHeight();
-  const materialTextHeight = splitInstructions.length * lineHeight;
   // Add the split text to the PDF
   pdf.text(splitInstructions, rectX + 5, rectY + 10);
-
-  const materialsTypeMaterial = order.Supplies.filter(
-    (supply) => supply.Material.type === "material"
-  );
 
   const tableData = order.Supplies.map((supply) => {
     const materialName = supply.Material.name;

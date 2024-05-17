@@ -73,7 +73,7 @@ export const ModalUser = ({ visible, onClose }) => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     const isValid = validateForm();
-
+  
     if (!isValid) {
     } else {
       try {
@@ -89,7 +89,10 @@ export const ModalUser = ({ visible, onClose }) => {
             centerId: centerId === "" ? null : centerId,
             sponsorId: sponsorId === "" ? null : sponsorId,
             checkedCenters: checkedCenters,
-            checkedStudies: checkedStudies,
+            checkedStudies:
+              checkedCenters.length > 0
+                ? [...checkedStudies, studyId]
+                : checkedStudies,
           })
         );
         if (created) {
@@ -477,45 +480,43 @@ export const ModalUser = ({ visible, onClose }) => {
               </FormControl>
             </Grid>
           )}
-        {((role === "manager" && sponsorId) ||
-  (organization === "CDL" && role === "employee")) && (
-              <Grid item xs={12}>
-                <FormControl component="fieldset">
-                  <FormLabel component="legend">Studies</FormLabel>
-                  <FormGroup row wrap="wrap">
-                    {studies && studies.length > 0 ? (
-                      studies.map((study) => (
-                        <FormControlLabel
-                          key={study.id}
-                          control={
-                            <Checkbox
-                              checked={checkedStudies.includes(study.id)}
-                              onChange={(event) => {
-                                if (event.target.checked) {
-                                  setCheckedStudies([
-                                    ...checkedStudies,
-                                    study.id,
-                                  ]);
-                                } else {
-                                  setCheckedStudies(
-                                    checkedStudies.filter(
-                                      (id) => id !== study.id
-                                    )
-                                  );
-                                }
-                              }}
-                            />
-                          }
-                          label={study.cdlStudyCode}
-                        />
-                      ))
-                    ) : (
-                      <FormHelperText>No studies</FormHelperText>
-                    )}
-                  </FormGroup>
-                </FormControl>
-              </Grid>
-            )}
+          {((role === "manager" && sponsorId) ||
+            (organization === "CDL" && role === "employee")) && (
+            <Grid item xs={12}>
+              <FormControl component="fieldset">
+                <FormLabel component="legend">Studies</FormLabel>
+                <FormGroup row wrap="wrap">
+                  {studies && studies.length > 0 ? (
+                    studies.map((study) => (
+                      <FormControlLabel
+                        key={study.id}
+                        control={
+                          <Checkbox
+                            checked={checkedStudies.includes(study.id)}
+                            onChange={(event) => {
+                              if (event.target.checked) {
+                                setCheckedStudies([
+                                  ...checkedStudies,
+                                  study.id,
+                                ]);
+                              } else {
+                                setCheckedStudies(
+                                  checkedStudies.filter((id) => id !== study.id)
+                                );
+                              }
+                            }}
+                          />
+                        }
+                        label={study.cdlStudyCode}
+                      />
+                    ))
+                  ) : (
+                    <FormHelperText>No studies</FormHelperText>
+                  )}
+                </FormGroup>
+              </FormControl>
+            </Grid>
+          )}
 
           {role === "monitor" && sponsorId && (
             <>

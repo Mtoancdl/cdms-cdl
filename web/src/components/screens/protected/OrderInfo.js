@@ -32,6 +32,7 @@ export const ScreenOrderInfo = (props) => {
     : order?.Center?.Study?.sponsorStudyCode;
   const sponsorStudyCode = order?.Center?.Study?.sponsorStudyCode;
   const centerId = location.state?.centerId;
+  console.log("centerId", centerId)
   const [comment, setComment] = React.useState(order?.comment);
 
   const cancelOrder = async () => {
