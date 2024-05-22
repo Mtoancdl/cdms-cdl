@@ -48,7 +48,10 @@ export const ScreenOrders = (props) => {
   const formattedDate = `${today.getFullYear()}-${
     today.getMonth() + 1
   }-${today.getDate()}`;
-  const filename = `selected_orders_${formattedDate}`;
+  let filename = `orders_${formattedDate}`;
+if (studyCode || centerNumber) {
+  filename = `${studyCode ? studyCode + '_' : ''}${centerNumber ? centerNumber + '_' : ''}orders_${formattedDate}`;
+}
   const [FSDialogOpen, setFSDialogOpen] = React.useState(false);
   const [isFirstSupply, setIsFirstSupply] = React.useState(false);
   const [selectedOrder, setSelectedOrder] = React.useState({});

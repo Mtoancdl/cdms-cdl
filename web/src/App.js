@@ -52,9 +52,6 @@ export default function App() {
   const [isAdmin, setIsAdmin] = React.useState(false);
   const [isMonitor, setIsMonitor] = React.useState(false);
   const [centerUser, setCenterUser] = React.useState(false);
-  console.log("center", centerUser);
-  console.log("admin", isAdmin);
-  console.log("monitor", isMonitor);
 
   React.useEffect(() => {
     if (user && tokenAccess) {

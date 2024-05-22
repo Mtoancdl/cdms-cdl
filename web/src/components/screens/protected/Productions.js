@@ -13,6 +13,8 @@ import {
   getProductions,
   getProductionsByCenter,
   getExpiringProductions,
+  updateProduction,
+  deleteProduction,
 } from "../../../redux/actions/production";
 import { store } from "../../../store";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -86,9 +88,15 @@ export const ScreenProductions = (props) => {
   const [openDialog, setOpenDialog] = React.useState(false);
   const [statusDialogOpen, setStatusDialogOpen] = React.useState(false);
   const [centerDialogOpen, setCenterDialogOpen] = React.useState(false);
+  const [referenceDialogOpen, setReferenceDialogOpen] = React.useState(false);
   const [selectedProduction, setSelectedProduction] = React.useState(null);
   const [selectedCenterId, setSelectedCenterId] = React.useState("");
   const [selectedStatusRow, setSelectedStatusRow] = React.useState(null);
+  const [productionDate, setProductionDate] = React.useState("");
+  const [expirationDate, setExpirationDate] = React.useState("");
+  const [batch, setBatch] = React.useState("");
+  const [reference, setReference] = React.useState("");
+  const [sendingAuthorization, setSendingAuthorization] = React.useState("");
   const [patientNumber, setPatientNumber] = React.useState("");
   const [attributionDate, setAttributionDate] = React.useState(
     dayjs().format("YYYY-MM-DD")
@@ -251,6 +259,11 @@ export const ScreenProductions = (props) => {
     },
   ];
 
+  const formatDate = (dateString) => {
+    const options = { year: "numeric", month: "short", day: "numeric" };
+    return new Date(dateString).toLocaleDateString(undefined, options);
+  };
+
   // Destroy expiring productions
   const handleDestroyExpiringProductions = async () => {
     setOpenDialog(true);
@@ -376,6 +389,9 @@ export const ScreenProductions = (props) => {
     } else if (params.field === "centerNumber" && admin) {
       setSelectedProduction(params.row);
       setCenterDialogOpen(true);
+    } else if (params.field === "reference" && admin) {
+      setSelectedProduction(params.row);
+      setReferenceDialogOpen(true);
     }
   };
 
@@ -391,6 +407,55 @@ export const ScreenProductions = (props) => {
     } catch (error) {
       console.error(error);
       showErrorAlert("Failed to transfer production to center");
+    }
+  };
+
+  // Update reference
+  const handleUpdateReference = async () => {
+    setReferenceDialogOpen(false);
+    const productionId = selectedProduction.id;
+    try {
+      const body = {};
+      if (batch) body.batchNumber = batch;
+      if (reference) body.reference = reference;
+      if (productionDate) body.productionDate = productionDate;
+      if (expirationDate) body.expirationDate = expirationDate;
+      if (sendingAuthorization)
+        body.sendingAuthorization = sendingAuthorization;
+      await store.dispatch(updateProduction(productionId, body));
+      showSuccessAlert("Production reference updated successfully");
+      setCommentUpdated(true);
+      handleCloseReferenceDialog();
+    } catch (error) {
+      showErrorAlert("Failed to update production reference");
+    }
+  };
+
+  const handleCloseReferenceDialog = () => {
+    setReferenceDialogOpen(false);
+    setSelectedProduction(null);
+    setReference("");
+    setBatch("");
+    setProductionDate("");
+    setExpirationDate("");
+    setSendingAuthorization("");
+  };
+
+  const handleDeleteProduction = async () => {
+    setReferenceDialogOpen(false);
+    const productionId = selectedProduction.id;
+    try {
+      const result = await showWarningAlert(
+        "Do you really want to delete this production?"
+      );
+      if (result.isConfirmed) {
+        await store.dispatch(deleteProduction(productionId));
+        showSuccessAlert("Production deleted successfully");
+        setCommentUpdated(true);
+      }
+    } catch (error) {
+      console.error(error);
+      showErrorAlert("Failed to delete production");
     }
   };
 
@@ -563,6 +628,168 @@ export const ScreenProductions = (props) => {
             }}
           />
         </div>
+        {/*  */}
+        {/* EDIT OR DELETE THE PRODUCTION */}
+        {/*  */}
+        <Dialog
+          PaperProps={{
+            style: { padding: "30px" },
+          }}
+          open={referenceDialogOpen}
+          onClose={handleCloseReferenceDialog}
+        >
+          <DialogTitle>
+            Edit Production - {selectedProduction?.Material.name}
+          </DialogTitle>
+
+          <DialogContent>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <TextField
+                  label="Batch"
+                  defaultValue={
+                    selectedProduction ? selectedProduction.batchNumber : ""
+                  }
+                  onChange={(e) => setBatch(e.target.value)}
+                  sx={{ margin: 2 }}
+                />
+                <TextField
+                  label="Reference"
+                  defaultValue={
+                    selectedProduction ? selectedProduction.reference : ""
+                  }
+                  onChange={(e) => setReference(e.target.value)}
+                  sx={{ margin: 2 }}
+                />
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <TextField
+                  label="Production Date"
+                  defaultValue={
+                    selectedProduction
+                      ? formatDate(selectedProduction.productionDate)
+                      : ""
+                  }
+                  readOnly
+                  sx={{ margin: 2 }}
+                />
+                <DatePicker
+                  selected={
+                    selectedProduction
+                      ? new Date(selectedProduction.productionDate)
+                      : null
+                  }
+                  onChange={(date) => {
+                    setProductionDate(date.format("YYYY-MM-DD"));
+                  }}
+                />
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <TextField
+                  label="Expiration Date"
+                  defaultValue={
+                    selectedProduction
+                      ? formatDate(selectedProduction.expirationDate)
+                      : ""
+                  }
+                  readOnly
+                  sx={{ margin: 2 }}
+                />
+                <DatePicker
+                  selected={
+                    selectedProduction
+                      ? new Date(selectedProduction.expirationDate)
+                      : null
+                  }
+                  onChange={(date) => {
+                    setExpirationDate(date.format("YYYY-MM-DD"));
+                  }}
+                />
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <TextField
+                  label="Sending Authorization"
+                  defaultValue={
+                    selectedProduction
+                      ? formatDate(selectedProduction.sendingAuthorization)
+                      : ""
+                  }
+                  readOnly
+                  sx={{ margin: 2 }}
+                />
+                <DatePicker
+                  selected={
+                    selectedProduction
+                      ? new Date(selectedProduction.sendingAuthorization)
+                      : null
+                  }
+                  onChange={(date) => {
+                    setSendingAuthorization(date.format("YYYY-MM-DD"));
+                  }}
+                />
+              </div>
+            </LocalizationProvider>
+
+            <Button
+              variant="contained"
+              color="secondary"
+              size="large"
+              style={{ padding: "16px", margin: "16px" }}
+              onClick={handleDeleteProduction}
+            >
+              Delete production
+            </Button>
+          </DialogContent>
+          <DialogActions>
+            <Button
+              variant="outlined"
+              color="primary"
+              style={{ padding: "16px" }}
+              onClick={handleCloseReferenceDialog}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              color="primary"
+              size="large"
+              style={{ padding: "16px 32px", margin: "16px" }}
+              onClick={handleUpdateReference}
+            >
+              Update
+            </Button>
+          </DialogActions>
+        </Dialog>
+        {/*  */}
+        {/* ATTRIBUTE A REFERENCE TO A PATIENT */}
+        {/*  */}
         <Dialog
           PaperProps={{
             style: { padding: "20px" },
@@ -632,6 +859,9 @@ export const ScreenProductions = (props) => {
             </Button>
           </DialogActions>
         </Dialog>
+        {/*  */}
+        {/* TRANSFER PRODUCTION TO A CENTER */}
+        {/*  */}
         <Dialog
           PaperProps={{
             style: { padding: "20px" },
@@ -744,7 +974,7 @@ export const ScreenProductions = (props) => {
               data={handleCSVSelectedProductions()}
               filename={`${studyCode}${
                 centerNumber ? `_${centerNumber}` : ""
-              }_productions_${getToday()}.csv`}
+              }_productions_${getToday()}`}
               name="selected productions"
             />
           </Grid>

@@ -6,6 +6,8 @@ const initialState = {
   isLoadingProductions: false,
   isLoadingProduction: false,
   createdProduction: false,
+  updatedProduction: false,
+  deletedProduction: false,
   error: null,
 };
 
@@ -55,6 +57,51 @@ const productionReducer = (state = initialState, action = {}) => {
         createdProduction: true,
         error: null,
       };
+    case PRODUCTION.PRODUCTION_UPDATE:
+      return {
+        ...state,
+        tokenAccess: null,
+        isLoadingProduction: true,
+        updatedProduction: false,
+      };
+    case PRODUCTION.PRODUCTION_UPDATE_FAILURE:
+      return {
+        ...state,
+        isLoadingProduction: false,
+        updatedProduction: false,
+        error: action.payload,
+      };
+    case PRODUCTION.PRODUCTION_UPDATE_SUCCESS:
+      return {
+        ...state,
+        isLoadingProduction: false,
+        production: action.payload,
+        updatedProduction: true,
+        error: null,
+      };
+    case PRODUCTION.PRODUCTION_DELETE:
+      return {
+        ...state,
+        tokenAccess: null,
+        isLoadingProduction: true,
+        deletedProduction: false,
+      };
+    case PRODUCTION.PRODUCTION_DELETE_FAILURE:
+      return {
+        ...state,
+        isLoadingProduction: false,
+        deletedProduction: false,
+        error: action.payload,
+      };
+    case PRODUCTION.PRODUCTION_DELETE_SUCCESS:
+      return {
+        ...state,
+        isLoadingProduction: false,
+        production: action.payload,
+        deletedProduction: true,
+        error: null,
+      };
+
     default:
       return state;
   }

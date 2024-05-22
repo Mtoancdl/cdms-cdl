@@ -151,6 +151,52 @@ let createProduction = (body) => {
   };
 };
 
+let updateProduction = (id, body) => {
+  return (dispatch) => {
+    dispatch({
+      type: PRODUCTION.PRODUCTION_UPDATE,
+    });
+    return instance
+      .put("/production/" + id, body)
+      .then((results) => {
+        dispatch({
+          type: PRODUCTION.PRODUCTION_UPDATE_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: PRODUCTION.PRODUCTION_UPDATE_FAILURE,
+          payload: error,
+        });
+        throw error; 
+      });
+  };
+}
+
+let deleteProduction = (id) => {
+  return (dispatch) => {
+    dispatch({
+      type: PRODUCTION.PRODUCTION_DELETE,
+    });
+    return instance
+      .delete("/production/" + id)
+      .then((results) => {
+        dispatch({
+          type: PRODUCTION.PRODUCTION_DELETE_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: PRODUCTION.PRODUCTION_DELETE_FAILURE,
+          payload: error,
+        });
+        throw error; 
+      });
+  };
+}
+
 export {
   createProduction,
   getProductions,
@@ -158,4 +204,6 @@ export {
   getProductionsByMaterial,
   getExpiringProductions,
   getProductionsByShipment,
+  updateProduction,
+  deleteProduction
 };

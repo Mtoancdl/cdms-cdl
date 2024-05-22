@@ -2,9 +2,12 @@ const getConfig = () => {
   let base = {
     GOOGLE_WEB_CLIENT_ID: "",
     PROTOCOL: "https://",
-    // SERVER: "cdms-cdl-api.ablsa.com",
+    // PRODUCTION : 
+    // SERVER: "portal-api.cdlpharma.com",
+    // TEST : 
     SERVER: "cdms-cdl-testing-api.ablsa.com",
     PORT: "443",
+    // DEVELOPMENT :
     // PROTOCOL: "http://",
     // SERVER: "localhost",
     // PORT: "3004",

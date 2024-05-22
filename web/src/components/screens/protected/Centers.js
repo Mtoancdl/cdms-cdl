@@ -136,7 +136,7 @@ export const ScreenCenters = (props) => {
         {selectedCentersForDownload.length > 0 && (
           <CSVDownloader
             data={selectedCentersForDownload}
-            filename={`${studyCode}_centers_${getToday()}.csv`}
+            filename={`${studyCode}_centers_${getToday()}`}
             name="selected centers"
           />
         )}

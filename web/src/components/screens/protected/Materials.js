@@ -231,6 +231,7 @@ export const ScreenMaterials = (props) => {
     acc[column.field] = column.headerName;
     return acc;
   }, {});
+  headerMapping["Protocols"] = "Used in protocols";
 
   // Filter the data based on the visible columns and replace keys with headerName
   const materialsToDownload =
@@ -432,7 +433,7 @@ export const ScreenMaterials = (props) => {
             data={filteredMaterials}
             filename={`${studyCode}${
               centerNumber ? `_${centerNumber}` : ""
-            }_materials_${getToday()}.csv`}
+            }_materials_${getToday()}`}
             name="material list"
           />
           {!centerId && adminUser && selectedRows.length > 0 && (
