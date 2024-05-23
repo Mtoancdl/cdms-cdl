@@ -127,6 +127,7 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
               <InputLabel id="type-label">Type</InputLabel>
               <Select
                 labelId="type-label"
+                label="Type"
                 id="type"
                 name="type"
                 value={type}
@@ -145,6 +146,7 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
               <InputLabel id="status-label">Status</InputLabel>
               <Select
                 labelId="status-label"
+                label="Status"
                 id="status"
                 name="status"
                 value={status}

@@ -143,4 +143,27 @@ let updateCenter = (centerId, body) => {
   };
 }
 
-export { getCenters, getCenter, getCenterData, getMonitorCenters, createCenter, updateCenter };
+let deleteCenter = (centerId) => {  
+  return (dispatch) => {
+    dispatch({
+      type: CENTER.CENTER_DELETE,
+    });
+    instance
+      .delete(`/center/${centerId}`)
+      .then((results) => {
+        dispatch({
+          type: CENTER.CENTER_DELETE_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: CENTER.CENTER_DELETE_FAILURE,
+          payload: error,
+        });
+      });
+  };
+}
+
+
+export { getCenters, getCenter, getCenterData, getMonitorCenters, createCenter, updateCenter, deleteCenter };

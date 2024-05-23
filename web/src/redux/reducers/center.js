@@ -6,6 +6,7 @@ const initialState = {
   isLoadingCenters: false,
   createdCenter: false,
   updatedCenter: false,
+  deletedCenter: false,
   isLoadingCenter: false,
   error: null,
 };
@@ -93,6 +94,27 @@ const userReducer = (state = initialState, action = {}) => {
         ...state,
         isLoadingCenter: false,
         updatedCenter: false,
+        error: action.payload,
+      };
+    case CENTER.CENTER_DELETE:
+      return {
+        ...state,
+        isLoadingCenter: true,
+        deletedCenter: false,
+        error: null,
+      };
+    case CENTER.CENTER_DELETE_SUCCESS:
+      return {
+        ...state,
+        isLoadingCenter: false,
+        deletedCenter: true,
+        error: null,
+      };
+    case CENTER.CENTER_DELETE_FAILURE:
+      return {
+        ...state,
+        isLoadingCenter: false,
+        deletedCenter: false,
         error: action.payload,
       };
     default:

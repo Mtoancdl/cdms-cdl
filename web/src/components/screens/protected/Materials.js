@@ -9,6 +9,7 @@ import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import {
+  deleteMaterial,
   editMaterial,
   getMaterials,
   getMaterialsByCenter,
@@ -32,7 +33,11 @@ import {
   getCenterProtocols,
   getProtocols,
 } from "../../../services/protocolService";
-import { showErrorAlert, showSuccessAlert } from "../../ui/utils/AlertUtils";
+import {
+  showErrorAlert,
+  showSuccessAlert,
+  showWarningAlert,
+} from "../../ui/utils/AlertUtils";
 
 const SPACING = 50;
 
@@ -52,6 +57,7 @@ export const ScreenMaterials = (props) => {
   const [selectedCell, setSelectedCell] = React.useState(null);
   const [name, setName] = React.useState("");
   const [type, setType] = React.useState("");
+  const [count, setCount] = React.useState("");
   const [status, setStatus] = React.useState("");
   const [selectedRows, setSelectedRows] = React.useState([]);
   const [showProtocolSelector, setShowProtocolSelector] = React.useState(false);
@@ -59,9 +65,13 @@ export const ScreenMaterials = (props) => {
   const [centerProtocols, setCenterProtocols] = React.useState([]);
   const [selectedProtocol, setSelectedProtocol] = React.useState("");
   const materials = useSelector((state) => state.material.materials);
-  const updatedMaterial = useSelector(
+  const updatedMaterialState = useSelector(
     (state) => state.material.updatedMaterial
   );
+  const deletedMaterial = useSelector(
+    (state) => state.material.deletedMaterial
+  );
+
   const [updatedProtocolMaterials, setUpdatedProtocolMaterials] =
     React.useState(false);
 
@@ -99,6 +109,7 @@ export const ScreenMaterials = (props) => {
       setName(selectedMaterial.name);
       setType(selectedMaterial.type);
       setStatus(selectedMaterial.status);
+      setCount(selectedMaterial.totalCount);
       setOpen(true);
     }
   };
@@ -107,25 +118,43 @@ export const ScreenMaterials = (props) => {
     setOpen(false);
   };
 
-  const handleSubmit = (event) => {
+  const handleDeleteMaterial = async () => {
+    setOpen(false);
+    try {
+      const result = await showWarningAlert(
+        "Are you sure you want to delete this material?"
+      );
+      if (result.isConfirmed) {
+        await store.dispatch(deleteMaterial(selectedCell));
+        showSuccessAlert("Material successfully deleted");
+      }
+    } catch (error) {
+      console.error(error);
+      showErrorAlert("Failed to delete material");
+    }
+  };
+
+  const handleEdit = async (event) => {
     event.preventDefault();
     const updatedMaterial = {
       name: name,
       type: type,
       status: status,
     };
-    store
-      .dispatch(editMaterial(selectedCell, updatedMaterial))
-      .then((response) => {
-        setOpen(false);
-        setTimeout(() => {
-          if (updatedMaterial) {
-            showSuccessAlert("Material successfully updated");
-          } else {
-            showErrorAlert("Failed to update material");
-          }
-        }, 100); // Delay of 100ms
-      });
+    setOpen(false);
+    try {
+      const response = await store.dispatch(
+        editMaterial(selectedCell, updatedMaterial)
+      );
+      if (response) {
+        showSuccessAlert("Material successfully updated");
+      } else {
+        showErrorAlert("Failed to update material");
+      }
+    } catch (error) {
+      console.error(error);
+      showErrorAlert("Failed to update material");
+    }
   };
 
   // Sort materials by number first, then alphabetically for materials, then sort by other types
@@ -260,7 +289,7 @@ export const ScreenMaterials = (props) => {
       await store.dispatch(getMaterials(studyId));
     };
     fetchData();
-  }, [updatedMaterial, updatedProtocolMaterials]);
+  }, [updatedMaterialState, updatedProtocolMaterials, deletedMaterial]);
 
   // Fetch materials
   React.useEffect(() => {
@@ -365,7 +394,7 @@ export const ScreenMaterials = (props) => {
           >
             <DialogTitle>Edit Material Type</DialogTitle>
             <DialogContent>
-              <form onSubmit={handleSubmit}>
+              <form onSubmit={handleEdit}>
                 <Grid container spacing={2}>
                   <Grid item xs={12}>
                     <TextField
@@ -379,7 +408,9 @@ export const ScreenMaterials = (props) => {
                   <Grid item xs={12}>
                     <FormControl fullWidth>
                       <InputLabel id="type-label">Type</InputLabel>
+
                       <Select
+                        label="type"
                         labelId="type-label"
                         id="type"
                         name="type"
@@ -399,6 +430,7 @@ export const ScreenMaterials = (props) => {
                       <InputLabel id="status-label">Status</InputLabel>
                       <Select
                         labelId="status-label"
+                        label="status"
                         id="status"
                         name="status"
                         value={status}
@@ -412,17 +444,23 @@ export const ScreenMaterials = (props) => {
                     </FormControl>
                   </Grid>
                 </Grid>
+                {count === 0 ? (
+                  <Button
+                    onClick={handleDeleteMaterial}
+                    color="secondary"
+                    variant="contained"
+                    style={{ marginTop: "20px" }}
+                  >
+                    Delete Material
+                  </Button>
+                ) : null}
               </form>
             </DialogContent>
             <DialogActions>
-              <Button onClick={handleClose} color="primary">
+              <Button variant="outlined" onClick={handleClose} color="primary">
                 Cancel
               </Button>
-              <Button
-                onClick={handleSubmit}
-                color="primary"
-                variant="contained"
-              >
+              <Button onClick={handleEdit} color="primary" variant="contained">
                 Save
               </Button>
             </DialogActions>

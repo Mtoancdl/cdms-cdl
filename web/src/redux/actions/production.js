@@ -30,7 +30,7 @@ let getProductionsByCenter = (centerId) => {
     dispatch({
       type: PRODUCTION.PRODUCTION_GET_ALL,
     });
-    instance({
+    return instance({
       method: "GET",
       url: `/production/center/${centerId}`,
     })
@@ -43,6 +43,7 @@ let getProductionsByCenter = (centerId) => {
           type: PRODUCTION.PRODUCTION_GET_ALL_SUCCESS,
           payload: sortedProductions,
         });
+        return sortedProductions; // Return the data
       })
       .catch((error) => {
         dispatch({

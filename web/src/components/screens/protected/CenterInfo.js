@@ -4,9 +4,13 @@ import { getCenterUsers } from "../../../redux/actions/user";
 import Paper from "@mui/material/Paper";
 import { useSelector } from "react-redux";
 import * as React from "react";
-import { getCenter, updateCenter } from "../../../redux/actions/center";
+import {
+  getCenter,
+  updateCenter,
+  deleteCenter,
+} from "../../../redux/actions/center";
 import { store } from "../../../store";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { TextField, Button } from "@mui/material";
 import { Box } from "@mui/system";
 import { DataGrid } from "@mui/x-data-grid";
@@ -17,9 +21,15 @@ import Typography from "@material-ui/core/Typography";
 import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
+import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
-import { showSuccessAlert } from "../../ui/utils/AlertUtils";
+import { getProductionsByCenter } from "../../../redux/actions/production";
+import {
+  showErrorAlert,
+  showSuccessAlert,
+  showWarningAlert,
+} from "../../ui/utils/AlertUtils";
 
 const columns = [
   { field: "name", headerName: "Name", flex: 1 },
@@ -30,6 +40,7 @@ const columns = [
 
 export const ScreenCenterInfo = (props) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const centerId = location.state?.centerId;
   const studyId = location.state?.studyId;
   const center = useSelector((state) => state.center.center);
@@ -37,6 +48,7 @@ export const ScreenCenterInfo = (props) => {
   const monitors = useSelector((state) => state.user?.monitors);
   const isLoading = useSelector((state) => state.user.isLoadingUsers);
   const protocols = center?.Protocols;
+  const [centerStock, setCenterStock] = React.useState([]);
 
   const [status, setStatus] = React.useState(center?.status || "");
   const [, setAddress] = React.useState(
@@ -128,6 +140,33 @@ export const ScreenCenterInfo = (props) => {
     setChangesMade(false);
   };
 
+  const handleDeleteCenter = async () => {
+    try {
+      const result = await showWarningAlert(
+        "Do you really want to delete this center? This action is irreversible."
+      );
+      if (result.isConfirmed) {
+        await store.dispatch(deleteCenter(centerId));
+        showSuccessAlert("Center deleted successfully");
+        navigate("/centers");
+      }
+    } catch (error) {
+      console.error(error);
+      showErrorAlert("Failed to delete center");
+    }
+  };
+
+  React.useEffect(() => {
+    const fetchProductions = async () => {
+      const productions = await store.dispatch(
+        getProductionsByCenter(centerId)
+      );
+      setCenterStock(productions);
+    };
+
+    fetchProductions();
+  }, [centerId]);
+
   React.useEffect(() => {
     store.dispatch(getCenter(centerId));
     store.dispatch(getCenterUsers(centerId));
@@ -169,15 +208,18 @@ export const ScreenCenterInfo = (props) => {
 
               <Grid item xs={4}>
                 <FormControl fullWidth>
+                  <InputLabel id="status-label">Status</InputLabel>
                   <Select
+                    labelId="status-label"
+                    label="Status"
                     value={status}
                     onChange={(event) => {
                       setStatus(event.target.value);
                       setChangesMade(true);
                     }}
                   >
-                    <MenuItem value={"active"}>Active</MenuItem>
-                    <MenuItem value={"closed"}>Closed</MenuItem>
+                    <MenuItem value={"active"}>active</MenuItem>
+                    <MenuItem value={"closed"}>closed</MenuItem>
                   </Select>
                 </FormControl>
               </Grid>
@@ -463,6 +505,16 @@ export const ScreenCenterInfo = (props) => {
             )}
           </Box>
         </div>
+        {employees?.length === 0 && centerStock?.length === 0 ? (
+          <Button
+            variant="contained"
+            color="secondary"
+            size="large"
+            onClick={handleDeleteCenter}
+          >
+            Delete the center
+          </Button>
+        ) : null}
       </Paper>
     </Grid>
   );

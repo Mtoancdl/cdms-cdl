@@ -108,9 +108,31 @@ let editMaterial = (id, body) => {
         type: MATERIAL.MATERIAL_EDIT_SUCCESS,
         payload: results.data,
       });
+      return results.data;
     } catch (error) {
       dispatch({
         type: MATERIAL.MATERIAL_EDIT_FAILURE,
+        payload: error,
+      });
+      return false;
+    }
+  };
+}
+
+let deleteMaterial = (id) => {
+  return async (dispatch) => {
+    dispatch({
+      type: MATERIAL.MATERIAL_DELETE,
+    });
+    try {
+      const results = await instance.delete(`/material/${id}`);
+      dispatch({
+        type: MATERIAL.MATERIAL_DELETE_SUCCESS,
+        payload: results.data,
+      });
+    } catch (error) {
+      dispatch({
+        type: MATERIAL.MATERIAL_DELETE_FAILURE,
         payload: error,
       });
     }
@@ -123,4 +145,5 @@ export {
   getMaterialsByCenter,
   getMaterialsForOrder,
   editMaterial,
+  deleteMaterial,
 };
