@@ -5,9 +5,9 @@ import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
 import MenuIcon from "@mui/icons-material/Menu";
 import Box from "@mui/material/Box";
-import { SearchInput } from "../Search";
 import Stack from "@mui/material/Stack";
 import NotificationsIcon from "@mui/icons-material/Notifications";
+// import { SearchInput } from "../Search";
 // import Badge from "@mui/material/Badge";
 import Avatar from "@mui/material/Avatar";
 import { styled } from "@mui/material/styles";
@@ -60,7 +60,7 @@ const AppBarComponent = ({ open, toggleDrawer, showTitle, user }) => {
           {showTitle}
         </Typography>
         <Box sx={{ flexGrow: 1 }} />
-        <SearchInput></SearchInput>
+        {/* <SearchInput></SearchInput> */}
         <Box sx={{ flexGrow: 1 }} />
         <Stack direction="row" spacing={2}>
           <IconButton

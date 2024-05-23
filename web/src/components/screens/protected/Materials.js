@@ -19,15 +19,17 @@ import { useLocation, useNavigate } from "react-router-dom";
 import CSVDownloader from "../../ui/CSVDownloader";
 import { getToday } from "../../ui/DateUtils";
 import { Button } from "@mui/material";
-import Dialog from "@material-ui/core/Dialog";
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
-import TextField from "@mui/material/TextField";
+import {
+  TextField,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Select,
+  MenuItem,
+} from "@mui/material";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
-import Select from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
 import {
   addMaterialToProtocol,
   getCenterProtocols,
@@ -396,15 +398,17 @@ export const ScreenMaterials = (props) => {
             <DialogContent>
               <form onSubmit={handleEdit}>
                 <Grid container spacing={2}>
-                  <Grid item xs={12}>
-                    <TextField
-                      required
-                      name="name"
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      label="Name"
-                    />
-                  </Grid>
+                 <Grid item xs={12}>
+  <TextField
+    required
+    id="name"
+    name="name"
+    value={name}
+    onChange={(event) => setName(event.target.value)}
+    label="Name"
+    style={{ marginTop: '20px' }} // Add a margin to the top
+  />
+</Grid>
                   <Grid item xs={12}>
                     <FormControl fullWidth>
                       <InputLabel id="type-label">Type</InputLabel>
@@ -516,7 +520,7 @@ export const ScreenMaterials = (props) => {
             <DialogActions>
               <Button
                 onClick={() => setShowProtocolSelector(false)}
-                color="primary"
+             variant="outlined"
               >
                 Cancel
               </Button>

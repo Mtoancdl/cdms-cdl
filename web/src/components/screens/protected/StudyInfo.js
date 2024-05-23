@@ -1,4 +1,4 @@
-import { Grid, Paper, Box, TextField } from "@mui/material";
+import { Grid, Paper, Box } from "@mui/material";
 import * as React from "react";
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -8,10 +8,13 @@ import { DataGrid } from "@mui/x-data-grid";
 import { LinearProgress } from "@mui/material";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { Button } from "@mui/material";
-import Dialog from "@material-ui/core/Dialog";
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
+import {
+  TextField,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+} from "@mui/material";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -86,6 +89,21 @@ export const ScreenStudyInfo = (props) => {
         return newAcc;
       }, [])
     : [];
+
+  const handleConfirmDate = async () => {
+    try {
+      await updateProtocolStartDate(dialog.protocolId, dialog.date);
+      showSuccessAlert("Protocol start date updated successfully");
+      setProtocolChanged(true);
+      setDialog({ open: false, date: null, protocolId: null });
+    } catch (error) {
+      console.error(
+        "An error occurred while updating the study start date:",
+        error
+      );
+      showErrorAlert("Failed to update protocol start date");
+    }
+  };
 
   const handleNewProtocol = () => {
     setOpen(true);
@@ -223,70 +241,6 @@ export const ScreenStudyInfo = (props) => {
         >
           Manage Centers
         </Button>
-        <Dialog
-          open={centersDialogOpen}
-          onClose={handleCentersDialogClose}
-          aria-labelledby="add-centers-dialog-title"
-          aria-describedby="add-centers-dialog-description"
-          BackdropProps={{
-            style: {
-              backgroundColor: "rgba(30, 49, 121, 0.6)",
-            },
-          }}
-          PaperProps={{
-            elevation: 8,
-            style: { width: "80%", padding: "15px" },
-          }}
-        >
-          <DialogTitle id="add-centers-dialog-title">
-            {`Add or remove centers for protocol ${
-              selectedProtocol ? selectedProtocol.reference : ""
-            }`}
-          </DialogTitle>{" "}
-          <DialogContent>
-            <Grid container>
-              {centers.map((center) => (
-                <Grid item xs={12} sm={6} key={center.id}>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        onChange={handleCheckboxChange}
-                        name={center.id.toString()}
-                        checked={selectedCenters.includes(center.id.toString())}
-                      />
-                    }
-                    label={center.centerNumber}
-                  />
-                </Grid>
-              ))}
-            </Grid>
-          </DialogContent>
-          <DialogActions>
-            <Button
-              onClick={handleCentersDialogClose}
-              color="primary"
-              variant="contained"
-              size="large"
-              style={{ padding: "16px 88px", margin: "16px" }}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleConfirm}
-              color="primary"
-              variant="contained"
-              size="large"
-              style={{
-                padding: "16px 88px",
-                margin: "16px",
-                color: "#fff",
-                backgroundColor: "#1e3179",
-              }}
-            >
-              Confirm
-            </Button>
-          </DialogActions>
-        </Dialog>
       </Box>
     );
   };
@@ -528,6 +482,7 @@ export const ScreenStudyInfo = (props) => {
                 There are no additional protocols for this study yet
               </div>
             )}
+            {/* EDIT THE START DATE OF A PROTOCOL */}
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <Dialog
                 PaperProps={{
@@ -550,25 +505,7 @@ export const ScreenStudyInfo = (props) => {
                   variant="contained"
                   color="primary"
                   size="large"
-                  onClick={async () => {
-                    try {
-                      await updateProtocolStartDate(
-                        dialog.protocolId,
-                        dialog.date
-                      );
-                      showSuccessAlert(
-                        "Protocol start date updated successfully"
-                      );
-                      setProtocolChanged(true);
-                      setDialog({ open: false, date: null, protocolId: null });
-                    } catch (error) {
-                      console.error(
-                        "An error occurred while updating the study start date:",
-                        error
-                      );
-                      showErrorAlert("Failed to update protocol start date");
-                    }
-                  }}
+                  onClick={handleConfirmDate}
                 >
                   Confirm
                 </Button>
@@ -585,6 +522,7 @@ export const ScreenStudyInfo = (props) => {
               >
                 Add a new protocol
               </Button>
+              {/* ADD A NEW PROTOCOL */}
               <Dialog
                 open={open}
                 onClose={handleClose}
@@ -620,7 +558,7 @@ export const ScreenStudyInfo = (props) => {
                   </LocalizationProvider>
                 </DialogContent>
                 <DialogActions>
-                  <Button onClick={handleClose} color="primary">
+                  <Button onClick={handleClose} color="primary" variant="outlined">
                     Cancel
                   </Button>
                   <Button
@@ -633,6 +571,70 @@ export const ScreenStudyInfo = (props) => {
                 </DialogActions>
               </Dialog>
             </Box>
+            {/* ADD CENTERS TO A PROTOCOL  */}
+            <Dialog
+          open={centersDialogOpen}
+          onClose={handleCentersDialogClose}
+          aria-labelledby="add-centers-dialog-title"
+          aria-describedby="add-centers-dialog-description"
+          BackdropProps={{
+            style: {
+              backgroundColor: "rgba(30, 49, 121, 0.8)",
+            },
+          }}
+          PaperProps={{
+            style: { width: "80%", padding: "15px" },
+          }}
+        >
+          <DialogTitle id="add-centers-dialog-title">
+            {`Add or remove centers for protocol ${
+              selectedProtocol ? selectedProtocol.reference : ""
+            }`}
+          </DialogTitle>
+          <DialogContent>
+            <Grid container>
+              {centers.map((center) => (
+                <Grid item xs={12} sm={6} key={center.id}>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        onChange={handleCheckboxChange}
+                        name={center.id.toString()}
+                        checked={selectedCenters.includes(center.id.toString())}
+                      />
+                    }
+                    label={center.centerNumber}
+                  />
+                </Grid>
+              ))}
+            </Grid>
+          </DialogContent>
+          <DialogActions>
+            <Button
+              onClick={handleCentersDialogClose}
+              color="primary"
+              variant="contained"
+              size="large"
+              style={{ padding: "16px 88px", margin: "16px" }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleConfirm}
+              color="primary"
+              variant="contained"
+              size="large"
+              style={{
+                padding: "16px 88px",
+                margin: "16px",
+                color: "#fff",
+                backgroundColor: "#1e3179",
+              }}
+            >
+              Confirm
+            </Button>
+          </DialogActions>
+        </Dialog>
           </Box>
         </div>
       </Paper>

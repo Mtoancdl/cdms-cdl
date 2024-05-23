@@ -25,6 +25,30 @@ let getSponsors = () => {
   };
 };
 
+let updateSponsor = (body) => {
+  return (dispatch) => {
+    dispatch({
+      type: SPONSOR.SPONSOR_UPDATE,
+    });
+    return instance
+      .put(`/sponsor/${body.id}`, body)
+      .then((results) => {
+        dispatch({
+          type: SPONSOR.SPONSOR_UPDATE_SUCCESS,
+          payload: results.data,
+        });
+        return results.data;
+      })
+      .catch((error) => {
+        dispatch({
+          type: SPONSOR.SPONSOR_UPDATE_FAILURE,
+          payload: error,
+        });
+        throw error;
+      });
+  };
+}
+
 let createSponsor = (body) => {
   return (dispatch) => {
     dispatch({
@@ -48,4 +72,4 @@ let createSponsor = (body) => {
       });
   };
 }
-export { getSponsors, createSponsor };
+export { getSponsors, createSponsor, updateSponsor };
