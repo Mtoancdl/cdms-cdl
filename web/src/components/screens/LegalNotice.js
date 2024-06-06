@@ -78,7 +78,7 @@ const LegalNotice = () => {
 
       <h2 style={{ textAlign: "center", marginTop: "10rem" }}>Privacy Policy</h2>
       <p style={{ fontSize: "0.8rem" }}>
-        At CDL Pharma, accessible from www.cdlpharma.com, one of our main
+        At CDL Pharma, accessible from portal.cdlpharma.com, one of our main
         priorities is the privacy of our visitors. This Privacy Policy document
         contains types of information that is collected and recorded by CDL
         Pharma and how we use it. If you have additional questions or require

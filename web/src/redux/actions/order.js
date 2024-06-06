@@ -143,4 +143,28 @@ let updateOrder = (orderId, body) => {
   };
 }
 
-export { createOrder, getOrder, getOrders, getOrdersbyCenter, getOrdersbyStudy, updateOrder };
+// change supplies quantity before order confirmed
+let editOrder = (supplyId, body) => {
+  return (dispatch) => {
+    dispatch({
+      type: ORDER.ORDER_UPDATE,
+    });
+    instance
+      .put(`/supply/${supplyId}`, body)
+      .then((results) => {
+        dispatch({
+          type: ORDER.ORDER_UPDATE_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: ORDER.ORDER_UPDATE_FAILURE,
+          payload: error,
+        });
+      });
+  };
+}
+
+
+export { createOrder, editOrder, getOrder, getOrders, getOrdersbyCenter, getOrdersbyStudy, updateOrder };

@@ -262,7 +262,7 @@ export const ScreenMaterials = (props) => {
     acc[column.field] = column.headerName;
     return acc;
   }, {});
-  headerMapping["Protocols"] = "Used in protocols";
+  headerMapping["Protocols"] = "Used in protocols"; 
 
   // Filter the data based on the visible columns and replace keys with headerName
   const materialsToDownload =
@@ -398,17 +398,17 @@ export const ScreenMaterials = (props) => {
             <DialogContent>
               <form onSubmit={handleEdit}>
                 <Grid container spacing={2}>
-                 <Grid item xs={12}>
-  <TextField
-    required
-    id="name"
-    name="name"
-    value={name}
-    onChange={(event) => setName(event.target.value)}
-    label="Name"
-    style={{ marginTop: '20px' }} // Add a margin to the top
-  />
-</Grid>
+                  <Grid item xs={12}>
+                    <TextField
+                      required
+                      id="name"
+                      name="name"
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      label="Name"
+                      style={{ marginTop: "20px" }} 
+                    />
+                  </Grid>
                   <Grid item xs={12}>
                     <FormControl fullWidth>
                       <InputLabel id="type-label">Type</InputLabel>
@@ -520,7 +520,7 @@ export const ScreenMaterials = (props) => {
             <DialogActions>
               <Button
                 onClick={() => setShowProtocolSelector(false)}
-             variant="outlined"
+                variant="outlined"
               >
                 Cancel
               </Button>

@@ -12,6 +12,11 @@ import OrderTable from "../../ui/OrderTable";
 import Swal from "sweetalert2";
 import ReadOnlyTextField from "../../ui/ReadOnlyTextField";
 import UserInfo from "../../ui/UserInfo";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import { editOrder } from "../../../redux/actions/order";
 import { fetchOrder, updateOrderStatus } from "../../../services/orderService";
 import { showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
 
@@ -26,13 +31,15 @@ export const ScreenOrderInfo = (props) => {
   const cdlUser = user.organization === "CDL";
   const centerUser = user.organization === "Center";
   const [isLoading, setIsLoading] = React.useState(true);
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [selectedRow, setSelectedRow] = React.useState(null);
+  const [quantity, setQuantity] = React.useState(0);
   const centerNumber = order?.Center?.centerNumber;
   const studyCode = cdlUser
     ? order?.Center?.Study?.cdlStudyCode
     : order?.Center?.Study?.sponsorStudyCode;
   const sponsorStudyCode = order?.Center?.Study?.sponsorStudyCode;
   const centerId = location.state?.centerId;
-  console.log("centerId", centerId)
   const [comment, setComment] = React.useState(order?.comment);
 
   const cancelOrder = async () => {
@@ -108,6 +115,26 @@ export const ScreenOrderInfo = (props) => {
         return null;
     }
   };
+  const handleCellDoubleClick = (params) => {
+    if (adminUser) {
+    setSelectedRow(params.row);
+    setDialogOpen(true);
+    }
+  };
+
+  const handleDialogClose = () => {
+    setDialogOpen(false);
+    setSelectedRow(null);
+  };
+
+  const handleSaveEditQuantity = async () => {
+    const body = {
+      quantity: Number(quantity),
+    };
+    store.dispatch(editOrder(selectedRow.id, body));
+    await showSuccessAlert("The quantity was successfully updated");
+    handleDialogClose();
+  };
 
   const formatDate = (dateString) => {
     const options = { year: "numeric", month: "2-digit", day: "2-digit" };
@@ -153,24 +180,27 @@ export const ScreenOrderInfo = (props) => {
     }
 
     return (
-      <DataGrid
-        slots={{
-          noRowsOverlay: NoRowOverlay,
-          loadingOverlay: LinearProgress,
-        }}
-        rows={rows}
-        columns={columns}
-        initialState={{
-          pagination: {
-            paginationModel: { page: 0, pageSize: 30 },
-          },
-        }}
-        pageSizeOptions={[30, 50]}
-        disableSelectionOnClick
-        rowHeight={40}
-        hideFooter
-        autoHeight
-      />
+      <>
+        <DataGrid
+          slots={{
+            noRowsOverlay: NoRowOverlay,
+            loadingOverlay: LinearProgress,
+          }}
+          rows={rows}
+          columns={columns}
+          initialState={{
+            pagination: {
+              paginationModel: { page: 0, pageSize: 30 },
+            },
+          }}
+          disableRowSelectionOnClick
+          pageSizeOptions={[30, 50]}
+          rowHeight={40}
+          hideFooter
+          autoHeight
+          onCellDoubleClick={handleCellDoubleClick}
+        />
+      </>
     );
   };
 
@@ -202,6 +232,12 @@ export const ScreenOrderInfo = (props) => {
   React.useEffect(() => {
     store.dispatch(getOrder(orderId)).then(() => setIsLoading(false));
   }, [orderId]);
+
+  React.useEffect(() => {
+    if (selectedRow) {
+      setQuantity(selectedRow.quantity);
+    }
+  }, [selectedRow]);
 
   if (isLoading) {
     return <div>Loading...</div>;
@@ -376,18 +412,50 @@ export const ScreenOrderInfo = (props) => {
               </Button>
             </Box>
           )}
-
+          {selectedRow && (
+            <Dialog open={dialogOpen} onClose={handleDialogClose}>
+              <DialogTitle>Edit Quantity</DialogTitle>
+              <DialogContent>
+                <TextField
+                  autoFocus
+                  margin="dense"
+                  label="Quantity"
+                  type="number"
+                  value={quantity}
+                  onChange={(event) => setQuantity(event.target.value)}
+                  fullWidth
+                />
+              </DialogContent>
+              <DialogActions>
+                <Button variant="outlined" onClick={handleDialogClose}>
+                  Cancel
+                </Button>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  sx={{ m: 1, padding: "8px 16px" }}
+                  onClick={handleSaveEditQuantity}
+                >
+                  Save
+                </Button>
+              </DialogActions>
+            </Dialog>
+          )}
           <Box sx={{ p: 2 }}>
             <UserInfo
               title="PERSON WHO PLACED THIS ORDER"
-              user={order.placedBy}
-              date={formatDate(order.orderDate)}
+              user={order?.placedBy}
+              date={formatDate(order?.orderDate)}
             />
-            {order.confirmedBy && (
+            {order?.confirmedBy && (
               <UserInfo
                 title="PERSON WHO CONFIRMED THIS ORDER"
-                user={order.confirmedBy}
-                date={formatDate(order.confirmationDate)}
+                user={order?.confirmedBy}
+                date={
+                  order?.confirmationDate
+                    ? formatDate(order?.confirmationDate)
+                    : null
+                }
               />
             )}
             {order.shipments[0]?.confirmedDeliveryDate && !cdlUser && (
@@ -428,10 +496,10 @@ export const ScreenOrderInfo = (props) => {
                     width: "350px",
                   }}
                   onClick={() => {
-                    window.location.href = `mailto:${order.placedBy.email}?subject=Study ${sponsorStudyCode}, center ${centerNumber} : Changes regarding the new order&body=Dear ${order.placedBy.firstname} ${order.placedBy.name},%0D%0AI have received order ${order.id} for center ${centerNumber}. However, I would like to request the following changes:`;
+                    console.log("centerId", centerId);
                   }}
                 >
-                  ASK FOR CHANGES
+                  EDIT ORDER
                 </Button>
 
                 <Button

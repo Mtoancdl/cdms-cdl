@@ -109,6 +109,9 @@ export const ScreenProductions = (props) => {
       valueGetter: (params) => {
         return params.row.Center ? params.row.Center.centerNumber : "At CDL";
       },
+      filterParams: {
+        valueOptions: ["Option 1", "Option 2", "Option 3", "Option 4"],
+      },
     },
     { field: "batchNumber", headerName: "Batch", width: 80 },
     { field: "reference", headerName: "Reference", width: 100 },
@@ -123,6 +126,7 @@ export const ScreenProductions = (props) => {
     },
     {
       field: "productionDate",
+      type: "date",
       headerName: "Production date",
       headerAlign: "left",
       renderHeader: () => (
@@ -131,11 +135,15 @@ export const ScreenProductions = (props) => {
         </div>
       ),
       valueGetter: (params) => {
+        return new Date(params.value);
+      },
+      renderCell: (params) => {
         return moment(params.value).format("DD/MM/YYYY");
       },
     },
     {
       field: "expirationDate",
+      type: "date",
       headerName: "Expiration date",
       headerAlign: "left",
       renderHeader: () => (
@@ -144,20 +152,14 @@ export const ScreenProductions = (props) => {
         </div>
       ),
       valueGetter: (params) => {
-        if (!params.value) {
-          return "NA";
-        }
         if (!cdlUser && params.row.status === "attributed to patient") {
-          return "Used";
+          return new Date(); // return a default date when used
         } else {
-          return moment(params.value).format("DD/MM/YYYY");
+          return new Date(params.value); // converts the value to a Date object
         }
       },
       renderCell: (params) => {
-        if (!params.value || params.value === "NA") {
-          return <div>NA</div>;
-        }
-        const expirationDate = moment(params.value, "DD/MM/YYYY");
+        const expirationDate = moment(params.value);
         const now = moment();
         const isExpired =
           (params.row.status === "at center" ||
@@ -177,7 +179,7 @@ export const ScreenProductions = (props) => {
                 : {}
             }
           >
-            {params.value}
+            {expirationDate.format("DD/MM/YYYY")}
           </div>
         );
       },
@@ -185,6 +187,7 @@ export const ScreenProductions = (props) => {
     { field: "status", headerName: "Status", flex: 1.3, minWidth: 140 },
     {
       field: "sendingAuthorization",
+      type: "date",
       headerName: "Sending Authorization",
       headerAlign: "left",
       renderHeader: () => (
@@ -193,6 +196,9 @@ export const ScreenProductions = (props) => {
         </div>
       ),
       valueGetter: (params) => {
+        return new Date(params.value);
+      },
+      renderCell: (params) => {
         return moment(params.value).format("DD/MM/YYYY");
       },
     },
@@ -687,6 +693,7 @@ export const ScreenProductions = (props) => {
                   sx={{ margin: 2 }}
                 />
                 <DatePicker
+                  label="New Production Date"
                   selected={
                     selectedProduction
                       ? new Date(selectedProduction.productionDate)
@@ -716,6 +723,8 @@ export const ScreenProductions = (props) => {
                   sx={{ margin: 2 }}
                 />
                 <DatePicker
+                  id="date-picker"
+                  label="New Expiration Date"
                   selected={
                     selectedProduction
                       ? new Date(selectedProduction.expirationDate)
@@ -753,6 +762,7 @@ export const ScreenProductions = (props) => {
                   onChange={(date) => {
                     setSendingAuthorization(date.format("YYYY-MM-DD"));
                   }}
+                  label="New Authorization Date"
                 />
               </div>
             </LocalizationProvider>

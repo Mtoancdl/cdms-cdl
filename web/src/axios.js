@@ -7,10 +7,7 @@ let config = getConfig();
 let baseUrl = config.PROTOCOL + config.SERVER + ":" + config.PORT;
 
 const instance = axios.create({
-  // production
   baseURL: baseUrl + "/" + config.API_VERSION,
-  // development
-  // baseURL: 'http://localhost:3004/' + config.API_VERSION,
 });
 
 instance.interceptors.request.use(

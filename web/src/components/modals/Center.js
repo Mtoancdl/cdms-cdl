@@ -164,11 +164,6 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
                   type="text"
                   error={!!errors.centerNumber}
                   helperText={errors.centerNumber}
-                  onKeyPress={(event) => {
-                    if (!/[0-9]/.test(event.key)) {
-                      event.preventDefault();
-                    }
-                  }}
                 />
               </FormControl>
             </FormControl>

@@ -26,6 +26,36 @@ module.exports = class RouteUser {
       })
     );
 
+    router.put(
+      "/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        // Directly update the supply with the request body
+        await this.models.Supply.update(req.body, {
+          where: {
+            id: req.params.id,
+          },
+        });
+
+        // Get the updated supply
+        let updatedSupply = await this.models.Supply.findOne({
+          where: {
+            id: req.params.id,
+          },
+          include: [
+            {
+              model: this.models.Material,
+              attributes: ["id", "name", "type"],
+            },
+          ],
+        });
+
+        AuditLogger.logInstanceUpdate(updatedSupply, req.user.id);
+
+        res.status(200).json(updatedSupply);
+      })
+    );
+
     return router;
   }
 };

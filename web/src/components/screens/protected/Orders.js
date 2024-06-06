@@ -17,7 +17,7 @@ import { store } from "../../../store";
 import moment from "moment";
 import { useLocation, useNavigate } from "react-router-dom";
 import CSVDownloader from "../../ui/CSVDownloader";
-import { isWeekend } from "date-fns";
+import { isWeekend, min } from "date-fns";
 import {
   Button,
   Checkbox,
@@ -49,9 +49,11 @@ export const ScreenOrders = (props) => {
     today.getMonth() + 1
   }-${today.getDate()}`;
   let filename = `orders_${formattedDate}`;
-if (studyCode || centerNumber) {
-  filename = `${studyCode ? studyCode + '_' : ''}${centerNumber ? centerNumber + '_' : ''}orders_${formattedDate}`;
-}
+  if (studyCode || centerNumber) {
+    filename = `${studyCode ? studyCode + "_" : ""}${
+      centerNumber ? centerNumber + "_" : ""
+    }orders_${formattedDate}`;
+  }
   const [FSDialogOpen, setFSDialogOpen] = React.useState(false);
   const [isFirstSupply, setIsFirstSupply] = React.useState(false);
   const [selectedOrder, setSelectedOrder] = React.useState({});
@@ -65,14 +67,20 @@ if (studyCode || centerNumber) {
   };
 
   function calculateProcessingTime(order) {
-    if (order.sendingDate === "Not sent yet") {
-      return null;
+    if (!order.sendingDate || order.sendingDate === "Not sent yet") {
+      return "";
     }
     if (order.isFirstSupply) {
       return "FS";
     }
     const orderDate = moment(order.orderDate, "DD/MM/YYYY").toDate();
     const sendingDate = moment(order.sendingDate, "DD/MM/YYYY").toDate();
+
+    // Check if the sendingDate is before the orderDate
+    if (sendingDate < orderDate) {
+      return "NP";
+    }
+
     let workingDays = 0;
 
     for (
@@ -119,20 +127,58 @@ if (studyCode || centerNumber) {
       ),
     },
     { field: "status", headerName: "Status", flex: 2, minWidth: 150 },
-    { field: "orderDate", headerName: "Order Date", minWidth: 130 },
-    { field: "sendingDate", headerName: "Sending Date", minWidth: 130 },
-    { field: "deliveryDate", headerName: "Delivery Date", minWidth: 130 },
+    {
+      field: "orderDate",
+      type: "date",
+      headerName: "Order Date",
+      minWidth: 130,
+      valueGetter: (params) => {
+        return params.value;
+      },
+      renderCell: (params) => {
+        return params.value ? moment(params.value).format("DD/MM/YYYY") : "";
+      },
+    },
+    {
+      field: "sendingDate",
+      type: "date",
+      headerName: "Sending Date",
+      valueGetter: (params) => {
+        return params.value;
+      },
+      renderCell: (params) => {
+        return params.value
+          ? moment(params.value).format("DD/MM/YYYY")
+          : "Not sent yet";
+      },
+    },
+    {
+      field: "deliveryDate",
+      type: "date",
+      minWidth: 150,
+      headerName: "Delivery Date",
+      valueGetter: (params) => {
+        return params.value;
+      },
+      renderCell: (params) => {
+        return params.value
+          ? moment(params.value).format("DD/MM/YYYY")
+          : "Not delivered yet";
+      },
+    },
     {
       field: "centerValidatedDate",
+      minWidth: 150,
+      type: "date",
       headerName: "Center Validated Date",
-      minWidth: 130,
-      renderHeader: () => (
-        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          {"Center"}
-          <br />
-          {"Validated Date"}
-        </div>
-      ),
+      valueGetter: (params) => {
+        return params.value;
+      },
+      renderCell: (params) => {
+        return params.value
+          ? moment(params.value).format("DD/MM/YYYY")
+          : "Not validated yet";
+      },
     },
     {
       field: "quantity",
@@ -200,26 +246,25 @@ if (studyCode || centerNumber) {
     orderNumber: order.orderNumber,
     status: order.status,
     isFirstSupply: order.isFirstSupply,
-    orderDate: moment(order.orderDate).format("DD/MM/YYYY"),
+    orderDate: new Date(order.orderDate),
     centerNumber: order.Center.centerNumber,
+    orderDate: new Date(order.orderDate),
     sendingDate:
       order.shipments.length > 0
-        ? moment(order.shipments[0].sendingDate).format("DD/MM/YYYY")
-        : "Not sent yet",
+        ? new Date(order.shipments[0].sendingDate)
+        : null,
     deliveryDate:
       order.shipments && order.shipments.length > 0
         ? order.shipments[0].deliveryDate
-          ? moment(order.shipments[0].deliveryDate).format("DD/MM/YYYY")
-          : "Not delivered yet"
-        : "",
+          ? new Date(order.shipments[0].deliveryDate)
+          : null
+        : null,
     centerValidatedDate:
       order.shipments && order.shipments.length > 0
         ? order.shipments[0].confirmedDeliveryDate
-          ? moment(order.shipments[0].confirmedDeliveryDate).format(
-              "DD/MM/YYYY"
-            )
-          : "Not validated yet"
-        : "",
+          ? new Date(order.shipments[0].confirmedDeliveryDate)
+          : null
+        : null,
     quantity: order.totalQuantity,
     carrier: order.shipments.length > 0 ? order.shipments[0].carrier : null,
     packingSlip:

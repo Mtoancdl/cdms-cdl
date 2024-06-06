@@ -37,7 +37,6 @@ const orderReducer = (state = initialState, action = {}) => {
     case ORDER.ORDER_GET_ALL:
       return {
         ...state,
-        tokenAccess: null,
         isLoadingOrders: true,
         createdOrder: false,
       };
@@ -59,7 +58,6 @@ const orderReducer = (state = initialState, action = {}) => {
     case ORDER.ORDER_CREATE:
       return {
         ...state,
-        tokenAccess: null,
         isLoadingOrder: true,
         createdOrder: false,
       };
