@@ -170,9 +170,9 @@ export const ScreenUsers = (props) => {
           }}
         >
           <DialogTitle>
-            {selectedUser?.role === "manager"
-              ? "Select studies"
-              : "Select centers"}{" "}
+            {selectedUser?.role === "monitor"
+              ? "Select centers"
+              : "Select studies"}{" "}
             to assign to {selectedUser?.firstname} {selectedUser?.name}{" "}
           </DialogTitle>
         { (selectedUser?.role === "manager" || selectedUser?.organization === "CDL") ? (
