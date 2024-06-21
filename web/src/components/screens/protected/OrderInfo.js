@@ -117,8 +117,8 @@ export const ScreenOrderInfo = (props) => {
   };
   const handleCellDoubleClick = (params) => {
     if (adminUser) {
-    setSelectedRow(params.row);
-    setDialogOpen(true);
+      setSelectedRow(params.row);
+      setDialogOpen(true);
     }
   };
 
@@ -458,13 +458,15 @@ export const ScreenOrderInfo = (props) => {
                 }
               />
             )}
-            {order.shipments[0]?.confirmedDeliveryDate && !cdlUser && (
-              <UserInfo
-                title="PERSON IN CHARGE OF RECEPTION"
-                user={order.shipments[0].receivedBy}
-                date={formatDate(order.shipments[0]?.confirmedDeliveryDate)}
-              />
-            )}
+            {order.shipments &&
+              order.shipments[0]?.confirmedDeliveryDate &&
+              !cdlUser && (
+                <UserInfo
+                  title="PERSON IN CHARGE OF RECEPTION"
+                  user={order.shipments[0].receivedBy}
+                  date={formatDate(order.shipments[0]?.confirmedDeliveryDate)}
+                />
+              )}
             {adminUser && order.status === "placed" && (
               <Grid
                 container

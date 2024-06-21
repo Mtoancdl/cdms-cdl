@@ -8,11 +8,11 @@ module.exports = (sequelize, DataTypes) => {
           autoIncrement: true,
           primaryKey: true,
         },
-        // 'placed', 'cancelled', 'confirmed', 'sent', 'delivered', 'received', 'half shipped half delivered', 'half shipped', 'half delivered', 'lost'
         orderNumber: {
           type: DataTypes.STRING,
           allowNull: true,
-        },
+          },
+        // 'placed', 'cancelled', 'confirmed', 'sent', 'delivered', 'received', 'half shipped half delivered', 'half shipped', 'half delivered', 'lost'
         status: {
           type: DataTypes.STRING,
           allowNull: false,

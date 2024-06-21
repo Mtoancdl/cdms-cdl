@@ -128,6 +128,7 @@ export const ScreenProductions = (props) => {
       field: "productionDate",
       type: "date",
       headerName: "Production date",
+      minWidth: 150,
       headerAlign: "left",
       renderHeader: () => (
         <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
@@ -145,6 +146,7 @@ export const ScreenProductions = (props) => {
       field: "expirationDate",
       type: "date",
       headerName: "Expiration date",
+      minWidth: 150,
       headerAlign: "left",
       renderHeader: () => (
         <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>

@@ -181,18 +181,6 @@ export const ScreenOrders = (props) => {
       },
     },
     {
-      field: "quantity",
-      headerName: "Total Quantity",
-      headerAlign: "left",
-      renderHeader: () => (
-        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          {"Total"}
-          <br />
-          {"Quantity"}
-        </div>
-      ),
-    },
-    {
       field: "processingTime",
       headerName: "Processing Time",
       minWidth: 130,
@@ -265,7 +253,6 @@ export const ScreenOrders = (props) => {
           ? new Date(order.shipments[0].confirmedDeliveryDate)
           : null
         : null,
-    quantity: order.totalQuantity,
     carrier: order.shipments.length > 0 ? order.shipments[0].carrier : null,
     packingSlip:
       order.shipments.length > 0 ? order.shipments[0].packingSlip : null,

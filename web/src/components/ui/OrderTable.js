@@ -52,7 +52,6 @@ export default function OrderTable({
               <>
                 <TableCell>Sending Date</TableCell>
                 <TableCell>Delivery Date</TableCell>
-                <TableCell>Total Quantity</TableCell>
               </>
             )}
           </TableRow>
@@ -86,7 +85,6 @@ export default function OrderTable({
                       )
                     : "Not delivered yet"}
                 </TableCell>
-                <TableCell>{order.totalQuantity}</TableCell>
               </>
             )}
           </TableRow>
@@ -113,9 +111,6 @@ export default function OrderTable({
                     Airwaybill
                   </TableCell>
                 )}
-                <TableCell style={{ fontWeight: "800" }}>
-                  Quantity Shipped
-                </TableCell>
                 {shipment.comment && (
                   <TableCell style={{ fontWeight: "800" }}>Comment</TableCell>
                 )}
@@ -153,9 +148,6 @@ export default function OrderTable({
                     {shipment.packingSlip}
                   </TableCell>
                 )}
-                <TableCell style={{ padding: "6px 16px" }}>
-                  {shipment.shippedQuantity}
-                </TableCell>
                 {shipment.comment && (
                   <TableCell style={{ padding: "6px 16px" }}>
                     {shipment.comment}

@@ -37,6 +37,10 @@ const UserInfo = ({ title, user, date }) => (
           value={user?.email}
           InputProps={{
             readOnly: true,
+            shrink: true,
+          }}
+          InputLabelProps={{
+            shrink: true,
           }}
           inputProps={{
             style: { textAlign: "center", padding: "10px 0" },

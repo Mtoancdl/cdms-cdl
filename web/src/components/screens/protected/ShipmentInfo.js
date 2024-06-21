@@ -55,6 +55,8 @@ export const ScreenShippingInfo = (props) => {
   const study = useSelector((state) =>
     state.study.studies.find((study) => study.cdlStudyCode === studyCode)
   );
+  console.log(shipment, "shipment");
+  console.log(order, "order");
 
   React.useEffect(() => {
     const fetchShipment = async () => {
@@ -221,6 +223,11 @@ export const ScreenShippingInfo = (props) => {
             shipment?.productions?.filter(
               (production) => production.materialId === params.row.Material.id
             ) || [];
+
+            console.log('Shipment:', shipment);
+            console.log('Row Material ID:', params.row.Material.id);
+            console.log('Productions with same material:', productionsWithSameMaterial);
+        
           return <div>{productionsWithSameMaterial.length}</div>;
         },
       },
@@ -477,6 +484,9 @@ export const ScreenShippingInfo = (props) => {
                   value={packages?.length}
                   fullWidth
                   disabled
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
                 />
               </Grid>
             </Grid>
@@ -585,8 +595,6 @@ export const ScreenShippingInfo = (props) => {
                   padding: "16px",
                 }}
                 onClick={() => {
-                  console.log("comment", comment);
-                  console.log("shipment.id", shipment.id);
                   updateShipmentComment(shipment.id, comment);
                   showSuccessAlert("The comment was successfully updated");
                 }}

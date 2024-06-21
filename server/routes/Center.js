@@ -199,7 +199,9 @@ module.exports = class RouteUser {
       global.jsonParser,
       isAdminMiddleware,
       errorMiddleware(async (req, res) => {
-        let centerToDelete = await this.models.Center.findByPk(req.params.id);
+        let centerToDelete = await this.models.Center.findByPk(req.params.id, {
+          include: [{ model: this.models.Study }], 
+        });
 
         if (!centerToDelete) {
           return res.status(404).json({ message: "Center not found" });
@@ -207,6 +209,11 @@ module.exports = class RouteUser {
 
         // audit trail
         AuditLogger.logInstanceDelete(centerToDelete, req.user.id);
+
+        // Delete associated studies
+        await Promise.all(
+          centerToDelete.Studies.map((study) => study.destroy())
+        );
 
         let centerDeleted = await this.models.Center.destroy({
           where: { id: req.params.id },
