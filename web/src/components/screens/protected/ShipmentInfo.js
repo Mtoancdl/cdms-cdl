@@ -55,8 +55,6 @@ export const ScreenShippingInfo = (props) => {
   const study = useSelector((state) =>
     state.study.studies.find((study) => study.cdlStudyCode === studyCode)
   );
-  console.log(shipment, "shipment");
-  console.log(order, "order");
 
   React.useEffect(() => {
     const fetchShipment = async () => {
@@ -223,10 +221,6 @@ export const ScreenShippingInfo = (props) => {
             shipment?.productions?.filter(
               (production) => production.materialId === params.row.Material.id
             ) || [];
-
-            console.log('Shipment:', shipment);
-            console.log('Row Material ID:', params.row.Material.id);
-            console.log('Productions with same material:', productionsWithSameMaterial);
         
           return <div>{productionsWithSameMaterial.length}</div>;
         },
