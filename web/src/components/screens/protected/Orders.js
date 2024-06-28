@@ -17,7 +17,7 @@ import { store } from "../../../store";
 import moment from "moment";
 import { useLocation, useNavigate } from "react-router-dom";
 import CSVDownloader from "../../ui/CSVDownloader";
-import { isWeekend, min } from "date-fns";
+import { isWeekend } from "date-fns";
 import {
   Button,
   Checkbox,
@@ -131,7 +131,14 @@ export const ScreenOrders = (props) => {
       field: "orderDate",
       type: "date",
       headerName: "Order Date",
-      minWidth: 130,
+      minWidth: 150,
+      renderHeader: () => (
+        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+          Order date
+          <br />
+          <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
+        </div>
+      ),
       valueGetter: (params) => {
         return params.value;
       },
@@ -143,6 +150,14 @@ export const ScreenOrders = (props) => {
       field: "sendingDate",
       type: "date",
       headerName: "Sending Date",
+      minWidth: 150,
+      renderHeader: () => (
+        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+          Sending date
+          <br />
+          <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>{" "}
+        </div>
+      ),
       valueGetter: (params) => {
         return params.value;
       },
@@ -157,6 +172,13 @@ export const ScreenOrders = (props) => {
       type: "date",
       minWidth: 150,
       headerName: "Delivery Date",
+      renderHeader: () => (
+        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+          Delivery Date
+          <br />
+          <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>{" "}
+        </div>
+      ),
       valueGetter: (params) => {
         return params.value;
       },
@@ -171,6 +193,13 @@ export const ScreenOrders = (props) => {
       minWidth: 150,
       type: "date",
       headerName: "Center Validated Date",
+      renderHeader: () => (
+        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+          Center validation
+          <br />
+          date <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
+        </div>
+      ),
       valueGetter: (params) => {
         return params.value;
       },
@@ -184,6 +213,13 @@ export const ScreenOrders = (props) => {
       field: "processingTime",
       headerName: "Processing Time",
       minWidth: 130,
+      renderHeader: () => (
+        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+          Processing
+          <br />
+          time
+        </div>
+      ),
       valueGetter: (params) => calculateProcessingTime(params.row),
     },
   ];
@@ -236,7 +272,6 @@ export const ScreenOrders = (props) => {
     isFirstSupply: order.isFirstSupply,
     orderDate: new Date(order.orderDate),
     centerNumber: order.Center.centerNumber,
-    orderDate: new Date(order.orderDate),
     sendingDate:
       order.shipments.length > 0
         ? new Date(order.shipments[0].sendingDate)

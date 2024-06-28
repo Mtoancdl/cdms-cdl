@@ -27,7 +27,7 @@ module.exports = class RouteUser {
               {
                 model: this.models.Protocol,
                 as: "Protocols",
-                through: { attributes: [] }, // omit the join table attributes
+                through: { attributes: [] }, 
               },
             ],
             order: [["id", "DESC"]],

@@ -73,7 +73,7 @@ export const ModalUser = ({ visible, onClose }) => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     const isValid = validateForm();
-  
+
     if (!isValid) {
     } else {
       try {
@@ -213,7 +213,7 @@ export const ModalUser = ({ visible, onClose }) => {
                 name="input-name"
                 value={name}
                 onChange={(event) => {
-                  setName(event.target.value);
+                  setName(event.target.value.toUpperCase());
                 }}
                 id="input-name"
                 label="Name"

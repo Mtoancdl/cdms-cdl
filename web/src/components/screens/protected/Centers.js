@@ -54,10 +54,47 @@ export const ScreenCenters = (props) => {
         </div>
       ),
     },
-    { field: "country", headerName: "Country", flex: 0.2 },
-    { field: "city", headerName: "City", flex: 0.2 },
+    {
+      field: "country",
+      headerName: "Country",
+      flex: 0.2,
+      renderCell: (params) => params.value.toUpperCase(),
+    },
+    {
+      field: "city",
+      headerName: "City",
+      flex: 0.2,
+      renderCell: (params) =>
+        params.value
+          .split(" ")
+          .map(
+            (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+          )
+          .join(" "),
+    },
     { field: "status", headerName: "Status", flex: 0.1 },
-    { field: "contactName", headerName: "Contact", flex: 0.3 },
+    {
+      field: "contactName",
+      headerName: "Contact",
+      flex: 0.3,
+      renderCell: (params) => {
+        if (!params.value || !params.value.includes(",")) {
+          // If params.value is null, undefined, or doesn't contain a comma, return it as is.
+          return params.value;
+        }
+        // Proceed with splitting and formatting only if there's a comma.
+        const parts = params.value.split(",");
+        const lastName = parts[0].trim();
+        const firstName = parts.length > 1 ? parts[1].trim() : "";
+        const formattedFirstName = firstName
+          .split(" ")
+          .map(
+            (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+          )
+          .join(" ");
+        return `${lastName}, ${formattedFirstName}`;
+      },
+    },
     {
       field: "Protocols",
       headerName: "Protocol",
@@ -79,7 +116,7 @@ export const ScreenCenters = (props) => {
     } else {
       navigate("/studies");
     }
-    
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studyId]);
 

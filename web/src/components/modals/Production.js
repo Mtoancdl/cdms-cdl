@@ -41,7 +41,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
   const [comment, setComment] = React.useState("");
   const [firstReference, setFirstReference] = React.useState("");
   const [errorMessage, setErrorMessage] = React.useState("");
-  const refName = `${studyCode?.replace('-', '').slice(2)}NA`;
+  const refName = `${studyCode?.replace("-", "").slice(2)}NA`;
 
   const generateReferences = React.useCallback(() => {
     if (!firstReference || !quantity) {
@@ -294,6 +294,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                 onChange={(newValue) => {
                   setProductionDate(newValue);
                 }}
+                format="DD/MM/YYYY" 
                 sx={{ width: "100%" }}
               />
             </LocalizationProvider>
@@ -307,6 +308,8 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                 onChange={(newValue) => {
                   setSendingAuthorization(newValue);
                 }}
+                format="DD/MM/YYYY"
+                sx={{ width: "100%" }}
               />
             </LocalizationProvider>
           </Grid>
@@ -319,6 +322,8 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                 onChange={(newValue) => {
                   setExpirationDate(newValue);
                 }}
+                format="DD/MM/YYYY"
+                sx={{ width: "100%" }}
                 required={
                   selectedMaterial && selectedMaterial.type === "material"
                 }
@@ -332,7 +337,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                     onChange={(event) => {
                       setIsExpirationDateNA(event.target.checked);
                       if (event.target.checked) {
-                        setExpirationDate(dayjs('2999-01-01'));
+                        setExpirationDate(dayjs("2999-01-01"));
                       }
                     }}
                   />

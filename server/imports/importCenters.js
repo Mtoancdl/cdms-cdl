@@ -24,7 +24,7 @@ async function importData() {
           centerNumber: item["Center"],
           country: item["Country"],
           city: item["Town"],
-          contactName: `${item["Investigator Last Name"]} ${item["Investigator First name"]}`,
+          contactName: `${item["Investigator Last Name"]}, ${item["Investigator First name"]}`,
           status: item["Center Status"],
           studyId: studyId,
         };

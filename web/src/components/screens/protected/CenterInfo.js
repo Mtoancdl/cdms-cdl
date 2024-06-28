@@ -67,6 +67,8 @@ export const ScreenCenterInfo = (props) => {
   const [contactEmail, setContactEmail] = React.useState(
     center?.contactEmail || ""
   );
+  const firstName = contactName.split(",")[1] || "";
+  const lastName = contactName.split(",")[0] || "";
   const [changesMade, setChangesMade] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const [name, setName] = React.useState("");
@@ -333,12 +335,12 @@ export const ScreenCenterInfo = (props) => {
 
           <Box m={4}>
             <Grid container spacing={2}>
-              <Grid item xs={4}>
+              <Grid item xs={3}>
                 <TextField
-                  label="Contact Name"
-                  value={contactName}
+                  label="Contact First Name"
+                  value={firstName}
                   onChange={(e) => {
-                    setContactName(e.target.value);
+                    setContactName(`${lastName}, ${e.target.value}`);
                     setChangesMade(true);
                   }}
                   inputProps={{
@@ -347,7 +349,23 @@ export const ScreenCenterInfo = (props) => {
                   fullWidth
                 />
               </Grid>
-              <Grid item xs={4}>
+              <Grid item xs={3}>
+                <TextField
+                  label="Contact Last Name"
+                  value={lastName}
+                  onChange={(e) => {
+                    setContactName(
+                      `${e.target.value.toUpperCase()},${firstName}`
+                    );
+                    setChangesMade(true);
+                  }}
+                  inputProps={{
+                    style: { textAlign: "center" },
+                  }}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={3}>
                 <TextField
                   label="Contact Phone"
                   value={contactPhone}
@@ -361,7 +379,7 @@ export const ScreenCenterInfo = (props) => {
                   fullWidth
                 />
               </Grid>
-              <Grid item xs={4}>
+              <Grid item xs={3}>
                 <TextField
                   label="Contact Email"
                   value={contactEmail}

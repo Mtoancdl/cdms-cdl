@@ -37,10 +37,10 @@ export const ScreenUsers = (props) => {
   const [selectedCenters, setSelectedCenters] = React.useState([]);
 
   const columns = [
-    { field: "name", headerName: "Name", flex: 1 },
+   { field: "name", headerName: "Name", flex: 1, renderCell: (params) => params.value.toUpperCase() },
     { field: "firstname", headerName: "First name", flex: 1 },
     { field: "organization", headerName: "Organization", flex: 1 },
-    { field: "role", headerName: "Role", flex: 1 },
+{ field: "role", headerName: "Role", flex: 1, renderCell: (params) => params.value.charAt(0).toUpperCase() + params.value.slice(1).toLowerCase() },
     { field: "email", headerName: "Mail", flex: 1.4 },
     { field: "phoneNumber", headerName: "Phone", flex: 0.8 },
   ];

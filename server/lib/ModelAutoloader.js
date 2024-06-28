@@ -44,7 +44,7 @@ module.exports = class ModelsAutoloader {
 
             if (logInfos) {
               model.definition.addHook('afterFind', 'logInfo', function (instance) {
-                // this condition is used to avoid getting details on findAll methods
+                //avoid getting details on findAll methods
                 if (!(instance instanceof Array)) {
                   return logger.getLastLogdetails(instance)
                 } else return true

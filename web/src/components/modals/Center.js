@@ -73,7 +73,7 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
           city: city,
           country: country,
           status: status,
-          contactName: `${contactFirstName} ${contactLastName}`,
+          contactName: `${contactLastName}, ${contactFirstName}`,
           contactEmail: contactEmail,
           contactPhone: contactPhone,
           studyId: studyId,
@@ -218,7 +218,7 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
                 id="input-contact-last-name"
                 label="Contact Last Name"
                 value={contactLastName}
-                onChange={(event) => setContactLastName(event.target.value)}
+                onChange={(event) => setContactLastName(event.target.value.toUpperCase())}
                 error={!!errors.contactLastName}
                 helperText={errors.contactLastName}
               />

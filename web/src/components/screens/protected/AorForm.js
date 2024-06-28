@@ -36,6 +36,7 @@ export const ScreenAorForm = (props) => {
   const centerNumber = location.state.centerNumber;
   const studyCode = location.state.studyCode;
   const user = useSelector((state) => state.user.user);
+  const adminUser = user.role === "admin";
   const order = useSelector((state) => state.order.order);
   const [isLoading, setIsLoading] = React.useState(true);
   const [shipment, setShipment] = React.useState(null);
@@ -43,8 +44,12 @@ export const ScreenAorForm = (props) => {
   const [materialsTypeMaterial, setMaterialsTypeMaterial] = React.useState([]);
   const [materialsTypeSupply, setMaterialsTypeSupply] = React.useState([]);
   const [materialsTypeReagent, setMaterialsTypeReagent] = React.useState([]);
-  const [materialsTypeDocuments, setMaterialsTypeDocuments] = React.useState([]);
-  const [confirmedDate, setConfirmedDate] = React.useState(dayjs().format("YYYY-MM-DD"));
+  const [materialsTypeDocuments, setMaterialsTypeDocuments] = React.useState(
+    []
+  );
+  const [confirmedDate, setConfirmedDate] = React.useState(
+    dayjs().format("YYYY-MM-DD")
+  );
 
   const getShippingQuantity = React.useCallback(
     (supply) => {
@@ -426,25 +431,28 @@ export const ScreenAorForm = (props) => {
               setRows={setMaterialsTypeDocuments}
               headerName="Document"
             />
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "center",
-                marginTop: 4,
-              }}
-            >
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DatePicker
-                  label="Date of Reception"
-                  name="confirmedDate"
-                  value={dayjs(confirmedDate)}
-                  onChange={(newValue) => {
-                    setConfirmedDate(newValue.format("YYYY-MM-DD"));
-                  }}
-                  maxDate={dayjs()}
-                />
-              </LocalizationProvider>
-            </Box>
+            {adminUser && (
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "center",
+                  marginTop: 4,
+                }}
+              >
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DatePicker
+                    label="Date of Reception"
+                    name="confirmedDate"
+                    value={dayjs(confirmedDate)}
+                    onChange={(newValue) => {
+                      setConfirmedDate(newValue.format("YYYY-MM-DD"));
+                    }}
+                    format="DD/MM/YYYY"
+                    maxDate={dayjs()}
+                  />
+                </LocalizationProvider>
+              </Box>
+            )}
           </div>
           <UserInfo
             title={"PERSON IN CHARGE OF RECEPTION"}

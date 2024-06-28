@@ -24,6 +24,7 @@ import { ScreenAor } from "./components/screens/protected/Aor";
 import { ScreenStudyInfo } from "./components/screens/protected/StudyInfo";
 import { ScreenProfile } from "./components/screens/protected/Profile";
 import LegalNotice from "./components/screens/LegalNotice";
+import { ScreenAudit } from "./components/screens/protected/Audit";
 
 const defaultTheme = createTheme({
   palette: {
@@ -163,6 +164,7 @@ export default function App() {
               <Route path="profile" element={<ScreenProfile />} />
               <Route path="/*" element={<Navigate to="/" />} />
               <Route path="/legal" element={<LegalNotice />} />
+              <Route path='/audit' element={<ScreenAudit />} />
             </Route>
           ) : (
             <>

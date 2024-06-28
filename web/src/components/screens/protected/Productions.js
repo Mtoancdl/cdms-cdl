@@ -132,7 +132,8 @@ export const ScreenProductions = (props) => {
       headerAlign: "left",
       renderHeader: () => (
         <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          {"Production date"}
+          Production date <br />
+          <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
         </div>
       ),
       valueGetter: (params) => {
@@ -150,7 +151,9 @@ export const ScreenProductions = (props) => {
       headerAlign: "left",
       renderHeader: () => (
         <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          {"Expiration date"}
+          Expiration date
+          <br />
+          <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
         </div>
       ),
       valueGetter: (params) => {
@@ -171,6 +174,7 @@ export const ScreenProductions = (props) => {
           (params.row.status === "at center" ||
             params.row.status === "produced") &&
           expirationDate.isBefore(now.add(30, "days"));
+        const dateFormat = employeeUser ? "MM/DD/YYYY" : "DD/MM/YYYY";
         return (
           <div
             style={
@@ -181,7 +185,7 @@ export const ScreenProductions = (props) => {
                 : {}
             }
           >
-            {expirationDate.format("DD/MM/YYYY")}
+            {expirationDate.format(dateFormat)}
           </div>
         );
       },
@@ -194,7 +198,9 @@ export const ScreenProductions = (props) => {
       headerAlign: "left",
       renderHeader: () => (
         <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          {"Sending Authorization"}
+          Sending Authorization
+          <br />
+          <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
         </div>
       ),
       valueGetter: (params) => {
@@ -222,9 +228,11 @@ export const ScreenProductions = (props) => {
       field: "attributionDate",
       headerName: "Attribution Date",
       headerAlign: "left",
+      minWidth: 150,
       renderHeader: () => (
         <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          {"Attribution Date"}
+          Attribution date <br />
+          <span style={{ fontSize: "x-small" }}> (DD/MM/YYYY)</span>
         </div>
       ),
       valueGetter: (params) => {
@@ -249,9 +257,11 @@ export const ScreenProductions = (props) => {
       field: "destructionDate",
       headerName: "Destruction date",
       headerAlign: "left",
+      minWidth: 150,
       renderHeader: () => (
         <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          {"Destruction date"}
+          Destruction date <br />
+          <span style={{ fontSize: "x-small" }}> (DD/MM/YYYY)</span>
         </div>
       ),
       valueGetter: (params) => {
