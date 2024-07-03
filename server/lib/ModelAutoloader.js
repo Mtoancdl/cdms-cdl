@@ -94,4 +94,8 @@ module.exports = class ModelsAutoloader {
   getModels() {
     return this.models;
   }
+
+  getSequelize() {
+    return this.sequelize;
+  }
 };

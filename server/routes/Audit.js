@@ -1,7 +1,6 @@
 const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
 const isAdminMiddleware = require("../lib/isAdminMiddleware.js");
-const AuditLogger = require("../lib/AuditLogger.js");
 const { Op } = require("sequelize");
 
 module.exports = class RouteUser {

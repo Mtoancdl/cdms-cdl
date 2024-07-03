@@ -164,7 +164,10 @@ export default function App() {
               <Route path="profile" element={<ScreenProfile />} />
               <Route path="/*" element={<Navigate to="/" />} />
               <Route path="/legal" element={<LegalNotice />} />
-              <Route path='/audit' element={<ScreenAudit />} />
+              <Route
+                path="/audit"
+                element={isAdmin ? <ScreenAudit /> : <Navigate to="/" />}
+              />
             </Route>
           ) : (
             <>

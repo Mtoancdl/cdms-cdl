@@ -21,7 +21,6 @@ export const ScreenAudit = () => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [userId, setUserId] = useState("Unauthenticated user");
-  console.log("users", users);
   const [filter, setFilter] = useState(false);
 
   const handleFilter = () => {
@@ -62,18 +61,13 @@ export const ScreenAudit = () => {
       width: 150,
       editable: true,
       valueGetter: (params) => {
-        // Check if params.value is 'unauthenticated user'
         if (params.value === "Unauthenticated user") {
           return "Unauthenticated User";
         }
 
-        // Assuming params.value is a string number, parse it to integer
         const userId = parseInt(params.value, 10);
-
-        // Find the user in the users array using the parsed ID
         const user = users.find((user) => user.id === userId);
 
-        // If found, return the formatted name
         if (user) {
           return `${user.name.toUpperCase()} ${user.firstname}`;
         }
@@ -109,52 +103,52 @@ export const ScreenAudit = () => {
   ];
   return (
     <Grid item xs={12}>
-      <Paper
-      style={{ padding: "16px" }}
-      >
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <FormControl variant="outlined" >
-<InputLabel id="user-select-label">User</InputLabel>
-        <Select
-          label="User"
-          value={userId}
-          onChange={(e) => setUserId(e.target.value)}
-          variant="outlined"
-        >
-          <MenuItem key="Unauthenticated user" value="Unauthenticated user">
-            Unauthenticated User
-          </MenuItem>
-          {users.map((user) => (
-            <MenuItem key={user.id} value={user.id}>
-              {`${user.name}, ${user.firstname}`}
-            </MenuItem>
-          ))}
-        </Select>
-        </FormControl>
-        <TextField
-          label="Start Date"
-          type="date"
-          InputLabelProps={{
-            shrink: true,
-          }}
-          value={startDate}
-          onChange={(e) => setStartDate(e.target.value)}
-        />
-        <TextField
-          label="End Date"
-          type="date"
-          InputLabelProps={{
-            shrink: true,
-          }}
-          value={endDate}
-          onChange={(e) => setEndDate(e.target.value)}
-        />
-        <Button variant="contained"  size="large"
-                    style={{ padding: "16px" }}
-                   onClick={() => handleFilter()}>
-          Filter
-        </Button>
-        
+      <Paper style={{ padding: "16px" }}>
+        <div style={{ display: "flex", gap: "8px" }}>
+          <FormControl variant="outlined">
+            <InputLabel id="user-select-label">User</InputLabel>
+            <Select
+              label="User"
+              value={userId}
+              onChange={(e) => setUserId(e.target.value)}
+              variant="outlined"
+            >
+              <MenuItem key="Unauthenticated user" value="Unauthenticated user">
+                Unauthenticated User
+              </MenuItem>
+              {users.map((user) => (
+                <MenuItem key={user.id} value={user.id}>
+                  {`${user.name}, ${user.firstname}`}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <TextField
+            label="Start Date"
+            type="date"
+            InputLabelProps={{
+              shrink: true,
+            }}
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+          />
+          <TextField
+            label="End Date"
+            type="date"
+            InputLabelProps={{
+              shrink: true,
+            }}
+            value={endDate}
+            onChange={(e) => setEndDate(e.target.value)}
+          />
+          <Button
+            variant="contained"
+            size="large"
+            style={{ padding: "16px" }}
+            onClick={() => handleFilter()}
+          >
+            Filter
+          </Button>
         </div>
         <div style={{ width: "100%", height: "85vh" }}>
           <DataGrid
@@ -166,9 +160,13 @@ export const ScreenAudit = () => {
             rowHeight={40}
             pagination
           />
-        </div><Button variant="contained"  size="large"
-                    style={{ padding: "16px", marginTop: "16px", float: "right"}}
-                   onClick={() => setPage((prev) => prev + 1)}>
+        </div>
+        <Button
+          variant="contained"
+          size="large"
+          style={{ padding: "16px", marginTop: "16px", float: "right" }}
+          onClick={() => setPage((prev) => prev + 1)}
+        >
           Next page
         </Button>
       </Paper>

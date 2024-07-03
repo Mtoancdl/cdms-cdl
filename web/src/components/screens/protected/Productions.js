@@ -566,8 +566,8 @@ export const ScreenProductions = (props) => {
       );
     }
 
-    if (!cdlUser) {
-      // If not cdlUser, filter out columns
+    if (centerUser) {
+      // If centerUser, filter out columns
       filteredColumns = filteredColumns.filter(
         (column) =>
           column.field !== "batchNumber" &&

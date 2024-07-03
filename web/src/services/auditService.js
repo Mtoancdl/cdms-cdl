@@ -10,12 +10,10 @@ export const getHttpRequests = async ({ page, pageSize, startDate, endDate, user
   }).toString();
 
   const response = await instance.get(`audit/logs?${params}`);
-  console.log('data', response.data);
   return response.data;
 };
 
 export const getAuditLogs = async (tableName) => {
   const response = await instance.get(`audit/audit-logs/${tableName}`);
-  console.log('data', response.data);
   return response.data;
 }

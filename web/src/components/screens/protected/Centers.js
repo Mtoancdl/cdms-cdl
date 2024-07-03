@@ -79,10 +79,8 @@ export const ScreenCenters = (props) => {
       flex: 0.3,
       renderCell: (params) => {
         if (!params.value || !params.value.includes(",")) {
-          // If params.value is null, undefined, or doesn't contain a comma, return it as is.
           return params.value;
         }
-        // Proceed with splitting and formatting only if there's a comma.
         const parts = params.value.split(",");
         const lastName = parts[0].trim();
         const firstName = parts.length > 1 ? parts[1].trim() : "";
