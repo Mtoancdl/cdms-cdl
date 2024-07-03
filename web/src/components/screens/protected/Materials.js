@@ -51,6 +51,7 @@ export const ScreenMaterials = (props) => {
   const user = useSelector((state) => state.user.user);
   const cdlUser = user.organization === "CDL";
   const adminUser = user.role === "admin";
+  const centerUser = user.organization === "Center";
   const isLoading = useSelector((state) => state.material.isLoadingMaterials);
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
@@ -212,7 +213,7 @@ export const ScreenMaterials = (props) => {
         },
       ];
     } else {
-      if (cdlUser) {
+      if (!centerUser) {
         return [
           { field: "name", headerName: "Material Type", width: 500 },
           { field: "availableCount", headerName: "Available", width: 100 },
@@ -266,7 +267,7 @@ export const ScreenMaterials = (props) => {
 
   // Filter the data based on the visible columns and replace keys with headerName
   const materialsToDownload =
-    adminUser && selectedRows.length > 0
+    !centerUser && selectedRows.length > 0
       ? sortedMaterials.filter((material) => selectedRows.includes(material.id))
       : sortedMaterials;
 
@@ -367,7 +368,7 @@ export const ScreenMaterials = (props) => {
               columns={columns}
               loading={isLoading}
               hideFooter
-              checkboxSelection={adminUser && !centerId}
+              checkboxSelection={!centerUser && !centerId}
               onRowSelectionModelChange={(selection) => {
                 setSelectedRows(selection);
               }}
