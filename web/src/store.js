@@ -15,11 +15,18 @@ const initialState = {};
 const persistConfig = {
   key: "root",
   storage: AsyncStorage,
-  blacklist: ["tokenAccess", "response", "production"],
+  blacklist: [
+    "tokenAccess",
+    "response",
+    "production",
+    "study",
+    "material",
+    "order",
+  ],
 };
 
 let combinedReducers = combineReducers({
-  root: rootReducer, 
+  root: rootReducer,
   production: productionReducer,
   study: studyReducer,
   order: orderReducer,

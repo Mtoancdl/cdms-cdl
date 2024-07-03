@@ -582,7 +582,7 @@ export const ScreenProductions = (props) => {
     }
     return filteredColumns;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [centerId, cdlUser]);
+  }, [centerId, centerUser]);
 
   React.useEffect(() => {
     if (
