@@ -49,7 +49,6 @@ export const ScreenMaterials = (props) => {
   const studyCode = location.state?.studyCode;
   const centerNumber = location.state?.centerNumber;
   const user = useSelector((state) => state.user.user);
-  const cdlUser = user.organization === "CDL";
   const adminUser = user.role === "admin";
   const centerUser = user.organization === "Center";
   const isLoading = useSelector((state) => state.material.isLoadingMaterials);
@@ -255,7 +254,7 @@ export const ScreenMaterials = (props) => {
         return [{ field: "name", headerName: "MATERIAL", width: 500 }];
       }
     }
-  }, [centerId, cdlUser, centerNumber, studyId, studyCode, navigate]);
+  }, [centerId, centerUser, centerNumber, studyId, studyCode, navigate]);
 
   // Extract the field values from the columns array
   const visibleColumns = columns.map((column) => column.field);
@@ -292,7 +291,7 @@ export const ScreenMaterials = (props) => {
       await store.dispatch(getMaterials(studyId));
     };
     fetchData();
-  }, [updatedMaterialState, updatedProtocolMaterials, deletedMaterial]);
+  }, [studyId, updatedMaterialState, updatedProtocolMaterials, deletedMaterial]);
 
   // Fetch materials
   React.useEffect(() => {

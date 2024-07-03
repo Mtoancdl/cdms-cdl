@@ -43,6 +43,9 @@ export const ScreenOrders = (props) => {
   const cdlUser = useSelector(
     (state) => state.user.user.organization === "CDL"
   );
+  const centerUser = useSelector(
+    (state) => state.user.user.organization === "Center"
+  );
   const [selectedRows, setSelectedRows] = React.useState([]);
   const today = new Date();
   const formattedDate = `${today.getFullYear()}-${
@@ -213,22 +216,22 @@ export const ScreenOrders = (props) => {
           : "Not validated yet";
       },
     },
-    {
-      field: "processingTime",
-      headerName: "Processing Time",
-      minWidth: 130,
-      renderHeader: () => (
-        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          Processing
-          <br />
-          time
-        </div>
-      ),
-      valueGetter: (params) => calculateProcessingTime(params.row),
-    },
   ];
-  if (cdlUser) {
+  if (!centerUser) {
     columns.push(
+      {
+        field: "processingTime",
+        headerName: "Processing Time",
+        minWidth: 130,
+        renderHeader: () => (
+          <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+            Processing
+            <br />
+            time
+          </div>
+        ),
+        valueGetter: (params) => calculateProcessingTime(params.row),
+      },
       { field: "carrier", headerName: "Carrier", minWidth: 130 },
       {
         field: "packingSlip",
