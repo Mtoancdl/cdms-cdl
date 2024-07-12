@@ -73,9 +73,9 @@ export const ScreenMaterials = (props) => {
   const deletedMaterial = useSelector(
     (state) => state.material.deletedMaterial
   );
-
   const [updatedProtocolMaterials, setUpdatedProtocolMaterials] =
     React.useState(false);
+  console.log("materials", materials);
 
   const handleAddMaterialToProtocol = async (protocolId) => {
     const materialIds = selectedRows;
@@ -85,6 +85,7 @@ export const ScreenMaterials = (props) => {
       }
     });
   };
+  console.log("materials", materials);
 
   const handleProtocolSelect = (event) => {
     const protocolId = event.target.value;
@@ -159,19 +160,14 @@ export const ScreenMaterials = (props) => {
     }
   };
 
-  // Sort materials by number first, then alphabetically for materials, then sort by other types
   const sortedMaterials = Array.isArray(materials)
     ? [...materials]
         .filter((material) => material.type === "material")
-        .sort(
-          (a, b) =>
-            (isNaN(parseInt(a.name))
-              ? Infinity
-              : parseInt(a.name.split(" - ")[0])) -
-            (isNaN(parseInt(b.name))
-              ? Infinity
-              : parseInt(b.name.split(" - ")[0]))
-        )
+        .sort((a, b) => {
+          const idA = a.Protocols?.[0]?.id ?? 0;
+          const idB = b.Protocols?.[0]?.id ?? 0;
+          return idB - idA;
+        })
         .concat(materials.filter((material) => material.type !== "material"))
     : [];
 
@@ -183,8 +179,20 @@ export const ScreenMaterials = (props) => {
           field: "productionCount",
           headerName: "Stock",
           width: 100,
-          valueGetter: (params) =>
-            params.row.type === "material" ? params.value : "",
+        },
+        {
+          field: "protocols",
+          headerName: "Protocol",
+          width: 200,
+          renderCell: (params) => {
+            if (params.value) {
+              return params.value
+                .map((protocol) => protocol.reference)
+                .join(", ");
+            } else {
+              return "";
+            }
+          },
         },
         {
           field: "notes",
@@ -262,7 +270,7 @@ export const ScreenMaterials = (props) => {
     acc[column.field] = column.headerName;
     return acc;
   }, {});
-  headerMapping["Protocols"] = "Used in protocols"; 
+  headerMapping["Protocols"] = "Used in protocols";
 
   // Filter the data based on the visible columns and replace keys with headerName
   const materialsToDownload =
@@ -291,14 +299,17 @@ export const ScreenMaterials = (props) => {
       await store.dispatch(getMaterials(studyId));
     };
     fetchData();
-  }, [studyId, updatedMaterialState, updatedProtocolMaterials, deletedMaterial]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [updatedMaterialState, updatedProtocolMaterials, deletedMaterial]);
 
   // Fetch materials
   React.useEffect(() => {
     const fetchData = async () => {
       if (centerId) {
         await store.dispatch(getMaterialsByCenter(centerId));
-      } else if (studyId) {
+        return; // Stops the execution here if centerId is truthy
+      }
+      if (studyId) {
         await store.dispatch(getMaterials(studyId));
       } else {
         navigate("/studies");
@@ -351,7 +362,7 @@ export const ScreenMaterials = (props) => {
               padding: "10px",
             }}
           >
-            Current protocols :{" "}
+            Current protocols applicable:{" "}
             {centerProtocols.map((protocol) => protocol.reference).join(", ")}
           </div>
         )}
@@ -406,7 +417,7 @@ export const ScreenMaterials = (props) => {
                       value={name}
                       onChange={(event) => setName(event.target.value)}
                       label="Name"
-                      style={{ marginTop: "20px" }} 
+                      style={{ marginTop: "20px" }}
                     />
                   </Grid>
                   <Grid item xs={12}>
@@ -499,7 +510,9 @@ export const ScreenMaterials = (props) => {
               style: { padding: "20px" },
             }}
           >
-            <DialogTitle>Add Materials to a Protocol</DialogTitle>
+            <DialogTitle style={{ marginBottom: "4px" }}>
+              Add Materials to a Protocol
+            </DialogTitle>
             <DialogContent>
               <FormControl style={{ minWidth: 200 }}>
                 <InputLabel id="protocol-select-label">Protocol</InputLabel>

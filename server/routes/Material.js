@@ -3,6 +3,7 @@ const express = require("express");
 const Sequelize = require("sequelize");
 const isAdminMiddleware = require("../lib/isAdminMiddleware.js");
 const AuditLogger = require("../lib/AuditLogger.js");
+const { Op } = require("sequelize");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -118,14 +119,21 @@ module.exports = class RouteUser {
       errorMiddleware(async (req, res, next) => {
         try {
           let centerId = req.params.centerId;
-          let center = await this.models.Center.findByPk(centerId);
+          let center = await this.models.Center.findByPk(centerId, {
+            include: [
+              {
+                model: this.models.Protocol,
+                as: "Protocols",
+              },
+            ],
+          });
           if (!center) {
             return res.status(404).json({ error: "Center not found" });
           }
-          let studyId = center.studyId;
+          let centerProtocols = center.Protocols.map((protocol) => protocol.id);
 
           let materials = await this.models.Material.findAll({
-            where: { studyId: studyId },
+            where: { studyId: center.studyId },
             include: [
               {
                 model: this.models.Production,
@@ -133,6 +141,14 @@ module.exports = class RouteUser {
                 where: { centerId: centerId, status: "at center" },
                 required: false,
                 attributes: [],
+              },
+              {
+                model: this.models.Protocol,
+                as: "Protocols",
+                through: { attributes: [] }, // Exclude the join table attributes
+                where: {
+                  id: { [Op.in]: centerProtocols }, // Filter materials by center's protocols
+                },
               },
             ],
             attributes: {
@@ -202,6 +218,7 @@ module.exports = class RouteUser {
                   ? "1 is expiring in the next 30 days"
                   : `${expiringProductionCount} are expiring in the next 30 days`;
             }
+            console.log(material.Protocols);
             return {
               id: material.id,
               name: material.name,

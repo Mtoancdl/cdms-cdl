@@ -295,20 +295,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                   setProductionDate(newValue);
                 }}
                 format="DD/MM/YYYY" 
-                sx={{ width: "100%" }}
-              />
-            </LocalizationProvider>
-          </Grid>
-          <Grid item xs={4}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker
-                label="Sending Authorization Date"
-                name="sendingAuthorization"
-                value={sendingAuthorization}
-                onChange={(newValue) => {
-                  setSendingAuthorization(newValue);
-                }}
-                format="DD/MM/YYYY"
+                maxDate={dayjs()} 
                 sx={{ width: "100%" }}
               />
             </LocalizationProvider>
@@ -345,6 +332,21 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                 label="Expiration date is N/A"
               />
             )}
+          </Grid>
+          <Grid item xs={4}>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DatePicker
+                label="Sending Authorization Date"
+                name="sendingAuthorization"
+                value={sendingAuthorization}
+                onChange={(newValue) => {
+                  setSendingAuthorization(newValue);
+                }}
+                format="DD/MM/YYYY"
+                maxDate={dayjs()} 
+                sx={{ width: "100%" }}
+              />
+            </LocalizationProvider>
           </Grid>
 
           <Grid item xs={12}>
