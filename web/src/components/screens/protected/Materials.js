@@ -296,20 +296,21 @@ export const ScreenMaterials = (props) => {
   // Fetch materials when a material is updated
   React.useEffect(() => {
     const fetchData = async () => {
-      await store.dispatch(getMaterials(studyId));
+      if (centerId) {
+        await store.dispatch(getMaterialsByCenter(centerId));
+      } else if (studyId) {
+        await store.dispatch(getMaterials(studyId));
+      }
     };
     fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [updatedMaterialState, updatedProtocolMaterials, deletedMaterial]);
+  }, [updatedMaterialState, updatedProtocolMaterials, deletedMaterial, centerId, studyId]);
 
   // Fetch materials
   React.useEffect(() => {
     const fetchData = async () => {
       if (centerId) {
         await store.dispatch(getMaterialsByCenter(centerId));
-        return; // Stops the execution here if centerId is truthy
-      }
-      if (studyId) {
+      } else if (studyId) {
         await store.dispatch(getMaterials(studyId));
       } else {
         navigate("/studies");

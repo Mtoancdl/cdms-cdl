@@ -643,6 +643,7 @@ export const ScreenShippingInfo = (props) => {
                         name="deliveryDate"
                         value={dayjs(deliveryDate)}
                         onChange={setDeliveryDate}
+                        format="DD/MM/YYYY"
                         maxDate={dayjs()} // restricts user from selecting a date after today
                         sx={{ width: "350px" }} // max width to prevent DatePicker from becoming too wide
                         variant="filled"

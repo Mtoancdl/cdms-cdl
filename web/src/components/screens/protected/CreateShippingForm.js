@@ -16,7 +16,9 @@ import { useNavigate } from "react-router-dom";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { FormControl, InputLabel, Select, MenuItem } from "@mui/material";
 import dayjs from "dayjs";
+import "dayjs/locale/en-gb";
 import {
   Dialog,
   DialogTitle,
@@ -27,6 +29,8 @@ import {
   Checkbox,
 } from "@material-ui/core";
 import { fetchProductionsByOrderId } from "../../../services/productionService";
+
+dayjs.locale("en-gb");
 
 export const ScreenCreateShippingForm = (props) => {
   const location = useLocation();
@@ -281,7 +285,9 @@ export const ScreenCreateShippingForm = (props) => {
                 onClose={() => handleClose(params.row.Material.id)}
                 aria-labelledby="form-dialog-title"
               >
-                <DialogTitle id="form-dialog-title">Select Productions to Send</DialogTitle>
+                <DialogTitle id="form-dialog-title">
+                  Select Productions to Send
+                </DialogTitle>
                 <DialogContent>
                   <FormGroup>
                     {options
@@ -325,9 +331,7 @@ export const ScreenCreateShippingForm = (props) => {
                               disabled={totalSent >= neededQuantity}
                             />
                           }
-                          label={
-                            `(${option.batchNumber}) ${option.reference}`
-                          }
+                          label={`(${option.batchNumber}) ${option.reference}`}
                         />
                       ))}
                   </FormGroup>
@@ -356,7 +360,10 @@ export const ScreenCreateShippingForm = (props) => {
           const selectedProductions = (
             productionsSent[params.row.Material.id] || []
           )
-            .map((production) => `(${production.batchNumber}) ${production.reference}`)
+            .map(
+              (production) =>
+                `(${production.batchNumber}) ${production.reference}`
+            )
             .join(", ");
           return (
             <div
@@ -519,20 +526,7 @@ export const ScreenCreateShippingForm = (props) => {
                   onChange={(newValue) => {
                     setPreparationDate(newValue.format("YYYY-MM-DD"));
                   }}
-                  sx={{ width: "100%" }}
-                />
-              </LocalizationProvider>
-            </Grid>
-            <Grid item xs={4}>
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DatePicker
-                  label="Sending Date"
-                  name="sendingDate"
-                  value={dayjs(sendingDate)}
-                  onChange={(newValue) => {
-                    setSendingDate(newValue.format("YYYY-MM-DD"));
-                  }}
-                  inputFormat="DD/MM/YYYY"
+                  format="DD/MM/YYYY"
                   sx={{ width: "100%" }}
                 />
               </LocalizationProvider>
@@ -546,18 +540,42 @@ export const ScreenCreateShippingForm = (props) => {
                   onChange={(newValue) => {
                     setCarrierOrderDate(newValue.format("YYYY-MM-DD"));
                   }}
+                  format="DD/MM/YYYY"
                   sx={{ width: "100%" }}
                 />
               </LocalizationProvider>
             </Grid>
             <Grid item xs={4}>
-              <TextField
-                label="Carrier Name"
-                fullWidth
-                name="carrier"
-                value={carrier}
-                onChange={(e) => setCarrier(e.target.value)}
-              />
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  label="Sending Date"
+                  name="sendingDate"
+                  value={dayjs(sendingDate)}
+                  onChange={(newValue) => {
+                    setSendingDate(newValue.format("YYYY-MM-DD"));
+                  }}
+                  format="DD/MM/YYYY"
+                  sx={{ width: "100%" }}
+                />
+              </LocalizationProvider>
+            </Grid>
+
+            <Grid item xs={4}>
+              <FormControl fullWidth>
+                <InputLabel>Carrier Name</InputLabel>
+                <Select
+                  label="Carrier Name"
+                  value={carrier}
+                  onChange={(e) => setCarrier(e.target.value)}
+                  name="carrier"
+                >
+                  <MenuItem value="Area Time">Area Time</MenuItem>
+                  <MenuItem value="GoPak">GoPak</MenuItem>
+                  <MenuItem value="Marken">Marken</MenuItem>
+                  <MenuItem value="QuickSTAT">QuickSTAT</MenuItem>
+                  <MenuItem value="Transcourrier">Transcourrier</MenuItem>
+                </Select>
+              </FormControl>
             </Grid>
             <Grid item xs={4}>
               <TextField

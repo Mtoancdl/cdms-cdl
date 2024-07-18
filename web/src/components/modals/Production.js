@@ -294,7 +294,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                 onChange={(newValue) => {
                   setProductionDate(newValue);
                 }}
-                format="DD/MM/YYYY" 
+                format="DD/MM/YYYY"
                 maxDate={dayjs()} 
                 sx={{ width: "100%" }}
               />
