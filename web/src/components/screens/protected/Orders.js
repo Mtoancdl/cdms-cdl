@@ -74,7 +74,7 @@ export const ScreenOrders = (props) => {
       return "";
     }
     if (order.isFirstSupply) {
-      return "FS";
+      return "First Supply";
     }
     const orderDate = moment(order.orderDate, "DD/MM/YYYY")
       .startOf("day")
@@ -85,7 +85,7 @@ export const ScreenOrders = (props) => {
 
     // Check if the sendingDate is before the orderDate
     if (sendingDate < orderDate) {
-      return "NP";
+      return "Not Possible";
     }
 
     let workingDays = 0;

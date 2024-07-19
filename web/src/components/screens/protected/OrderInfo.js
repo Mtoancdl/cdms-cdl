@@ -10,6 +10,8 @@ import { getOrder, updateOrder } from "../../../redux/actions/order";
 import { useLocation, useNavigate } from "react-router-dom";
 import OrderTable from "../../ui/OrderTable";
 import Swal from "sweetalert2";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Checkbox from "@mui/material/Checkbox";
 import ReadOnlyTextField from "../../ui/ReadOnlyTextField";
 import UserInfo from "../../ui/UserInfo";
 import Dialog from "@mui/material/Dialog";
@@ -41,6 +43,18 @@ export const ScreenOrderInfo = (props) => {
   const sponsorStudyCode = order?.Center?.Study?.sponsorStudyCode;
   const centerId = location.state?.centerId;
   const [comment, setComment] = React.useState(order?.comment);
+  const addressParts = [
+    order?.hospital,
+    order?.ward,
+    order?.building ? `Building: ${order.building}` : null,
+    order?.street,
+    order?.floor ? `Floor: ${order.floor}` : null,
+    order?.zipcode,
+    order?.shippingAddress,
+  ];
+  const filteredAddress = addressParts
+    .filter((part) => part && part.trim() !== "")
+    .join(", ");
 
   const cancelOrder = async () => {
     try {
@@ -154,7 +168,7 @@ export const ScreenOrderInfo = (props) => {
     (supply) => supply.Material.type === "document"
   );
 
-  const CustomDataGrid = ({ rows, headerName }) => {
+  const CustomDataGrid = ({ rows = [], headerName }) => {
     const columns = [
       {
         field: "materialName",
@@ -175,7 +189,7 @@ export const ScreenOrderInfo = (props) => {
       },
     ];
 
-    if (rows.length === 0) {
+    if (rows?.length === 0) {
       return <div></div>;
     }
 
@@ -341,7 +355,7 @@ export const ScreenOrderInfo = (props) => {
 
           <ReadOnlyTextField
             title="SHIPPING ADDRESS"
-            value={order.shippingAddress}
+            value={filteredAddress}
             multiline
             maxRows={4}
           />
@@ -373,13 +387,28 @@ export const ScreenOrderInfo = (props) => {
               />
             </div>
           </Box>
+          <Box sx={{ px: 2 }}>
+            <FormControlLabel
+              control={
+                <Checkbox checked={order.isFirstSupply} name="isFirstSupply" />
+              }
+              label="First supply"
+              disabled
+            />
+            <FormControlLabel
+              control={<Checkbox checked={order.isDemokit} name="isDemoKit" />}
+              label="Demo kit"
+              disabled
+            />
+          </Box>
 
           {cdlUser && (
             <Box
               sx={{
                 display: "flex",
-                justifyContent: "center",
+
                 alignItems: "center",
+                px: 2,
               }}
             >
               <TextField
@@ -388,28 +417,29 @@ export const ScreenOrderInfo = (props) => {
                 label="Comment"
                 multiline
                 rows={4}
-                sx={{ m: 1, width: "70%" }}
+                sx={{ mr: 2, width: "70%" }}
                 value={comment}
                 onChange={(event) => {
                   setComment(event.target.value);
                 }}
               />
-              <Button
-                variant="contained"
-                color="primary"
-                sx={{
-                  height: "fit-content",
-                  width: "20%",
-                  m: 1,
-                  padding: "16px",
-                }}
-                onClick={() => {
-                  store.dispatch(updateOrder(order.id, { comment }));
-                  showSuccessAlert("The comment was successfully updated");
-                }}
-              >
-                Update comment
-              </Button>
+              {adminUser && (
+                <Button
+                  variant="contained"
+                  color="primary"
+                  sx={{
+                    height: "fit-content",
+                    width: "30%",
+                    padding: "16px",
+                  }}
+                  onClick={async () => {
+                    await store.dispatch(updateOrder(order.id, { comment }));
+                    showSuccessAlert("The comment was successfully updated");
+                  }}
+                >
+                  Update comment
+                </Button>
+              )}
             </Box>
           )}
           {selectedRow && (

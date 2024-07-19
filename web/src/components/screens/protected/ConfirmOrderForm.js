@@ -5,6 +5,8 @@ import { CustomTextField } from "../../ui/CustomTextField";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
 import { DataGrid } from "@mui/x-data-grid";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Checkbox from "@mui/material/Checkbox";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { useSelector } from "react-redux";
@@ -16,29 +18,18 @@ export const ScreenConfirmOrderForm = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
+  const isAdmin = user.role === "admin";
   const orderData = location.state?.orderData;
   const materials = location.state.materials;
   const centerId = location.state?.centerId;
   const studyId = location.state?.studyId;
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
+  console.log("orderData", orderData);
 
   if (!orderData) {
     return null;
   }
-
-  const shippingAddress = [
-    orderData?.ward ? `Ward: ${orderData.ward.replace(/,/g, "")}` : null,
-    orderData?.floor ? `Floor: ${orderData.floor.replace(/,/g, "")}` : null,
-    orderData?.building ? `Building: ${orderData.building.replace(/,/g, "")}` : null,
-    orderData?.hospital ? orderData.hospital.replace(/,/g, "") : null,
-    orderData?.street ? orderData.street.replace(/,/g, "") : null,
-    orderData?.city ? orderData.city.replace(/,/g, "") : null,
-    orderData?.zipcode ? orderData.zipcode.replace(/,/g, "") : null,
-    orderData?.country ? orderData.country.replace(/,/g, "") : null,
-]
-    .filter(Boolean)
-    .join(", ");
 
   const handleEditOrder = () => {
     navigate("/orders/new", {
@@ -65,22 +56,34 @@ export const ScreenConfirmOrderForm = (props) => {
           (total, material) => total + material.quantity,
           0
         ),
-        shippingAddress: shippingAddress,
+        hospital: orderData.hospital,
+        street: orderData.street,
+        zipcode: orderData.zipcode,
+        floor: orderData.floor,
+        building: orderData.building,
+        ward: orderData.ward,
+        contactName: orderData.name,
+        contactEmail: orderData.email,
         comment: orderData.comment,
         contactPhone: orderData.phone,
+        isFirstSupply: orderData.isFirstSupply,
+        isDemokit: orderData.isDemokit,
+        shippingAddress: orderData.city + ", " + orderData.country,
       });
 
       // Get the created order's id to link the supplies
       const orderId = orderResponse.id;
       for (const material of materials) {
-        const supplyResponse = await createSupply({
+        await createSupply({
           materialId: material.id,
           quantity: material.quantity,
           orderId: orderId,
         });
       }
       showSuccessAlert("Your order was successfully created");
-      navigate(`/order`, { state: { orderId, studyId, centerNumber, centerId, studyCode } });
+      navigate(`/order`, {
+        state: { orderId, studyId, centerNumber, centerId, studyCode },
+      });
     } catch (error) {
       showErrorAlert("An error occurred while creating the order");
       console.error("An error occurred while creating the order:", error);
@@ -173,7 +176,11 @@ export const ScreenConfirmOrderForm = (props) => {
 
           <Grid container spacing={2}>
             {Object.entries(orderData).map(([key, value]) => {
-              if (["centerId", "comment"].includes(key)) {
+              if (
+                ["centerId", "comment", "isFirstSupply", "isDemokit"].includes(
+                  key
+                )
+              ) {
                 return null;
               }
 
@@ -183,7 +190,6 @@ export const ScreenConfirmOrderForm = (props) => {
                   name={key}
                   defaultValue={value}
                   disabled
-                  InputLabelProps={{ shrink: true }}
                 />
               );
             })}
@@ -237,7 +243,29 @@ export const ScreenConfirmOrderForm = (props) => {
               sx={{ mb: 2 }}
               value={orderData.comment}
               readOnly
+              disabled
             />
+          )}
+          {isAdmin && (
+            <div>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={orderData.isFirstSupply}
+                    name="isFirstSupply"
+                  />
+                }
+                label="First supply"
+                disabled
+              />
+              <FormControlLabel
+                control={
+                  <Checkbox checked={orderData.isDemokit} name="isDemoKit" />
+                }
+                label="Demo kit"
+                disabled
+              />
+            </div>
           )}
           <UserInfo
             title="PERSON PLACING THIS ORDER"

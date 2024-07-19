@@ -306,7 +306,7 @@ export const ScreenShippingInfo = (props) => {
             studyCode={studyCode}
             centerNumber={centerNumber}
           />
-          {shipment?.status === "shipped" && (
+          {(["shipped", "programmed"].includes(shipment?.status)) && (
             <Grid container justifyContent="space-around">
               <Button
                 variant="contained"

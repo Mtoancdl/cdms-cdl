@@ -11,6 +11,8 @@ import { NoRowOverlay } from "../../table/NoRowOverlay";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import { CustomTextField } from "../../ui/CustomTextField";
 import { getCenterData } from "../../../redux/actions/center";
 
@@ -18,6 +20,7 @@ export const ScreenCreateOrderForm = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
+  const isAdmin = user.role === "admin";
   const initialOrderData = location.state?.orderData || {};
   const materialsInitial = location.state?.materials || [];
   const centerId =
@@ -43,32 +46,44 @@ export const ScreenCreateOrderForm = (props) => {
   const [floor, setFloor] = React.useState(initialOrderData.floor || "");
   const [zipcode, setZipcode] = React.useState(initialOrderData.zipcode || "");
   const [phone, setPhone] = React.useState(
-    initialOrderData.phone || center?.officePhone || ""
+    initialOrderData.phone || center?.contactPhone || ""
+  );
+  const [name, setName] = React.useState(
+    initialOrderData.name || center?.contactName || ""
+  );
+  const [email, setEmail] = React.useState(
+    initialOrderData.email || center?.contactEmail || ""
   );
   const [comment, setComment] = React.useState(initialOrderData.comment || "");
+  const [isFirstSupply, setIsFirstSupply] = React.useState(
+    initialOrderData.isFirstSupply || false
+  );
+  const [isDemokit, setIsDemokit] = React.useState(
+    initialOrderData.isDemokit || false
+  );
   const [errorMessage, setErrorMessage] = React.useState(""); // error if no material ordered
   const [fieldErrors, setFieldErrors] = React.useState({}); // error if fields are empty
   const scrollRef = React.useRef(null);
 
-React.useEffect(() => {
-  const currentScrollRef = scrollRef.current;
+  React.useEffect(() => {
+    const currentScrollRef = scrollRef.current;
 
-  return () => {
-    // Store scroll position before component update
+    return () => {
+      // Store scroll position before component update
+      if (currentScrollRef) {
+        currentScrollRef.scrollTop = window.scrollY;
+      }
+    };
+  }, [quantities]); // Run effect when `quantities` changes
+
+  React.useEffect(() => {
+    const currentScrollRef = scrollRef.current;
+
+    // Restore scroll position after component update
     if (currentScrollRef) {
-      currentScrollRef.scrollTop = window.scrollY;
+      window.scrollTo(0, currentScrollRef.scrollTop);
     }
-  };
-}, [quantities]); // Run effect when `quantities` changes
-
-React.useEffect(() => {
-  const currentScrollRef = scrollRef.current;
-
-  // Restore scroll position after component update
-  if (currentScrollRef) {
-    window.scrollTo(0, currentScrollRef.scrollTop);
-  }
-}, [quantities]); 
+  }, [quantities]);
 
   const validateFields = () => {
     const errors = {};
@@ -193,6 +208,10 @@ React.useEffect(() => {
       country,
       phone,
       comment,
+      name,
+      email,
+      isFirstSupply,
+      isDemokit,
     };
 
     navigate("/orders/confirm", {
@@ -281,14 +300,38 @@ React.useEffect(() => {
               error={!!fieldErrors.zipcode}
               helperText={fieldErrors.zipcode}
             />
-            <CustomTextField name="city" value={center?.city} readOnly InputLabelProps={{ shrink: true }} />
-            <CustomTextField name="country" value={center?.country} readOnly InputLabelProps={{ shrink: true }} />
+            <CustomTextField
+              name="city"
+              value={center?.city}
+              readOnly
+              InputLabelProps={{ shrink: true }}
+            />
+            <CustomTextField
+              name="country"
+              value={center?.country}
+              readOnly
+              InputLabelProps={{ shrink: true }}
+            />
             <CustomTextField
               name="phone"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               error={!!fieldErrors.phone}
               helperText={fieldErrors.phone}
+            />
+            <CustomTextField
+              name="Recipient Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              error={!!fieldErrors.name}
+              helperText={fieldErrors.name}
+            />
+            <CustomTextField
+              name="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              error={!!fieldErrors.email}
+              helperText={fieldErrors.email}
             />
           </Grid>
         </Box>
@@ -328,6 +371,30 @@ React.useEffect(() => {
             value={comment}
             onChange={(e) => setComment(e.target.value)}
           />
+          {isAdmin && (
+            <div>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={isFirstSupply}
+                    onChange={(e) => setIsFirstSupply(e.target.checked)}
+                    name="isFirstSupply"
+                  />
+                }
+                label="First supply"
+              />
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={isDemokit}
+                    onChange={(e) => setIsDemokit(e.target.checked)}
+                    name="isDemoKit"
+                  />
+                }
+                label="Demo kit"
+              />
+            </div>
+          )}
           <Grid
             item
             xs={12}

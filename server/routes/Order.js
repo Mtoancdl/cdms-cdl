@@ -22,11 +22,21 @@ module.exports = class RouteUser {
       confirmationDate: Joi.date().allow(null),
       UserId: Joi.number().integer().required(),
       confirmedById: Joi.number().integer().allow(null),
-      shippingAddress: Joi.string().required(),
+      contactName: Joi.string().required(),
+      contactEmail: Joi.string().email().required(),
+      hospital: Joi.string().required(),
+      street: Joi.string().required(),
+      zipcode: Joi.string().required(),
+      floor: Joi.string().allow(""),
+      building: Joi.string().allow(""),
+      ward: Joi.string().allow(""),
       comment: Joi.string().allow(""),
       centerId: Joi.number().integer().required(),
       totalQuantity: Joi.number().integer().min(1),
       contactPhone: Joi.string().required(),
+      isFirstSupply: Joi.boolean().required(),
+      isDemokit: Joi.boolean().required(),
+      shippingAddress: Joi.string().required(),
     });
 
     // Get all orders
@@ -153,6 +163,7 @@ module.exports = class RouteUser {
       errorMiddleware(async (req, res, next) => {
         const { error } = orderSchema.validate(req.body);
         if (error) {
+          console.log(error);
           return res.status(400).json({ error: error.details[0].message });
         }
 

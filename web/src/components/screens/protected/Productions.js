@@ -711,6 +711,7 @@ export const ScreenProductions = (props) => {
                       ? new Date(selectedProduction.productionDate)
                       : null
                   }
+                  format="DD/MM/YYYY"
                   onChange={(date) => {
                     setProductionDate(date.format("YYYY-MM-DD"));
                   }}
@@ -742,6 +743,7 @@ export const ScreenProductions = (props) => {
                       ? new Date(selectedProduction.expirationDate)
                       : null
                   }
+                  format="DD/MM/YYYY"
                   onChange={(date) => {
                     setExpirationDate(date.format("YYYY-MM-DD"));
                   }}
@@ -774,6 +776,7 @@ export const ScreenProductions = (props) => {
                   onChange={(date) => {
                     setSendingAuthorization(date.format("YYYY-MM-DD"));
                   }}
+                  format="DD/MM/YYYY"
                   label="New Authorization Date"
                 />
               </div>
@@ -850,6 +853,7 @@ export const ScreenProductions = (props) => {
                       setAttributionDate(newValue.format("YYYY-MM-DD"));
                     }
                   }}
+                  format="DD/MM/YYYY"
                   maxDate={dayjs()} // Disable dates after today
                   sx={{ width: "50%" }}
                 />

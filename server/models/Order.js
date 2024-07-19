@@ -11,7 +11,7 @@ module.exports = (sequelize, DataTypes) => {
         orderNumber: {
           type: DataTypes.STRING,
           allowNull: true,
-          },
+        },
         // 'placed', 'cancelled', 'confirmed', 'sent', 'delivered', 'received', 'half shipped half delivered', 'half shipped', 'half delivered', 'lost'
         status: {
           type: DataTypes.STRING,
@@ -29,7 +29,6 @@ module.exports = (sequelize, DataTypes) => {
           allowNull: true,
           validate: {
             isConfirmed(value) {
-
               if (value && !this.confirmedById) {
                 throw new Error(
                   "Order must be confirmed by a user if a confirmation date is provided"
@@ -37,6 +36,11 @@ module.exports = (sequelize, DataTypes) => {
               }
             },
           },
+        },
+        shippingAddress: {
+          type: DataTypes.STRING,
+          allowNull: false,
+          defaultValue: "",
         },
         // the user who placed the order
         UserId: {
@@ -56,13 +60,44 @@ module.exports = (sequelize, DataTypes) => {
           },
           allowNull: true,
         },
-        shippingAddress: {
+        hospital: {
           type: DataTypes.STRING,
           allowNull: false,
+          defaultValue: "",
+        },
+        ward: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+        building: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+        street: {
+          type: DataTypes.STRING,
+          allowNull: false,
+          defaultValue: "",
+        },
+        floor: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+        zipcode: {
+          type: DataTypes.STRING,
+          allowNull: false,
+          defaultValue: "",
         },
         contactPhone: {
           type: DataTypes.STRING,
-          allowNull: false,
+          allowNull: true,
+        },
+        contactEmail: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+        contactName: {
+          type: DataTypes.STRING,
+          allowNull: true,
         },
         comment: {
           type: DataTypes.STRING,
@@ -81,6 +116,10 @@ module.exports = (sequelize, DataTypes) => {
           defaultValue: 0,
         },
         isFirstSupply: {
+          type: DataTypes.BOOLEAN,
+          defaultValue: false,
+        },
+        isDemokit: {
           type: DataTypes.BOOLEAN,
           defaultValue: false,
         },
