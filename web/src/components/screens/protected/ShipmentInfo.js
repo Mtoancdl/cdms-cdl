@@ -55,19 +55,32 @@ export const ScreenShippingInfo = (props) => {
   const study = useSelector((state) =>
     state.study.studies.find((study) => study.cdlStudyCode === studyCode)
   );
+  
+  const addressParts = [
+    order?.hospital,
+    order?.ward,
+    order?.building ? `Building: ${order.building}` : null,
+    order?.street,
+    order?.floor ? `Floor: ${order.floor}` : null,
+    order?.zipcode,
+    order?.shippingAddress,
+  ];
+  const filteredAddress = addressParts
+    .filter((part) => part && part.trim() !== "")
+    .join(", ");
 
   React.useEffect(() => {
     const fetchShipment = async () => {
-      const fetchedShipment = await getShipmentById(
-        order.shipments[shipmentIndex].id
-      );
+      if (order ) {
+  
+      const fetchedShipment = await getShipmentById(order.shipments[shipmentIndex].id);
       setShipment(fetchedShipment);
-
+  
       // Extract the package details
       const packageDetails = fetchedShipment.packageDetails.match(
         /pkg \d+: \d+ l, \d+ h, \d+ w, \d+.\d+ vw/g
       );
-      // Convert into an array of objects with length, height, width and volumetric weight
+      // Convert into an array of objects with length, height, width, and volumetric weight
       const packages = packageDetails?.map((detail) => {
         const parts = detail.split(" ");
         return {
@@ -79,9 +92,10 @@ export const ScreenShippingInfo = (props) => {
       });
       setPackages(packages);
     };
-
+    };
+  
     fetchShipment();
-  }, [order.shipments, shipmentIndex]);
+  }, [order?.shipments, shipmentIndex]);
 
   const handleLostShipment = async () => {
     const result = await showWarningAlert(
@@ -185,16 +199,16 @@ export const ScreenShippingInfo = (props) => {
     });
   };
 
-  const materialsTypeMaterial = order.Supplies.filter(
+  const materialsTypeMaterial = order?.Supplies?.filter(
     (supply) => supply.Material.type === "material"
   );
-  const materialsTypeSupply = order.Supplies.filter(
+  const materialsTypeSupply = order?.Supplies?.filter(
     (supply) => supply.Material.type === "supply"
   );
-  const materialsTypeReagent = order.Supplies.filter(
+  const materialsTypeReagent = order?.Supplies?.filter(
     (supply) => supply.Material.type === "reagent"
   );
-  const materialsTypeDocuments = order.Supplies.filter(
+  const materialsTypeDocuments = order?.Supplies?.filter(
     (supply) => supply.Material.type === "document"
   );
 
@@ -335,7 +349,7 @@ export const ScreenShippingInfo = (props) => {
                 color="primary"
                 size="large"
                 onClick={() => {
-                  printPackingList(shipment, study, order, centerNumber);
+                  printPackingList(shipment, study.sponsorStudyCode, studyCode, order, centerNumber);
                 }}
                 style={{ padding: "16px 32px", margin: "16px" }}
               >
@@ -346,7 +360,7 @@ export const ScreenShippingInfo = (props) => {
                 color="primary"
                 size="large"
                 onClick={() => {
-                  printShippingLabel(order);
+                  printShippingLabel(order, shipment);
                 }}
                 style={{ padding: "16px 32px", margin: "16px" }}
               >
@@ -356,7 +370,7 @@ export const ScreenShippingInfo = (props) => {
           )}
           <ReadOnlyTextField
             title="SHIPPING ADDRESS"
-            value={order.shippingAddress}
+            value={filteredAddress}
             multiline
             maxRows={4}
           />
@@ -451,7 +465,7 @@ export const ScreenShippingInfo = (props) => {
                   label="Carrier Name"
                   fullWidth
                   name="carrier"
-                  value={shipment?.carrier}
+                  value={shipment?.carrier || ''}
                   disabled
                   InputLabelProps={{
                     shrink: true,
@@ -462,7 +476,7 @@ export const ScreenShippingInfo = (props) => {
                 <TextField
                   label="Air Waybill"
                   name="packingSlip"
-                  value={shipment?.packingSlip}
+                  value={shipment?.packingSlip || ''}
                   fullWidth
                   disabled
                   InputLabelProps={{
@@ -475,7 +489,7 @@ export const ScreenShippingInfo = (props) => {
                   label="Number of Packages"
                   type="number"
                   name="numPackages"
-                  value={packages?.length}
+                  value={packages?.length  || ''}
                   fullWidth
                   disabled
                   InputLabelProps={{
@@ -502,7 +516,7 @@ export const ScreenShippingInfo = (props) => {
                     <TextField
                       label="Length"
                       type="number"
-                      value={packages[index]?.length}
+                      value={packages[index]?.length || ''}
                       InputProps={{
                         endAdornment: (
                           <InputAdornment position="end">cm</InputAdornment>
@@ -516,7 +530,7 @@ export const ScreenShippingInfo = (props) => {
                     <TextField
                       label="Height"
                       type="number"
-                      value={packages[index]?.height}
+                      value={packages[index]?.height || ''}
                       InputProps={{
                         endAdornment: (
                           <InputAdornment position="end">cm</InputAdornment>
@@ -530,7 +544,7 @@ export const ScreenShippingInfo = (props) => {
                     <TextField
                       label="Width"
                       type="number"
-                      value={packages[index]?.width}
+                      value={packages[index]?.width || ''}
                       InputProps={{
                         endAdornment: (
                           <InputAdornment position="end">cm</InputAdornment>
@@ -543,7 +557,7 @@ export const ScreenShippingInfo = (props) => {
                   <Grid item xs={2}>
                     <TextField
                       label="Volumetric Weight"
-                      value={packages[index]?.volumetricWeight}
+                      value={packages[index]?.volumetricWeight || ''}
                       type="number"
                       InputProps={{
                         readOnly: true,

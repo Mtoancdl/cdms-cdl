@@ -19,7 +19,6 @@ const persistConfig = {
     "tokenAccess",
     "response",
     "production",
-    "study",
     "material",
     "order",
   ],

@@ -518,7 +518,7 @@ export const ScreenOrderInfo = (props) => {
                 >
                   CANCEL ORDER
                 </Button>
-                <Button
+                {/* <Button
                   variant="contained"
                   color="primary"
                   size="large"
@@ -532,7 +532,7 @@ export const ScreenOrderInfo = (props) => {
                   }}
                 >
                   EDIT ORDER
-                </Button>
+                </Button> */}
 
                 <Button
                   variant="contained"

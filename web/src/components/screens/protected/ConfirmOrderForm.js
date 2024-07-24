@@ -25,7 +25,6 @@ export const ScreenConfirmOrderForm = (props) => {
   const studyId = location.state?.studyId;
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
-  console.log("orderData", orderData);
 
   if (!orderData) {
     return null;

@@ -43,7 +43,6 @@ export const ScreenStudyInfo = (props) => {
   const sponsorManagers = study?.sponsors?.filter(
     (user) => user.role !== "monitor"
   );
-  console.log(sponsorManagers);
   const protocols = study?.protocols;
   const centers = useSelector((state) => state.center.centers);
   const [centersDialogOpen, setCentersDialogOpen] = React.useState(false);

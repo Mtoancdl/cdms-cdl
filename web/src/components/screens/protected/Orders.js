@@ -63,7 +63,6 @@ export const ScreenOrders = (props) => {
   const updatedOrder = useSelector((state) => state.order.updatedOrder);
 
   const handleFSConfirm = () => {
-    console.log(selectedOrder.id, isFirstSupply);
     store.dispatch(updateOrder(selectedOrder.id, { isFirstSupply }));
     setFSDialogOpen(false);
     showSuccessAlert("Order updated successfully");

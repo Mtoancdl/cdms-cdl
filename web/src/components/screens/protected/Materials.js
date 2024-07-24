@@ -75,7 +75,6 @@ export const ScreenMaterials = (props) => {
   );
   const [updatedProtocolMaterials, setUpdatedProtocolMaterials] =
     React.useState(false);
-  console.log("materials", materials);
 
   const handleAddMaterialToProtocol = async (protocolId) => {
     const materialIds = selectedRows;
@@ -85,7 +84,6 @@ export const ScreenMaterials = (props) => {
       }
     });
   };
-  console.log("materials", materials);
 
   const handleProtocolSelect = (event) => {
     const protocolId = event.target.value;
@@ -181,20 +179,6 @@ export const ScreenMaterials = (props) => {
           width: 100,
         },
         {
-          field: "protocols",
-          headerName: "Protocol",
-          width: 200,
-          renderCell: (params) => {
-            if (params.value) {
-              return params.value
-                .map((protocol) => protocol.reference)
-                .join(", ");
-            } else {
-              return "";
-            }
-          },
-        },
-        {
           field: "notes",
           headerName: "",
           width: 400,
@@ -217,6 +201,20 @@ export const ScreenMaterials = (props) => {
               {params.value}
             </div>
           ),
+        },
+        {
+          field: "protocols",
+          headerName: "Protocol",
+          width: 200,
+          renderCell: (params) => {
+            if (params.value) {
+              return params.value
+                .map((protocol) => protocol.reference)
+                .join(", ");
+            } else {
+              return "";
+            }
+          },
         },
       ];
     } else {

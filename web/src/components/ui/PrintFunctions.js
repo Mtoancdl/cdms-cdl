@@ -142,7 +142,7 @@ export const printCdlTracking = (order, shipment, studyCode, centerNumber) => {
   pdf.text("Yes", rightColumn + 5, currentY);
 };
 
-export const printPackingList = (shipment, study, order, centerNumber) => {
+export const printPackingList = (shipment, studyCode, cdlStudyCode, order, centerNumber) => {
   const element = document.getElementById("packing-list");
 
   html2canvas(element).then((canvas) => {
@@ -174,24 +174,27 @@ export const printPackingList = (shipment, study, order, centerNumber) => {
     const frameX = pageCenter - 50;
     const frameY = logoHeight + 40;
     const frameWidth = 100;
-    const frameHeight = 30;
+    const frameHeight = 25;
     // Set the stroke color to black
     pdf.setDrawColor(0, 0, 0); // RGB color
 
     // Draw the frame
     pdf.rect(frameX, frameY, frameWidth, frameHeight).stroke();
 
-    pdf.setFontSize(12); // Set font size for study code
-    pdf.text(`Study ${study.sponsorStudyCode}`, pageCenter, logoHeight + 45, {
+    pdf.setFontSize(12);
+    pdf.text(`Study ${studyCode}`, pageCenter, logoHeight + 45, {
+      align: "center",
+    });
+    pdf.text(`CDL code : ${cdlStudyCode}`, pageCenter, logoHeight + 50, {
       align: "center",
     });
     pdf.text(
-      `Order ${order.orderNumber} - ${formattedDate} `,
+      `Order ${order?.orderNumber} - ${formattedDate} `,
       pageCenter,
       logoHeight + 55,
       { align: "center" }
     );
-    pdf.text(`Center ${centerNumber}`, pageCenter, logoHeight + 65, {
+    pdf.text(`Center ${centerNumber}`, pageCenter, logoHeight + 60, {
       align: "center",
     });
 
@@ -200,7 +203,7 @@ export const printPackingList = (shipment, study, order, centerNumber) => {
   });
 };
 
-export const printShippingLabel = (order) => {
+export const printShippingLabel = (order, shipment) => {
   const doc = new jsPDF();
 
   const width = 50;
@@ -212,47 +215,49 @@ export const printShippingLabel = (order) => {
 
   // Sender
   doc.setFontSize(14);
-  doc.text("Sender:", 10, 40);
+  doc.text("SENDER:", 10, 40);
+  // Draw underline for "SENDER:"
+  doc.line(10, 42, 70, 42); // Adjust x2 according to the desired length
+
   doc.setFontSize(12);
-  doc.text("CDL PHARMA ", 10, 45);
-  doc.text("34 RUE PEYSSONNEL", 10, 50);
-  doc.text("13003 MARSEILLE", 10, 55);
-  doc.text("FRANCE", 10, 60);
+  doc.text("CDL PHARMA ", 10, 50);
+  doc.text("34 RUE PEYSSONNEL", 10, 55);
+  doc.text("13003 MARSEILLE", 10, 60);
+  doc.text("FRANCE", 10, 65);
+  doc.text(shipment.shippedBy.firstname.toUpperCase() + " " + shipment.shippedBy.name.toUpperCase(), 10, 70);
+  doc.text("+33 04 96 20 96 25", 10, 75);
+  doc.text(shipment.shippedBy.email, 10, 80);
 
   // Recipient
   doc.setFontSize(14);
-  doc.text("Recipient:", 110, 40);
+  doc.text("RECIPIENT:", 110, 40);
+  // Draw underline for "RECIPIENT:"
+  doc.line(110, 42, 170, 42); // Adjust x2 according to the desired length
+
   doc.setFontSize(12);
 
-  // Split the address into components
-  const addressComponents = order.shippingAddress
-    .split(",")
-    .map((component) => component.trim().toUpperCase());
-
-  // Format the address lines
   const addressLines = [
-    `${addressComponents[0]}, ${addressComponents[1]}`, // ward and Floor
-    `${addressComponents[2]}`, // Building
-    `${addressComponents[3]}`, // hospital
-    `${addressComponents[4] || ""}`, // Street
-    [addressComponents[5], addressComponents[6], addressComponents[7]]
-      .filter((component) => component)
-      .join(", "),
+    `${order.hospital}`, // Hospital
+    `${order.street || ""}`, // Street
+    order.ward ? `Ward: ${order.ward}` : "", // Ward (optional)
+    order.building ? `Building: ${order.building}` : "", // Building (optional)
+    order.floor ? `Floor: ${order.floor}` : "", // Floor (optional)
+    `${order.zipcode} ${order.shippingAddress.split(",")[0]}`, // Zipcode + City
+    `${order.shippingAddress.split(",")[1].trim()}`, // Country
+    `Name: ${order.contactName}`, // Contact Name
+    `Phone: ${order.contactPhone}`, // Contact Phone
+    `EMAIL: ${order.contactEmail}`, // Contact Email
   ];
-
-  addressLines.forEach((line, index) => {
-    doc.text(line, 110, 45 + index * 5);
+  const filteredAddressLines = addressLines.filter(line => line);
+  
+  filteredAddressLines.forEach((line, index) => {
+    const isEmail = line.startsWith("EMAIL:");
+    doc.text(isEmail ? line : line.toUpperCase(), 110, 50 + index * 5); 
   });
-  doc.text(
-    `Contact Phone: ${order.contactPhone}`,
-    110,
-    45 + addressLines.length * 5
-  );
   doc.save("ShippingLabel.pdf"); // save the PDF
 };
 
 export const printAorForm = (order, shipment, centerNumber, study) => {
-  console.log(order, shipment, centerNumber, study);
   const pdf = new jsPDF("p", "mm", "a4"); // A4 size page of PDF
   const logoHeight = addLogoToPdf(pdf);
   const pageWidth = pdf.internal.pageSize.getWidth();
@@ -278,9 +283,9 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
   const rightColumn = pageWidth / 2 + 40;
 
   const addressParts = order.shippingAddress.split(", ");
-  const city = addressParts[addressParts.length - 3];
-  const country = addressParts[addressParts.length - 1];
-  const hospital = addressParts[addressParts.length - 5];
+  const city = addressParts[0];
+  const country = addressParts[1];
+  const hospital = order.hospital;
 
   // Study row
   pdf.text(`Study:`, leftMargin, logoHeight + 35);
