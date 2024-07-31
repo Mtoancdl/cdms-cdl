@@ -14,7 +14,6 @@ import { FormControl, InputLabel } from "@mui/material";
 
 export const ScreenAudit = () => {
   const users = useSelector((state) => state.user.users);
-  const isLoading = useSelector((state) => state.user.isLoadingUsers);
   const [httpRequests, setHttpRequests] = useState([]);
   const [pageSize, setPageSize] = useState(100);
   const [page, setPage] = useState(0);
@@ -47,6 +46,7 @@ export const ScreenAudit = () => {
     };
 
     fetchData().catch(console.error);
+    // eslint-disable-next-line
   }, [page, pageSize, filter]);
 
   // Fetch users

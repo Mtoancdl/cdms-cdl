@@ -95,6 +95,7 @@ export const ScreenShippingInfo = (props) => {
     };
   
     fetchShipment();
+    // eslint-disable-next-line
   }, [order?.shipments, shipmentIndex]);
 
   const handleLostShipment = async () => {

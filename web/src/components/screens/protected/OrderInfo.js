@@ -40,7 +40,9 @@ export const ScreenOrderInfo = (props) => {
   const studyCode = cdlUser
     ? order?.Center?.Study?.cdlStudyCode
     : order?.Center?.Study?.sponsorStudyCode;
+    // eslint-disable-next-line
   const sponsorStudyCode = order?.Center?.Study?.sponsorStudyCode;
+  // eslint-disable-next-line
   const centerId = location.state?.centerId;
   const [comment, setComment] = React.useState(order?.comment);
   const addressParts = [

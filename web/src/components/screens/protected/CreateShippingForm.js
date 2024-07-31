@@ -74,6 +74,18 @@ export const ScreenCreateShippingForm = (props) => {
   const [showErrorMessage, setShowErrorMessage] = React.useState(false);
 
   const [open, setOpen] = React.useState(false);
+  const addressParts = [
+    order?.hospital,
+    order?.ward,
+    order?.building ? `Building: ${order.building}` : null,
+    order?.street,
+    order?.floor ? `Floor: ${order.floor}` : null,
+    order?.zipcode,
+    order?.shippingAddress,
+  ];
+  const filteredAddress = addressParts
+    .filter((part) => part && part.trim() !== "")
+    .join(", ");
 
   const handleClickOpen = (id) => {
     setOpen((prevOpen) => ({ ...prevOpen, [id]: true }));
@@ -472,7 +484,7 @@ export const ScreenCreateShippingForm = (props) => {
           />
           <ReadOnlyTextField
             title="SHIPPING ADDRESS"
-            value={order.shippingAddress}
+            value={filteredAddress}
             multiline
           />
 

@@ -42,6 +42,7 @@ export const ScreenCenterInfo = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
   const centerId = location.state?.centerId;
+  // eslint-disable-next-line
   const studyId = location.state?.studyId;
   const center = useSelector((state) => state.center.center);
   const employees = useSelector((state) => state.user?.employees);
