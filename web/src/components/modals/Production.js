@@ -42,6 +42,10 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
   const [firstReference, setFirstReference] = React.useState("");
   const [errorMessage, setErrorMessage] = React.useState("");
   const refName = `${studyCode?.replace("-", "").slice(2)}NA`;
+  const [dateError, setDateError] = React.useState({
+    expirationDate: false,
+    sendingAuthorization: false,
+  });
 
   const generateReferences = React.useCallback(() => {
     if (!firstReference || !quantity) {
@@ -76,6 +80,28 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
   React.useEffect(() => {
     setReferences(generateReferences());
   }, [generateReferences]);
+
+  React.useEffect(() => {
+    const validateDates = () => {
+      let expirationDateError = false;
+      let sendingAuthorizationError = false;
+
+      if (productionDate && expirationDate) {
+        expirationDateError = dayjs(expirationDate).isBefore(dayjs(productionDate));
+      }
+
+      if (productionDate && sendingAuthorization) {
+        sendingAuthorizationError = dayjs(sendingAuthorization).isBefore(dayjs(productionDate)) || (expirationDate && dayjs(sendingAuthorization).isAfter(dayjs(expirationDate)));
+      }
+
+      setDateError({
+        expirationDate: expirationDateError,
+        sendingAuthorization: sendingAuthorizationError,
+      });
+    };
+
+    validateDates();
+  }, [productionDate, expirationDate, sendingAuthorization]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -295,7 +321,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                   setProductionDate(newValue);
                 }}
                 format="DD/MM/YYYY"
-                maxDate={dayjs()} 
+                maxDate={dayjs()}
                 sx={{ width: "100%" }}
               />
             </LocalizationProvider>
@@ -314,6 +340,13 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                 required={
                   selectedMaterial && selectedMaterial.type === "material"
                 }
+                slotProps={{
+                  textField: {
+                    fullWidth: true,
+                    error: dateError.expirationDate,
+                    helperText: dateError.expirationDate ? "Expiration date must be after production date" : "",
+                  },
+                }}
               />
             </LocalizationProvider>
             {selectedMaterial && selectedMaterial.type !== "material" && (
@@ -343,8 +376,15 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                   setSendingAuthorization(newValue);
                 }}
                 format="DD/MM/YYYY"
-                maxDate={dayjs()} 
+                maxDate={dayjs()}
                 sx={{ width: "100%" }}
+                slotProps={{
+                  textField: {
+                    fullWidth: true,
+                    error: dateError.sendingAuthorization,
+                    helperText: dateError.sendingAuthorization ? "Sending Authorization must be after production and before expiration date" : "",
+                  },
+                }}
               />
             </LocalizationProvider>
           </Grid>

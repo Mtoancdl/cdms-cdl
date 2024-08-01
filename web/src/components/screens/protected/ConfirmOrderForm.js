@@ -13,6 +13,7 @@ import { useSelector } from "react-redux";
 import UserInfo from "../../ui/UserInfo";
 import { createOrder, createSupply } from "../../../services/orderService";
 import { showErrorAlert, showSuccessAlert } from "../../ui/utils/AlertUtils";
+import dayjs from "dayjs";
 
 export const ScreenConfirmOrderForm = (props) => {
   const location = useLocation();
@@ -48,7 +49,7 @@ export const ScreenConfirmOrderForm = (props) => {
       // Create the order
       const orderResponse = await createOrder({
         status: "placed",
-        orderDate: new Date(),
+        orderDate: orderData.orderDate ? dayjs(orderData.orderDate, 'DD/MM/YYYY').toDate() : new Date(),
         UserId: user.id,
         centerId: centerId,
         totalQuantity: materials.reduce(
@@ -246,25 +247,38 @@ export const ScreenConfirmOrderForm = (props) => {
             />
           )}
           {isAdmin && (
-            <div>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={orderData.isFirstSupply}
-                    name="isFirstSupply"
+            <Box sx={{ p: 2 }}>
+              <Grid container alignItems="center" spacing={2}>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={orderData.isFirstSupply}
+                      name="isFirstSupply"
+                    />
+                  }
+                  label="First supply"
+                  disabled
+                />
+                <FormControlLabel
+                  control={
+                    <Checkbox checked={orderData.isDemokit} name="isDemoKit" />
+                  }
+                  label="Demo kit"
+                  disabled
+                />
+                <Grid item xs={4}>
+                  <TextField
+                    label="Order date"
+                    name="orderDate"
+                    value={orderData.orderDate}
+                    InputProps={{
+                      readOnly: true,
+                    }}
+                    sx={{ width: "100%" }}
                   />
-                }
-                label="First supply"
-                disabled
-              />
-              <FormControlLabel
-                control={
-                  <Checkbox checked={orderData.isDemokit} name="isDemoKit" />
-                }
-                label="Demo kit"
-                disabled
-              />
-            </div>
+                </Grid>
+              </Grid>
+            </Box>
           )}
           <UserInfo
             title="PERSON PLACING THIS ORDER"

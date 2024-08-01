@@ -126,7 +126,9 @@ export const printCdlTracking = (order, shipment, studyCode, centerNumber) => {
   let currentY = pdf.autoTable.previous.finalY + 10;
 
   // PACKAGES
-  const packageDetails = shipment.packageDetails.match(/pkg \d+: \d+ l, \d+ h, \d+ w, \d+.\d+ vw/g);
+  const packageDetails = shipment.packageDetails.match(
+    /pkg \d+: \d+ l, \d+ h, \d+ w, \d+.\d+ vw/g
+  );
   // Convert into an array of objects with length, height, width, and volumetric weight
   const packages = packageDetails?.map((detail) => {
     const parts = detail.split(" ");
@@ -139,18 +141,18 @@ export const printCdlTracking = (order, shipment, studyCode, centerNumber) => {
   });
   // Define the headers for the packages table
   const packageHeaders = [
-    ["Package", "Length", "Height", "Width", "Volumetric Weight"]
+    ["Package", "Length", "Height", "Width", "Volumetric Weight"],
   ];
-  
+
   // Map the packages data to the table rows
   const packageRows = packages.map((pkg, index) => [
     `Package ${index + 1}`,
-    `${pkg.length || ''} cm`,
-    `${pkg.height || ''} cm`,
-    `${pkg.width || ''} cm`,
-    `${pkg.volumetricWeight || ''} kg`
+    `${pkg.length || ""} cm`,
+    `${pkg.height || ""} cm`,
+    `${pkg.width || ""} cm`,
+    `${pkg.volumetricWeight || ""} kg`,
   ]);
-  
+
   // Add the packages table to the PDF
   pdf.autoTable({
     head: packageHeaders,
@@ -158,11 +160,11 @@ export const printCdlTracking = (order, shipment, studyCode, centerNumber) => {
     startY: currentY, // Start after the previous table
     margin: { left: 10, right: 10 },
     columnStyles: {
-      0: { cellWidth: 50, overflow: 'linebreak' },
-      1: { cellWidth: 30, overflow: 'linebreak' },
-      2: { cellWidth: 30, overflow: 'linebreak' },
-      3: { cellWidth: 30, overflow: 'linebreak' },
-      4: { cellWidth: 50, overflow: 'linebreak' },
+      0: { cellWidth: 50, overflow: "linebreak" },
+      1: { cellWidth: 30, overflow: "linebreak" },
+      2: { cellWidth: 30, overflow: "linebreak" },
+      3: { cellWidth: 30, overflow: "linebreak" },
+      4: { cellWidth: 50, overflow: "linebreak" },
     },
   });
 
@@ -381,7 +383,7 @@ export const printShippingLabel = (order, shipment) => {
   doc.setFontSize(14);
   doc.text("SENDER:", 10, 40);
   // Draw underline for "SENDER:"
-  doc.line(10, 42, 70, 42); 
+  doc.line(10, 42, 70, 42);
 
   doc.setFontSize(12);
   doc.text("CDL PHARMA ", 10, 50);
@@ -402,7 +404,7 @@ export const printShippingLabel = (order, shipment) => {
   doc.setFontSize(14);
   doc.text("RECIPIENT:", 110, 40);
   // Draw underline for "RECIPIENT:"
-  doc.line(110, 42, 170, 42); 
+  doc.line(110, 42, 170, 42);
 
   doc.setFontSize(12);
 

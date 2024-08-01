@@ -15,6 +15,10 @@ import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import { CustomTextField } from "../../ui/CustomTextField";
 import { getCenterData } from "../../../redux/actions/center";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import dayjs from "dayjs";
 
 export const ScreenCreateOrderForm = (props) => {
   const location = useLocation();
@@ -61,6 +65,7 @@ export const ScreenCreateOrderForm = (props) => {
   const [isDemokit, setIsDemokit] = React.useState(
     initialOrderData.isDemokit || false
   );
+  const [orderDate, setOrderDate] = React.useState(null);
   const [errorMessage, setErrorMessage] = React.useState(""); // error if no material ordered
   const [fieldErrors, setFieldErrors] = React.useState({}); // error if fields are empty
   const scrollRef = React.useRef(null);
@@ -212,6 +217,7 @@ export const ScreenCreateOrderForm = (props) => {
       email,
       isFirstSupply,
       isDemokit,
+      orderDate: orderDate ? orderDate.format('DD/MM/YYYY') : null,
     };
 
     navigate("/orders/confirm", {
@@ -372,33 +378,52 @@ export const ScreenCreateOrderForm = (props) => {
             onChange={(e) => setComment(e.target.value)}
           />
           {isAdmin && (
-            <div>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={isFirstSupply}
-                    onChange={(e) => setIsFirstSupply(e.target.checked)}
-                    name="isFirstSupply"
+            <Grid container alignItems="center" spacing={2}>
+              <Grid item xs={4}>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={isFirstSupply}
+                      onChange={(e) => setIsFirstSupply(e.target.checked)}
+                      name="isFirstSupply"
+                    />
+                  }
+                  label="First supply"
+                />
+              </Grid>
+              <Grid item xs={4}>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={isDemokit}
+                      onChange={(e) => setIsDemokit(e.target.checked)}
+                      name="isDemoKit"
+                    />
+                  }
+                  label="Demo kit"
+                />
+              </Grid>
+              <Grid item xs={4}>
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DatePicker
+                    label="Order date"
+                    name="orderDate"
+                    value={orderDate}
+                    onChange={(newValue) => {
+                      setOrderDate(newValue);
+                    }}
+                    format="DD/MM/YYYY"
+                    maxDate={dayjs()}
+                    sx={{ width: "100%" }}
                   />
-                }
-                label="First supply"
-              />
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={isDemokit}
-                    onChange={(e) => setIsDemokit(e.target.checked)}
-                    name="isDemoKit"
-                  />
-                }
-                label="Demo kit"
-              />
-            </div>
+                </LocalizationProvider>
+              </Grid>
+            </Grid>
           )}
           <Grid
             item
             xs={12}
-            style={{ display: "flex", justifyContent: "flex-end" }}
+            style={{ display: "flex", justifyContent: "flex-end", marginTop: 20 }}
           >
             <Button
               variant="contained"
