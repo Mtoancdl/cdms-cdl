@@ -18,7 +18,6 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { FormControl, InputLabel, Select, MenuItem } from "@mui/material";
 import dayjs from "dayjs";
-import "dayjs/locale/en-gb";
 import {
   Dialog,
   DialogTitle,
@@ -29,8 +28,6 @@ import {
   Checkbox,
 } from "@material-ui/core";
 import { fetchProductionsByOrderId } from "../../../services/productionService";
-
-dayjs.locale("en-gb");
 
 export const ScreenCreateShippingForm = (props) => {
   const location = useLocation();
@@ -530,7 +527,7 @@ export const ScreenCreateShippingForm = (props) => {
 
           <Grid container spacing={2} style={{ marginTop: "12px" }}>
             <Grid item xs={4}>
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
                 <DatePicker
                   label="Preparation Date"
                   name="preparationDate"
@@ -544,7 +541,7 @@ export const ScreenCreateShippingForm = (props) => {
               </LocalizationProvider>
             </Grid>
             <Grid item xs={4}>
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
                 <DatePicker
                   label="Carrier Order Date"
                   name="carrierOrderDate"
@@ -558,7 +555,7 @@ export const ScreenCreateShippingForm = (props) => {
               </LocalizationProvider>
             </Grid>
             <Grid item xs={4}>
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
                 <DatePicker
                   label="Sending Date"
                   name="sendingDate"

@@ -225,7 +225,7 @@ export const printCdlTracking = (order, shipment, studyCode, centerNumber) => {
   pdf.text("No", rightColumn + 25, currentY);
 
   currentY += lineHeight;
-  pdf.text(`Order date:`, 10, currentY);
+  pdf.text(`Client order date:`, 10, currentY);
   pdf.text(formattedOrderDate, leftColumn, currentY);
   pdf.text("First supply:", 120, currentY);
   pdf.rect(rightColumn, currentY - checkboxSize, checkboxSize, checkboxSize); // Checkbox
@@ -287,12 +287,19 @@ export const printPackingList = (
   pdf.text(`CDL (${cdlStudyCode})`, pageCenter, logoHeight + 45, {
     align: "center",
   });
+  // Set the font to bold
+  pdf.setFont("helvetica", "bold");
+
+  // Draw the text
   pdf.text(
     `Order ${order?.orderNumber} - ${formattedDate} `,
     pageCenter,
     logoHeight + 50,
     { align: "center" }
   );
+
+  // Optionally, reset the font to normal if needed for subsequent text
+  pdf.setFont("helvetica", "normal");
   pdf.text(`Center ${centerNumber}`, pageCenter, logoHeight + 55, {
     align: "center",
   });
@@ -390,15 +397,15 @@ export const printShippingLabel = (order, shipment) => {
   doc.text("34 RUE PEYSSONNEL", 10, 55);
   doc.text("13003 MARSEILLE", 10, 60);
   doc.text("FRANCE", 10, 65);
-  doc.text(
+  doc.text("Name: " +
     shipment.shippedBy.firstname.toUpperCase() +
       " " +
       shipment.shippedBy.name.toUpperCase(),
     10,
     70
   );
-  doc.text("+33 04 96 20 96 25", 10, 75);
-  doc.text(shipment.shippedBy.email, 10, 80);
+  doc.text("Phone: +33 04 96 20 96 25", 10, 75);
+  doc.text("Email: " +shipment.shippedBy.email, 10, 80);
 
   // Recipient
   doc.setFontSize(14);
@@ -416,16 +423,20 @@ export const printShippingLabel = (order, shipment) => {
     order.floor ? `Floor: ${order.floor}` : "", // Floor (optional)
     `${order.zipcode} ${order.shippingAddress.split(",")[0]}`, // Zipcode + City
     `${order.shippingAddress.split(",")[1].trim()}`, // Country
-    `Name: ${order.contactName}`, // Contact Name
+    `Name: ${order.contactName.toUpperCase()}`, // Contact Name
     `Phone: ${order.contactPhone}`, // Contact Phone
-    `EMAIL: ${order.contactEmail}`, // Contact Email
+    `Email: ${order.contactEmail}`, // Contact Email
   ];
   const filteredAddressLines = addressLines.filter((line) => line);
 
   filteredAddressLines.forEach((line, index) => {
-    const isEmail = line.startsWith("EMAIL:");
-    doc.text(isEmail ? line : line.toUpperCase(), 110, 50 + index * 5);
+    const isContactInfo =
+      line.startsWith("Name:") ||
+      line.startsWith("Phone:") ||
+      line.startsWith("Email:");
+    doc.text(isContactInfo ? line : line.toUpperCase(), 110, 50 + index * 5);
   });
+
   doc.save("ShippingLabel.pdf"); // save the PDF
 };
 
@@ -550,6 +561,11 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
         const checkboxSize = 4;
         const x = cell.x + cell.width / 2 - checkboxSize / 2;
         const y = cell.y + cell.height / 2 - checkboxSize / 2;
+
+        // Set the line width to make the checkbox lines thicker
+        pdf.setLineWidth(0.5); // Adjust the value as needed for desired thickness
+
+        // Draw the rectangle for the checkbox
         pdf.rect(x, y, checkboxSize, checkboxSize);
       }
 

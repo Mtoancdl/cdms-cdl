@@ -24,6 +24,7 @@ import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import { showErrorAlert, showSuccessAlert } from "../ui/utils/AlertUtils";
 
+
 export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
   const isLoading = useSelector(
     (state) => state.production.isLoadingProduction
@@ -312,7 +313,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
             </Grid>
           )}
           <Grid item xs={4}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
               <DatePicker
                 label="Production date"
                 name="productionDate"
@@ -327,7 +328,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
             </LocalizationProvider>
           </Grid>
           <Grid item xs={4}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
               <DatePicker
                 label="Expiration date"
                 name="expirationDate"
@@ -367,7 +368,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
             )}
           </Grid>
           <Grid item xs={4}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
               <DatePicker
                 label="Sending Authorization Date"
                 name="sendingAuthorization"

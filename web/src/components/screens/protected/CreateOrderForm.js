@@ -404,7 +404,7 @@ export const ScreenCreateOrderForm = (props) => {
                 />
               </Grid>
               <Grid item xs={4}>
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
                   <DatePicker
                     label="Order date"
                     name="orderDate"

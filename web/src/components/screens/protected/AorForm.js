@@ -439,7 +439,7 @@ export const ScreenAorForm = (props) => {
                   marginTop: 4,
                 }}
               >
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
                   <DatePicker
                     label="Date of Reception"
                     name="confirmedDate"

@@ -482,7 +482,7 @@ export const ScreenStudyInfo = (props) => {
               </div>
             )}
             {/* EDIT THE START DATE OF A PROTOCOL */}
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
               <Dialog
                 PaperProps={{
                   style: { padding: "20px" },
@@ -544,7 +544,7 @@ export const ScreenStudyInfo = (props) => {
                       onChange={(event) => setReference(event.target.value)}
                     />
                   </Box>
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
                     <DatePicker
                       label="Start Date"
                       name="start_date"

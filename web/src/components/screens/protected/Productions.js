@@ -48,6 +48,9 @@ import {
   showSuccessAlert,
   showWarningAlert,
 } from "../../ui/utils/AlertUtils";
+import 'dayjs/locale/en-gb';
+
+dayjs.locale('en-gb');
 
 const SPACING = 50;
 
@@ -661,7 +664,7 @@ export const ScreenProductions = (props) => {
           </DialogTitle>
 
           <DialogContent>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
               <div
                 style={{
                   display: "flex",
@@ -705,6 +708,7 @@ export const ScreenProductions = (props) => {
                   sx={{ margin: 2 }}
                 />
                 <DatePicker
+                adapterLocale="en-gb"
                   label="New Production Date"
                   selected={
                     selectedProduction
@@ -836,7 +840,7 @@ export const ScreenProductions = (props) => {
                 onChange={(e) => setPatientNumber(e.target.value)}
                 sx={{ marginRight: 1 }}
               />
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
                 <DatePicker
                   label="Attribution Date"
                   name="attributionDate"
@@ -971,7 +975,7 @@ export const ScreenProductions = (props) => {
               >
                 <DialogTitle>Select a destruction date</DialogTitle>
                 <DialogContent>
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
                     <DatePicker
                       value={destructionDate || dayjs()}
                       onChange={handleDateChange}

@@ -651,7 +651,7 @@ export const ScreenShippingInfo = (props) => {
                     </Button>
                   </Grid>
                   <Grid item xs={6}>
-                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
                       <DatePicker
                         label="Delivery Date"
                         type="date"
