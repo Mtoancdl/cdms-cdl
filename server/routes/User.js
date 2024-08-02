@@ -127,8 +127,7 @@ module.exports = class RouteUser {
           if (
             (req.body.organization === "Sponsor" ||
               req.body.organization === "CDL") &&
-            Array.isArray(req.body.checkedStudies) &&
-            req.body.role !== "monitor"
+            Array.isArray(req.body.checkedStudies)
           ) {
             const studies = await this.models.Study.findAll({
               where: {

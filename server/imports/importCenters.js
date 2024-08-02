@@ -8,7 +8,7 @@ const Center = autoloader.getModels().Center;
 
 async function importData() {
   // CHANGE STUDY ID
-  const studyId = 58;
+  const studyId = 59;
 
   try {
     const workbook = XLSX.readFile("./imports/centers.xlsx");
@@ -21,7 +21,7 @@ async function importData() {
           return null;
         }
         return {
-          centerNumber: item["Center"],
+          centerNumber: String(item["Center"]),
           country: item["Country"],
           city: item["Town"],
           contactName: `${item["Investigator Last Name"]}, ${item["Investigator First name"]}`,

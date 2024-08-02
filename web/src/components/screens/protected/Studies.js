@@ -68,11 +68,14 @@ export const ScreenStudies = (props) => {
   }, [updated]);
 
   React.useEffect(() => {
+    // if sponsor , get the studies the sponsor user is associated with
     if (sponsorUser) {
       store.dispatch(getStudiesBySponsorUser(user.id));
     } else if (employeeUser) {
+      // if employee, get the studies the employee is associated with
       store.dispatch(getStudiesByEmployee(user.id));
     } else {
+      // else, get all studies
       store.dispatch(getStudies());
     }
   }, [sponsorUser, user, employeeUser, updated]);

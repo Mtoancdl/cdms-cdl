@@ -14,6 +14,7 @@ import { useNavigate } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import CSVDownloader from "../../ui/CSVDownloader";
 import { getToday } from "../../ui/DateUtils";
+import { getStudyInfo } from "../../../redux/actions/study";
 
 const SPACING = 50;
 
@@ -23,8 +24,9 @@ export const ScreenCenters = (props) => {
   const user = useSelector((state) => state.user.user);
   const isMonitor = user.role === "monitor";
   const adminUser = user.role === "admin";
-  const studyId = location.state?.studyId;
+  const study = useSelector((state) => state.study.study);
   const studyCode = location.state?.studyCode;
+  const studyId = location.state?.studyId;
   const centers = useSelector((state) => state.center.centers);
   const isLoading = useSelector((state) => state.center.isLoadingCenters);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);

@@ -74,8 +74,6 @@ export default function App() {
                 element={
                   centerUser ? (
                     <Navigate to="/productions" />
-                  ) : isMonitor ? (
-                    <Navigate to="/centers" />
                   ) : (
                     <Navigate to="/studies" />
                   )

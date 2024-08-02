@@ -13,7 +13,7 @@ function excelDateToJSDate(serial) {
 
 async function importData() {
   // CHANGE STUDY ID
-  const studyId = 58;
+  const studyId = 59;
 
   try {
     const workbook = XLSX.readFile("./imports/productions.xlsx");

@@ -12,7 +12,7 @@ function excelDateToJSDate(serial) {
 
 async function importData() {
   // CHANGE STUDY ID
-  const studyId = 58;
+  const studyId = 59;
 
   try {
     const workbook = XLSX.readFile("./imports/attributions.xlsx");
@@ -46,7 +46,7 @@ async function importData() {
             production.patientNumber = item["Patient Code"];
           }
         } else if (item["Statut"] === "DESTRUCTION") {
-          production.status = "Destroyed";
+          production.status = "destroyed";
           production.destructionDate = item["Destruction date"]
             ? excelDateToJSDate(item["Destruction date"])
             : null;

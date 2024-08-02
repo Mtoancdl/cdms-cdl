@@ -131,7 +131,7 @@ export const Protected = ({ children }) => {
                 </Box>
               </ListItemButton>
             ) : (
-              (cdlUser || sponsorUser) && !monitorUser &&(
+              (cdlUser || sponsorUser) && (
                 <ListItemButton
                   selected={location.pathname === "/"}
                   onClick={() => {
@@ -176,22 +176,25 @@ export const Protected = ({ children }) => {
               </ListItemButton>
             ) : null}
 
-            { !centerNumber && ((studyCode &&(cdlUser || sponsorUser))|| monitorUser )&& (
-              <ListItemButton
-                selected={location.pathname === "/centers"}
-                onClick={() => {
-                  navigate(`/centers`, { state: { studyId, studyCode } });
-                }}
-                sx={{ paddingLeft: 4 }}
-              >
-                <ListItemIcon>
-                  <CentersIcon />
-                </ListItemIcon>
-                <ListItemText primary="Centers" />
-              </ListItemButton>
-            )}
+            {!centerNumber &&
+              ((studyCode && (cdlUser || sponsorUser))) && (
+                <ListItemButton
+                  selected={location.pathname === "/centers"}
+                  onClick={() => {
+                    navigate(`/centers`, { state: { studyId, studyCode } });
+                  }}
+                  sx={{ paddingLeft: 4 }}
+                >
+                  <ListItemIcon>
+                    <CentersIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Centers" />
+                </ListItemButton>
+              )}
             <Divider />
-            {((studyCode || centerUser)|| (monitorUser && centerId))&& (
+            {((studyCode && !monitorUser) ||
+              centerUser ||
+              (monitorUser && centerId)) && (
               <>
                 <ListItemButton
                   selected={location.pathname === "/materials"}
@@ -211,7 +214,9 @@ export const Protected = ({ children }) => {
               </>
             )}
 
-            {((studyCode || centerUser) || (monitorUser && centerId)) && (
+            {((studyCode && !monitorUser) ||
+              centerUser ||
+              (monitorUser && centerId)) && (
               <>
                 <ListItemButton
                   selected={location.pathname === "/productions"}

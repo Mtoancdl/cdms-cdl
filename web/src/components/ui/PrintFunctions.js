@@ -388,30 +388,39 @@ export const printShippingLabel = (order, shipment) => {
 
   // Sender
   doc.setFontSize(14);
-  doc.text("SENDER:", 10, 40);
+  doc.text("SENDER:", 15, 40);
   // Draw underline for "SENDER:"
-  doc.line(10, 42, 70, 42);
+  doc.line(15, 42, 80, 42);
 
   doc.setFontSize(12);
-  doc.text("CDL PHARMA ", 10, 50);
-  doc.text("34 RUE PEYSSONNEL", 10, 55);
-  doc.text("13003 MARSEILLE", 10, 60);
-  doc.text("FRANCE", 10, 65);
-  doc.text("Name: " +
-    shipment.shippedBy.firstname.toUpperCase() +
+  doc.text("CDL PHARMA ", 15, 50);
+  doc.text("34 RUE PEYSSONNEL", 15, 55);
+  doc.text("13003 MARSEILLE", 15, 60);
+  doc.text("FRANCE", 15, 65);
+  doc.text(
+    "Name: " +
+      shipment.shippedBy.firstname.toUpperCase() +
       " " +
       shipment.shippedBy.name.toUpperCase(),
-    10,
+    15,
     70
   );
-  doc.text("Phone: +33 04 96 20 96 25", 10, 75);
-  doc.text("Email: " +shipment.shippedBy.email, 10, 80);
+  doc.text("Phone: +33 04 96 20 96 25", 15, 75);
+  doc.text("Email: " + shipment.shippedBy.email, 15, 80);
+
+  // Calculate additional height needed for recipient block
+  let additionalHeight = 0;
+  if (order.ward) additionalHeight += 5;
+  if (order.building || order.floor) additionalHeight += 5;
+
+  // Draw frame around the sender block
+  doc.rect(10, 30, 75, 60 + additionalHeight); // x, y, width, height
 
   // Recipient
   doc.setFontSize(14);
-  doc.text("RECIPIENT:", 110, 40);
+  doc.text("RECIPIENT:", 100, 40);
   // Draw underline for "RECIPIENT:"
-  doc.line(110, 42, 170, 42);
+  doc.line(100, 42, 195, 42);
 
   doc.setFontSize(12);
 
@@ -419,8 +428,11 @@ export const printShippingLabel = (order, shipment) => {
     `${order.hospital}`, // Hospital
     `${order.street || ""}`, // Street
     order.ward ? `Ward: ${order.ward}` : "", // Ward (optional)
-    order.building ? `Building: ${order.building}` : "", // Building (optional)
-    order.floor ? `Floor: ${order.floor}` : "", // Floor (optional)
+    order.building || order.floor
+      ? `Building: ${order.building || ""}${
+          order.building && order.floor ? " / " : ""
+        }Floor: ${order.floor || ""}`
+      : "", // Building and Floor (optional)
     `${order.zipcode} ${order.shippingAddress.split(",")[0]}`, // Zipcode + City
     `${order.shippingAddress.split(",")[1].trim()}`, // Country
     `Name: ${order.contactName.toUpperCase()}`, // Contact Name
@@ -434,9 +446,11 @@ export const printShippingLabel = (order, shipment) => {
       line.startsWith("Name:") ||
       line.startsWith("Phone:") ||
       line.startsWith("Email:");
-    doc.text(isContactInfo ? line : line.toUpperCase(), 110, 50 + index * 5);
+    doc.text(isContactInfo ? line : line.toUpperCase(), 100, 50 + index * 5);
   });
 
+  // Draw frame around the recipient block
+  doc.rect(95, 30, 105, 60 + additionalHeight); // x, y, width, height
   doc.save("ShippingLabel.pdf"); // save the PDF
 };
 
