@@ -322,11 +322,11 @@ export const ScreenProductions = (props) => {
     });
   };
 
-  const handleCSVSelectedProductions = () => {
+   const handleCSVSelectedProductions = () => {
     const selectedProductions = productions.filter((production) =>
       selectedRows.includes(production.id)
     );
-
+  
     const includedColumns = cdlUser
       ? columns.map((column) => column.field)
       : ["reference", "expirationDate", "materialName", "status"].concat(
@@ -335,7 +335,7 @@ export const ScreenProductions = (props) => {
     const visibleColumns = columns.filter((column) =>
       includedColumns.includes(column.field)
     );
-
+  
     const printableData = selectedProductions.map((production) =>
       visibleColumns.reduce((obj, column) => {
         if (
@@ -346,9 +346,7 @@ export const ScreenProductions = (props) => {
             column.field === "sendingAuthorization") &&
           production[column.field] != null
         ) {
-          obj[column.headerName] = new Date(
-            production[column.field]
-          ).toLocaleDateString();
+          obj[column.headerName] = new Date(production[column.field]);
         } else if (
           (column.field === "expirationDate" ||
             column.field === "destructionDate" ||
@@ -366,7 +364,7 @@ export const ScreenProductions = (props) => {
         return obj;
       }, {})
     );
-
+  
     return printableData;
   };
 

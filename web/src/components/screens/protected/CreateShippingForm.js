@@ -230,7 +230,7 @@ export const ScreenCreateShippingForm = (props) => {
       {
         field: "quantity",
         headerName: "Needed Quantity",
-        flex: 0.1,
+        flex: 0.08,
         sortable: false,
         filterable: false,
         disableColumnMenu: true,
@@ -244,7 +244,7 @@ export const ScreenCreateShippingForm = (props) => {
       {
         field: "shippingQuantity",
         headerName: "Sent Quantity",
-        flex: 0.1,
+        flex: 0.08,
         sortable: false,
         filterable: false,
         disableColumnMenu: true,
@@ -258,7 +258,7 @@ export const ScreenCreateShippingForm = (props) => {
       {
         field: "productions",
         headerName: "Available Productions",
-        flex: 0.2,
+        flex: 0.12,
         sortable: false,
         filterable: false,
         disableColumnMenu: true,
@@ -277,7 +277,16 @@ export const ScreenCreateShippingForm = (props) => {
               !selectedProductions.find((selected) => selected.id === option.id)
           );
           if (options.length === 0) {
-            return <div>No production available at CDL</div>;
+            return (
+              <div
+                style={{
+                  whiteSpace: "normal",
+                  wordWrap: "break-word",
+                }}
+              >
+                No production available at CDL
+              </div>
+            );
           }
           return (
             <div>
@@ -361,7 +370,7 @@ export const ScreenCreateShippingForm = (props) => {
       {
         field: "selectedProductions",
         headerName: "Selected Productions",
-        flex: 0.2,
+        flex: 0.3,
         sortable: false,
         filterable: false,
         disableColumnMenu: true,
@@ -381,9 +390,13 @@ export const ScreenCreateShippingForm = (props) => {
                 alignItems: "center",
                 justifyContent: "space-between",
                 width: "100%",
+                whiteSpace: "normal",
+                wordWrap: "break-word",
               }}
             >
-              <div style={{ marginRight: "0.5rem" }}>{selectedProductions}</div>
+              <div style={{ marginRight: "0.5rem", flex: 1 }}>
+                {selectedProductions}
+              </div>
               {(productionsSent[params.row.Material.id] || []).length > 0 && (
                 <CloseIcon
                   onClick={() => {
@@ -428,6 +441,7 @@ export const ScreenCreateShippingForm = (props) => {
         disableSelectionOnClick
         hideFooter
         autoHeight
+        rowHeight={80}
         onEditCellChangeCommitted={(params) => {
           if (
             params.field === "shippingQuantity" &&
@@ -527,7 +541,10 @@ export const ScreenCreateShippingForm = (props) => {
 
           <Grid container spacing={2} style={{ marginTop: "12px" }}>
             <Grid item xs={4}>
-              <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
+              <LocalizationProvider
+                dateAdapter={AdapterDayjs}
+                adapterLocale="en-gb"
+              >
                 <DatePicker
                   label="Preparation Date"
                   name="preparationDate"
@@ -541,7 +558,10 @@ export const ScreenCreateShippingForm = (props) => {
               </LocalizationProvider>
             </Grid>
             <Grid item xs={4}>
-              <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
+              <LocalizationProvider
+                dateAdapter={AdapterDayjs}
+                adapterLocale="en-gb"
+              >
                 <DatePicker
                   label="Carrier Order Date"
                   name="carrierOrderDate"
@@ -555,7 +575,10 @@ export const ScreenCreateShippingForm = (props) => {
               </LocalizationProvider>
             </Grid>
             <Grid item xs={4}>
-              <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
+              <LocalizationProvider
+                dateAdapter={AdapterDayjs}
+                adapterLocale="en-gb"
+              >
                 <DatePicker
                   label="Sending Date"
                   name="sendingDate"
@@ -596,13 +619,14 @@ export const ScreenCreateShippingForm = (props) => {
               />
             </Grid>
             <Grid item xs={4}>
-              <TextField
+                           <TextField
                 label="Number of Packages"
                 type="number"
                 name="numPackages"
                 value={numPackages}
                 onChange={handleNumPackagesChange}
                 fullWidth
+                inputProps={{ min: 0 }}
               />
             </Grid>
           </Grid>
@@ -631,6 +655,7 @@ export const ScreenCreateShippingForm = (props) => {
                         <InputAdornment position="end">cm</InputAdornment>
                       ),
                     }}
+                    inputProps={{ min: 0 }}
                     fullWidth
                   />
                 </Grid>
@@ -648,23 +673,21 @@ export const ScreenCreateShippingForm = (props) => {
                         <InputAdornment position="end">cm</InputAdornment>
                       ),
                     }}
+                    inputProps={{ min: 0 }}
                     fullWidth
                   />
                 </Grid>
                 <Grid item xs={2}>
-                  <TextField
+                                    <TextField
                     label="Width"
                     name="width"
                     type="number"
                     value={packages[index] ? packages[index].width : ""}
-                    onChange={(e) =>
-                      handleDimensionChange(index, "width", e.target.value)
-                    }
+                    onChange={(e) => handleDimensionChange(index, "width", e.target.value)}
                     InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">cm</InputAdornment>
-                      ),
+                      endAdornment: <InputAdornment position="end">cm</InputAdornment>,
                     }}
+                    inputProps={{ min: 0 }}
                     fullWidth
                   />
                 </Grid>

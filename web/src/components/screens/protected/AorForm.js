@@ -252,7 +252,7 @@ export const ScreenAorForm = (props) => {
         },
       },
       {
-        field: "quantityReceived",
+                field: "quantityReceived",
         headerName: "Quantity Received",
         flex: 0.1,
         sortable: false,
@@ -264,15 +264,19 @@ export const ScreenAorForm = (props) => {
               type="number"
               value={params.row.quantityReceived}
               onChange={(e) => {
-                const newRows = rows.map((row) => {
-                  if (row.id === params.row.id) {
-                    return { ...row, quantityReceived: e.target.value };
-                  }
-                  return row;
-                });
-                setRows(newRows);
+                const value = e.target.value;
+                if (value >= 0) {
+                  const newRows = rows.map((row) => {
+                    if (row.id === params.row.id) {
+                      return { ...row, quantityReceived: value };
+                    }
+                    return row;
+                  });
+                  setRows(newRows);
+                }
               }}
               placeholder="quantity"
+              inputProps={{ min: 0 }}
             />
           );
         },
