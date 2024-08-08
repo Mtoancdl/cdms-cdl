@@ -164,7 +164,10 @@ export const ScreenMaterials = (props) => {
         .sort((a, b) => {
           const idA = a.Protocols?.[0]?.id ?? 0;
           const idB = b.Protocols?.[0]?.id ?? 0;
-          return idB - idA;
+          if (idA !== idB) {
+            return idB - idA;
+          }
+          return a.name.localeCompare(b.name);
         })
         .concat(materials.filter((material) => material.type !== "material"))
     : [];
