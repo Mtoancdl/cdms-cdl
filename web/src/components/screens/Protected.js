@@ -25,7 +25,6 @@ import { logoutAction } from "../../redux/actions/root";
 import { useLocation, Outlet, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import CircularProgress from "@mui/material/CircularProgress";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import { Drawer } from "../ui/Drawer";
 import AppBarComponent from "../ui/AppBar";
@@ -100,97 +99,72 @@ export const Protected = ({ children }) => {
           </Toolbar>
           <List>
             {/* LIST OF STUDIES */}
-            {/* IF A STUDY IS SELECTED, STUDY CODE IS DISPLAYED AND ARROW TO GO BACK INSTEAD*/}
-            {studyCode && !centerUser ? (
+            {(cdlUser || sponsorUser) && (
               <ListItemButton
                 selected={location.pathname === "/studies"}
                 onClick={() => {
                   navigate("/studies");
-                  setStudySelected(false);
+                  setStudySelected(!!studyCode);
                 }}
               >
-                <Box sx={{ p: 2, display: "flex", alignItems: "center" }}>
-                  <IconButton
-                    edge="start"
-                    color="inherit"
-                    aria-label="go back"
-                    sx={{
-                      backgroundColor: "darkblue",
-                      color: "white",
-                      borderRadius: "50%",
-                      mr: 2,
-                      "&:hover": {
-                        backgroundColor: "dodgerblue",
-                      },
-                    }}
-                  >
-                    <ArrowBackIcon />
-                  </IconButton>
-
-                  <Typography variant="h6"> {studyCode} </Typography>
-                </Box>
+                <ListItemIcon>
+                  <StudiesIcon />
+                </ListItemIcon>
+                <ListItemText primary={"Studies"} />
               </ListItemButton>
-            ) : (
-              (cdlUser || sponsorUser) && (
-                <ListItemButton
-                  selected={location.pathname === "/"}
-                  onClick={() => {
-                    navigate("/studies");
-                    setStudySelected(true);
-                  }}
-                >
-                  <ListItemIcon>
-                    <StudiesIcon />
-                  </ListItemIcon>
-                  <ListItemText primary="Studies" />
-                </ListItemButton>
-              )
             )}
-            {/* CENTERS TAB OR IF CENTER SELECTED, CENTER NUMBER AND GO BACK ARROW */}
-            {centerNumber && !centerUser ? (
-              <ListItemButton
-                onClick={() => {
-                  navigate(`/centers`, { state: { studyId, studyCode } });
-                }}
-              >
-                <Box sx={{ p: 2, display: "flex", alignItems: "center" }}>
-                  <IconButton
-                    edge="start"
-                    color="inherit"
-                    aria-label="go back"
-                    sx={{
-                      backgroundColor: "darkblue",
-                      color: "white",
-                      borderRadius: "50%",
-                      mr: 2,
-                      "&:hover": {
-                        backgroundColor: "dodgerblue",
-                      },
-                    }}
-                  >
-                    <ArrowBackIcon />
-                  </IconButton>
-
-                  <Typography variant="h6"> Center {centerNumber} </Typography>
-                </Box>
-              </ListItemButton>
-            ) : null}
-
-            {!centerNumber &&
-              ((studyCode && (cdlUser || sponsorUser))) && (
+            {studyCode && !centerUser ? (
+              <>
+                <Divider />
                 <ListItemButton
-                  selected={location.pathname === "/centers"}
                   onClick={() => {
                     navigate(`/centers`, { state: { studyId, studyCode } });
                   }}
-                  sx={{ paddingLeft: 4 }}
+                  sx={{ paddingLeft: 2 }}
                 >
-                  <ListItemIcon>
-                    <CentersIcon />
-                  </ListItemIcon>
-                  <ListItemText primary="Centers" />
+                  <Box sx={{ display: "flex", alignItems: "center" }}>
+                    <ListItemIcon>
+                      <StudiesIcon />
+                    </ListItemIcon>
+                    <Typography variant="h6"> {studyCode} </Typography>
+                  </Box>
+                  <Divider />
                 </ListItemButton>
-              )}
+              </>
+            ) : null}
+
+            {studyCode && (cdlUser || sponsorUser) && !centerNumber && (
+              <ListItemButton
+                selected={location.pathname === "/centers"}
+                onClick={() => {
+                  navigate(`/centers`, { state: { studyId, studyCode } });
+                }}
+                sx={{ paddingLeft: 4 }}
+              >
+                <ListItemIcon>
+                  <CentersIcon />
+                </ListItemIcon>
+                <ListItemText primary={"Centers"} />
+              </ListItemButton>
+            )}
+
+            {/*  CENTER SELECTED */}
+            {centerNumber && !centerUser && (
+              <>
+                <Divider />
+                <ListItemButton>
+                  <Box sx={{ display: "flex", alignItems: "center" }}>
+                    <ListItemIcon>
+                      <CentersIcon />
+                    </ListItemIcon>
+                    <Typography variant="h6">
+                      {" "}
+                      Center {centerNumber}{" "}
+                    </Typography>
+                  </Box>
+                </ListItemButton>
+              </>
+            )}
             <Divider />
             {((studyCode && !monitorUser) ||
               centerUser ||
