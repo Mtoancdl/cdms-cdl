@@ -4,7 +4,7 @@ import { Grid } from "@mui/material";
 
 // BANNER FOR USER INFO
 
-const UserInfo = ({ title, user, date }) => (
+const UserInfo = ({ title = "", user = {}, date = "" }) => (
   <Box mb={1}>
     <TextField
       value={title}
@@ -21,7 +21,7 @@ const UserInfo = ({ title, user, date }) => (
       <Grid item xs={4}>
         <TextField
           label="Name"
-          value={user?.firstname + " " + user?.name}
+          value={user?.firstname + " " + user?.name || ""}
           InputProps={{
             readOnly: true,
           }}
@@ -34,7 +34,7 @@ const UserInfo = ({ title, user, date }) => (
       <Grid item xs={4}>
         <TextField
           label="Email"
-          value={user?.email}
+          value={user?.email || ""}
           InputProps={{
             readOnly: true,
           }}

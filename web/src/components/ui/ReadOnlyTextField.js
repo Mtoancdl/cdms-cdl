@@ -3,7 +3,7 @@ import { TextField, Box } from '@mui/material';
 
 // USED IN ORDER AND SHIPMENT TO HAVE SHIPPING ADDRESS DISPLAYED
 
-const ReadOnlyTextField = ({ title, value, multiline, maxRows }) => (
+const ReadOnlyTextField = ({ title, value, multiline, maxRows, onDoubleClick }) => (
     <Box sx={{ p: 2 }}>
         <TextField
             value={title}
@@ -25,9 +25,11 @@ const ReadOnlyTextField = ({ title, value, multiline, maxRows }) => (
             }}
             inputProps={{
                 style: { textAlign: "center", lineHeight: "1.3" }, 
+                onDoubleClick: onDoubleClick
             }}
             fullWidth
             maxRows={maxRows}
+            multiline={multiline}
         />
     </Box>
 );

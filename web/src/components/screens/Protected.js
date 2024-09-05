@@ -113,7 +113,7 @@ export const Protected = ({ children }) => {
                 <ListItemText primary={"Studies"} />
               </ListItemButton>
             )}
-            {studyCode && !centerUser ? (
+            {(studyCode && !centerUser) && (
               <>
                 <Divider />
                 <ListItemButton
@@ -131,7 +131,7 @@ export const Protected = ({ children }) => {
                   <Divider />
                 </ListItemButton>
               </>
-            ) : null}
+            ) }
 
             {studyCode && (cdlUser || sponsorUser) && !centerNumber && (
               <ListItemButton

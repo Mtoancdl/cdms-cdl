@@ -2,13 +2,19 @@ import { Grid, Paper, Box, TextField } from "@mui/material";
 import { LinearProgress, Button, InputAdornment } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import { Typography } from "@material-ui/core";
+import {
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+} from "@mui/material";
 import * as React from "react";
 import { useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import ReadOnlyTextField from "../../ui/ReadOnlyTextField";
 import { store } from "../../../store";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-import { getOrder } from "../../../redux/actions/order";
+import { getOrder, updateOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -43,9 +49,12 @@ export const ScreenShippingInfo = (props) => {
   const orderId = location.state?.orderId;
   const centerId = location.state?.centerId;
   const [isLoading, setIsLoading] = React.useState(true);
+  const user = useSelector((state) => state.user.user);
+  const adminUser = user.role === "admin";
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
   const shipmentIndex = location.state.shipmentIndex;
+    const [errorMessage, setErrorMessage] = React.useState("");
   const [shipment, setShipment] = React.useState(null);
   const [comment, setComment] = React.useState("");
   const [packages, setPackages] = React.useState([]);
@@ -55,7 +64,18 @@ export const ScreenShippingInfo = (props) => {
   const study = useSelector((state) =>
     state.study.studies.find((study) => study.cdlStudyCode === studyCode)
   );
-  
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [hospital, setHospital] = React.useState(order?.hospital || "");
+  const [ward, setWard] = React.useState(order?.ward || "");
+  const [building, setBuilding] = React.useState(order?.building || "");
+  const [street, setStreet] = React.useState(order?.street || "");
+  const [floor, setFloor] = React.useState(order?.floor || "");
+  const [zipcode, setZipcode] = React.useState(order?.zipcode || "");
+  const [shippingAddress, setShippingAddress] = React.useState(
+    order?.shippingAddress || ""
+  );
+  const [updateStatus, setUpdateStatus] = React.useState(false);
+
   const addressParts = [
     order?.hospital,
     order?.ward,
@@ -69,34 +89,74 @@ export const ScreenShippingInfo = (props) => {
     .filter((part) => part && part.trim() !== "")
     .join(", ");
 
+  const handleDoubleClick = () => {
+    setDialogOpen(true);
+  };
+  const handleClose = () => {
+    setDialogOpen(false);
+  };
+  const handleSave = async () => {
+    if (
+      hospital.trim() === "" ||
+      street.trim() === "" ||
+      zipcode.trim() === "" ||
+      shippingAddress.trim() === ""
+    ) {
+      setErrorMessage("Hospital, Street, Zipcode, City and Country cannot be empty.");
+    return;
+    }
+    const updatedOrder = {
+      hospital: hospital.trim() !== "" ? hospital : null,
+      ward: ward.trim() !== "" ? ward : null,
+      building: building.trim() !== "" ? building : null,
+      street,
+      floor,
+      zipcode,
+      shippingAddress,
+    };
+
+    store.dispatch(updateOrder(order.id, updatedOrder));
+    setUpdateStatus((prevStatus) => !prevStatus);
+    setErrorMessage("");
+    setDialogOpen(false);
+    showSuccessAlert("The order address has been updated");
+  };
+
   React.useEffect(() => {
     const fetchShipment = async () => {
-      if (order ) {
-  
-      const fetchedShipment = await getShipmentById(order.shipments[shipmentIndex].id);
-      setShipment(fetchedShipment);
-  
-      // Extract the package details
-      const packageDetails = fetchedShipment.packageDetails.match(
-        /pkg \d+: \d+ l, \d+ h, \d+ w, \d+.\d+ vw/g
-      );
-      // Convert into an array of objects with length, height, width, and volumetric weight
-      const packages = packageDetails?.map((detail) => {
-        const parts = detail.split(" ");
-        return {
-          length: parseInt(parts[2]),
-          height: parseInt(parts[4]),
-          width: parseInt(parts[6]),
-          volumetricWeight: parseFloat(parts[8]),
-        };
-      });
-      setPackages(packages);
+      if (order && order.shipments && order.shipments[shipmentIndex]) {
+        const fetchedShipment = await getShipmentById(
+          order.shipments[shipmentIndex].id
+        );
+        setShipment(fetchedShipment);
+
+        if (fetchedShipment && fetchedShipment.packageDetails) {
+          // Extract the package details
+          const packageDetails = fetchedShipment.packageDetails.match(
+            /pkg \d+: \d+ l, \d+ h, \d+ w, \d+.\d+ vw/g
+          );
+          // Convert into an array of objects with length, height, width, and volumetric weight
+          const packages = packageDetails?.map((detail) => {
+            const parts = detail.split(" ");
+            return {
+              length: parseInt(parts[2]),
+              height: parseInt(parts[4]),
+              width: parseInt(parts[6]),
+              volumetricWeight: parseFloat(parts[8]),
+            };
+          });
+          setPackages(packages);
+        } else {
+          setPackages([]);
+        }
+      } else {
+        console.error("Invalid order or shipment index");
+      }
     };
-    };
-  
+
     fetchShipment();
     // eslint-disable-next-line
-  }, [order?.shipments, shipmentIndex]);
+  }, [order?.shipments, shipmentIndex, updateStatus]);
 
   const handleLostShipment = async () => {
     const result = await showWarningAlert(
@@ -236,7 +296,7 @@ export const ScreenShippingInfo = (props) => {
             shipment?.productions?.filter(
               (production) => production.materialId === params.row.Material.id
             ) || [];
-        
+
           return <div>{productionsWithSameMaterial.length}</div>;
         },
       },
@@ -266,7 +326,7 @@ export const ScreenShippingInfo = (props) => {
       },
     ];
 
-    if (rows.length === 0) {
+    if (!rows || rows.length === 0) {
       return <div></div>;
     }
 
@@ -321,7 +381,7 @@ export const ScreenShippingInfo = (props) => {
             studyCode={studyCode}
             centerNumber={centerNumber}
           />
-          {(["shipped", "programmed"].includes(shipment?.status)) && (
+          {["shipped", "programmed"].includes(shipment?.status) && (
             <Grid container justifyContent="space-around">
               <Button
                 variant="contained"
@@ -350,7 +410,13 @@ export const ScreenShippingInfo = (props) => {
                 color="primary"
                 size="large"
                 onClick={() => {
-                  printPackingList(shipment, study.sponsorStudyCode, studyCode, order, centerNumber);
+                  printPackingList(
+                    shipment,
+                    study.sponsorStudyCode,
+                    studyCode,
+                    order,
+                    centerNumber
+                  );
                 }}
                 style={{ padding: "16px 32px", margin: "16px" }}
               >
@@ -374,7 +440,96 @@ export const ScreenShippingInfo = (props) => {
             value={filteredAddress}
             multiline
             maxRows={4}
+            onDoubleClick={adminUser ? handleDoubleClick : null}
           />
+          <Dialog
+            PaperProps={{
+              style: { padding: "20px" },
+            }}
+            open={dialogOpen}
+            onClose={handleClose}
+          >
+            <DialogTitle>Edit the shipping address</DialogTitle>
+            <DialogContent>
+              <TextField
+                autoFocus
+                margin="dense"
+                label="Hospital"
+                type="text"
+                fullWidth
+                value={hospital}
+                onChange={(e) => setHospital(e.target.value)}
+              />
+              <TextField
+                margin="dense"
+                label="Ward"
+                type="text"
+                fullWidth
+                value={ward}
+                onChange={(e) => setWard(e.target.value)}
+              />
+              <TextField
+                margin="dense"
+                label="Building"
+                type="text"
+                fullWidth
+                value={building}
+                onChange={(e) => setBuilding(e.target.value)}
+              />
+              <TextField
+                margin="dense"
+                label="Street"
+                type="text"
+                fullWidth
+                value={street}
+                onChange={(e) => setStreet(e.target.value)}
+              />
+              <TextField
+                margin="dense"
+                label="Floor"
+                type="text"
+                fullWidth
+                value={floor}
+                onChange={(e) => setFloor(e.target.value)}
+              />
+              <TextField
+                margin="dense"
+                label="Zipcode"
+                type="text"
+                fullWidth
+                value={zipcode}
+                onChange={(e) => setZipcode(e.target.value)}
+              />
+              <TextField
+                margin="dense"
+                label="Shipping Address"
+                type="text"
+                fullWidth
+                multiline
+                maxRows={4}
+                value={shippingAddress}
+                onChange={(e) => setShippingAddress(e.target.value)}
+              />
+               {errorMessage && (
+      <div style={{ color: "red", marginTop: "10px" }}>
+        {errorMessage}
+      </div>
+    )}
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={handleClose} color="primary">
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSave}
+                color="primary"
+                variant="contained"
+                sx={{ m: 1, padding: "8px 16px" }}
+              >
+                Save
+              </Button>
+            </DialogActions>
+          </Dialog>
 
           <Box sx={{ p: 2 }}>
             <div style={{ width: "100%" }}>
@@ -466,7 +621,7 @@ export const ScreenShippingInfo = (props) => {
                   label="Carrier Name"
                   fullWidth
                   name="carrier"
-                  value={shipment?.carrier || ''}
+                  value={shipment?.carrier || ""}
                   disabled
                   InputLabelProps={{
                     shrink: true,
@@ -477,7 +632,7 @@ export const ScreenShippingInfo = (props) => {
                 <TextField
                   label="Air Waybill"
                   name="packingSlip"
-                  value={shipment?.packingSlip || ''}
+                  value={shipment?.packingSlip || ""}
                   fullWidth
                   disabled
                   InputLabelProps={{
@@ -490,7 +645,7 @@ export const ScreenShippingInfo = (props) => {
                   label="Number of Packages"
                   type="number"
                   name="numPackages"
-                  value={packages?.length  || ''}
+                  value={packages?.length || ""}
                   fullWidth
                   disabled
                   InputLabelProps={{
@@ -517,7 +672,7 @@ export const ScreenShippingInfo = (props) => {
                     <TextField
                       label="Length"
                       type="number"
-                      value={packages[index]?.length || ''}
+                      value={packages[index]?.length || ""}
                       InputProps={{
                         endAdornment: (
                           <InputAdornment position="end">cm</InputAdornment>
@@ -531,7 +686,7 @@ export const ScreenShippingInfo = (props) => {
                     <TextField
                       label="Height"
                       type="number"
-                      value={packages[index]?.height || ''}
+                      value={packages[index]?.height || ""}
                       InputProps={{
                         endAdornment: (
                           <InputAdornment position="end">cm</InputAdornment>
@@ -545,7 +700,7 @@ export const ScreenShippingInfo = (props) => {
                     <TextField
                       label="Width"
                       type="number"
-                      value={packages[index]?.width || ''}
+                      value={packages[index]?.width || ""}
                       InputProps={{
                         endAdornment: (
                           <InputAdornment position="end">cm</InputAdornment>
@@ -558,7 +713,7 @@ export const ScreenShippingInfo = (props) => {
                   <Grid item xs={2}>
                     <TextField
                       label="Volumetric Weight"
-                      value={packages[index]?.volumetricWeight || ''}
+                      value={packages[index]?.volumetricWeight || ""}
                       type="number"
                       InputProps={{
                         readOnly: true,
@@ -651,7 +806,10 @@ export const ScreenShippingInfo = (props) => {
                     </Button>
                   </Grid>
                   <Grid item xs={6}>
-                    <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
+                    <LocalizationProvider
+                      dateAdapter={AdapterDayjs}
+                      adapterLocale="en-gb"
+                    >
                       <DatePicker
                         label="Delivery Date"
                         type="date"

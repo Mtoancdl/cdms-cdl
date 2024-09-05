@@ -282,7 +282,7 @@ export const ScreenMaterials = (props) => {
   const filteredMaterials = materialsToDownload.map((row) => {
     const filteredRow = {};
     for (const key in row) {
-      if (key === "Protocols") {
+           if (key === "protocols" || key === "Protocols") {
         // Map over the array and join the elements into a string
         filteredRow[headerMapping[key]] = row[key]
           .map((protocol) => protocol.reference)
