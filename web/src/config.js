@@ -3,9 +3,9 @@ const getConfig = () => {
     GOOGLE_WEB_CLIENT_ID: "",
     PROTOCOL: "https://",
     // PRODUCTION : 
-    // SERVER: "portal-api.cdlpharma.com",
+    SERVER: "portal-api.cdlpharma.com",
     // TEST : 
-    SERVER: "cdms-cdl-testing-api.ablsa.com",
+    // SERVER: "cdms-cdl-testing-api.ablsa.com",
     PORT: "443",
     // DEVELOPMENT :
     // PROTOCOL: "http://",
