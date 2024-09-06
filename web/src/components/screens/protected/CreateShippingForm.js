@@ -619,7 +619,7 @@ export const ScreenCreateShippingForm = (props) => {
               />
             </Grid>
             <Grid item xs={4}>
-                           <TextField
+              <TextField
                 label="Number of Packages"
                 type="number"
                 name="numPackages"
@@ -678,14 +678,18 @@ export const ScreenCreateShippingForm = (props) => {
                   />
                 </Grid>
                 <Grid item xs={2}>
-                                    <TextField
+                  <TextField
                     label="Width"
                     name="width"
                     type="number"
                     value={packages[index] ? packages[index].width : ""}
-                    onChange={(e) => handleDimensionChange(index, "width", e.target.value)}
+                    onChange={(e) =>
+                      handleDimensionChange(index, "width", e.target.value)
+                    }
                     InputProps={{
-                      endAdornment: <InputAdornment position="end">cm</InputAdornment>,
+                      endAdornment: (
+                        <InputAdornment position="end">cm</InputAdornment>
+                      ),
                     }}
                     inputProps={{ min: 0 }}
                     fullWidth
