@@ -304,29 +304,32 @@ export const printPackingList = (
     align: "center",
   });
 
-  const tableData = order.Supplies.map((supply) => {
-    const materialName = supply.Material.name;
-    const shippingQuantity =
-      shipment?.productions?.filter(
-        (production) => production.materialId === supply.Material.id
-      ).length || 0;
+  const tableData = order.Supplies
+    ? order.Supplies.map((supply) => {
+        const materialName = supply.Material.name;
+        const shippingQuantity =
+          shipment?.productions?.filter(
+            (production) => production.materialId === supply.Material.id
+          ).length || 0;
 
-    const productionsWithSameMaterial =
-      shipment?.productions?.filter(
-        (production) => production.materialId === supply.Material.id
-      ) || [];
-    const selectedProductions = productionsWithSameMaterial
-      .map(
-        (production) => `(${production.batchNumber}) ${production.reference}`
-      )
-      .join(", ");
+        const productionsWithSameMaterial =
+          shipment?.productions?.filter(
+            (production) => production.materialId === supply.Material.id
+          ) || [];
+        const selectedProductions = productionsWithSameMaterial
+          .map(
+            (production) =>
+              `(${production.batchNumber}) ${production.reference}`
+          )
+          .join(", ");
 
-    return {
-      materialName,
-      shippingQuantity,
-      selectedProductions,
-    };
-  });
+        return {
+          materialName,
+          shippingQuantity,
+          selectedProductions,
+        };
+      })
+    : [];
 
   pdf.autoTable({
     head: [["Material", "Sent Quantity", "Selected Productions"]],
@@ -435,7 +438,7 @@ export const printShippingLabel = (order, shipment) => {
       : "", // Building and Floor (optional)
     `${order.zipcode} ${order.shippingAddress.split(",")[0]}`, // Zipcode + City
     `${order.shippingAddress.split(",")[1].trim()}`, // Country
-    `Name: ${order.contactName.toUpperCase()}`, // Contact Name
+    `${order.contactName ? `Name: ${order.contactName.toUpperCase()}` : ""}`, // Contact Name
     `Phone: ${order.contactPhone}`, // Contact Phone
     `Email: ${order.contactEmail}`, // Contact Email
   ];
@@ -528,20 +531,22 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
   // Add the split text to the PDF
   pdf.text(splitInstructions, rectX + 5, rectY + 10);
 
-  const tableData = order.Supplies.map((supply) => {
-    const materialName = supply.Material.name;
-    const shippingQuantity =
-      shipment?.productions?.filter(
-        (production) => production.materialId === supply.Material.id
-      ).length || 0;
+  const tableData = order.Supplies
+    ? order.Supplies.map((supply) => {
+        const materialName = supply.Material.name;
+        const shippingQuantity =
+          shipment?.productions?.filter(
+            (production) => production.materialId === supply.Material.id
+          ).length || 0;
 
-    return {
-      materialName,
-      shippingQuantity,
-      receivedQuantity: "",
-      materialConform: "", // checkbox is drawn separately
-    };
-  });
+        return {
+          materialName,
+          shippingQuantity,
+          receivedQuantity: "",
+          materialConform: "", // checkbox is drawn separately
+        };
+      })
+    : [];
 
   pdf.autoTable({
     head: [
