@@ -418,7 +418,7 @@ export const ScreenOrderInfo = (props) => {
                 name="comment"
                 label="Comment"
                 multiline
-                rows={4}
+                rows={3}
                 sx={{ mr: 2, width: "70%" }}
                 value={comment}
                 onChange={(event) => {

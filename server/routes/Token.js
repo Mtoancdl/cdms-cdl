@@ -32,7 +32,10 @@ module.exports = class Route {
           where: { email: req.body.email, password: gen_hash },
           include: this.includes.user,
         });
-        if (!user) throw boom.unauthorized();
+        if (!user || user.status !== "active") {
+          throw boom.unauthorized();
+        }
+    
         let accessToken = jwt.sign(
           { id: user.dataValues.id, email: user.dataValues.email, role: user.dataValues.role },
           config.secret,

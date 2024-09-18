@@ -324,10 +324,10 @@ export const ScreenCenterInfo = (props) => {
                 />
               </DialogContent>
               <DialogActions>
-                <Button onClick={handleClose} color="primary">
+                <Button onClick={handleClose} color="primary" variant="outlined">
                   Cancel
                 </Button>
-                <Button onClick={handleSaveAddress} color="primary">
+                <Button onClick={handleSaveAddress} color="primary" variant="contained">
                   Save
                 </Button>
               </DialogActions>
@@ -449,6 +449,7 @@ export const ScreenCenterInfo = (props) => {
                 pageSizeOptions={[10, 20]}
                 checkboxSelection
                 hideFooter
+                rowHeight={40}
               />
             ) : (
               <div style={{ display: "flex", justifyContent: "center" }}>
@@ -486,6 +487,7 @@ export const ScreenCenterInfo = (props) => {
                 pageSizeOptions={[10, 20]}
                 checkboxSelection
                 hideFooter
+                rowHeight={40}
               />
             ) : (
               <div style={{ display: "flex", justifyContent: "center" }}>
@@ -513,6 +515,7 @@ export const ScreenCenterInfo = (props) => {
                     disableColumnMenu: true,
                   },
                 ]}
+                rowHeight={40}
                 loading={isLoading}
                 pageSizeOptions={[10, 20]}
                 hideFooter

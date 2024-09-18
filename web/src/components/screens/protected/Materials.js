@@ -282,7 +282,7 @@ export const ScreenMaterials = (props) => {
   const filteredMaterials = materialsToDownload.map((row) => {
     const filteredRow = {};
     for (const key in row) {
-           if (key === "protocols" || key === "Protocols") {
+      if (key === "protocols" || key === "Protocols") {
         // Map over the array and join the elements into a string
         filteredRow[headerMapping[key]] = row[key]
           .map((protocol) => protocol.reference)
@@ -304,7 +304,13 @@ export const ScreenMaterials = (props) => {
       }
     };
     fetchData();
-  }, [updatedMaterialState, updatedProtocolMaterials, deletedMaterial, centerId, studyId]);
+  }, [
+    updatedMaterialState,
+    updatedProtocolMaterials,
+    deletedMaterial,
+    centerId,
+    studyId,
+  ]);
 
   // Fetch materials
   React.useEffect(() => {
@@ -512,17 +518,19 @@ export const ScreenMaterials = (props) => {
               style: { padding: "20px" },
             }}
           >
-            <DialogTitle style={{ marginBottom: "4px" }}>
-              Add Materials to a Protocol
+            <DialogTitle style={{ marginBottom: "10px" }}>
+              Select a protocol to add materials to
             </DialogTitle>
             <DialogContent>
-              <FormControl style={{ minWidth: 200 }}>
-                <InputLabel id="protocol-select-label">Protocol</InputLabel>
+              <FormControl
+                style={{ minWidth: 200, marginBottom: 16 }}
+              >
                 <Select
                   labelId="protocol-select-label"
-                  label="Protocol"
                   value={selectedProtocol || protocols[0]?.id}
                   onChange={handleProtocolSelect}
+                 
+                  style={{ paddingRight: 24 }}
                 >
                   {protocols.map((protocol) => (
                     <MenuItem key={protocol.id} value={protocol.id}>

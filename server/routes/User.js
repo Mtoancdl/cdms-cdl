@@ -195,6 +195,50 @@ module.exports = class RouteUser {
       })
     );
 
+    // update user contact details
+    router.put(
+      "/:id/contact",
+      global.jsonParser,
+      isAdminMiddleware,
+      errorMiddleware(async (req, res) => {
+        // Fetch the user instance from the database
+        let userInstance = await this.models.User.findOne({
+          where: {
+            id: req.params.id,
+          },
+        });
+
+        if (!userInstance) {
+          return res.status(404).json({ message: "User not found" });
+        }
+
+        // Prepare the fields to update
+        const updateFields = {};
+        if (req.body.firstname) {
+          updateFields.firstname = req.body.firstname;
+        }
+        if (req.body.name) {
+          updateFields.name = req.body.name;
+        }
+        if (req.body.email) {
+          updateFields.email = req.body.email;
+        }
+        if (req.body.phoneNumber) {
+          updateFields.phoneNumber = req.body.phoneNumber;
+        }
+
+        // Update the user instance with the provided fields
+        await userInstance.update(updateFields);
+
+        // Fetch the updated user instance
+        let updatedUser = await this.models.User.findOne({
+          where: { id: req.params.id },
+        });
+
+        res.status(200).json(updatedUser);
+      })
+    );
+
     // update user center monitors or sponsor studies or employee studies
     router.put(
       "/update/:id",
@@ -223,6 +267,47 @@ module.exports = class RouteUser {
         }
 
         res.status(200).json(userInstance);
+      })
+    );
+
+    // desactivate user
+    router.put(
+      "/:id/status",
+      global.jsonParser,
+      isAdminMiddleware,
+      errorMiddleware(async (req, res) => {
+        // Fetch the user instance from the database
+        let userInstance = await this.models.User.findOne({
+          where: {
+            id: req.params.id,
+          },
+        });
+
+        if (!userInstance) {
+          return res.status(404).json({ message: "User not found" });
+        }
+
+        // Validate the status field
+        const { status } = req.body;
+        if (!["active", "inactive"].includes(status)) {
+          return res.status(400).json({ message: "Invalid status" });
+        }
+
+        // Update the user instance with the new status
+        await userInstance.update({ status });
+
+        // Fetch the updated user instance
+        let updatedUser = await this.models.User.findOne({
+          where: { id: req.params.id },
+        });
+        AuditLogger.logInstanceUpdate(updatedUser, req.user.id);
+
+        res
+          .status(200)
+          .json({
+            message: "User status updated successfully",
+            user: updatedUser,
+          });
       })
     );
 

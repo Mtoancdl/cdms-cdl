@@ -7,7 +7,12 @@ import { DataGrid } from "@mui/x-data-grid";
 import Fab from "@mui/material/Fab";
 import LinearProgress from "@mui/material/LinearProgress";
 import AddIcon from "@mui/icons-material/Add";
-import { getUsers, updateUser } from "../../../redux/actions/user";
+import {
+  getUsers,
+  updateUser,
+  editUser,
+  deactivateUser,
+} from "../../../redux/actions/user";
 import { store } from "../../../store";
 import { ModalUser } from "../../modals/User";
 import { getStudies, getStudiesBySponsor } from "../../../redux/actions/study";
@@ -21,7 +26,9 @@ import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormGroup from "@mui/material/FormGroup";
 import FormLabel from "@mui/material/FormLabel";
-import { showSuccessAlert } from "../../ui/utils/AlertUtils";
+import { showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
+import TextField from "@mui/material/TextField";
+import DialogContent from "@mui/material/DialogContent";
 
 const SPACING = 50;
 
@@ -29,21 +36,99 @@ export const ScreenUsers = (props) => {
   const users = useSelector((state) => state.user.users);
   const isLoading = useSelector((state) => state.user.isLoadingUsers);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
+  const [visibleEditDialog, setVisibleEditDialog] = React.useState(false);
   const [visibleDialog, setVisibleDialog] = React.useState(false);
   const [selectedUser, setSelectedUser] = React.useState(null);
   const studies = useSelector((state) => state.study.studies);
   const centers = useSelector((state) => state.center.centers);
   const [selectedStudies, setSelectedStudies] = React.useState([]);
   const [selectedCenters, setSelectedCenters] = React.useState([]);
+  const [name, setName] = React.useState("");
+  const [firstname, setFirstname] = React.useState("");
+  const [phone, setPhone] = React.useState("");
+  const [email, setEmail] = React.useState("");
+  const [userUpdated, setUserUpdated] = React.useState(false);
+  const [selectedRows, setSelectedRows] = React.useState([]);
 
   const columns = [
-   { field: "name", headerName: "Name", flex: 1, renderCell: (params) => params.value.toUpperCase() },
+    {
+      field: "name",
+      headerName: "Name",
+      flex: 1,
+      renderCell: (params) => params.value.toUpperCase(),
+    },
     { field: "firstname", headerName: "First name", flex: 1 },
     { field: "organization", headerName: "Organization", flex: 1 },
-{ field: "role", headerName: "Role", flex: 1, renderCell: (params) => params.value.charAt(0).toUpperCase() + params.value.slice(1).toLowerCase() },
+    {
+      field: "role",
+      headerName: "Role",
+      flex: 1,
+      renderCell: (params) =>
+        params.value.charAt(0).toUpperCase() +
+        params.value.slice(1).toLowerCase(),
+    },
     { field: "email", headerName: "Mail", flex: 1.4 },
     { field: "phoneNumber", headerName: "Phone", flex: 0.8 },
+    {
+      field: "status",
+      headerName: "Account",
+      flex: 0.8,
+      renderCell: (params) => {
+        return params.value === "inactive" ? "deactivated" : params.value;
+      },
+    },
   ];
+
+  const handleDeactivateUser = () => {
+    if (selectedRows.length > 0) {
+      const selectedUserNames = selectedRows
+        .map((id) => {
+          const user = users.find((user) => user.id === id);
+          return `${user.firstname} ${user.name}`;
+        })
+        .join(", ");
+
+      const alertMessage = `You are about to deactivate the account${
+        selectedRows.length > 1 ? "s" : ""
+      } of ${selectedUserNames}. Do you really want to proceed?`;
+
+      showWarningAlert(alertMessage).then((result) => {
+        if (result.isConfirmed) {
+          const deactivationPromises = selectedRows.map((id) =>
+            store.dispatch(deactivateUser(id))
+          );
+          Promise.all(deactivationPromises).then(() => {
+            showSuccessAlert("Account deactivated successfully");
+            setUserUpdated(true);
+          });
+        }
+      });
+    }
+  };
+
+  const handleCellDoubleClick = (params, event) => {
+    if (params.field === "name") {
+      setVisibleEditDialog(true);
+      setSelectedUser(params.row);
+      setName(params.row.name);
+      setFirstname(params.row.firstname);
+      setPhone(params.row.phoneNumber);
+      setEmail(params.row.email);
+    }
+  };
+
+  const onClose = () => {
+    setVisibleEditDialog(false);
+  };
+
+  const handleSave = async () => {
+    await store.dispatch(
+      editUser(selectedUser.id, { name, firstname, phoneNumber: phone, email })
+    );
+    setVisibleEditDialog(false);
+    setUserUpdated(true);
+    showSuccessAlert("User updated successfully");
+  };
 
   const handleStudyChange = (event, studyId) => {
     if (event.target.checked) {
@@ -62,36 +147,39 @@ export const ScreenUsers = (props) => {
   };
 
   const handleConfirm = () => {
-  let updates = {};
+    let updates = {};
 
-  if (selectedUser.role === "manager") {
-    updates = { sponsorStudies: selectedStudies };
-  } else if (selectedUser.role === "monitor") {
-    updates = { centerMonitors: selectedCenters };
-  } else if (selectedUser.organization === "CDL") {
-    updates = { employeeStudies: selectedStudies };
-  }
+    if (selectedUser.role === "manager") {
+      updates = { sponsorStudies: selectedStudies };
+    } else if (selectedUser.role === "monitor") {
+      updates = { centerMonitors: selectedCenters };
+    } else if (selectedUser.organization === "CDL") {
+      updates = { employeeStudies: selectedStudies };
+    }
 
-  store.dispatch(
-    updateUser({
-      id: selectedUser.id,
-      updates,
-    })
-  );
+    store.dispatch(
+      updateUser({
+        id: selectedUser.id,
+        updates,
+      })
+    );
 
-  setVisibleDialog(false);
-  showSuccessAlert("User updated successfully");
-};
+    setVisibleDialog(false);
+    showSuccessAlert("User updated successfully");
+  };
 
   // Set selected studies when user is selected
- React.useEffect(() => {
-  if (selectedUser?.organization === 'Sponsor' && selectedUser?.sponsorStudies) {
-    setSelectedStudies(selectedUser.sponsorStudies.map((study) => study.id));
-  }
-  if (selectedUser?.organization === 'CDL' && selectedUser?.employeeStudies) {
-    setSelectedStudies(selectedUser.employeeStudies.map((study) => study.id));
-  }
-}, [selectedUser]);
+  React.useEffect(() => {
+    if (
+      selectedUser?.organization === "Sponsor" &&
+      selectedUser?.sponsorStudies
+    ) {
+      setSelectedStudies(selectedUser.sponsorStudies.map((study) => study.id));
+    }
+    if (selectedUser?.organization === "CDL" && selectedUser?.employeeStudies) {
+      setSelectedStudies(selectedUser.employeeStudies.map((study) => study.id));
+    }
+  }, [selectedUser]);
 
   // Set selected centers when user is selected
   React.useEffect(() => {
@@ -107,22 +195,29 @@ export const ScreenUsers = (props) => {
     store.dispatch(getUsers());
   }, []);
 
+  React.useEffect(() => {
+    if (userUpdated) {
+      store.dispatch(getUsers());
+      setUserUpdated(false);
+    }
+  }, [userUpdated]);
+
   // Fetch studies and centers when dialog is opened
   React.useEffect(() => {
-   if (selectedUser?.role === "manager") {
-  store.dispatch(getStudiesBySponsor(selectedUser.sponsorId));
-} else if (
-  selectedUser?.role === "monitor" &&
-  selectedUser.centerMonitors.length > 0
-) {
-  const studyId = selectedUser.centerMonitors[0].studyId; // retrieve studyId from center
-  store.dispatch(getCenters(studyId));
-} else if (
-  selectedUser?.role === "employee" &&
-  selectedUser.organization === "CDL"
-) {
-  store.dispatch(getStudies());
-}
+    if (selectedUser?.role === "manager") {
+      store.dispatch(getStudiesBySponsor(selectedUser.sponsorId));
+    } else if (
+      selectedUser?.role === "monitor" &&
+      selectedUser.centerMonitors.length > 0
+    ) {
+      const studyId = selectedUser.centerMonitors[0].studyId; // retrieve studyId from center
+      store.dispatch(getCenters(studyId));
+    } else if (
+      selectedUser?.role === "employee" &&
+      selectedUser.organization === "CDL"
+    ) {
+      store.dispatch(getStudies());
+    }
   }, [visibleDialog, selectedUser]);
 
   return (
@@ -150,6 +245,9 @@ export const ScreenUsers = (props) => {
             rowHeight={30}
             pageSizeOptions={[50, 100]}
             checkboxSelection
+            onRowSelectionModelChange={(newSelection) => {
+              setSelectedRows(newSelection);
+            }}
             onCellDoubleClick={(params, event) => {
               if (
                 params.field === "organization" &&
@@ -158,10 +256,70 @@ export const ScreenUsers = (props) => {
               ) {
                 setVisibleDialog(true);
                 setSelectedUser(params.row);
+              } else if (params.field === "name") {
+                handleCellDoubleClick(params, event);
               }
             }}
           />
+          {selectedRows.length > 0 && (
+            <Button
+              variant="contained"
+              color="secondary"
+              size="large"
+              style={{ padding: "16px 28px", margin: "16px" }}
+              onClick={handleDeactivateUser}
+            >
+              Deactivate Accounts
+            </Button>
+          )}
         </div>
+        <Dialog
+          open={visibleEditDialog}
+          onClose={onClose}
+          PaperProps={{
+            style: { padding: "20px" },
+          }}
+        >
+          <DialogTitle>Edit User</DialogTitle>
+          <DialogContent>
+            <TextField
+              label="Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              fullWidth
+              margin="normal"
+            />
+            <TextField
+              label="First Name"
+              value={firstname}
+              onChange={(e) => setFirstname(e.target.value)}
+              fullWidth
+              margin="normal"
+            />
+            <TextField
+              label="Phone"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              fullWidth
+              margin="normal"
+            />
+            <TextField
+              label="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              fullWidth
+              margin="normal"
+            />
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={onClose} color="primary" variant="outlined">
+              Cancel
+            </Button>
+            <Button onClick={handleSave} color="primary" variant="contained">
+              Save
+            </Button>
+          </DialogActions>
+        </Dialog>
         <Dialog
           open={visibleDialog}
           onClose={() => setVisibleDialog(false)}
@@ -175,7 +333,8 @@ export const ScreenUsers = (props) => {
               : "Select studies"}{" "}
             to assign to {selectedUser?.firstname} {selectedUser?.name}{" "}
           </DialogTitle>
-        { (selectedUser?.role === "manager" || selectedUser?.organization === "CDL") ? (
+          {selectedUser?.role === "manager" ||
+          selectedUser?.organization === "CDL" ? (
             // Form to add studies
             <FormControl component="fieldset" fullWidth>
               <FormLabel component="legend">Studies</FormLabel>
@@ -217,10 +376,14 @@ export const ScreenUsers = (props) => {
             </FormControl>
           ) : null}
           <DialogActions>
-            <Button onClick={() => setVisibleDialog(false)} color="primary">
+            <Button
+              onClick={() => setVisibleDialog(false)}
+              color="primary"
+              variant="outlined"
+            >
               Cancel
             </Button>
-            <Button onClick={handleConfirm} color="primary">
+            <Button onClick={handleConfirm} color="primary" variant="contained">
               Confirm
             </Button>
           </DialogActions>

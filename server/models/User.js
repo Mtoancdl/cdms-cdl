@@ -63,6 +63,11 @@ module.exports = (sequelize, DataTypes) => {
             key: "id",
           },
         },
+        status: {
+          type: DataTypes.ENUM("active", "inactive"),
+          defaultValue: "active",
+          allowNull: false,
+        },
       },
       {
         tableName: "users",

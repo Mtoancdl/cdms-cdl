@@ -5,6 +5,7 @@ const initialState = {
   users: [],
   isLoadingUsers: false,
   createdUser: false,
+  updatedUser: false,
   isLoadingUser: true,
   error: null,
 };
@@ -63,11 +64,19 @@ const userReducer = (state = initialState, action = {}) => {
       return {
         ...state,
         isLoadingUsers: true,
+        updatedUser: false,
       };
     case USER.USER_UPDATE_SUCCESS:
       return {
         ...state,
         isLoadingUsers: false,
+        updatedUser: true,
+      };
+    case USER.USER_UPDATE_FAILURE:
+      return {
+        ...state,
+        isLoadingUsers: false,
+        error: action.payload,
       };
     case USER.SET_USER:
       return {

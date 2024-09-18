@@ -52,6 +52,33 @@ let getCenterUsers = (centerId) => {
   };
 };
 
+let editUser = (id, userDetails) => {
+  return (dispatch) => {
+    dispatch({
+      type: USER.USER_UPDATE,
+    });
+    return instance({
+      method: "PUT",
+      url: `/user/${id}/contact`,
+      data: userDetails,
+    })
+      .then((results) => {
+        dispatch({
+          type: USER.USER_UPDATE_SUCCESS,
+          payload: results.data,
+        });
+        return true;
+      })
+      .catch((error) => {
+        dispatch({
+          type: USER.USER_UPDATE_FAILURE,
+          payload: error,
+        });
+        return false;
+      });
+  };
+};
+
 let updateUser = ({ id, updates }) => {
   return (dispatch) => {
     dispatch({
@@ -77,7 +104,34 @@ let updateUser = ({ id, updates }) => {
         return false;
       });
   };
-} 
+};
+
+let deactivateUser = (id) => {
+  return (dispatch) => {
+    dispatch({
+      type: USER.USER_UPDATE,
+    });
+    return instance({
+      method: "PUT",
+      url: `user/${id}/status`,
+      data: { status: "inactive" },
+    })
+      .then((results) => {
+        dispatch({
+          type: USER.USER_UPDATE_SUCCESS,
+          payload: results.data.user,
+        });
+        return true;
+      })
+      .catch((error) => {
+        dispatch({
+          type: USER.USER_UPDATE_FAILURE,
+          payload: error,
+        });
+        return false;
+      });
+  };
+};
 
 let setUserAction = (user) => {
   return (dispatch) => {
@@ -148,7 +202,15 @@ let createUser = (user) => {
         return false;
       });
   };
-}
+};
 
-
-export { setUserAction, cleanUserAction, getUsers, getCenterUsers, createUser, updateUser, changePassword };
+export {
+  setUserAction,
+  cleanUserAction,
+  getUsers,
+  getCenterUsers,
+  createUser,
+  updateUser,
+  editUser,
+  changePassword, deactivateUser
+};
