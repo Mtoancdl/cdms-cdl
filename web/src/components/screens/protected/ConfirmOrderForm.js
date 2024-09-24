@@ -12,7 +12,7 @@ import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { useSelector } from "react-redux";
 import UserInfo from "../../ui/UserInfo";
 import { createOrder, createSupply } from "../../../services/orderService";
-import { showErrorAlert, showSuccessAlert } from "../../ui/utils/AlertUtils";
+import { showErrorAlert, showSuccessAlert, showLoadingAlert, closeLoadingAlert } from "../../ui/utils/AlertUtils";
 import dayjs from "dayjs";
 
 export const ScreenConfirmOrderForm = (props) => {
@@ -45,6 +45,7 @@ export const ScreenConfirmOrderForm = (props) => {
   };
 
   const handleConfirmOrder = async () => {
+    showLoadingAlert();
     try {
       // Create the order
       const orderResponse = await createOrder({
@@ -80,11 +81,13 @@ export const ScreenConfirmOrderForm = (props) => {
           orderId: orderId,
         });
       }
+      closeLoadingAlert();
       showSuccessAlert("Your order was successfully created");
       navigate(`/order`, {
         state: { orderId, studyId, centerNumber, centerId, studyCode },
       });
     } catch (error) {
+      closeLoadingAlert();
       showErrorAlert("An error occurred while creating the order");
       console.error("An error occurred while creating the order:", error);
     }

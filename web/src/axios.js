@@ -16,7 +16,7 @@ instance.interceptors.request.use(
       config.headers["Authorization"] =
         "Bearer " + store.getState().root.tokenAccess;
     config.headers["Content-Type"] = "application/json";
-    config.timeout = 3000;
+    config.timeout = 10000;
     return config;
   },
   (error) => {

@@ -381,7 +381,7 @@ export const ScreenShippingInfo = (props) => {
             studyCode={studyCode}
             centerNumber={centerNumber}
           />
-          {["shipped", "programmed"].includes(shipment?.status) && (
+          
             <Grid container justifyContent="space-around">
               <Button
                 variant="contained"
@@ -394,6 +394,8 @@ export const ScreenShippingInfo = (props) => {
               >
                 CDL TRACKING
               </Button>
+              {["shipped", "programmed"].includes(shipment?.status) && (
+                <>
               <Button
                 variant="contained"
                 color="primary"
@@ -433,8 +435,9 @@ export const ScreenShippingInfo = (props) => {
               >
                 SHIPPING LABEL
               </Button>
-            </Grid>
+              </>
           )}
+            </Grid>
           <ReadOnlyTextField
             title="SHIPPING ADDRESS"
             value={filteredAddress}

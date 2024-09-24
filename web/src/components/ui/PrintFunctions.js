@@ -184,7 +184,8 @@ export const printCdlTracking = (order, shipment, studyCode, centerNumber) => {
   const formattedSendingDate = formatDate(shipment.sendingDate);
   const formattedCarrierOrderDate = formatDate(shipment.carrierOrderDate);
   const formattedOrderDate = formatDate(order.orderDate);
-
+  const formattedDeliveryDate = shipment.deliveryDate ? formatDate(shipment.deliveryDate) : null;
+  
   // Row 1
   pdf.text(`Preparation date:`, 10, currentY);
   pdf.text(formattedPreparationDate, leftColumn, currentY);
@@ -233,6 +234,7 @@ export const printCdlTracking = (order, shipment, studyCode, centerNumber) => {
 
   currentY += lineHeight;
   pdf.text("Date of delivery from carrier:", 10, currentY);
+  pdf.text(formattedDeliveryDate != null ? formattedDeliveryDate : '', leftColumn, currentY);
   pdf.text("Date of AOR:", 120, currentY);
   pdf.save(`cdltracking_${order.orderNumber}.pdf`);
 };
@@ -400,24 +402,26 @@ export const printShippingLabel = (order, shipment) => {
   doc.text("34 RUE PEYSSONNEL", 15, 55);
   doc.text("13003 MARSEILLE", 15, 60);
   doc.text("FRANCE", 15, 65);
-  doc.text(
-    "Name: " +
-      shipment.shippedBy.firstname.toUpperCase() +
-      " " +
-      shipment.shippedBy.name.toUpperCase(),
-    15,
-    70
-  );
-  doc.text("Phone: +33 04 96 20 96 25", 15, 75);
-  doc.text("Email: " + shipment.shippedBy.email, 15, 80);
+
+  const senderName = `Name: ${shipment.shippedBy.firstname.toUpperCase()} ${shipment.shippedBy.name.toUpperCase()}`;
+  const senderEmail = `Email: ${shipment.shippedBy.email}`;
+  const senderNameLines = doc.splitTextToSize(senderName, 70); 
+  const senderEmailLines = doc.splitTextToSize(senderEmail, 70); 
+
+  doc.text(senderNameLines, 15, 70);
+  doc.text("Phone: +33 04 96 20 96 25", 15, 75 + senderNameLines.length * 5);
+  doc.text(senderEmailLines, 15, 80 + senderNameLines.length * 5);
 
   // Calculate additional height needed for recipient block
   let additionalHeight = 0;
   if (order.ward) additionalHeight += 5;
   if (order.building || order.floor) additionalHeight += 5;
 
+  // Calculate sender block height
+  const senderBlockHeight = 60 + additionalHeight + senderNameLines.length * 5 + senderEmailLines.length * 5;
+
   // Draw frame around the sender block
-  doc.rect(10, 30, 75, 60 + additionalHeight); // x, y, width, height
+  doc.rect(10, 30, 75, senderBlockHeight); // x, y, width, height
 
   // Recipient
   doc.setFontSize(14);
@@ -444,16 +448,21 @@ export const printShippingLabel = (order, shipment) => {
   ];
   const filteredAddressLines = addressLines.filter((line) => line);
 
-  filteredAddressLines.forEach((line, index) => {
+  let currentY = 50;
+  filteredAddressLines.forEach((line) => {
     const isContactInfo =
       line.startsWith("Name:") ||
       line.startsWith("Phone:") ||
       line.startsWith("Email:");
-    doc.text(isContactInfo ? line : line.toUpperCase(), 100, 50 + index * 5);
+    const textLines = doc.splitTextToSize(line, 100); 
+    textLines.forEach((textLine) => {
+      doc.text(isContactInfo ? textLine : textLine.toUpperCase(), 100, currentY);
+      currentY += 5;
+    });
   });
 
-  // Draw frame around the recipient block
-  doc.rect(95, 30, 105, 60 + additionalHeight); // x, y, width, height
+  // Draw frame around the recipient block with the same height as the sender block
+  doc.rect(95, 30, 105, senderBlockHeight); // x, y, width, height
   doc.save("ShippingLabel.pdf"); // save the PDF
 };
 

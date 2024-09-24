@@ -3,6 +3,7 @@ const express = require("express");
 const Joi = require("joi");
 const isAdminMiddleware = require("../lib/isAdminMiddleware.js");
 const AuditLogger = require("../lib/AuditLogger.js");
+const { sendOrderNotification } = require("../services/emailService.js");
 
 module.exports = class RouteUser {
   constructor(models) {
@@ -189,7 +190,13 @@ module.exports = class RouteUser {
 
         AuditLogger.logInstanceCreate(orderCreated, req.user.id);
 
-        res.status(200).json(orderCreated);
+        try {
+          await sendOrderNotification(this.models, orderCreated);
+          res.status(200).json(orderCreated);
+        } catch (error) {
+          res.status(500).json({ message: 'Order created but failed to send email', error });
+        }
+        
       })
     );
 

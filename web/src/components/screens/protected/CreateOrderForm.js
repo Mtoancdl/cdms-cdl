@@ -92,7 +92,7 @@ export const ScreenCreateOrderForm = (props) => {
 
   const validateFields = () => {
     const errors = {};
-    const fields = { hospital, street, zipcode, phone };
+    const fields = { hospital, street, zipcode, phone, email, name };
 
     Object.keys(fields).forEach((field) => {
       if (fields[field].trim() === "") {
