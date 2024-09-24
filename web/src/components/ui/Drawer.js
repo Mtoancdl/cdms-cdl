@@ -15,6 +15,9 @@ export const Drawer = styled(MuiDrawer, {
       duration: theme.transitions.duration.enteringScreen,
     }),
     boxSizing: "border-box",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "space-between",
     ...(!open && {
       overflowX: "hidden",
       transition: theme.transitions.create("width", {

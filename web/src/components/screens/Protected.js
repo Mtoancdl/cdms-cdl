@@ -30,6 +30,7 @@ import { Drawer } from "../ui/Drawer";
 import AppBarComponent from "../ui/AppBar";
 import renderTitle from "./Title";
 import { getCenterData } from "../../redux/actions/center";
+import HelpIcon from "@mui/icons-material/Help";
 
 export const Protected = ({ children }) => {
   const [, setStudySelected] = React.useState(false);
@@ -85,254 +86,276 @@ export const Protected = ({ children }) => {
         <CircularProgress></CircularProgress>
       ) : (
         <Drawer variant="permanent" open={open}>
-          <Toolbar
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "flex-end",
-              px: [1],
-            }}
-          >
-            <IconButton onClick={toggleDrawer}>
-              <ChevronLeftIcon />
-            </IconButton>
-          </Toolbar>
-          <List>
-            {/* LIST OF STUDIES */}
-            {(cdlUser || sponsorUser) && (
-              <ListItemButton
-                selected={location.pathname === "/studies"}
-                onClick={() => {
-                  navigate("/studies");
-                  setStudySelected(!!studyCode);
-                }}
-              >
-                <ListItemIcon>
-                  <StudiesIcon />
-                </ListItemIcon>
-                <ListItemText primary={"Studies"} />
-              </ListItemButton>
-            )}
-            {(studyCode && !centerUser) && (
-              <>
-                <Divider />
+          <div>
+            <Toolbar
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "flex-end",
+                px: [1],
+              }}
+            >
+              <IconButton onClick={toggleDrawer}>
+                <ChevronLeftIcon />
+              </IconButton>
+            </Toolbar>
+            <List>
+              {/* LIST OF STUDIES */}
+              {(cdlUser || sponsorUser) && (
                 <ListItemButton
+                  selected={location.pathname === "/studies"}
+                  onClick={() => {
+                    navigate("/studies");
+                    setStudySelected(!!studyCode);
+                  }}
+                >
+                  <ListItemIcon>
+                    <StudiesIcon />
+                  </ListItemIcon>
+                  <ListItemText primary={"Studies"} />
+                </ListItemButton>
+              )}
+              {studyCode && !centerUser && (
+                <>
+                  <Divider />
+                  <ListItemButton
+                    onClick={() => {
+                      navigate(`/centers`, { state: { studyId, studyCode } });
+                    }}
+                    sx={{ paddingLeft: 2 }}
+                  >
+                    <Box sx={{ display: "flex", alignItems: "center" }}>
+                      <ListItemIcon>
+                        <StudiesIcon />
+                      </ListItemIcon>
+                      <Typography variant="h6"> {studyCode} </Typography>
+                    </Box>
+                    <Divider />
+                  </ListItemButton>
+                </>
+              )}
+
+              {studyCode && (cdlUser || sponsorUser) && !centerNumber && (
+                <ListItemButton
+                  selected={location.pathname === "/centers"}
                   onClick={() => {
                     navigate(`/centers`, { state: { studyId, studyCode } });
                   }}
-                  sx={{ paddingLeft: 2 }}
+                  sx={{ paddingLeft: 4 }}
                 >
-                  <Box sx={{ display: "flex", alignItems: "center" }}>
-                    <ListItemIcon>
-                      <StudiesIcon />
-                    </ListItemIcon>
-                    <Typography variant="h6"> {studyCode} </Typography>
-                  </Box>
+                  <ListItemIcon>
+                    <CentersIcon />
+                  </ListItemIcon>
+                  <ListItemText primary={"Centers"} />
+                </ListItemButton>
+              )}
+
+              {/*  CENTER SELECTED */}
+              {centerNumber && !centerUser && (
+                <>
                   <Divider />
-                </ListItemButton>
-              </>
-            ) }
-
-            {studyCode && (cdlUser || sponsorUser) && !centerNumber && (
-              <ListItemButton
-                selected={location.pathname === "/centers"}
-                onClick={() => {
-                  navigate(`/centers`, { state: { studyId, studyCode } });
-                }}
-                sx={{ paddingLeft: 4 }}
-              >
-                <ListItemIcon>
-                  <CentersIcon />
-                </ListItemIcon>
-                <ListItemText primary={"Centers"} />
-              </ListItemButton>
-            )}
-
-            {/*  CENTER SELECTED */}
-            {centerNumber && !centerUser && (
-              <>
-                <Divider />
-                <ListItemButton>
-                  <Box sx={{ display: "flex", alignItems: "center" }}>
-                    <ListItemIcon>
-                      <CentersIcon />
-                    </ListItemIcon>
-                    <Typography variant="h6">
-                      {" "}
-                      Center {centerNumber}{" "}
-                    </Typography>
-                  </Box>
-                </ListItemButton>
-              </>
-            )}
-            <Divider />
-            {((studyCode && !monitorUser) ||
-              centerUser ||
-              (monitorUser && centerId)) && (
-              <>
-                <ListItemButton
-                  selected={location.pathname === "/materials"}
-                  onClick={() => {
-                    navigate("/materials", {
-                      state: { studyId, studyCode, centerNumber, centerId },
-                    });
-                  }}
-                  sx={{ paddingLeft: 4 }}
-                >
-                  <ListItemIcon>
-                    <KitsIcon />
-                  </ListItemIcon>
-                  <ListItemText primary="Material List" />
-                </ListItemButton>
-                <Divider />
-              </>
-            )}
-
-            {((studyCode && !monitorUser) ||
-              centerUser ||
-              (monitorUser && centerId)) && (
-              <>
-                <ListItemButton
-                  selected={location.pathname === "/productions"}
-                  onClick={() => {
-                    navigate("/productions", {
-                      state: { studyId, studyCode, centerNumber, centerId },
-                    });
-                  }}
-                  sx={{ paddingLeft: 4 }}
-                >
-                  <ListItemIcon>
-                    <ProductionsIcon />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={
-                      centerUser || location.state?.centerId
-                        ? "Inventory"
-                        : "Productions"
-                    }
-                  />
-                </ListItemButton>
-
-                <Divider />
-
-                {!employeeUser && (
+                  <ListItemButton>
+                    <Box sx={{ display: "flex", alignItems: "center" }}>
+                      <ListItemIcon>
+                        <CentersIcon />
+                      </ListItemIcon>
+                      <Typography variant="h6">
+                        {" "}
+                        Center {centerNumber}{" "}
+                      </Typography>
+                    </Box>
+                  </ListItemButton>
+                </>
+              )}
+              <Divider />
+              {((studyCode && !monitorUser) ||
+                centerUser ||
+                (monitorUser && centerId)) && (
+                <>
                   <ListItemButton
-                    selected={
-                      location.pathname === "/orders/" ||
-                      location.pathname === "/order"
-                    }
+                    selected={location.pathname === "/materials"}
                     onClick={() => {
-                      navigate("/orders/", {
-                        state: { centerNumber, studyCode, studyId, centerId },
+                      navigate("/materials", {
+                        state: { studyId, studyCode, centerNumber, centerId },
                       });
                     }}
                     sx={{ paddingLeft: 4 }}
                   >
                     <ListItemIcon>
-                      <ShoppingCartIcon />
+                      <KitsIcon />
                     </ListItemIcon>
-                    <ListItemText primary="Orders" />
+                    <ListItemText primary="Material List" />
                   </ListItemButton>
-                )}
-                {adminUser && !centerNumber && (
-                  <>
-                    <Divider />
-                    <ListItemButton
-                      selected={location.pathname === "/study-info"}
-                      onClick={() => {
-                        navigate("/study-info", {
-                          state: { studyCode, studyId },
-                        });
-                      }}
-                      sx={{ paddingLeft: 4 }}
-                    >
-                      <ListItemIcon>
-                        <StudiesIcon />
-                      </ListItemIcon>
-                      <ListItemText primary="Study Info" />
-                    </ListItemButton>
-                  </>
-                )}
+                  <Divider />
+                </>
+              )}
 
-                {adminUser && centerNumber && (
-                  <>
-                    <Divider />
+              {((studyCode && !monitorUser) ||
+                centerUser ||
+                (monitorUser && centerId)) && (
+                <>
+                  <ListItemButton
+                    selected={location.pathname === "/productions"}
+                    onClick={() => {
+                      navigate("/productions", {
+                        state: { studyId, studyCode, centerNumber, centerId },
+                      });
+                    }}
+                    sx={{ paddingLeft: 4 }}
+                  >
+                    <ListItemIcon>
+                      <ProductionsIcon />
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={
+                        centerUser || location.state?.centerId
+                          ? "Inventory"
+                          : "Productions"
+                      }
+                    />
+                  </ListItemButton>
+
+                  <Divider />
+
+                  {!employeeUser && (
                     <ListItemButton
-                      selected={location.pathname === "/center-info"}
+                      selected={
+                        location.pathname === "/orders/" ||
+                        location.pathname === "/order"
+                      }
                       onClick={() => {
-                        navigate(`/center-info`, {
+                        navigate("/orders/", {
                           state: { centerNumber, studyCode, studyId, centerId },
                         });
                       }}
                       sx={{ paddingLeft: 4 }}
                     >
                       <ListItemIcon>
-                        <CentersIcon />
+                        <ShoppingCartIcon />
                       </ListItemIcon>
-                      <ListItemText primary="Center Info" />
+                      <ListItemText primary="Orders" />
                     </ListItemButton>
-                  </>
-                )}
-                <Divider />
-              </>
-            )}
+                  )}
+                  {adminUser && !centerNumber && (
+                    <>
+                      <Divider />
+                      <ListItemButton
+                        selected={location.pathname === "/study-info"}
+                        onClick={() => {
+                          navigate("/study-info", {
+                            state: { studyCode, studyId },
+                          });
+                        }}
+                        sx={{ paddingLeft: 4 }}
+                      >
+                        <ListItemIcon>
+                          <StudiesIcon />
+                        </ListItemIcon>
+                        <ListItemText primary="Study Info" />
+                      </ListItemButton>
+                    </>
+                  )}
 
-            {adminUser && (
-              <>
+                  {adminUser && centerNumber && (
+                    <>
+                      <Divider />
+                      <ListItemButton
+                        selected={location.pathname === "/center-info"}
+                        onClick={() => {
+                          navigate(`/center-info`, {
+                            state: {
+                              centerNumber,
+                              studyCode,
+                              studyId,
+                              centerId,
+                            },
+                          });
+                        }}
+                        sx={{ paddingLeft: 4 }}
+                      >
+                        <ListItemIcon>
+                          <CentersIcon />
+                        </ListItemIcon>
+                        <ListItemText primary="Center Info" />
+                      </ListItemButton>
+                    </>
+                  )}
+                  <Divider />
+                </>
+              )}
+
+              {adminUser && (
+                <>
+                  <ListItemButton
+                    selected={location.pathname === "/sponsors"}
+                    onClick={() => {
+                      navigate("/sponsors");
+                      setStudySelected(false);
+                    }}
+                  >
+                    <ListItemIcon>
+                      <SponsorsIcon />
+                    </ListItemIcon>
+                    <ListItemText primary="Sponsors" />
+                  </ListItemButton>
+                  <Divider />
+                  <ListItemButton
+                    selected={location.pathname === "/users"}
+                    onClick={() => {
+                      navigate("/users");
+                      setStudySelected(false);
+                    }}
+                  >
+                    <ListItemIcon>
+                      <UsersIcon />
+                    </ListItemIcon>
+                    <ListItemText primary="Users" />
+                  </ListItemButton>
+                  <Divider />
+                </>
+              )}
+              {cdlUser && !employeeUser && (
                 <ListItemButton
-                  selected={location.pathname === "/sponsors"}
+                  selected={location.pathname === "/orders"}
                   onClick={() => {
-                    navigate("/sponsors");
-                    setStudySelected(false);
+                    navigate("/orders");
                   }}
                 >
                   <ListItemIcon>
-                    <SponsorsIcon />
+                    <ShoppingCartIcon />
                   </ListItemIcon>
-                  <ListItemText primary="Sponsors" />
+                  <ListItemText primary="Orders" />
                 </ListItemButton>
-                <Divider />
-                <ListItemButton
-                  selected={location.pathname === "/users"}
-                  onClick={() => {
-                    navigate("/users");
-                    setStudySelected(false);
-                  }}
-                >
-                  <ListItemIcon>
-                    <UsersIcon />
-                  </ListItemIcon>
-                  <ListItemText primary="Users" />
-                </ListItemButton>
-                <Divider />
-              </>
-            )}
-            {cdlUser && !employeeUser && (
+              )}
+              <Divider />
               <ListItemButton
-                selected={location.pathname === "/orders"}
                 onClick={() => {
-                  navigate("/orders");
+                  navigate("/");
+                  store.dispatch(logoutAction());
                 }}
               >
                 <ListItemIcon>
-                  <ShoppingCartIcon />
+                  <LogoutIcon />
                 </ListItemIcon>
-                <ListItemText primary="Orders" />
+                <ListItemText primary="Logout" />
               </ListItemButton>
-            )}
-            <Divider />
+            </List>
+          </div>
+          <div>
             <ListItemButton
               onClick={() => {
-                navigate("/");
-                store.dispatch(logoutAction());
+                window.open(
+                  "https://ablsa.atlassian.net/servicedesk/customer/portal/23",
+                  "_blank"
+                );
               }}
             >
               <ListItemIcon>
-                <LogoutIcon />
+                <HelpIcon />
               </ListItemIcon>
-              <ListItemText primary="Logout" />
+              <ListItemText primary="Support" />
             </ListItemButton>
-          </List>
+          </div>
         </Drawer>
       )}
       <Box
