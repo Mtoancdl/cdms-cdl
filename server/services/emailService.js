@@ -6,7 +6,7 @@ const config = require(path.join(__dirname, "..", "config", "config.json"));
 const transporter = nodemailer.createTransport({
   host: config.smtp,
   port: config.smtpPort,
-  secure: false, 
+  secure: false,
   tls: {
     ciphers: "SSLv3",
   },
@@ -32,24 +32,75 @@ const getUserDetailsById = async (models, userId) => {
   return { name: user.name, firstname: user.firstname };
 };
 
+const getSuppliesByOrderId = async (models, orderId) => {
+  return await models.Supply.findAll({
+    where: { orderId },
+    include: [
+      {
+        model: models.Material,
+        attributes: ["name"],
+      },
+    ],
+  });
+};
+
 const sendOrderNotification = async (models, order) => {
+  await new Promise((resolve) => setTimeout(resolve, 20000));
+
   const { centerNumber, cdlStudyCode } = await getCenterDetailsById(
     models,
     order.centerId
   );
 
   const { name, firstname } = await getUserDetailsById(models, order.UserId);
+  const supplies = await getSuppliesByOrderId(models, order.id);
+
+  const addressParts = [
+    order?.hospital,
+    order?.ward,
+    order?.building ? `Building: ${order.building}` : null,
+    order?.street,
+    order?.floor ? `Floor: ${order.floor}` : null,
+  ];
+  const filteredAddress = addressParts
+    .filter((part) => part && part.trim() !== "")
+    .join(", ");
+
+  const suppliesTable = `
+    <table style="border-collapse: collapse; width: 100%;">
+      <tr>
+        <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Material Name</th>
+        <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Quantity</th>
+      </tr>
+      ${supplies
+        .map(
+          (supply) => `
+        <tr>
+          <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${supply.Material.name}</th>
+          <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${supply.quantity}</td>
+        </tr>
+      `
+        )
+        .join("")}
+    </table>
+  `;
 
   const mailOptions = {
     from: config.email,
     to: config.emailTest,
-    subject: `New Order : ${
-        order.orderNumber
-      } - Study: ${cdlStudyCode}, Center: ${centerNumber}`,
+    subject: `New Order : ${order.orderNumber} - Study: ${cdlStudyCode}, Center: ${centerNumber}`,
     html: `
-    <h2>New order for center ${centerNumber} - Study  ${cdlStudyCode}</h2>
+    <h2>New order </h2>
     <p>A new order has been placed with the following details:</p>
     <table style="border-collapse: collapse; width: 100%;">
+     <tr>
+        <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Study</th>
+        <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${cdlStudyCode}</td>
+      </tr>
+       <tr>
+        <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Center Number</th>
+        <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${centerNumber}</td>
+      </tr>
       <tr>
         <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Order Number</th>
         <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${
@@ -58,7 +109,9 @@ const sendOrderNotification = async (models, order) => {
       </tr>
           <tr>
       <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Order Placed By</th>
-      <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${firstname + " " +  name}</td>
+      <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${
+        firstname + " " + name
+      }</td>
     </tr>
       <tr>
         <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Order Date</th>
@@ -68,9 +121,9 @@ const sendOrderNotification = async (models, order) => {
       </tr>
       <tr>
         <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Shipping Address</th>
-        <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${
-          order.shippingAddress
-        }</td>
+        <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${filteredAddress}<br>${
+      order?.zipcode + " " + order?.shippingAddress
+    }</td>
       </tr>
       <tr>
         <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Contact at center</th>
@@ -81,8 +134,8 @@ const sendOrderNotification = async (models, order) => {
       <tr>
         <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Contact Phone & Email</th>
         <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${
-          order.contactPhone } - ${ order.contactEmail
-        }</td>
+          order.contactPhone
+        } - ${order.contactEmail}</td>
       </tr>
       <tr>
         <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Comment</th>
@@ -90,19 +143,9 @@ const sendOrderNotification = async (models, order) => {
           order.comment || "Not provided"
         }</td>
       </tr>
-      <tr>
-        <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">First Supply ?</th>
-        <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${
-          order.isFirstSupply ? "Yes" : "No"
-        }</td>
-      </tr>
-      <tr>
-        <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Demo kit ?</th>
-        <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${
-          order.isDemokit ? "Yes" : "No"
-        }</td>
-      </tr>
     </table>
+    <br>
+    ${suppliesTable} 
     <p><strong>Please <a href="https://portal.cdlpharma.com/orders" style="color: #1a73e8; text-decoration: none;">log in</a> to see the order and confirm it.</strong></p>
     <p>This email was sent automatically by CDL Portal, do not reply.</p> 
     <p><strong>CDL Pharma</strong> </p>

@@ -188,15 +188,21 @@ module.exports = class RouteUser {
           where: { id: orderCreated.id },
         });
 
+        // Log the creation of the order - audit trail
         AuditLogger.logInstanceCreate(orderCreated, req.user.id);
 
+        // Send email notification
         try {
-          await sendOrderNotification(this.models, orderCreated);
-          res.status(200).json(orderCreated);
+          setTimeout(() => {
+            sendOrderNotification(this.models, orderCreated).catch(error => {
+              console.error('Failed to send order notification:', error);
+            });
+          }, 0);
         } catch (error) {
-          res.status(500).json({ message: 'Order created but failed to send email', error });
+          console.error('Failed to initiate order notification:', error);
         }
         
+        res.status(200).json(orderCreated);
       })
     );
 
