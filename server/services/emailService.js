@@ -15,13 +15,18 @@ const transporter = nodemailer.createTransport({
 const getCenterDetailsById = async (models, centerId) => {
   const center = await models.Center.findOne({ where: { id: centerId } });
   if (!center) {
-    return { centerNumber: "Unknown", cdlStudyCode: "Unknown" };
+    return {
+      centerNumber: "Unknown",
+      cdlStudyCode: "Unknown",
+      sponsorStudyCode: "Unknown",
+    };
   }
 
   const study = await models.Study.findOne({ where: { id: center.studyId } });
   const cdlStudyCode = study ? study.cdlStudyCode : "Unknown";
+  const sponsorStudyCode = study ? study.sponsorStudyCode : "Unknown";
 
-  return { centerNumber: center.centerNumber, cdlStudyCode };
+  return { centerNumber: center.centerNumber, cdlStudyCode, sponsorStudyCode };
 };
 
 const getUserDetailsById = async (models, userId) => {
@@ -47,10 +52,8 @@ const getSuppliesByOrderId = async (models, orderId) => {
 const sendOrderNotification = async (models, order) => {
   await new Promise((resolve) => setTimeout(resolve, 20000));
 
-  const { centerNumber, cdlStudyCode } = await getCenterDetailsById(
-    models,
-    order.centerId
-  );
+  const { centerNumber, cdlStudyCode, sponsorStudyCode } =
+    await getCenterDetailsById(models, order.centerId);
 
   const { name, firstname } = await getUserDetailsById(models, order.UserId);
   const supplies = await getSuppliesByOrderId(models, order.id);
@@ -96,6 +99,10 @@ const sendOrderNotification = async (models, order) => {
      <tr>
         <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Study</th>
         <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${cdlStudyCode}</td>
+      </tr>
+       <tr>
+        <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Sponsor code</th>
+        <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${sponsorStudyCode}</td>
       </tr>
        <tr>
         <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Center Number</th>

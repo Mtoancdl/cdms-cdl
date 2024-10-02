@@ -22,14 +22,13 @@ import { getMaterials } from "../../redux/actions/material";
 import * as React from "react";
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
-import { showErrorAlert, showSuccessAlert } from "../ui/utils/AlertUtils";
+import { closeLoadingAlert, showErrorAlert, showLoadingAlert, showSuccessAlert } from "../ui/utils/AlertUtils";
 
 
 export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
   const isLoading = useSelector(
     (state) => state.production.isLoadingProduction
   );
-  const created = useSelector((state) => state.production.createdProduction);
   const materials = useSelector((state) => state.material.materials);
   const [selectedMaterial, setSelectedMaterial] = React.useState(null);
   const [quantity, setQuantity] = React.useState("");
@@ -104,66 +103,66 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
     validateDates();
   }, [productionDate, expirationDate, sendingAuthorization]);
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-
-    const isMaterialType =
-      selectedMaterial && selectedMaterial.type === "material";
-
-    // if all fields are filled
-    if (
-      (isMaterialType &&
-        batchNumber &&
-        productionDate &&
-        expirationDate &&
-        sendingAuthorization &&
-        selectedMaterial &&
-        firstReference &&
-        quantity) ||
-      (!isMaterialType &&
-        productionDate &&
-        sendingAuthorization &&
-        selectedMaterial &&
-        quantity)
-    ) {
-      try {
-        for (const reference of references) {
-          const production = {
-            batchNumber,
-            productionDate,
-            expirationDate,
-            sendingAuthorization,
-            comment,
-            studyId,
-            materialId: selectedMaterial.id,
-            reference,
-            status: "produced",
-          };
-          await store.dispatch(createProduction(production));
-        }
-        setBatchNumber("");
-        setProductionDate(null);
-        setExpirationDate(null);
-        setSendingAuthorization(null);
-        setComment("");
-        setSelectedMaterial("");
-        setFirstReference("");
-        setQuantity("");
-        setErrorMessage("");
-        onClose(true);
-      } catch (err) {
-        showErrorAlert("An error occurred while creating the production.");
+    const handleSubmit = async (event) => {
+      event.preventDefault();
+  
+      const isMaterialType =
+          selectedMaterial && selectedMaterial.type === "material";
+  
+      // if all fields are filled
+      if (
+          (isMaterialType &&
+              batchNumber &&
+              productionDate &&
+              expirationDate &&
+              sendingAuthorization &&
+              selectedMaterial &&
+              firstReference &&
+              quantity) ||
+          (!isMaterialType &&
+              productionDate &&
+              sendingAuthorization &&
+              selectedMaterial &&
+              quantity)
+      ) {
+          try {
+            onClose(true);
+              showLoadingAlert("Your productions are being created...");
+              for (const reference of references) {
+                  const production = {
+                      batchNumber,
+                      productionDate,
+                      expirationDate,
+                      sendingAuthorization,
+                      comment,
+                      studyId,
+                      materialId: selectedMaterial.id,
+                      reference,
+                      status: "produced",
+                  };
+                  await store.dispatch(createProduction(production));
+              }
+              setBatchNumber("");
+              setProductionDate(null);
+              setExpirationDate(null);
+              setSendingAuthorization(null);
+              setComment("");
+              setSelectedMaterial("");
+              setFirstReference("");
+              setQuantity("");
+              setErrorMessage("");
+              showSuccessAlert("The productions were successfully created");
+          } catch (err) {
+              showErrorAlert("An error occurred while creating the production.");
+          } finally {
+              setTimeout(() => {
+                  closeLoadingAlert();
+              }, 2000); 
+          }
+      } else {
+          setErrorMessage("Please fill all fields");
       }
-    } else {
-      setErrorMessage("Please fill all fields");
-    }
   };
-
-  React.useEffect(() => {
-    if (created) {
-      showSuccessAlert("The productions were successfully created");
-    }
-  }, [created]);
 
   React.useEffect(() => {
     store.dispatch(getMaterials(studyId));

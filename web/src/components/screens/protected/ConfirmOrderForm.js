@@ -45,7 +45,7 @@ export const ScreenConfirmOrderForm = (props) => {
   };
 
   const handleConfirmOrder = async () => {
-    showLoadingAlert();
+    showLoadingAlert("Your order is being created...");
     try {
       // Create the order
       const orderResponse = await createOrder({

@@ -135,7 +135,7 @@ module.exports = class RouteUser {
               include: [
                 {
                   model: this.models.Study,
-                  attributes: ["cdlStudyCode", "sponsorStudyCode"], // get the 'name' of the study
+                  attributes: ["id", "cdlStudyCode", "sponsorStudyCode"], // get the 'name' of the study
                 },
               ],
             },

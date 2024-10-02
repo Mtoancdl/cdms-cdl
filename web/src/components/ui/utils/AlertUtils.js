@@ -13,10 +13,10 @@ export function showSuccessAlert(text) {
   });
 }
 
-export function showLoadingAlert() {
+export function showLoadingAlert(text) {
   return Swal.fire({
     title: "Please wait",
-    text: "Your order is being created...",
+    text: text,
     allowOutsideClick: false,
     didOpen: () => {
       Swal.showLoading();
