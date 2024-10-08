@@ -88,6 +88,7 @@ const userReducer = (state = initialState, action = {}) => {
         isLoadingCenter: false,
         updatedCenter: true,
         error: null,
+        center: action.payload,
       };
     case CENTER.CENTER_UPDATE_FAILURE:
       return {

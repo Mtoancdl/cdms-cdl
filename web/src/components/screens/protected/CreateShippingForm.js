@@ -33,6 +33,8 @@ export const ScreenCreateShippingForm = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
   const orderId = location.state?.orderId;
+  const centerId = location.state?.centerId;
+  const studyId = location.state?.studyId;
   const order = useSelector((state) => state.order.order);
   const initialShipment = location.state?.newShipment || {};
   const [productions, setProductions] = React.useState({});
@@ -199,7 +201,7 @@ export const ScreenCreateShippingForm = (props) => {
     setShowErrorMessage(false);
 
     navigate("/shipping/confirm", {
-      state: { newShipment, orderId, studyCode, centerNumber },
+      state: { newShipment, orderId, studyCode, centerNumber, centerId, studyId },
     });
   };
 
@@ -302,6 +304,9 @@ export const ScreenCreateShippingForm = (props) => {
                 open={open[params.row.Material.id] || false}
                 onClose={() => handleClose(params.row.Material.id)}
                 aria-labelledby="form-dialog-title"
+                PaperProps={{
+                  style: { padding: "20px" },
+                }}
               >
                 <DialogTitle id="form-dialog-title">
                   Select Productions to Send

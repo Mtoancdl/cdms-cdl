@@ -50,35 +50,35 @@ export const ScreenCenterInfo = (props) => {
   const isLoading = useSelector((state) => state.user.isLoadingUsers);
   const protocols = center?.Protocols;
   const [centerStock, setCenterStock] = React.useState([]);
-
   const [status, setStatus] = React.useState(center?.status || "");
-  const [, setAddress] = React.useState(
-    `${center?.address}, ${center?.city}, ${center?.country}`
-  );
-  const [officePhone, setOfficePhone] = React.useState(
-    center?.officePhone || ""
-  );
+  const [officePhone, setOfficePhone] = React.useState("");
   const [phoneError, setPhoneError] = React.useState(false);
-  const [contactName, setContactName] = React.useState(
-    center?.contactName || ""
-  );
-  const [contactPhone, setContactPhone] = React.useState(
-    center?.contactPhone || ""
-  );
-  const [contactEmail, setContactEmail] = React.useState(
-    center?.contactEmail || ""
-  );
+  const [contactName, setContactName] = React.useState("");
+  const [contactPhone, setContactPhone] = React.useState("");
+  const [contactEmail, setContactEmail] = React.useState("");
   const firstName = contactName.split(",")[1] || "";
   const lastName = contactName.split(",")[0] || "";
   const [changesMade, setChangesMade] = React.useState(false);
   const [open, setOpen] = React.useState(false);
-  const [name, setName] = React.useState("");
+  const [hospital, setHospital] = React.useState("");
   const [street, setStreet] = React.useState("");
-  const [complement, setComplement] = React.useState("");
+  const [ward, setWard] = React.useState("");
+  const [building, setBuilding] = React.useState("");
   const [zipcode, setZipcode] = React.useState("");
-  const [city, setCity] = React.useState(center?.city || "");
-  const [country, setCountry] = React.useState(center?.country || "");
-  const [addressChanged, setAddressChanged] = React.useState(false);
+  const [floor, setFloor] = React.useState("");
+  const [city, setCity] = React.useState("");
+  const [country, setCountry] = React.useState("");
+
+  React.useEffect(() => {
+    setHospital(center?.hospital || "");
+    setWard(center?.ward || "");
+    setBuilding(center?.building || "");
+    setStreet(center?.street || "");
+    setFloor(center?.floor || "");
+    setZipcode(center?.zipcode || "");
+    setCity(center?.city || "");
+    setCountry(center?.country || "");
+  }, [center]);
 
   const handleClickOpen = () => {
     setOpen(true);
@@ -88,14 +88,38 @@ export const ScreenCenterInfo = (props) => {
     setOpen(false);
   };
 
-  const handleSaveAddress = () => {
-    const newAddress = `${name} ${street} ${complement} ${zipcode}`;
-    center.address = newAddress;
-    center.city = city;
-    center.country = country;
+  const handleSaveAddress = async () => {
+    const updatedCenter = {
+      hospital: hospital,
+      ward: ward,
+      building: building,
+      street: street,
+      floor: floor,
+      zipcode: zipcode,
+      city: city,
+      country: country,
+    };
+    await store.dispatch(updateCenter(centerId, updatedCenter));
+
     setOpen(false);
-    setChangesMade(true);
-    setAddressChanged(true);
+    showSuccessAlert("Your changes have been saved.");
+  };
+
+  const formatAddress = (center) => {
+    if (!center) return "";
+
+    return [
+      center.hospital,
+      center.ward,
+      center.building,
+      center.street,
+      center.floor,
+      center.zipcode,
+      center.city,
+      center.country,
+    ]
+      .filter(Boolean)
+      .join(", ");
   };
 
   const handleOfficePhoneChange = (e) => {
@@ -119,14 +143,6 @@ export const ScreenCenterInfo = (props) => {
       contactPhone: contactPhone,
       contactEmail: contactEmail,
     };
-
-    // Only update the address if it has been changed
-    if (addressChanged) {
-      updatedCenter.address = `${name} ${street} ${complement} ${zipcode}`;
-      updatedCenter.city = city;
-      updatedCenter.country = country;
-    }
-
     store.dispatch(updateCenter(centerId, updatedCenter));
     setChangesMade(false);
     showSuccessAlert("Your changes have been saved.");
@@ -135,7 +151,6 @@ export const ScreenCenterInfo = (props) => {
   const clearChanges = () => {
     // Reset the state variables to their initial values
     setStatus(center?.status || "");
-    setAddress(`${center?.address} ${center?.city}, ${center?.country}`);
     setOfficePhone(center?.officePhone || "");
     setContactName(center?.contactName || "");
     setContactPhone(center?.contactPhone || "");
@@ -159,6 +174,7 @@ export const ScreenCenterInfo = (props) => {
     }
   };
 
+  // get productions (if stock is empty center can be deleted)
   React.useEffect(() => {
     const fetchProductions = async () => {
       const productions = await store.dispatch(
@@ -241,7 +257,7 @@ export const ScreenCenterInfo = (props) => {
               </Grid>
             </Grid>
           </Box>
-          {!center?.address && (
+          {(!center?.hospital || !center?.street || !center?.zipcode) && (
             <Box
               m={4}
               style={{
@@ -262,14 +278,8 @@ export const ScreenCenterInfo = (props) => {
           <Box m={4}>
             <TextField
               label="Address"
-              value={
-                center
-                  ? center.address
-                    ? `${center.address}, ${center.city}, ${center.country}`
-                    : `${center.city}, ${center.country}`
-                  : ""
-              }
-              onClick={handleClickOpen}
+              value={formatAddress(center)}
+              onDoubleClick={handleClickOpen}
               InputProps={{
                 readOnly: true,
               }}
@@ -282,52 +292,85 @@ export const ScreenCenterInfo = (props) => {
               open={open}
               onClose={handleClose}
               aria-labelledby="form-dialog-title"
+              PaperProps={{
+                style: { padding: "20px" },
+              }}
             >
-              <DialogTitle id="form-dialog-title">Update Address</DialogTitle>
+              <DialogTitle id="form-dialog-title">
+                Update Center Address
+              </DialogTitle>
               <DialogContent>
                 <TextField
                   autoFocus
                   margin="dense"
-                  label="Name"
+                  label="Hospital"
+                  value={hospital}
                   fullWidth
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => setHospital(e.target.value)}
+                />
+                <TextField
+                  margin="dense"
+                  label="Ward"
+                  value={ward}
+                  fullWidth
+                  onChange={(e) => setWard(e.target.value)}
+                />
+                <TextField
+                  margin="dense"
+                  label="Building"
+                  value={building}
+                  fullWidth
+                  onChange={(e) => setBuilding(e.target.value)}
                 />
                 <TextField
                   margin="dense"
                   label="Street"
+                  value={street}
                   fullWidth
                   onChange={(e) => setStreet(e.target.value)}
                 />
                 <TextField
                   margin="dense"
-                  label="Complement"
+                  label="Floor"
+                  value={floor}
                   fullWidth
-                  onChange={(e) => setComplement(e.target.value)}
+                  onChange={(e) => setFloor(e.target.value)}
                 />
                 <TextField
                   margin="dense"
                   label="Zipcode"
+                  value={zipcode}
                   fullWidth
                   onChange={(e) => setZipcode(e.target.value)}
                 />
                 <TextField
                   margin="dense"
                   label="City"
+                  value={city}
                   fullWidth
                   onChange={(e) => setCity(e.target.value)}
                 />
                 <TextField
                   margin="dense"
                   label="Country"
+                  value={country}
                   fullWidth
                   onChange={(e) => setCountry(e.target.value)}
                 />
               </DialogContent>
               <DialogActions>
-                <Button onClick={handleClose} color="primary" variant="outlined">
+                <Button
+                  onClick={handleClose}
+                  color="primary"
+                  variant="outlined"
+                >
                   Cancel
                 </Button>
-                <Button onClick={handleSaveAddress} color="primary" variant="contained">
+                <Button
+                  onClick={handleSaveAddress}
+                  color="primary"
+                  variant="contained"
+                >
                   Save
                 </Button>
               </DialogActions>
@@ -341,7 +384,7 @@ export const ScreenCenterInfo = (props) => {
                   label="Contact First Name"
                   value={firstName}
                   onChange={(e) => {
-                    setContactName(`${lastName}, ${e.target.value}`);
+                    setContactName(`${lastName}, ${e.target.value.trim()}`);
                     setChangesMade(true);
                   }}
                   inputProps={{

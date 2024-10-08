@@ -49,3 +49,11 @@ export const updateOrderStatus = async (orderId, newStatus, confirmedById = null
     data: data,
   });
 };
+
+export const updateOrderComment = async (orderId, comment) => {
+  await instance({
+    method: "PUT",
+    url: `/order/${orderId}`,
+    data: { comment },
+  });
+}

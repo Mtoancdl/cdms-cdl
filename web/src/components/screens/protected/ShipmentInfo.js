@@ -76,6 +76,7 @@ export const ScreenShippingInfo = (props) => {
   );
   const [updateStatus, setUpdateStatus] = React.useState(false);
 
+
   const addressParts = [
     order?.hospital,
     order?.ward,
@@ -225,7 +226,7 @@ export const ScreenShippingInfo = (props) => {
         showSuccessAlert("The shipment has been confirmed as delivered");
 
         navigate("/order", {
-          state: { orderId, order, centerNumber, studyCode },
+          state: { orderId, order, centerNumber, studyCode, studyId: study.id, centerId },
         });
       } catch (error) {
         console.error(error);
@@ -243,6 +244,7 @@ export const ScreenShippingInfo = (props) => {
         studyCode,
         shipmentIndex,
         centerId,
+        studyId: study.id,
       },
     });
   };
@@ -256,6 +258,7 @@ export const ScreenShippingInfo = (props) => {
         studyCode,
         shipmentIndex,
         centerId,
+        studyId: study.id,
       },
     });
   };
@@ -791,6 +794,25 @@ export const ScreenShippingInfo = (props) => {
               alignItems={"center"}
               textAlign={"center"}
             >
+               <Grid item xs={6}>
+                    <Button
+                      variant="contained"
+                      color="secondary"
+                      size="large"
+                      onClick={() => {
+                        navigate("/order", {
+                          state: { orderId, order, centerNumber, studyCode, studyId: study.id, centerId },
+                        });
+                      }}
+                      style={{
+                        padding: "16px",
+                        marginBottom: "4px",
+                        width: "350px",
+                      }}
+                    >
+                      Back to order
+                    </Button>
+                  </Grid>
               {shipment?.status === "shipped" && (
                 <>
                   <Grid item xs={6}>
@@ -825,25 +847,6 @@ export const ScreenShippingInfo = (props) => {
                         variant="filled"
                       />
                     </LocalizationProvider>
-                  </Grid>
-                  <Grid item xs={6}>
-                    <Button
-                      variant="contained"
-                      color="secondary"
-                      size="large"
-                      onClick={() => {
-                        navigate("/order", {
-                          state: { orderId, order, centerNumber, studyCode },
-                        });
-                      }}
-                      style={{
-                        padding: "16px",
-                        marginBottom: "4px",
-                        width: "350px",
-                      }}
-                    >
-                      Back to order
-                    </Button>
                   </Grid>
                   <Grid item xs={6}>
                     <Button

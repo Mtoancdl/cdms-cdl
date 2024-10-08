@@ -33,26 +33,32 @@ export const printCdlTracking = (order, shipment, studyCode, centerNumber) => {
   pdf.text(`Center Number:`, middleColumn, logoHeight + 35);
   pdf.text(centerNumber, rightColumn, logoHeight + 35);
 
-  // Placed by and Shipped by row
-  pdf.text(`Placed by:`, leftMargin, logoHeight + 40);
-  pdf.text(
-    `${order.placedBy.firstname} ${order.placedBy.name}`,
-    leftColumn,
-    logoHeight + 40
-  );
-  pdf.text(`Shipped by:`, middleColumn, logoHeight + 40);
-  pdf.text(
-    `${shipment.shippedBy.firstname} ${shipment.shippedBy.name}`,
-    rightColumn,
-    logoHeight + 40
-  );
-
-  // Address row
-  const addressParts = order.shippingAddress.split(",");
-  const country = addressParts[addressParts.length - 1].trim();
-  pdf.text(`Country:`, leftMargin, logoHeight + 45);
-  pdf.text(country, leftColumn, logoHeight + 45);
-
+    // Placed by and Shipped by row
+    const placedByName = `${order.placedBy.firstname} ${order.placedBy.name}`;
+    const shippedByName = `${shipment.shippedBy.firstname} ${shipment.shippedBy.name}`;
+    const placedByNameLines = pdf.splitTextToSize(placedByName, 50);
+    const shippedByNameLines = pdf.splitTextToSize(shippedByName, 50);
+    
+    pdf.text(`Placed by:`, leftMargin, logoHeight + 40);
+    placedByNameLines.forEach((line, index) => {
+      pdf.text(line, leftColumn, logoHeight + 40 + (index * 5));
+    });
+    
+    pdf.text(`Shipped by:`, middleColumn, logoHeight + 40);
+    shippedByNameLines.forEach((line, index) => {
+      pdf.text(line, rightColumn, logoHeight + 40 + (index * 5));
+    });
+    
+    const additionalHeight = Math.max(placedByNameLines.length, shippedByNameLines.length) * 5;
+    
+    // Address and order number row
+    const addressParts = order.shippingAddress.split(",");
+    const country = addressParts[addressParts.length - 1].trim();
+    pdf.text(`Order Number:`, leftMargin, logoHeight + 45 + additionalHeight - 5); // Adjusted Y position
+    pdf.text(order.orderNumber, leftColumn, logoHeight + 45 + additionalHeight - 5); // Adjusted Y position
+    pdf.text(`Country:`, middleColumn, logoHeight + 45 + additionalHeight - 5); // Adjusted Y position
+    pdf.text(country, rightColumn, logoHeight + 45 + additionalHeight - 5); // Adjusted Y position
+  
   const tableData = order.Supplies.map((supply) => {
     const materialName = supply.Material.name;
     const shippingQuantity =
@@ -84,7 +90,7 @@ export const printCdlTracking = (order, shipment, studyCode, centerNumber) => {
       item.shippingQuantity,
       item.selectedProductions,
     ]),
-    startY: 60,
+    startY: 65,
     margin: { left: 10, right: 10 },
     columnStyles: {
       0: { cellWidth: 80, overflow: "linebreak" },
@@ -184,36 +190,29 @@ export const printCdlTracking = (order, shipment, studyCode, centerNumber) => {
   const formattedSendingDate = formatDate(shipment.sendingDate);
   const formattedCarrierOrderDate = formatDate(shipment.carrierOrderDate);
   const formattedOrderDate = formatDate(order.orderDate);
-  const formattedDeliveryDate = shipment.deliveryDate ? formatDate(shipment.deliveryDate) : null;
-  
+  const formattedDeliveryDate = shipment.deliveryDate
+    ? formatDate(shipment.deliveryDate)
+    : null;
+
   // Row 1
-  pdf.text(`Preparation date:`, 10, currentY);
-  pdf.text(formattedPreparationDate, leftColumn, currentY);
-  pdf.text(`Carrier name:`, 120, currentY);
-  pdf.text(shipment.carrier, rightColumn, currentY);
+  pdf.text(`Client order date:`, 10, currentY);
+  pdf.text(formattedOrderDate, leftColumn, currentY);
+  pdf.text("Email to recipient:", 120, currentY);
+  pdf.rect(rightColumn, currentY - checkboxSize, checkboxSize, checkboxSize); // Checkbox 'Yes'
+  pdf.text("Yes", rightColumn + 5, currentY);
+  pdf.rect(
+    rightColumn + 20,
+    currentY - checkboxSize,
+    checkboxSize,
+    checkboxSize
+  ); // Checkbox 'No'
+  pdf.text("No", rightColumn + 25, currentY);
+
   currentY += lineHeight;
 
   // Row 2
-  pdf.text(`Carrier order date:`, 10, currentY);
-  pdf.text(formattedCarrierOrderDate, leftColumn, currentY);
-  pdf.text(`Airwaybill:`, 120, currentY);
-  pdf.text(shipment.packingSlip, rightColumn, currentY);
-  currentY += lineHeight;
-
-  // Row 3
-  pdf.text(`Sending date:`, 10, currentY);
-  pdf.text(formattedSendingDate, leftColumn, currentY);
-
-  currentY += lineHeight;
-
-  // Email to recipient row
-  pdf.setFontSize(10);
-  pdf.text("Email to recipient:", 10, currentY);
-  pdf.rect(60, currentY - checkboxSize, checkboxSize, checkboxSize); // Checkbox
-  pdf.text("Yes", 65, currentY);
-  pdf.rect(80, currentY - checkboxSize, checkboxSize, checkboxSize); // Checkbox
-  pdf.text("No", 85, currentY);
-
+  pdf.text(`Preparation date:`, 10, currentY);
+  pdf.text(formattedPreparationDate, leftColumn, currentY);
   pdf.text("Email to client:", 120, currentY);
   pdf.rect(rightColumn, currentY - checkboxSize, checkboxSize, checkboxSize); // Checkbox 'Yes'
   pdf.text("Yes", rightColumn + 5, currentY);
@@ -226,16 +225,60 @@ export const printCdlTracking = (order, shipment, studyCode, centerNumber) => {
   pdf.text("No", rightColumn + 25, currentY);
 
   currentY += lineHeight;
-  pdf.text(`Client order date:`, 10, currentY);
-  pdf.text(formattedOrderDate, leftColumn, currentY);
-  pdf.text("First supply:", 120, currentY);
-  pdf.rect(rightColumn, currentY - checkboxSize, checkboxSize, checkboxSize); // Checkbox
-  pdf.text("Yes", rightColumn + 5, currentY);
+
+  // Row 3
+  pdf.text(`Carrier order date:`, 10, currentY);
+  pdf.text(formattedCarrierOrderDate, leftColumn, currentY);
+  pdf.text("Date of AOR:", 120, currentY);
+  pdf.text(
+    formattedDeliveryDate != null ? formattedDeliveryDate : "",
+    rightColumn,
+    currentY
+  );
 
   currentY += lineHeight;
-  pdf.text("Date of delivery from carrier:", 10, currentY);
-  pdf.text(formattedDeliveryDate != null ? formattedDeliveryDate : '', leftColumn, currentY);
-  pdf.text("Date of AOR:", 120, currentY);
+
+  // Row 4
+  pdf.text(`Sending date:`, 10, currentY);
+  pdf.text(formattedSendingDate, leftColumn, currentY);
+
+  currentY += lineHeight;
+
+  // Row 5
+  pdf.text(`Carrier name:`, 10, currentY);
+  pdf.text(shipment.carrier, leftColumn, currentY);
+
+  currentY += lineHeight;
+
+  // Row 6
+  pdf.text(`Airwaybill:`, 10, currentY);
+  pdf.text(shipment.packingSlip, leftColumn, currentY);
+
+  currentY += lineHeight;
+
+  // Row 7
+  pdf.text("First supply:", 10, currentY);
+  pdf.rect(leftColumn, currentY - checkboxSize, checkboxSize, checkboxSize); // Draw the checkbox
+
+  if (order.isFirstSupply) {
+    // Draw an "X" inside the checkbox
+    pdf.line(
+      leftColumn,
+      currentY - checkboxSize,
+      leftColumn + checkboxSize,
+      currentY
+    );
+    pdf.line(
+      leftColumn + checkboxSize,
+      currentY - checkboxSize,
+      leftColumn,
+      currentY
+    );
+  }
+
+  pdf.text("Yes", leftColumn + 5, currentY);
+
+  currentY += lineHeight;
   pdf.save(`cdltracking_${order.orderNumber}.pdf`);
 };
 
@@ -283,10 +326,10 @@ export const printPackingList = (
   pdf.rect(frameX, frameY, frameWidth, frameHeight).stroke();
 
   pdf.setFontSize(12);
-  pdf.text(`Study ${studyCode}`, pageCenter, logoHeight + 40, {
+  pdf.text(`${studyCode}`, pageCenter, logoHeight + 40, {
     align: "center",
   });
-  pdf.text(`CDL (${cdlStudyCode})`, pageCenter, logoHeight + 45, {
+  pdf.text(`CDL: ${cdlStudyCode}`, pageCenter, logoHeight + 45, {
     align: "center",
   });
   // Set the font to bold
@@ -300,7 +343,6 @@ export const printPackingList = (
     { align: "center" }
   );
 
-  // Optionally, reset the font to normal if needed for subsequent text
   pdf.setFont("helvetica", "normal");
   pdf.text(`Center ${centerNumber}`, pageCenter, logoHeight + 55, {
     align: "center",
@@ -382,58 +424,51 @@ export const printPackingList = (
 };
 
 export const printShippingLabel = (order, shipment) => {
-  const doc = new jsPDF();
-
+    const doc = new jsPDF();
+  
   const width = 50;
   const aspectRatio = 310 / 63; // image dimensions
   const height = width / aspectRatio;
-
+  
   // Parameters: ImageData, Format, X, Y, Width, Height
   doc.addImage(logo, "PNG", 10, 10, width, height);
-
+  
   // Sender
   doc.setFontSize(14);
   doc.text("SENDER:", 15, 40);
   // Draw underline for "SENDER:"
   doc.line(15, 42, 80, 42);
-
+  
   doc.setFontSize(12);
   doc.text("CDL PHARMA ", 15, 50);
   doc.text("34 RUE PEYSSONNEL", 15, 55);
   doc.text("13003 MARSEILLE", 15, 60);
   doc.text("FRANCE", 15, 65);
-
+  
   const senderName = `Name: ${shipment.shippedBy.firstname.toUpperCase()} ${shipment.shippedBy.name.toUpperCase()}`;
   const senderEmail = `Email: ${shipment.shippedBy.email}`;
-  const senderNameLines = doc.splitTextToSize(senderName, 70); 
-  const senderEmailLines = doc.splitTextToSize(senderEmail, 70); 
-
+  const senderNameLines = doc.splitTextToSize(senderName, 70);
+  const senderEmailLines = doc.splitTextToSize(senderEmail, 70);
+  
   doc.text(senderNameLines, 15, 70);
-  doc.text("Phone: +33 04 96 20 96 25", 15, 75 + senderNameLines.length * 5);
-  doc.text(senderEmailLines, 15, 80 + senderNameLines.length * 5);
-
-  // Calculate additional height needed for recipient block
-  let additionalHeight = 0;
-  if (order.ward) additionalHeight += 5;
-  if (order.building || order.floor) additionalHeight += 5;
-
+  doc.text("Phone: +33 04 96 20 96 25", 15, 70 + senderNameLines.length * 5);
+  doc.text(senderEmailLines, 15, 75 + senderNameLines.length * 5);
+  
   // Calculate sender block height
-  const senderBlockHeight = 60 + additionalHeight + senderNameLines.length * 5 + senderEmailLines.length * 5;
-
-  // Draw frame around the sender block
-  doc.rect(10, 30, 75, senderBlockHeight); // x, y, width, height
-
+  const senderBlockHeight =
+    60 + senderNameLines.length * 5 + senderEmailLines.length * 5;
+  
   // Recipient
   doc.setFontSize(14);
   doc.text("RECIPIENT:", 100, 40);
   // Draw underline for "RECIPIENT:"
   doc.line(100, 42, 195, 42);
-
+  
   doc.setFontSize(12);
-
+  
   const addressLines = [
     `${order.hospital}`, // Hospital
-    `${order.street || ""}`, // Street
+    `${order.street}`, // Street
     order.ward ? `Ward: ${order.ward}` : "", // Ward (optional)
     order.building || order.floor
       ? `Building: ${order.building || ""}${
@@ -447,22 +482,32 @@ export const printShippingLabel = (order, shipment) => {
     `Email: ${order.contactEmail}`, // Contact Email
   ];
   const filteredAddressLines = addressLines.filter((line) => line);
-
+  
   let currentY = 50;
-  filteredAddressLines.forEach((line) => {
+  let recipientBlockHeight = 0;
+  filteredAddressLines.forEach((line, index) => {
     const isContactInfo =
       line.startsWith("Name:") ||
       line.startsWith("Phone:") ||
       line.startsWith("Email:");
-    const textLines = doc.splitTextToSize(line, 100); 
+    const maxWidth = 70; // max width for the text, if over it will wrap
+    const textLines = doc.splitTextToSize(line, maxWidth); // Split text
     textLines.forEach((textLine) => {
       doc.text(isContactInfo ? textLine : textLine.toUpperCase(), 100, currentY);
       currentY += 5;
+      recipientBlockHeight += 5;
     });
   });
-
-  // Draw frame around the recipient block with the same height as the sender block
-  doc.rect(95, 30, 105, senderBlockHeight); // x, y, width, height
+  
+  // Calculate the maximum height between sender and recipient blocks
+  const maxHeight = Math.max(senderBlockHeight, recipientBlockHeight + 20);
+  
+  // Draw frame around the sender block with the calculated height
+  doc.rect(10, 30, 75, maxHeight); // x, y, width, height
+  
+  // Draw frame around the recipient block with the calculated height
+  doc.rect(95, 30, 105, maxHeight); // x, y, width, height
+  
   doc.save("ShippingLabel.pdf"); // save the PDF
 };
 
@@ -501,11 +546,11 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
   pdf.text(`Code:`, middleColumn, logoHeight + 35);
   pdf.text(study?.cdlStudyCode, rightColumn, logoHeight + 35);
 
-  // Center Number and Hospital row
+  // Center Number and Order Number row
   pdf.text(`Center Number:`, leftMargin, logoHeight + 40);
   pdf.text(centerNumber, leftColumn, logoHeight + 40);
-  pdf.text(`Hospital:`, middleColumn, logoHeight + 40);
-  pdf.text(hospital, rightColumn, logoHeight + 40);
+  pdf.text(`Order:`, middleColumn, logoHeight + 40);
+  pdf.text(order.orderNumber, rightColumn, logoHeight + 40);
 
   // City and Country row
   pdf.text(`City:`, leftMargin, logoHeight + 45);
@@ -513,9 +558,13 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
   pdf.text(`Country:`, middleColumn, logoHeight + 45);
   pdf.text(country, rightColumn, logoHeight + 45);
 
+  // Hospital row
+  pdf.text(`Hospital:`, leftMargin, logoHeight + 50);
+  pdf.text(hospital, leftColumn, logoHeight + 50);
+
   // Define the rectangle's position and dimensions
   const rectX = leftMargin;
-  const rectY = logoHeight + 50;
+  const rectY = logoHeight + 55;
   const rectWidth = pdf.internal.pageSize.getWidth() - 2 * leftMargin;
   const rectHeight = 25;
 
@@ -572,13 +621,14 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
       item.receivedQuantity,
       item.materialConform,
     ]),
-    startY: 90,
+    startY: 95,
     margin: { left: 10, right: 10 },
+    tableWidth: "auto", // Set the table width to auto
     columnStyles: {
-      0: { cellWidth: "55%" },
-      1: { cellWidth: "15%" },
-      2: { cellWidth: "15%" },
-      3: { cellWidth: "15%" },
+      0: { cellWidth: 85 }, // Set the width of the first column
+      1: { cellWidth: 30 }, // Set the width of the second column
+      2: { cellWidth: 40 }, // Set the width of the third column
+      3: { cellWidth: 35 }, // Set the width of the fourth column
     },
     didDrawCell: function (data) {
       const cell = data.cell;
@@ -591,10 +641,13 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
         const y = cell.y + cell.height / 2 - checkboxSize / 2;
 
         // Set the line width to make the checkbox lines thicker
-        pdf.setLineWidth(0.5); // Adjust the value as needed for desired thickness
+        pdf.setLineWidth(0.5);
 
         // Draw the rectangle for the checkbox
         pdf.rect(x, y, checkboxSize, checkboxSize);
+
+        // Reset the line width to default after drawing the checkbox
+        pdf.setLineWidth(0.2);
       }
 
       // Draw vertical lines
@@ -611,6 +664,12 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
           pdf.line(cell.x, cell.y, cell.x, cell.y + cell.height);
         }
 
+        // Draw border between "Material Name" and "Sent Quantity"
+        if (data.column.index === 1) {
+          pdf.line(cell.x, cell.y, cell.x, cell.y + cell.height);
+        }
+
+        // Draw left border for the third column
         if (data.column.index === 2) {
           pdf.line(cell.x, cell.y, cell.x, cell.y + cell.height);
         }
@@ -656,23 +715,31 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
   const receptionText = "PERSON IN CHARGE OF RECEPTION:";
   const receptionTextWidth = pdf.getTextWidth(receptionText);
   const receptionTextX = pageCenter - receptionTextWidth / 2;
-  pdf.text(
-    receptionText,
-    receptionTextX,
-    commentSectionY + commentSectionHeight + 10
-  );
+  const receptionTextY = commentSectionY + commentSectionHeight + 10;
+  pdf.text(receptionText, receptionTextX, receptionTextY);
+
   // Define the position of the input fields
-  const inputFieldY = commentSectionY + commentSectionHeight + 20;
+  const inputFieldY = receptionTextY + 10;
+  const interspace = 10; // space between rows
 
-  const interspace = 10; //space between rows
-
-  pdf.text("Name:", 10, inputFieldY);
+  pdf.text("Name:", 15, inputFieldY);
   pdf.text("Date:", 120, inputFieldY);
 
-  pdf.text("Email: ", 10, inputFieldY + interspace);
+  pdf.text("Email: ", 15, inputFieldY + interspace);
   pdf.text("Signature:", 120, inputFieldY + interspace);
 
-  pdf.text("Phone:", 10, inputFieldY + 2 * interspace);
+  pdf.text("Phone:", 15, inputFieldY + 2 * interspace);
 
+  // Calculate the height of the "PERSON IN CHARGE OF RECEPTION" block
+  const receptionBlockHeight =
+    inputFieldY + 2 * interspace + 10 - receptionTextY;
+
+  // Draw the rectangle around the "PERSON IN CHARGE OF RECEPTION" block
+  pdf.rect(
+    commentSectionX,
+    receptionTextY - 5,
+    commentSectionWidth,
+    receptionBlockHeight + 4
+  );
   pdf.save("AorForm.pdf");
 };

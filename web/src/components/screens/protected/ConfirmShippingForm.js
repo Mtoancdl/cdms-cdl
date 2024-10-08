@@ -22,6 +22,8 @@ export const ScreenConfirmShippingForm = (props) => {
   const newShipment = location.state?.newShipment;
   const user = useSelector((state) => state.user.user);
   const order = useSelector((state) => state.order.order);
+  const centerId = location.state?.centerId;
+  const studyId = location.state?.studyId;
   const orderId = location.state?.orderId;
   const [isLoading, setIsLoading] = React.useState(true);
   const centerNumber = location.state?.centerNumber;
@@ -41,7 +43,14 @@ export const ScreenConfirmShippingForm = (props) => {
 
   const editShipment = () => {
     navigate("/shipping/new", {
-      state: { orderId, newShipment, centerNumber, studyCode },
+      state: {
+        orderId,
+        newShipment,
+        centerNumber,
+        studyCode,
+        centerId,
+        studyId,
+      },
     });
   };
 
@@ -101,7 +110,16 @@ export const ScreenConfirmShippingForm = (props) => {
       await updateOrderStatus(orderId, newOrderStatus);
 
       showSuccessAlert("Your shipment was successfully created");
-      navigate(`/order`, { state: { orderId: orderId, shipmentId } });
+      navigate(`/order`, {
+        state: {
+          orderId: orderId,
+          shipmentId,
+          centerId,
+          studyId,
+          centerNumber,
+          studyCode,
+        },
+      });
     } catch (error) {
       showErrorAlert("An error occurred while creating the shipment");
       console.error("An error occurred while creating the order:", error);
@@ -169,7 +187,10 @@ export const ScreenConfirmShippingForm = (props) => {
         valueGetter: (params) => {
           const productionsSent =
             newShipment?.productionsSent[params.row.Material.id] || [];
-          const references = productionsSent.map((production) => `(${production.batchNumber}) ${production.reference}`)
+          const references = productionsSent.map(
+            (production) =>
+              `(${production.batchNumber}) ${production.reference}`
+          );
           return references.join(", ");
         },
       },

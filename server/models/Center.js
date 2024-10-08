@@ -15,6 +15,24 @@ module.exports = (sequelize, DataTypes) => {
         address: {
           type: DataTypes.STRING,
         },
+        hospital: {
+          type: DataTypes.STRING,
+        },
+        ward: {
+          type: DataTypes.STRING,
+        },
+        building: {
+          type: DataTypes.STRING,
+        },
+        street: {
+          type: DataTypes.STRING,
+        },
+        floor: {
+          type: DataTypes.STRING,
+        },
+        zipcode: {
+          type: DataTypes.STRING,
+        },
         city: {
           type: DataTypes.STRING,
           allowNull: false,

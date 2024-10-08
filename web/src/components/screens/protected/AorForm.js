@@ -35,6 +35,8 @@ export const ScreenAorForm = (props) => {
   const orderId = location.state.orderId;
   const centerNumber = location.state.centerNumber;
   const studyCode = location.state.studyCode;
+  const studyId = location.state.studyId;
+  const centerId = location.state.centerId;
   const user = useSelector((state) => state.user.user);
   const adminUser = user.role === "admin";
   const order = useSelector((state) => state.order.order);
@@ -160,7 +162,7 @@ export const ScreenAorForm = (props) => {
         showSuccessAlert(
           "The Acknowledgement of Receipt has been submitted"
         ).then(() => {
-          navigate(`/order`, { state: { orderId, centerNumber, studyCode } });
+          navigate(`/order`, { state: { orderId, centerNumber, studyCode, studyId, centerId } });
         });
       } catch (error) {
         console.error("Error:", error);

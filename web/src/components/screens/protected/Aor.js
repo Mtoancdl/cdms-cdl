@@ -21,6 +21,8 @@ export const ScreenAor = (props) => {
   const navigate = useNavigate();
   const location = useLocation();
   const orderId = location.state.orderId;
+  const studyId = location.state.studyId;
+  const centerId = location.state.centerId;
   const centerNumber = location.state.centerNumber;
   const studyCode = location.state.studyCode;
   const order = useSelector((state) => state.order.order);
@@ -274,7 +276,7 @@ export const ScreenAor = (props) => {
             size="large"
             onClick={() => {
               navigate("/order", {
-                state: { orderId, order, centerNumber, studyCode },
+                state: { orderId, order, centerNumber, studyCode, studyId, centerId },
               });
             }}
             style={{ padding: "16px 88px", margin: "16px" }}

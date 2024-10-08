@@ -6,7 +6,7 @@ import Button from "@mui/material/Button";
 import * as React from "react";
 import { useSelector } from "react-redux";
 import { store } from "../../../store";
-import { getOrder, updateOrder } from "../../../redux/actions/order";
+import { getOrder, editOrder } from "../../../redux/actions/order";
 import { useLocation, useNavigate } from "react-router-dom";
 import OrderTable from "../../ui/OrderTable";
 import Swal from "sweetalert2";
@@ -18,8 +18,7 @@ import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
-import { editOrder } from "../../../redux/actions/order";
-import { fetchOrder, updateOrderStatus } from "../../../services/orderService";
+import { fetchOrder, updateOrderComment, updateOrderStatus } from "../../../services/orderService";
 import { showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
 
 export const ScreenOrderInfo = (props) => {
@@ -40,11 +39,11 @@ export const ScreenOrderInfo = (props) => {
   const studyCode = cdlUser
     ? order?.Center?.Study?.cdlStudyCode
     : order?.Center?.Study?.sponsorStudyCode;
-    // eslint-disable-next-line
+  // eslint-disable-next-line
   const sponsorStudyCode = order?.Center?.Study?.sponsorStudyCode;
   // eslint-disable-next-line
-  const centerId = location.state?.centerId;
-  const [comment, setComment] = React.useState(order?.comment);
+  const centerId = location.state?.centerId || order.centerId;
+  const [comment, setComment] = React.useState("");
   const addressParts = [
     order?.hospital,
     order?.ward,
@@ -100,7 +99,7 @@ export const ScreenOrderInfo = (props) => {
 
   const handleShipment = () => {
     navigate("/shipping/new", {
-      state: { order, orderId, centerNumber, studyCode, studyId },
+      state: { order, orderId, centerNumber, studyCode, studyId, centerId },
     });
   };
 
@@ -112,7 +111,8 @@ export const ScreenOrderInfo = (props) => {
         centerNumber,
         studyCode,
         shipmentIndex: 0,
-        centerId: order.centerId,
+        centerId,
+        studyId,
       },
     });
   };
@@ -248,6 +248,15 @@ export const ScreenOrderInfo = (props) => {
   React.useEffect(() => {
     store.dispatch(getOrder(orderId)).then(() => setIsLoading(false));
   }, [orderId]);
+
+  React.useEffect(() => {
+    // Initialize the comment state when the component mounts
+    if (order && order.comment) {
+      setComment(order.comment);
+    } else {
+      setComment('');
+    }
+  }, [order]);
 
   React.useEffect(() => {
     if (selectedRow) {
@@ -435,7 +444,7 @@ export const ScreenOrderInfo = (props) => {
                     padding: "16px",
                   }}
                   onClick={async () => {
-                    await store.dispatch(updateOrder(order.id, { comment }));
+                    await updateOrderComment(orderId, comment);
                     showSuccessAlert("The comment was successfully updated");
                   }}
                 >

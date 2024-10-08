@@ -39,26 +39,16 @@ export const ScreenCreateOrderForm = (props) => {
     return acc;
   }, {});
   const [quantities, setQuantities] = React.useState(initialQuantities || {});
-  const [hospital, setHospital] = React.useState(
-    initialOrderData.hospital || ""
-  );
-  const [ward, setWard] = React.useState(initialOrderData.ward || "");
-  const [building, setBuilding] = React.useState(
-    initialOrderData.building || ""
-  );
-  const [street, setStreet] = React.useState(initialOrderData.street || "");
-  const [floor, setFloor] = React.useState(initialOrderData.floor || "");
-  const [zipcode, setZipcode] = React.useState(initialOrderData.zipcode || "");
-  const [phone, setPhone] = React.useState(
-    initialOrderData.phone || center?.contactPhone || ""
-  );
-  const [name, setName] = React.useState(
-    initialOrderData.name || center?.contactName || ""
-  );
-  const [email, setEmail] = React.useState(
-    initialOrderData.email || center?.contactEmail || ""
-  );
-  const [comment, setComment] = React.useState(initialOrderData.comment || "");
+  const [hospital, setHospital] = React.useState("");
+  const [ward, setWard] = React.useState("");
+  const [building, setBuilding] = React.useState("");
+  const [street, setStreet] = React.useState("");
+  const [floor, setFloor] = React.useState("");
+  const [zipcode, setZipcode] = React.useState("");
+  const [phone, setPhone] = React.useState("");
+  const [name, setName] = React.useState("");
+  const [email, setEmail] = React.useState("");
+  const [comment, setComment] = React.useState("");
   const [isFirstSupply, setIsFirstSupply] = React.useState(
     initialOrderData.isFirstSupply || false
   );
@@ -69,6 +59,19 @@ export const ScreenCreateOrderForm = (props) => {
   const [errorMessage, setErrorMessage] = React.useState(""); // error if no material ordered
   const [fieldErrors, setFieldErrors] = React.useState({}); // error if fields are empty
   const scrollRef = React.useRef(null);
+
+  React.useEffect(() => {
+    setHospital(initialOrderData.hospital || center?.hospital || "");
+    setWard(initialOrderData.ward || center?.ward || "");
+    setBuilding(initialOrderData.building || center?.building || "");
+    setStreet(initialOrderData.street || center?.street || "");
+    setFloor(initialOrderData.floor || center?.floor || "");
+    setZipcode(initialOrderData.zipcode || center?.zipcode || "");
+    setPhone(initialOrderData.phone || center?.contactPhone || "");
+    setName(initialOrderData.name || center?.contactName || "");
+    setEmail(initialOrderData.email || center?.contactEmail || "");
+    // eslint-disable-next-line
+  }, [center]);
 
   React.useEffect(() => {
     const currentScrollRef = scrollRef.current;
@@ -217,7 +220,7 @@ export const ScreenCreateOrderForm = (props) => {
       email,
       isFirstSupply,
       isDemokit,
-      orderDate: orderDate ? orderDate.format('DD/MM/YYYY') : null,
+      orderDate: orderDate ? orderDate.format("DD/MM/YYYY") : null,
     };
 
     navigate("/orders/confirm", {
@@ -404,7 +407,10 @@ export const ScreenCreateOrderForm = (props) => {
                 />
               </Grid>
               <Grid item xs={4}>
-                <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
+                <LocalizationProvider
+                  dateAdapter={AdapterDayjs}
+                  adapterLocale="en-gb"
+                >
                   <DatePicker
                     label="Order date"
                     name="orderDate"
@@ -423,7 +429,11 @@ export const ScreenCreateOrderForm = (props) => {
           <Grid
             item
             xs={12}
-            style={{ display: "flex", justifyContent: "flex-end", marginTop: 20 }}
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              marginTop: 20,
+            }}
           >
             <Button
               variant="contained"
