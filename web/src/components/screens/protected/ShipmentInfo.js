@@ -54,7 +54,7 @@ export const ScreenShippingInfo = (props) => {
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
   const shipmentIndex = location.state.shipmentIndex;
-    const [errorMessage, setErrorMessage] = React.useState("");
+  const [errorMessage, setErrorMessage] = React.useState("");
   const [shipment, setShipment] = React.useState(null);
   const [comment, setComment] = React.useState("");
   const [packages, setPackages] = React.useState([]);
@@ -75,7 +75,6 @@ export const ScreenShippingInfo = (props) => {
     order?.shippingAddress || ""
   );
   const [updateStatus, setUpdateStatus] = React.useState(false);
-
 
   const addressParts = [
     order?.hospital,
@@ -103,8 +102,10 @@ export const ScreenShippingInfo = (props) => {
       zipcode.trim() === "" ||
       shippingAddress.trim() === ""
     ) {
-      setErrorMessage("Hospital, Street, Zipcode, City and Country cannot be empty.");
-    return;
+      setErrorMessage(
+        "Hospital, Street, Zipcode, City and Country cannot be empty."
+      );
+      return;
     }
     const updatedOrder = {
       hospital: hospital.trim() !== "" ? hospital : null,
@@ -226,7 +227,14 @@ export const ScreenShippingInfo = (props) => {
         showSuccessAlert("The shipment has been confirmed as delivered");
 
         navigate("/order", {
-          state: { orderId, order, centerNumber, studyCode, studyId: study.id, centerId },
+          state: {
+            orderId,
+            order,
+            centerNumber,
+            studyCode,
+            studyId: study.id,
+            centerId,
+          },
         });
       } catch (error) {
         console.error(error);
@@ -384,63 +392,63 @@ export const ScreenShippingInfo = (props) => {
             studyCode={studyCode}
             centerNumber={centerNumber}
           />
-          
-            <Grid container justifyContent="space-around">
-              <Button
-                variant="contained"
-                color="primary"
-                size="large"
-                onClick={() => {
-                  printCdlTracking(order, shipment, studyCode, centerNumber);
-                }}
-                style={{ padding: "16px 32px", margin: "16px" }}
-              >
-                CDL TRACKING
-              </Button>
-              {["shipped", "programmed"].includes(shipment?.status) && (
-                <>
-              <Button
-                variant="contained"
-                color="primary"
-                size="large"
-                onClick={() => {
-                  printAorForm(order, shipment, centerNumber, study);
-                }}
-                style={{ padding: "16px 32px", margin: "16px" }}
-              >
-                AOR FORM
-              </Button>
-              <Button
-                variant="contained"
-                color="primary"
-                size="large"
-                onClick={() => {
-                  printPackingList(
-                    shipment,
-                    study.sponsorStudyCode,
-                    studyCode,
-                    order,
-                    centerNumber
-                  );
-                }}
-                style={{ padding: "16px 32px", margin: "16px" }}
-              >
-                PACKING LIST
-              </Button>
-              <Button
-                variant="contained"
-                color="primary"
-                size="large"
-                onClick={() => {
-                  printShippingLabel(order, shipment);
-                }}
-                style={{ padding: "16px 32px", margin: "16px" }}
-              >
-                SHIPPING LABEL
-              </Button>
+
+          <Grid container justifyContent="space-around">
+            <Button
+              variant="contained"
+              color="primary"
+              size="large"
+              onClick={() => {
+                printCdlTracking(order, shipment, study, centerNumber);
+              }}
+              style={{ padding: "16px 32px", margin: "16px" }}
+            >
+              CDL TRACKING
+            </Button>
+            {["shipped", "programmed"].includes(shipment?.status) && (
+              <>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  size="large"
+                  onClick={() => {
+                    printAorForm(order, shipment, centerNumber, study);
+                  }}
+                  style={{ padding: "16px 32px", margin: "16px" }}
+                >
+                  AOR FORM
+                </Button>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  size="large"
+                  onClick={() => {
+                    printPackingList(
+                      shipment,
+                      study.sponsorStudyCode,
+                      studyCode,
+                      order,
+                      centerNumber
+                    );
+                  }}
+                  style={{ padding: "16px 32px", margin: "16px" }}
+                >
+                  PACKING LIST
+                </Button>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  size="large"
+                  onClick={() => {
+                    printShippingLabel(order, shipment);
+                  }}
+                  style={{ padding: "16px 32px", margin: "16px" }}
+                >
+                  SHIPPING LABEL
+                </Button>
               </>
-          )}
-            </Grid>
+            )}
+          </Grid>
           <ReadOnlyTextField
             title="SHIPPING ADDRESS"
             value={filteredAddress}
@@ -454,6 +462,8 @@ export const ScreenShippingInfo = (props) => {
             }}
             open={dialogOpen}
             onClose={handleClose}
+            aria-hidden={!dialogOpen}
+            {...(!dialogOpen && { inert: "true" })}
           >
             <DialogTitle>Edit the shipping address</DialogTitle>
             <DialogContent>
@@ -516,11 +526,11 @@ export const ScreenShippingInfo = (props) => {
                 value={shippingAddress}
                 onChange={(e) => setShippingAddress(e.target.value)}
               />
-               {errorMessage && (
-      <div style={{ color: "red", marginTop: "10px" }}>
-        {errorMessage}
-      </div>
-    )}
+              {errorMessage && (
+                <div style={{ color: "red", marginTop: "10px" }}>
+                  {errorMessage}
+                </div>
+              )}
             </DialogContent>
             <DialogActions>
               <Button onClick={handleClose} color="primary">
@@ -794,25 +804,32 @@ export const ScreenShippingInfo = (props) => {
               alignItems={"center"}
               textAlign={"center"}
             >
-               <Grid item xs={6}>
-                    <Button
-                      variant="contained"
-                      color="secondary"
-                      size="large"
-                      onClick={() => {
-                        navigate("/order", {
-                          state: { orderId, order, centerNumber, studyCode, studyId: study.id, centerId },
-                        });
-                      }}
-                      style={{
-                        padding: "16px",
-                        marginBottom: "4px",
-                        width: "350px",
-                      }}
-                    >
-                      Back to order
-                    </Button>
-                  </Grid>
+              <Grid item xs={6}>
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  size="large"
+                  onClick={() => {
+                    navigate("/order", {
+                      state: {
+                        orderId,
+                        order,
+                        centerNumber,
+                        studyCode,
+                        studyId: study.id,
+                        centerId,
+                      },
+                    });
+                  }}
+                  style={{
+                    padding: "16px",
+                    marginBottom: "4px",
+                    width: "350px",
+                  }}
+                >
+                  Back to order
+                </Button>
+              </Grid>
               {shipment?.status === "shipped" && (
                 <>
                   <Grid item xs={6}>

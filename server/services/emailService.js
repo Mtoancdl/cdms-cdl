@@ -70,14 +70,14 @@ const sendOrderNotification = async (models, order) => {
     .join(", ");
 
   const orderDate = new Date(order.orderDate);
-  const formattedDate = new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
+  const formattedDate = new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
     hour12: false,
-    timeZone: 'UTC',
+    timeZone: "UTC",
   }).format(orderDate);
 
   const suppliesTable = `
@@ -104,7 +104,6 @@ const sendOrderNotification = async (models, order) => {
     to: config.emailTest,
     subject: `New Order ${cdlStudyCode} Center: ${centerNumber} , order n°${order.orderNumber}`,
     html: `
-    <h2>New order </h2>
     <p>A new order has been placed with the following details:</p>
     <table style="border-collapse: collapse; width: 100%;">
      <tr>
@@ -133,7 +132,9 @@ const sendOrderNotification = async (models, order) => {
     </tr>
       <tr>
         <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Order Date</th>
-        <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${formattedDate + " UTC"}</td>
+        <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${
+          formattedDate + " UTC"
+        }</td>
       </tr>
       <tr>
         <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Shipping Address</th>
