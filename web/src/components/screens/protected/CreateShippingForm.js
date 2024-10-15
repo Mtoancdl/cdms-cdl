@@ -32,20 +32,26 @@ import { fetchProductionsByOrderId } from "../../../services/productionService";
 export const ScreenCreateShippingForm = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const users = useSelector((state) => state.user.users);
+  const user = useSelector((state) => state.user.user);
+  const isAdmin = user.role === "admin";
+  const cdlUsers = users.filter(
+    (user) => user.organization === "CDL" && user.role !== "employee"
+  );
   const orderId = location.state?.orderId;
   const centerId = location.state?.centerId;
   const studyId = location.state?.studyId;
   const order = useSelector((state) => state.order.order);
   const initialShipment = location.state?.newShipment || {};
+  const centerNumber = location.state?.centerNumber;
+  const studyCode = location.state?.studyCode;
+  const today = new Date().toISOString().split("T")[0];
+  const [selectedUser, setSelectedUser] = React.useState(initialShipment.shippedBy || "");
   const [productions, setProductions] = React.useState({});
   const [productionsSent, setProductionsSent] = React.useState(
     initialShipment.productionsSent || {}
   );
   const [isLoading, setIsLoading] = React.useState(true);
-  const centerNumber = location.state?.centerNumber;
-  const studyCode = location.state?.studyCode;
-  const today = new Date().toISOString().split("T")[0];
-
   const [carrierOrderDate, setCarrierOrderDate] = React.useState(
     initialShipment.carrierOrderDate || today
   );
@@ -71,7 +77,6 @@ export const ScreenCreateShippingForm = (props) => {
   );
   const [totalSentByMaterial, setTotalSentByMaterial] = React.useState({});
   const [showErrorMessage, setShowErrorMessage] = React.useState(false);
-
   const [open, setOpen] = React.useState(false);
   const addressParts = [
     order?.hospital,
@@ -85,6 +90,11 @@ export const ScreenCreateShippingForm = (props) => {
   const filteredAddress = addressParts
     .filter((part) => part && part.trim() !== "")
     .join(", ");
+
+  // for the select Shipped By
+  const handleChange = (event) => {
+    setSelectedUser(event.target.value);
+  };
 
   const handleClickOpen = (id) => {
     setOpen((prevOpen) => ({ ...prevOpen, [id]: true }));
@@ -191,6 +201,7 @@ export const ScreenCreateShippingForm = (props) => {
       shippedQuantity: shippedQuantity,
       comment: comment,
       orderId: orderId,
+      shippedBy: selectedUser !== "" ? selectedUser : null,
     };
 
     if (!validateShipment(newShipment)) {
@@ -201,22 +212,29 @@ export const ScreenCreateShippingForm = (props) => {
     setShowErrorMessage(false);
 
     navigate("/shipping/confirm", {
-      state: { newShipment, orderId, studyCode, centerNumber, centerId, studyId },
+      state: {
+        newShipment,
+        orderId,
+        studyCode,
+        centerNumber,
+        centerId,
+        studyId,
+      },
     });
   };
 
-  const materialsTypeMaterial = order.Supplies.filter(
-    (supply) => supply.Material.type === "material"
-  );
-  const materialsTypeSupply = order.Supplies.filter(
-    (supply) => supply.Material.type === "supply"
-  );
-  const materialsTypeReagent = order.Supplies.filter(
-    (supply) => supply.Material.type === "reagent"
-  );
-  const materialsTypeDocuments = order.Supplies.filter(
-    (supply) => supply.Material.type === "document"
-  );
+  const materialsTypeMaterial =
+    order?.Supplies?.filter((supply) => supply.Material.type === "material") ||
+    [];
+  const materialsTypeSupply =
+    order?.Supplies?.filter((supply) => supply.Material.type === "supply") ||
+    [];
+  const materialsTypeReagent =
+    order?.Supplies?.filter((supply) => supply.Material.type === "reagent") ||
+    [];
+  const materialsTypeDocuments =
+    order?.Supplies?.filter((supply) => supply.Material.type === "document") ||
+    [];
 
   const CustomDataGrid = ({ rows, headerName }) => {
     const columns = [
@@ -271,7 +289,6 @@ export const ScreenCreateShippingForm = (props) => {
           const neededQuantity = totalNeeded - totalAlreadySent;
           const totalSent = (productionsSent[params.row.Material.id] || [])
             .length;
-
           const selectedProductions =
             productionsSent[params.row.Material.id] || [];
           const options = (productions[params.row.Material.id] || []).filter(
@@ -305,7 +322,7 @@ export const ScreenCreateShippingForm = (props) => {
                 onClose={() => handleClose(params.row.Material.id)}
                 aria-labelledby="form-dialog-title"
                 PaperProps={{
-                  style: { padding: "20px" },
+                  style: { padding: "20px", maxHeight: "70vh" },  
                 }}
               >
                 <DialogTitle id="form-dialog-title">
@@ -362,7 +379,7 @@ export const ScreenCreateShippingForm = (props) => {
                 <DialogActions>
                   <Button
                     onClick={() => handleClose(params.row.Material.id)}
-                    color="primary"
+                    color="primary" variant="contained"
                   >
                     Close
                   </Button>
@@ -722,16 +739,43 @@ export const ScreenCreateShippingForm = (props) => {
             ))}
           </Grid>
         </Box>
-        <TextField
-          id="comment"
-          name="comment"
-          label="Comment"
-          multiline
-          rows={3}
-          sx={{ m: 2 }}
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-        />
+        <Grid container spacing={2}>
+          <Grid item xs={8}>
+            <TextField
+              id="comment"
+              name="comment"
+              label="Comment"
+              multiline
+              rows={3}
+              sx={{ m: 2 }}
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              fullWidth
+            />
+          </Grid>
+          {isAdmin && (
+            <Grid item xs={4}>
+              <Box sx={{ m: 2 }}>
+                <FormControl fullWidth>
+                  <InputLabel id="shipped-by-label">Shipped By</InputLabel>
+                  <Select
+                    labelId="shipped-by-label"
+                    id="shipped-by"
+                    value={selectedUser}
+                    onChange={handleChange}
+                    label="Shipped By"
+                  >
+                    {cdlUsers.map((user) => (
+                      <MenuItem key={user.id} value={user.id}>
+                        {user.name} {user.firstname}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Box>
+            </Grid>
+          )}
+        </Grid>
         <Grid
           item
           xs={12}

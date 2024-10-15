@@ -20,7 +20,12 @@ export const ScreenConfirmShippingForm = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
   const newShipment = location.state?.newShipment;
-  const user = useSelector((state) => state.user.user);
+  const users = useSelector((state) => state.user.users);
+  const currentUser = useSelector((state) => state.user.user);
+
+  const user = newShipment?.shippedBy
+    ? users.find((u) => u.id === newShipment.shippedBy)
+    : currentUser;
   const order = useSelector((state) => state.order.order);
   const centerId = location.state?.centerId;
   const studyId = location.state?.studyId;

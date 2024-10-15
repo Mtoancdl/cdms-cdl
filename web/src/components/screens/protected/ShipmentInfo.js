@@ -425,8 +425,7 @@ export const ScreenShippingInfo = (props) => {
                   onClick={() => {
                     printPackingList(
                       shipment,
-                      study.sponsorStudyCode,
-                      studyCode,
+                      study,
                       order,
                       centerNumber
                     );

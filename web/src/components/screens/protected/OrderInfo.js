@@ -18,7 +18,11 @@ import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
-import { fetchOrder, updateOrderComment, updateOrderStatus } from "../../../services/orderService";
+import {
+  fetchOrder,
+  updateOrderComment,
+  updateOrderStatus,
+} from "../../../services/orderService";
 import { showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
 
 export const ScreenOrderInfo = (props) => {
@@ -254,7 +258,7 @@ export const ScreenOrderInfo = (props) => {
     if (order && order.comment) {
       setComment(order.comment);
     } else {
-      setComment('');
+      setComment("");
     }
   }, [order]);
 
@@ -453,7 +457,6 @@ export const ScreenOrderInfo = (props) => {
               )}
             </Box>
           )}
-          {selectedRow && (
             <Dialog open={dialogOpen} onClose={handleDialogClose}>
               <DialogTitle>Edit Quantity</DialogTitle>
               <DialogContent>
@@ -463,7 +466,14 @@ export const ScreenOrderInfo = (props) => {
                   label="Quantity"
                   type="number"
                   value={quantity}
-                  onChange={(event) => setQuantity(event.target.value)}
+                  onChange={(event) => {
+                    try {
+                      const value = event.target.value;
+                      setQuantity(value);
+                    } catch (error) {
+                      console.error("Error setting quantity:", error);
+                    }
+                  }}
                   fullWidth
                 />
               </DialogContent>
@@ -481,7 +491,6 @@ export const ScreenOrderInfo = (props) => {
                 </Button>
               </DialogActions>
             </Dialog>
-          )}
           <Box sx={{ p: 2 }}>
             <UserInfo
               title="PERSON WHO PLACED THIS ORDER"

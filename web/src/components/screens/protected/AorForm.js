@@ -154,7 +154,7 @@ export const ScreenAorForm = (props) => {
         const totalQuantity = parseInt(order.totalQuantity);
 
         // Check if total quantity shipped equals order total quantity
-        if (totalQuantityShipped === totalQuantity) {
+        if (totalQuantityShipped >= totalQuantity) {
           await updateOrderStatus(order.id, "received");
         } else {
           await updateOrderStatus(order.id, "received 1/2");
@@ -162,7 +162,9 @@ export const ScreenAorForm = (props) => {
         showSuccessAlert(
           "The Acknowledgement of Receipt has been submitted"
         ).then(() => {
-          navigate(`/order`, { state: { orderId, centerNumber, studyCode, studyId, centerId } });
+          navigate(`/order`, {
+            state: { orderId, centerNumber, studyCode, studyId, centerId },
+          });
         });
       } catch (error) {
         console.error("Error:", error);
@@ -254,7 +256,7 @@ export const ScreenAorForm = (props) => {
         },
       },
       {
-                field: "quantityReceived",
+        field: "quantityReceived",
         headerName: "Quantity Received",
         flex: 0.1,
         sortable: false,
@@ -445,7 +447,10 @@ export const ScreenAorForm = (props) => {
                   marginTop: 4,
                 }}
               >
-                <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
+                <LocalizationProvider
+                  dateAdapter={AdapterDayjs}
+                  adapterLocale="en-gb"
+                >
                   <DatePicker
                     label="Date of Reception"
                     name="confirmedDate"

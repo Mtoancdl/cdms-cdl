@@ -28,6 +28,8 @@ import {
 } from "@mui/material";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
 import { showSuccessAlert } from "../../ui/utils/AlertUtils";
+import StatusFilter from "../../table/StatusFilter";
+import CarrierFilter from "../../table/CarrierFilter";
 
 const SPACING = 50;
 
@@ -132,7 +134,27 @@ export const ScreenOrders = (props) => {
         </div>
       ),
     },
-    { field: "status", headerName: "Status", flex: 2, minWidth: 150 },
+    {
+      field: 'status',
+      headerName: 'Status',
+      flex: 2,
+      minWidth: 150,
+      filterable: true,
+      renderCell: (params) => params.value,
+      filterOperators: [
+        {
+          label: 'Status',
+          value: 'status',
+          getApplyFilterFn: (filterItem) => {
+            if (!filterItem.value) {
+              return null;
+            }
+            return ({ value }) => value === filterItem.value;
+          },
+          InputComponent: StatusFilter,
+        },
+      ],
+    },
     {
       field: "orderDate",
       type: "date",
@@ -231,7 +253,26 @@ export const ScreenOrders = (props) => {
         ),
         valueGetter: (params) => calculateProcessingTime(params.row),
       },
-      { field: "carrier", headerName: "Carrier", minWidth: 130 },
+      {
+        field: 'carrier',
+        headerName: 'Carrier',
+        minWidth: 130,
+        filterable: true,
+        renderCell: (params) => params.value,
+        filterOperators: [
+          {
+            label: 'Carrier',
+            value: 'carrier',
+            getApplyFilterFn: (filterItem) => {
+              if (!filterItem.value) {
+                return null;
+              }
+              return ({ value }) => value === filterItem.value;
+            },
+            InputComponent: CarrierFilter,
+          },
+        ],
+      },
       {
         field: "packingSlip",
         headerName: "Airwaybill",

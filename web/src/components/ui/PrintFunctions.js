@@ -41,10 +41,10 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
   pdf.setFontSize(10);
    const lineHeight = 7; // Adjusted line height for more spacing
   
-  // First row: Study code centered without label
-  pdf.text(study.sponsorStudyCode, pageCenter, logoHeight + 35, { align: "center" });
+  // First row: Study code + Sponsor name
+  pdf.text(`${study.sponsorStudyCode} (${study.sponsor.name})`, pageCenter, logoHeight + 35, { align: "center" });
   
-  // Second row: CDL Study Code label and value together, centered
+  // Second row: CDL Study Code
   const cdlStudyCodeText = `CDL Study Code: ${study.cdlStudyCode}`;
   pdf.text(cdlStudyCodeText, pageCenter, logoHeight + 35 + lineHeight, { align: "center" });
   
@@ -255,8 +255,7 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
 
 export const printPackingList = (
   shipment,
-  studyCode,
-  cdlStudyCode,
+  study,
   order,
   centerNumber
 ) => {
@@ -297,10 +296,10 @@ export const printPackingList = (
   pdf.rect(frameX, frameY, frameWidth, frameHeight).stroke();
 
   pdf.setFontSize(12);
-  pdf.text(`${studyCode}`, pageCenter, logoHeight + 40, {
+  pdf.text(`${study.sponsorStudyCode} (${study.sponsor.name})`, pageCenter, logoHeight + 40, {
     align: "center",
   });
-  pdf.text(`CDL study code: ${cdlStudyCode}`, pageCenter, logoHeight + 45, {
+  pdf.text(`CDL study code: ${study.cdlStudyCode}`, pageCenter, logoHeight + 45, {
     align: "center",
   });
   // Set the font to bold
@@ -528,10 +527,10 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
      const lineHeight = 7; 
   
   // Study row
-  pdf.text(study?.sponsorStudyCode, pageCenter, logoHeight + 35, { align: "center" });
+  pdf.text(`${study.sponsorStudyCode} (${study.sponsor.name})`, pageCenter, logoHeight + 35, { align: "center" });
   
   // CDL Study Code row 
-  const cdlStudyCodeText = `CDL Study Code: ${study?.cdlStudyCode}`;
+  const cdlStudyCodeText = `CDL Study Code: ${study.cdlStudyCode}`;
   pdf.text(cdlStudyCodeText, pageCenter, logoHeight + 35 + lineHeight, { align: "center" });
   
   // Order Number row

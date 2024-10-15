@@ -49,6 +49,8 @@ import {
   showWarningAlert,
 } from "../../ui/utils/AlertUtils";
 import 'dayjs/locale/en-gb';
+import EditProductionDialog from "../../ui/dialogs/EditProductionDialog";
+import ProductionStatusFilter from "../../table/ProductionStatusFilter";
 
 dayjs.locale('en-gb');
 
@@ -111,9 +113,6 @@ export const ScreenProductions = (props) => {
       headerName: "Center",
       valueGetter: (params) => {
         return params.row.Center ? params.row.Center.centerNumber : "At CDL";
-      },
-      filterParams: {
-        valueOptions: ["Option 1", "Option 2", "Option 3", "Option 4"],
       },
     },
     { field: "batchNumber", headerName: "Batch", width: 80 },
@@ -193,7 +192,27 @@ export const ScreenProductions = (props) => {
         );
       },
     },
-    { field: "status", headerName: "Status", flex: 1.3, minWidth: 140 },
+    {
+      field: 'status',
+      headerName: 'Status',
+      flex: 2,
+      minWidth: 150,
+      filterable: true,
+      renderCell: (params) => params.value,
+      filterOperators: [
+        {
+          label: 'Status',
+          value: 'status',
+          getApplyFilterFn: (filterItem) => {
+            if (!filterItem.value) {
+              return null;
+            }
+            return ({ value }) => value === filterItem.value;
+          },
+          InputComponent: ProductionStatusFilter,
+        },
+      ],
+    },
     {
       field: "sendingAuthorization",
       type: "date",
@@ -280,10 +299,7 @@ export const ScreenProductions = (props) => {
     },
   ];
 
-  const formatDate = (dateString) => {
-    const options = { year: "numeric", month: "short", day: "numeric" };
-    return new Date(dateString).toLocaleDateString(undefined, options);
-  };
+
 
   // Destroy expiring productions
   const handleDestroyExpiringProductions = async () => {
@@ -650,170 +666,18 @@ export const ScreenProductions = (props) => {
         {/*  */}
         {/* EDIT OR DELETE THE PRODUCTION */}
         {/*  */}
-        <Dialog
-          PaperProps={{
-            style: { padding: "30px" },
-          }}
-          open={referenceDialogOpen}
-          onClose={handleCloseReferenceDialog}
-        >
-          <DialogTitle>
-            Edit Production - {selectedProduction?.Material.name}
-          </DialogTitle>
-
-          <DialogContent>
-            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <TextField
-                  label="Batch"
-                  defaultValue={
-                    selectedProduction ? selectedProduction.batchNumber : ""
-                  }
-                  onChange={(e) => setBatch(e.target.value)}
-                  sx={{ margin: 2 }}
-                />
-                <TextField
-                  label="Reference"
-                  defaultValue={
-                    selectedProduction ? selectedProduction.reference : ""
-                  }
-                  onChange={(e) => setReference(e.target.value)}
-                  sx={{ margin: 2 }}
-                />
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <TextField
-                  label="Production Date"
-                  defaultValue={
-                    selectedProduction
-                      ? formatDate(selectedProduction.productionDate)
-                      : ""
-                  }
-                  readOnly
-                  sx={{ margin: 2 }}
-                />
-                <DatePicker
-                adapterLocale="en-gb"
-                  label="New Production Date"
-                  selected={
-                    selectedProduction
-                      ? new Date(selectedProduction.productionDate)
-                      : null
-                  }
-                  format="DD/MM/YYYY"
-                  onChange={(date) => {
-                    setProductionDate(date.format("YYYY-MM-DD"));
-                  }}
-                />
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <TextField
-                  label="Expiration Date"
-                  defaultValue={
-                    selectedProduction
-                      ? formatDate(selectedProduction.expirationDate)
-                      : ""
-                  }
-                  readOnly
-                  sx={{ margin: 2 }}
-                />
-                <DatePicker
-                  id="date-picker"
-                  label="New Expiration Date"
-                  selected={
-                    selectedProduction
-                      ? new Date(selectedProduction.expirationDate)
-                      : null
-                  }
-                  format="DD/MM/YYYY"
-                  onChange={(date) => {
-                    setExpirationDate(date.format("YYYY-MM-DD"));
-                  }}
-                />
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <TextField
-                  label="Sending Authorization"
-                  defaultValue={
-                    selectedProduction
-                      ? formatDate(selectedProduction.sendingAuthorization)
-                      : ""
-                  }
-                  readOnly
-                  sx={{ margin: 2 }}
-                />
-                <DatePicker
-                  selected={
-                    selectedProduction
-                      ? new Date(selectedProduction.sendingAuthorization)
-                      : null
-                  }
-                  onChange={(date) => {
-                    setSendingAuthorization(date.format("YYYY-MM-DD"));
-                  }}
-                  format="DD/MM/YYYY"
-                  label="New Authorization Date"
-                />
-              </div>
-            </LocalizationProvider>
-
-            <Button
-              variant="contained"
-              color="secondary"
-              size="large"
-              style={{ padding: "16px", margin: "16px" }}
-              onClick={handleDeleteProduction}
-            >
-              Delete production
-            </Button>
-          </DialogContent>
-          <DialogActions>
-            <Button
-              variant="outlined"
-              color="primary"
-              style={{ padding: "16px" }}
-              onClick={handleCloseReferenceDialog}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="contained"
-              color="primary"
-              size="large"
-              style={{ padding: "16px 32px", margin: "16px" }}
-              onClick={handleUpdateReference}
-            >
-              Update
-            </Button>
-          </DialogActions>
-        </Dialog>
+        <EditProductionDialog
+        open={referenceDialogOpen}
+        onClose={handleCloseReferenceDialog}
+        selectedProduction={selectedProduction}
+        setBatch={setBatch}
+        setReference={setReference}
+        setProductionDate={setProductionDate}
+        setExpirationDate={setExpirationDate}
+        setSendingAuthorization={setSendingAuthorization}
+        handleDeleteProduction={handleDeleteProduction}
+        handleUpdateReference={handleUpdateReference}
+      />
         {/*  */}
         {/* ATTRIBUTE A REFERENCE TO A PATIENT */}
         {/*  */}
