@@ -14,7 +14,8 @@ import { useNavigate } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import CSVDownloader from "../../ui/CSVDownloader";
 import { getToday } from "../../ui/DateUtils";
-import { getStudyInfo } from "../../../redux/actions/study";
+import CustomFilter from "../../table/CustomFilter";
+import getUniqueOptions from "../../table/getUniqueOptions";
 
 const SPACING = 50;
 
@@ -24,7 +25,6 @@ export const ScreenCenters = (props) => {
   const user = useSelector((state) => state.user.user);
   const isMonitor = user.role === "monitor";
   const adminUser = user.role === "admin";
-  const study = useSelector((state) => state.study.study);
   const studyCode = location.state?.studyCode;
   const studyId = location.state?.studyId;
   const centers = useSelector((state) => state.center.centers);
@@ -32,6 +32,13 @@ export const ScreenCenters = (props) => {
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
   const [selectedCentersForDownload, setSelectedCentersForDownload] =
     React.useState([]);
+        const [countryOptions, setCountryOptions] = React.useState([]);
+
+                React.useEffect(() => {
+          if (centers.length > 0) {
+            setCountryOptions(getUniqueOptions(centers, 'country'));
+          }
+        }, [centers]);
 
   const columns = [
     {
@@ -61,6 +68,25 @@ export const ScreenCenters = (props) => {
       headerName: "Country",
       flex: 0.2,
       renderCell: (params) => params.value.toUpperCase(),
+      filterable: true,
+      filterOperators: [
+        {
+          label: 'Country',
+          value: 'country',
+          getApplyFilterFn: (filterItem) => {
+            if (!filterItem.value) {
+              return null;
+            }
+            return ({ value }) => value === filterItem.value;
+          },
+          InputComponent: (props) => (
+            <CustomFilter
+              {...props}
+              options={countryOptions}
+            />
+          ),
+        },
+      ],
     },
     {
       field: "city",

@@ -28,8 +28,8 @@ import {
 } from "@mui/material";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
 import { showSuccessAlert } from "../../ui/utils/AlertUtils";
-import StatusFilter from "../../table/StatusFilter";
-import CarrierFilter from "../../table/CarrierFilter";
+import CustomFilter from "../../table/CustomFilter";
+import getUniqueOptions from "../../table/getUniqueOptions";
 
 const SPACING = 50;
 
@@ -63,6 +63,12 @@ export const ScreenOrders = (props) => {
   const [isFirstSupply, setIsFirstSupply] = React.useState(false);
   const [selectedOrder, setSelectedOrder] = React.useState({});
   const updatedOrder = useSelector((state) => state.order.updatedOrder);
+  const [statusOptions, setStatusOptions] = React.useState([]);
+  const [carrierOptions, setCarrierOptions] = React.useState([]);
+  const [studyCodeOptions, setStudyCodeOptions] = React.useState([]);
+  const [centerNumberOptions, setCenterNumberOptions] = React.useState([]);
+  const [ordersWithFormattedDates, setOrdersWithFormattedDates] =
+    React.useState([]);
 
   const handleFSConfirm = () => {
     store.dispatch(updateOrder(selectedOrder.id, { isFirstSupply }));
@@ -135,23 +141,25 @@ export const ScreenOrders = (props) => {
       ),
     },
     {
-      field: 'status',
-      headerName: 'Status',
+      field: "status",
+      headerName: "Status",
       flex: 2,
       minWidth: 150,
       filterable: true,
       renderCell: (params) => params.value,
       filterOperators: [
         {
-          label: 'Status',
-          value: 'status',
+          label: "Status",
+          value: "status",
           getApplyFilterFn: (filterItem) => {
             if (!filterItem.value) {
               return null;
             }
             return ({ value }) => value === filterItem.value;
           },
-          InputComponent: StatusFilter,
+          InputComponent: (props) => (
+            <CustomFilter label="Status" {...props} options={statusOptions} />
+          ),
         },
       ],
     },
@@ -254,22 +262,28 @@ export const ScreenOrders = (props) => {
         valueGetter: (params) => calculateProcessingTime(params.row),
       },
       {
-        field: 'carrier',
-        headerName: 'Carrier',
+        field: "carrier",
+        headerName: "Carrier",
         minWidth: 130,
         filterable: true,
         renderCell: (params) => params.value,
         filterOperators: [
           {
-            label: 'Carrier',
-            value: 'carrier',
+            label: "Carrier",
+            value: "carrier",
             getApplyFilterFn: (filterItem) => {
               if (!filterItem.value) {
                 return null;
               }
               return ({ value }) => value === filterItem.value;
             },
-            InputComponent: CarrierFilter,
+            InputComponent: (props) => (
+              <CustomFilter
+                label="Carrier"
+                options={carrierOptions}
+                {...props}
+              />
+            ),
           },
         ],
       },
@@ -287,6 +301,25 @@ export const ScreenOrders = (props) => {
     columns.unshift({
       field: "centerNumber",
       headerName: "Center",
+      flex: 1,
+      minWidth: 100,
+      filterable: true,
+      renderCell: (params) => params.value,
+      filterOperators: [
+        {
+          label: "Center",
+          value: "centerNumber",
+          getApplyFilterFn: (filterItem) => {
+            if (!filterItem.value) {
+              return null;
+            }
+            return ({ value }) => value === filterItem.value;
+          },
+          InputComponent: (props) => (
+            <CustomFilter {...props} options={centerNumberOptions} />
+          ),
+        },
+      ],
     });
   }
 
@@ -294,6 +327,25 @@ export const ScreenOrders = (props) => {
     columns.unshift({
       field: "studyCode",
       headerName: "Study code",
+      flex: 1,
+      minWidth: 110,
+      filterable: true,
+      renderCell: (params) => params.value,
+      filterOperators: [
+        {
+          label: "Study code",
+          value: "studyCode",
+          getApplyFilterFn: (filterItem) => {
+            if (!filterItem.value) {
+              return null;
+            }
+            return ({ value }) => value === filterItem.value;
+          },
+          InputComponent: (props) => (
+            <CustomFilter {...props} options={studyCodeOptions} />
+          ),
+        },
+      ],
     });
   }
 
@@ -308,38 +360,58 @@ export const ScreenOrders = (props) => {
   }, [studyId, centerId, updatedOrder]);
 
   // Map over the orders and format the dates
-  const ordersWithFormattedDates = orders.map((order) => ({
-    studyCode: order.Center?.Study?.cdlStudyCode,
-    sponsorCode: order.Center?.Study?.sponsorStudyCode,
-    id: order.id,
-    studyId: order.Center?.Study?.id,
-    centerId: order.centerId,
-    orderNumber: order.orderNumber,
-    status: order.status,
-    isFirstSupply: order.isFirstSupply,
-    orderDate: new Date(order.orderDate),
-    centerNumber: order.Center.centerNumber,
-    sendingDate:
-      order.shipments.length > 0
-        ? new Date(order.shipments[0].sendingDate)
-        : null,
-    deliveryDate:
-      order.shipments && order.shipments.length > 0
-        ? order.shipments[0].deliveryDate
-          ? new Date(order.shipments[0].deliveryDate)
-          : null
-        : null,
-    centerValidatedDate:
-      order.shipments && order.shipments.length > 0
-        ? order.shipments[0].confirmedDeliveryDate
-          ? new Date(order.shipments[0].confirmedDeliveryDate)
-          : null
-        : null,
-    carrier: order.shipments.length > 0 ? order.shipments[0].carrier : null,
-    packingSlip:
-      order.shipments.length > 0 ? order.shipments[0].packingSlip : null,
-    comment: order.comment,
-  }));
+  React.useEffect(() => {
+    if (orders.length > 0) {
+      setOrdersWithFormattedDates(
+        orders.map((order) => ({
+          studyCode: order.Center?.Study?.cdlStudyCode,
+          sponsorCode: order.Center?.Study?.sponsorStudyCode,
+          id: order.id,
+          studyId: order.Center?.Study?.id,
+          centerId: order.centerId,
+          orderNumber: order.orderNumber,
+          status: order.status,
+          isFirstSupply: order.isFirstSupply,
+          orderDate: new Date(order.orderDate),
+          centerNumber: order.Center.centerNumber,
+          sendingDate:
+            order.shipments.length > 0
+              ? new Date(order.shipments[0].sendingDate)
+              : null,
+          deliveryDate:
+            order.shipments && order.shipments.length > 0
+              ? order.shipments[0].deliveryDate
+                ? new Date(order.shipments[0].deliveryDate)
+                : null
+              : null,
+          centerValidatedDate:
+            order.shipments && order.shipments.length > 0
+              ? order.shipments[0].confirmedDeliveryDate
+                ? new Date(order.shipments[0].confirmedDeliveryDate)
+                : null
+              : null,
+          carrier:
+            order.shipments.length > 0 ? order.shipments[0].carrier : null,
+          packingSlip:
+            order.shipments.length > 0 ? order.shipments[0].packingSlip : null,
+          comment: order.comment,
+        }))
+      );
+    }
+  }, [orders]);
+
+  React.useEffect(() => {
+    if (ordersWithFormattedDates.length > 0) {
+      setStatusOptions(getUniqueOptions(ordersWithFormattedDates, "status"));
+      setCarrierOptions(getUniqueOptions(ordersWithFormattedDates, "carrier"));
+      setStudyCodeOptions(
+        getUniqueOptions(ordersWithFormattedDates, "studyCode")
+      );
+      setCenterNumberOptions(
+        getUniqueOptions(ordersWithFormattedDates, "centerNumber")
+      );
+    }
+  }, [ordersWithFormattedDates]);
 
   return (
     <Grid item xs={12}>

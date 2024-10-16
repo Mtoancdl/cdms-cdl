@@ -29,6 +29,8 @@ import FormLabel from "@mui/material/FormLabel";
 import { showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
 import TextField from "@mui/material/TextField";
 import DialogContent from "@mui/material/DialogContent";
+import getUniqueOptions from "../../table/getUniqueOptions";
+import CustomFilter from "../../table/CustomFilter";
 
 const SPACING = 50;
 
@@ -49,6 +51,15 @@ export const ScreenUsers = (props) => {
   const [email, setEmail] = React.useState("");
   const [userUpdated, setUserUpdated] = React.useState(false);
   const [selectedRows, setSelectedRows] = React.useState([]);
+    const [organizationOptions, setOrganizationOptions] = React.useState([]);
+  const [roleOptions, setRoleOptions] = React.useState([]);
+
+    React.useEffect(() => {
+    if (users.length > 0) {
+      setOrganizationOptions(getUniqueOptions(users, 'organization'));
+      setRoleOptions(getUniqueOptions(users, 'role'));
+    }
+  }, [users]);
 
   const columns = [
     {
@@ -58,7 +69,31 @@ export const ScreenUsers = (props) => {
       renderCell: (params) => params.value.toUpperCase(),
     },
     { field: "firstname", headerName: "First name", flex: 1 },
-    { field: "organization", headerName: "Organization", flex: 1 },
+    {
+      field: "organization",
+      headerName: "Organization",
+      flex: 1,
+      filterable: true,
+      renderCell: (params) => params.value,
+      filterOperators: [
+        {
+          label: 'Organization',
+          value: 'organization',
+          getApplyFilterFn: (filterItem) => {
+            if (!filterItem.value) {
+              return null;
+            }
+            return ({ value }) => value === filterItem.value;
+          },
+          InputComponent: (props) => (
+            <CustomFilter
+              {...props}
+              options={organizationOptions}
+            />
+          ),
+        },
+      ],
+    },
     {
       field: "role",
       headerName: "Role",
@@ -66,6 +101,25 @@ export const ScreenUsers = (props) => {
       renderCell: (params) =>
         params.value.charAt(0).toUpperCase() +
         params.value.slice(1).toLowerCase(),
+      filterable: true,
+      filterOperators: [
+        {
+          label: 'Role',
+          value: 'role',
+          getApplyFilterFn: (filterItem) => {
+            if (!filterItem.value) {
+              return null;
+            }
+            return ({ value }) => value === filterItem.value;
+          },
+          InputComponent: (props) => (
+            <CustomFilter
+              {...props}
+              options={roleOptions}
+            />
+          ),
+        },
+      ],
     },
     { field: "email", headerName: "Mail", flex: 1.4 },
     { field: "phoneNumber", headerName: "Phone", flex: 0.8 },

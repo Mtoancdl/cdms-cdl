@@ -48,11 +48,13 @@ import {
   showSuccessAlert,
   showWarningAlert,
 } from "../../ui/utils/AlertUtils";
-import 'dayjs/locale/en-gb';
+import "dayjs/locale/en-gb";
 import EditProductionDialog from "../../ui/dialogs/EditProductionDialog";
-import ProductionStatusFilter from "../../table/ProductionStatusFilter";
+import AttributeToPatientDialog from "../../ui/dialogs/AttributeToPatientDialog";
+import CustomFilter from "../../table/CustomFilter";
+import getUniqueOptions from "../../table/getUniqueOptions";
 
-dayjs.locale('en-gb');
+dayjs.locale("en-gb");
 
 const SPACING = 50;
 
@@ -106,200 +108,302 @@ export const ScreenProductions = (props) => {
   const [attributionDate, setAttributionDate] = React.useState(
     dayjs().format("YYYY-MM-DD")
   );
+  const [centerOptions, setCenterOptions] = React.useState([]);
+  const [materialOptions, setMaterialOptions] = React.useState([]);
+  const [batchOptions, setBatchOptions] = React.useState([]);
+  const [statusOptions, setStatusOptions] = React.useState([]);
 
-  const columns = [
-    {
-      field: "centerNumber",
-      headerName: "Center",
-      valueGetter: (params) => {
-        return params.row.Center ? params.row.Center.centerNumber : "At CDL";
-      },
-    },
-    { field: "batchNumber", headerName: "Batch", width: 80 },
-    { field: "reference", headerName: "Reference", width: 100 },
-    {
-      field: "materialName",
-      headerName: "Material type",
-      flex: 2,
-      minWidth: 250,
-      valueGetter: (params) => {
-        return params.row.Material.name;
-      },
-    },
-    {
-      field: "productionDate",
-      type: "date",
-      headerName: "Production date",
-      minWidth: 150,
-      headerAlign: "left",
-      renderHeader: () => (
-        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          Production date <br />
-          <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
-        </div>
-      ),
-      valueGetter: (params) => {
-        return new Date(params.value);
-      },
-      renderCell: (params) => {
-        return moment(params.value).format("DD/MM/YYYY");
-      },
-    },
-    {
-      field: "expirationDate",
-      type: "date",
-      headerName: "Expiration date",
-      minWidth: 150,
-      headerAlign: "left",
-      renderHeader: () => (
-        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          Expiration date
-          <br />
-          <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
-        </div>
-      ),
-      valueGetter: (params) => {
-        if (!cdlUser && params.row.status === "attributed to patient") {
-          return new Date(); // return a default date when used
-        } else {
-          return new Date(params.value); // converts the value to a Date object
-        }
-      },
-      renderCell: (params) => {
-        const expirationDate = moment(params.value);
-        const now = moment();
-        const isExpired =
-          (params.row.status === "at center" ||
-            params.row.status === "produced") &&
-          expirationDate.isBefore(now);
-        const isExpiring =
-          (params.row.status === "at center" ||
-            params.row.status === "produced") &&
-          expirationDate.isBefore(now.add(30, "days"));
-        const dateFormat = employeeUser ? "MM/DD/YYYY" : "DD/MM/YYYY";
-        return (
-          <div
-            style={
-              isExpired
-                ? { color: "red" }
-                : isExpiring
-                ? { color: "darkorange" }
-                : {}
-            }
-          >
-            {expirationDate.format(dateFormat)}
-          </div>
-        );
-      },
-    },
-    {
-      field: 'status',
-      headerName: 'Status',
-      flex: 2,
-      minWidth: 150,
-      filterable: true,
-      renderCell: (params) => params.value,
-      filterOperators: [
-        {
-          label: 'Status',
-          value: 'status',
-          getApplyFilterFn: (filterItem) => {
-            if (!filterItem.value) {
-              return null;
-            }
-            return ({ value }) => value === filterItem.value;
-          },
-          InputComponent: ProductionStatusFilter,
+  React.useEffect(() => {
+    if (sortedProductions) {
+      setCenterOptions(
+        getUniqueOptions(sortedProductions, "Center.centerNumber")
+      );
+      setMaterialOptions(getUniqueOptions(sortedProductions, "Material.name"));
+      setBatchOptions(getUniqueOptions(sortedProductions, "batchNumber"));
+      setStatusOptions(getUniqueOptions(sortedProductions, "status"));
+    }
+  }, [sortedProductions]);
+
+  const columns = React.useMemo(() => {
+    const baseColumns = [
+      {
+        field: "centerNumber",
+        headerName: "Center",
+        valueGetter: (params) => {
+          return params.row.Center ? params.row.Center.centerNumber : "At CDL";
         },
-      ],
-    },
-    {
-      field: "sendingAuthorization",
-      type: "date",
-      headerName: "Sending Authorization",
-      headerAlign: "left",
-      renderHeader: () => (
-        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          Sending Authorization
-          <br />
-          <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
-        </div>
-      ),
-      valueGetter: (params) => {
-        return new Date(params.value);
+        filterable: true,
+        filterOperators: [
+          {
+            label: "Center",
+            value: "centerNumber",
+            getApplyFilterFn: (filterItem) => {
+              if (!filterItem.value) {
+                return null;
+              }
+              return ({ value }) => value === filterItem.value;
+            },
+            InputComponent: (props) => (
+              <CustomFilter label="Center" options={centerOptions} {...props} />
+            ),
+          },
+        ],
       },
-      renderCell: (params) => {
-        return moment(params.value).format("DD/MM/YYYY");
+      {
+        field: "batchNumber",
+        headerName: "Batch",
+        width: 80,
+        filterable: true,
+        filterOperators: [
+          {
+            label: "Batch",
+            value: "batchNumber",
+            getApplyFilterFn: (filterItem) => {
+              if (!filterItem.value) {
+                return null;
+              }
+              return ({ value }) => value === filterItem.value;
+            },
+            InputComponent: (props) => (
+              <CustomFilter label="Batch" options={batchOptions} {...props} />
+            ),
+          },
+        ],
       },
-    },
-    {
-      field: "Shipment.packingSlip",
-      headerName: "Airwaybill",
-      flex: 1,
-      minWidth: 150,
-      valueGetter: (params) =>
-        params.row.Shipment ? params.row.Shipment.packingSlip : "",
-    },
-    {
-      field: "patientNumber",
-      headerName: "Patient Number",
-      flex: 1,
-      minWidth: 150,
-    },
-    {
-      field: "attributionDate",
-      headerName: "Attribution Date",
-      headerAlign: "left",
-      minWidth: 150,
-      renderHeader: () => (
-        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          Attribution date <br />
-          <span style={{ fontSize: "x-small" }}> (DD/MM/YYYY)</span>
-        </div>
-      ),
-      valueGetter: (params) => {
-        return params.value ? moment(params.value).format("DD/MM/YYYY") : "";
+      { field: "reference", headerName: "Reference", width: 100 },
+      {
+        field: "materialName",
+        headerName: "Material type",
+        flex: 2,
+        minWidth: 250,
+        valueGetter: (params) => {
+          return params.row.Material.name;
+        },
+        filterable: true,
+        filterOperators: [
+          {
+            label: "Material type",
+            value: "materialName",
+            getApplyFilterFn: (filterItem) => {
+              if (!filterItem.value) {
+                return null;
+              }
+              return ({ value }) => value === filterItem.value;
+            },
+            InputComponent: (props) => (
+              <CustomFilter
+                label="Material type"
+                options={materialOptions}
+                {...props}
+              />
+            ),
+          },
+        ],
       },
-      renderCell: (params) => {
-        if (params.value === null) {
-          return null;
-        }
-
-        const attributionDate = moment(params.value, "DD/MM/YYYY");
-        const expirationDate = moment(params.row.expirationDate);
-        const isAfterExpiration = attributionDate.isAfter(expirationDate);
-        return (
-          <div style={isAfterExpiration ? { color: "red" } : {}}>
-            {params.value}
+      {
+        field: "productionDate",
+        type: "date",
+        headerName: "Production date",
+        minWidth: 150,
+        headerAlign: "left",
+        renderHeader: () => (
+          <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+            Production date <br />
+            <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
           </div>
-        );
+        ),
+        valueGetter: (params) => {
+          return new Date(params.value);
+        },
+        renderCell: (params) => {
+          return moment(params.value).format("DD/MM/YYYY");
+        },
       },
-    },
-    {
-      field: "destructionDate",
-      headerName: "Destruction date",
-      headerAlign: "left",
-      minWidth: 150,
-      renderHeader: () => (
-        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          Destruction date <br />
-          <span style={{ fontSize: "x-small" }}> (DD/MM/YYYY)</span>
-        </div>
-      ),
-      valueGetter: (params) => {
-        return params.value ? moment(params.value).format("DD/MM/YYYY") : "";
+      {
+        field: "expirationDate",
+        type: "date",
+        headerName: "Expiration date",
+        minWidth: 150,
+        headerAlign: "left",
+        renderHeader: () => (
+          <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+            Expiration date
+            <br />
+            <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
+          </div>
+        ),
+        valueGetter: (params) => {
+          if (!cdlUser && params.row.status === "attributed to patient") {
+            return new Date(); // return a default date when used
+          } else {
+            return new Date(params.value); // converts the value to a Date object
+          }
+        },
+        renderCell: (params) => {
+          const expirationDate = moment(params.value);
+          const now = moment();
+          const isExpired =
+            (params.row.status === "at center" ||
+              params.row.status === "produced") &&
+            expirationDate.isBefore(now);
+          const isExpiring =
+            (params.row.status === "at center" ||
+              params.row.status === "produced") &&
+            expirationDate.isBefore(now.add(30, "days"));
+          const dateFormat = employeeUser ? "MM/DD/YYYY" : "DD/MM/YYYY";
+          return (
+            <div
+              style={
+                isExpired
+                  ? { color: "red" }
+                  : isExpiring
+                  ? { color: "darkorange" }
+                  : {}
+              }
+            >
+              {expirationDate.format(dateFormat)}
+            </div>
+          );
+        },
       },
-    },
-    {
-      field: "comment",
-      headerName: "Comments",
-      flex: 1.3,
-      minWidth: 200,
-      editable: true,
-    },
-  ];
+      {
+        field: "status",
+        headerName: "Status",
+        flex: 2,
+        minWidth: 150,
+        filterable: true,
+        filterOperators: [
+          {
+            label: "Status",
+            value: "status",
+            getApplyFilterFn: (filterItem) => {
+              if (!filterItem.value) {
+                return null;
+              }
+              return ({ value }) => value === filterItem.value;
+            },
+            InputComponent: (props) => (
+              <CustomFilter label="Status" options={statusOptions} {...props} />
+            ),
+          },
+        ],
+        renderCell: (params) => params.value,
+      },
+      {
+        field: "sendingAuthorization",
+        type: "date",
+        headerName: "Sending Authorization",
+        headerAlign: "left",
+        renderHeader: () => (
+          <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+            Sending Authorization
+            <br />
+            <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
+          </div>
+        ),
+        valueGetter: (params) => {
+          return new Date(params.value);
+        },
+        renderCell: (params) => {
+          return moment(params.value).format("DD/MM/YYYY");
+        },
+      },
+      {
+        field: "Shipment.packingSlip",
+        headerName: "Airwaybill",
+        flex: 1,
+        minWidth: 150,
+        valueGetter: (params) =>
+          params.row.Shipment ? params.row.Shipment.packingSlip : "",
+      },
+      {
+        field: "patientNumber",
+        headerName: "Patient Number",
+        flex: 1,
+        minWidth: 150,
+      },
+      {
+        field: "attributionDate",
+        headerName: "Attribution Date",
+        headerAlign: "left",
+        minWidth: 150,
+        renderHeader: () => (
+          <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+            Attribution date <br />
+            <span style={{ fontSize: "x-small" }}> (DD/MM/YYYY)</span>
+          </div>
+        ),
+        valueGetter: (params) => {
+          return params.value ? moment(params.value).format("DD/MM/YYYY") : "";
+        },
+        renderCell: (params) => {
+          if (params.value === null) {
+            return null;
+          }
 
+          const attributionDate = moment(params.value, "DD/MM/YYYY");
+          const expirationDate = moment(params.row.expirationDate);
+          const isAfterExpiration = attributionDate.isAfter(expirationDate);
+          return (
+            <div style={isAfterExpiration ? { color: "red" } : {}}>
+              {params.value}
+            </div>
+          );
+        },
+      },
+      {
+        field: "destructionDate",
+        headerName: "Destruction date",
+        headerAlign: "left",
+        minWidth: 150,
+        renderHeader: () => (
+          <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+            Destruction date <br />
+            <span style={{ fontSize: "x-small" }}> (DD/MM/YYYY)</span>
+          </div>
+        ),
+        valueGetter: (params) => {
+          return params.value ? moment(params.value).format("DD/MM/YYYY") : "";
+        },
+      },
+      {
+        field: "comment",
+        headerName: "Comments",
+        flex: 1.3,
+        minWidth: 200,
+        editable: true,
+      },
+    ];
 
+    let filteredColumns = baseColumns;
+
+    if (centerId) {
+      // If center, filter out the centerNumber column
+      filteredColumns = filteredColumns.filter(
+        (column) => column.field !== "centerNumber"
+      );
+    }
+
+    if (centerUser) {
+      // If centerUser, filter out columns
+      filteredColumns = filteredColumns.filter(
+        (column) =>
+          column.field !== "batchNumber" &&
+          column.field !== "productionDate" &&
+          column.field !== "sendingAuthorization" &&
+          column.field !== "comment" &&
+          column.field !== "destructionDate" &&
+          column.field !== "patientNumber" &&
+          column.field !== "attributionDate" &&
+          column.field !== "Shipment.packingSlip"
+      );
+    }
+    return filteredColumns.map((column) => ({
+      ...column,
+      cellClassName: "my-datagrid-cell",
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [centerId, centerUser, materialOptions, batchOptions]);
 
   // Destroy expiring productions
   const handleDestroyExpiringProductions = async () => {
@@ -338,11 +442,11 @@ export const ScreenProductions = (props) => {
     });
   };
 
-   const handleCSVSelectedProductions = () => {
+  const handleCSVSelectedProductions = () => {
     const selectedProductions = productions.filter((production) =>
       selectedRows.includes(production.id)
     );
-  
+
     const includedColumns = cdlUser
       ? columns.map((column) => column.field)
       : ["reference", "expirationDate", "materialName", "status"].concat(
@@ -351,7 +455,7 @@ export const ScreenProductions = (props) => {
     const visibleColumns = columns.filter((column) =>
       includedColumns.includes(column.field)
     );
-  
+
     const printableData = selectedProductions.map((production) =>
       visibleColumns.reduce((obj, column) => {
         if (
@@ -380,7 +484,7 @@ export const ScreenProductions = (props) => {
         return obj;
       }, {})
     );
-  
+
     return printableData;
   };
 
@@ -573,34 +677,6 @@ export const ScreenProductions = (props) => {
     }
   }, [cdlUser, productions]);
 
-  const columnsToShow = React.useMemo(() => {
-    let filteredColumns = columns;
-
-    if (centerId) {
-      // If center, filter out the centerNumber column
-      filteredColumns = filteredColumns.filter(
-        (column) => column.field !== "centerNumber"
-      );
-    }
-
-    if (centerUser) {
-      // If centerUser, filter out columns
-      filteredColumns = filteredColumns.filter(
-        (column) =>
-          column.field !== "batchNumber" &&
-          column.field !== "productionDate" &&
-          column.field !== "sendingAuthorization" &&
-          column.field !== "comment" &&
-          column.field !== "destructionDate" &&
-          column.field !== "patientNumber" &&
-          column.field !== "attributionDate" &&
-          column.field !== "Shipment.packingSlip"
-      );
-    }
-    return filteredColumns;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [centerId, centerUser]);
-
   React.useEffect(() => {
     if (
       selectedStatusRow !== null &&
@@ -637,10 +713,7 @@ export const ScreenProductions = (props) => {
             }}
             disableColumnResize={false}
             rows={sortedProductions}
-            columns={columnsToShow.map((column) => ({
-              ...column,
-              cellClassName: "my-datagrid-cell",
-            }))}
+            columns={columns}
             loading={isLoading}
             getRowId={(row) => row.id}
             initialState={{
@@ -667,90 +740,33 @@ export const ScreenProductions = (props) => {
         {/* EDIT OR DELETE THE PRODUCTION */}
         {/*  */}
         <EditProductionDialog
-        open={referenceDialogOpen}
-        onClose={handleCloseReferenceDialog}
-        selectedProduction={selectedProduction}
-        setBatch={setBatch}
-        setReference={setReference}
-        setProductionDate={setProductionDate}
-        setExpirationDate={setExpirationDate}
-        setSendingAuthorization={setSendingAuthorization}
-        handleDeleteProduction={handleDeleteProduction}
-        handleUpdateReference={handleUpdateReference}
-      />
+          open={referenceDialogOpen}
+          onClose={handleCloseReferenceDialog}
+          selectedProduction={selectedProduction}
+          setBatch={setBatch}
+          setReference={setReference}
+          setProductionDate={setProductionDate}
+          setExpirationDate={setExpirationDate}
+          setSendingAuthorization={setSendingAuthorization}
+          handleDeleteProduction={handleDeleteProduction}
+          handleUpdateReference={handleUpdateReference}
+        />
         {/*  */}
         {/* ATTRIBUTE A REFERENCE TO A PATIENT */}
         {/*  */}
-        <Dialog
-          PaperProps={{
-            style: { padding: "20px" },
-          }}
+        <AttributeToPatientDialog
           open={statusDialogOpen}
           onClose={handleCloseStatusDialog}
-        >
-          <DialogTitle>Attribute to a patient </DialogTitle>
-          <DialogContent>
-            <DialogContentText>
-              {selectedStatusRow ? selectedStatusRow.Material.name : ""}{" "}
-            </DialogContentText>
-            <DialogContentText>
-              Reference: {selectedStatusRow ? selectedStatusRow.reference : ""}
-            </DialogContentText>
-            <Box display="flex" justifyContent="space-between" sx={{ mt: 2 }}>
-              <TextField
-                label="Patient Number"
-                onChange={(e) => setPatientNumber(e.target.value)}
-                sx={{ marginRight: 1 }}
-              />
-              <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
-                <DatePicker
-                  label="Attribution Date"
-                  name="attributionDate"
-                  value={dayjs(attributionDate)}
-                  onChange={(newValue) => {
-                    if (
-                      dayjs(newValue).isAfter(
-                        dayjs(selectedStatusRow.expirationDate)
-                      )
-                    ) {
-                      setShowDateAlert(true);
-                    } else {
-                      setShowDateAlert(false);
-                      setAttributionDate(newValue.format("YYYY-MM-DD"));
-                    }
-                  }}
-                  format="DD/MM/YYYY"
-                  maxDate={dayjs()} // Disable dates after today
-                  sx={{ width: "50%" }}
-                />
-              </LocalizationProvider>
-            </Box>
-            {showAlert && (
-              <div style={{ color: "red", marginTop: "10px" }}>
-                Please enter a patient number
-              </div>
-            )}
-            {showDateAlert && (
-              <div style={{ color: "red", marginTop: "10px" }}>
-                Selected date is after the expiration date
-              </div>
-            )}
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={handleCloseStatusDialog}>Cancel</Button>
-            <Button
-              variant="contained"
-              color="primary"
-              size="large"
-              style={{ padding: "16px", margin: "16px" }}
-              onClick={() =>
-                handleStatusFormSubmit(patientNumber, attributionDate)
-              }
-            >
-              Submit
-            </Button>
-          </DialogActions>
-        </Dialog>
+          selectedStatusRow={selectedStatusRow}
+          patientNumber={patientNumber}
+          setPatientNumber={setPatientNumber}
+          attributionDate={attributionDate}
+          setAttributionDate={setAttributionDate}
+          showAlert={showAlert}
+          showDateAlert={showDateAlert}
+          handleStatusFormSubmit={handleStatusFormSubmit}
+          setShowDateAlert={setShowDateAlert}
+        />
         {/*  */}
         {/* TRANSFER PRODUCTION TO A CENTER */}
         {/*  */}
@@ -837,7 +853,10 @@ export const ScreenProductions = (props) => {
               >
                 <DialogTitle>Select a destruction date</DialogTitle>
                 <DialogContent>
-                  <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
+                  <LocalizationProvider
+                    dateAdapter={AdapterDayjs}
+                    adapterLocale="en-gb"
+                  >
                     <DatePicker
                       value={destructionDate || dayjs()}
                       onChange={handleDateChange}
