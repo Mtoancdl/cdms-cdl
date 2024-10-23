@@ -1,13 +1,6 @@
 import { Grid, Paper, Box, TextField } from "@mui/material";
-import { LinearProgress, Button, InputAdornment } from "@mui/material";
+import { LinearProgress, Button } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
-import { Typography } from "@material-ui/core";
-import {
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-} from "@mui/material";
 import * as React from "react";
 import { useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -41,6 +34,9 @@ import {
   printPackingList,
   printAorForm,
 } from "../../ui/PrintFunctions";
+import EditShippingAddressDialog from "../../ui/dialogs/EditShippingAddressDialog";
+import PackageDetails from "../../ui/PackageDetails";
+import ReadOnlyField from "../../ui/ReadOnlyField";
 
 export const ScreenShippingInfo = (props) => {
   const location = useLocation();
@@ -397,7 +393,6 @@ export const ScreenShippingInfo = (props) => {
             <Button
               variant="contained"
               color="primary"
-              size="large"
               onClick={() => {
                 printCdlTracking(order, shipment, study, centerNumber);
               }}
@@ -410,7 +405,6 @@ export const ScreenShippingInfo = (props) => {
                 <Button
                   variant="contained"
                   color="primary"
-                  size="large"
                   onClick={() => {
                     printAorForm(order, shipment, centerNumber, study);
                   }}
@@ -421,14 +415,8 @@ export const ScreenShippingInfo = (props) => {
                 <Button
                   variant="contained"
                   color="primary"
-                  size="large"
                   onClick={() => {
-                    printPackingList(
-                      shipment,
-                      study,
-                      order,
-                      centerNumber
-                    );
+                    printPackingList(shipment, study, order, centerNumber);
                   }}
                   style={{ padding: "16px 32px", margin: "16px" }}
                 >
@@ -437,7 +425,6 @@ export const ScreenShippingInfo = (props) => {
                 <Button
                   variant="contained"
                   color="primary"
-                  size="large"
                   onClick={() => {
                     printShippingLabel(order, shipment);
                   }}
@@ -455,97 +442,26 @@ export const ScreenShippingInfo = (props) => {
             maxRows={4}
             onDoubleClick={adminUser ? handleDoubleClick : null}
           />
-          <Dialog
-            PaperProps={{
-              style: { padding: "20px" },
-            }}
+          <EditShippingAddressDialog
             open={dialogOpen}
-            onClose={handleClose}
-            aria-hidden={!dialogOpen}
-            {...(!dialogOpen && { inert: "true" })}
-          >
-            <DialogTitle>Edit the shipping address</DialogTitle>
-            <DialogContent>
-              <TextField
-                autoFocus
-                margin="dense"
-                label="Hospital"
-                type="text"
-                fullWidth
-                value={hospital}
-                onChange={(e) => setHospital(e.target.value)}
-              />
-              <TextField
-                margin="dense"
-                label="Ward"
-                type="text"
-                fullWidth
-                value={ward}
-                onChange={(e) => setWard(e.target.value)}
-              />
-              <TextField
-                margin="dense"
-                label="Building"
-                type="text"
-                fullWidth
-                value={building}
-                onChange={(e) => setBuilding(e.target.value)}
-              />
-              <TextField
-                margin="dense"
-                label="Street"
-                type="text"
-                fullWidth
-                value={street}
-                onChange={(e) => setStreet(e.target.value)}
-              />
-              <TextField
-                margin="dense"
-                label="Floor"
-                type="text"
-                fullWidth
-                value={floor}
-                onChange={(e) => setFloor(e.target.value)}
-              />
-              <TextField
-                margin="dense"
-                label="Zipcode"
-                type="text"
-                fullWidth
-                value={zipcode}
-                onChange={(e) => setZipcode(e.target.value)}
-              />
-              <TextField
-                margin="dense"
-                label="Shipping Address"
-                type="text"
-                fullWidth
-                multiline
-                maxRows={4}
-                value={shippingAddress}
-                onChange={(e) => setShippingAddress(e.target.value)}
-              />
-              {errorMessage && (
-                <div style={{ color: "red", marginTop: "10px" }}>
-                  {errorMessage}
-                </div>
-              )}
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={handleClose} color="primary">
-                Cancel
-              </Button>
-              <Button
-                onClick={handleSave}
-                color="primary"
-                variant="contained"
-                sx={{ m: 1, padding: "8px 16px" }}
-              >
-                Save
-              </Button>
-            </DialogActions>
-          </Dialog>
-
+            handleClose={handleClose}
+            hospital={hospital}
+            setHospital={setHospital}
+            ward={ward}
+            setWard={setWard}
+            building={building}
+            setBuilding={setBuilding}
+            street={street}
+            setStreet={setStreet}
+            floor={floor}
+            setFloor={setFloor}
+            zipcode={zipcode}
+            setZipcode={setZipcode}
+            shippingAddress={shippingAddress}
+            setShippingAddress={setShippingAddress}
+            errorMessage={errorMessage}
+            handleSave={handleSave}
+          />
           <Box sx={{ p: 2 }}>
             <div style={{ width: "100%" }}>
               <TextField
@@ -590,84 +506,41 @@ export const ScreenShippingInfo = (props) => {
               }}
               fullWidth
             />
-
             <Grid container spacing={2} style={{ marginTop: "4px" }}>
-              <Grid item xs={4}>
-                <TextField
-                  label="Preparation Date"
-                  type="date"
-                  name="preparationDate"
-                  value={shipment?.preparationDate?.split("T")[0] || ""}
-                  InputLabelProps={{
-                    shrink: true,
-                  }}
-                  fullWidth
-                  disabled
-                />
-              </Grid>
-              <Grid item xs={4}>
-                <TextField
-                  label="Sending Date"
-                  type="date"
-                  name="sendingDate"
-                  value={shipment?.sendingDate?.split("T")[0] || ""}
-                  InputLabelProps={{
-                    shrink: true,
-                  }}
-                  fullWidth
-                  disabled
-                />
-              </Grid>
-              <Grid item xs={4}>
-                <TextField
-                  label="Carrier Order Date"
-                  type="date"
-                  name="carrierOrderDate"
-                  value={shipment?.carrierOrderDate?.split("T")[0] || ""}
-                  InputLabelProps={{
-                    shrink: true,
-                  }}
-                  fullWidth
-                  disabled
-                />
-              </Grid>
-              <Grid item xs={4}>
-                <TextField
-                  label="Carrier Name"
-                  fullWidth
-                  name="carrier"
-                  value={shipment?.carrier || ""}
-                  disabled
-                  InputLabelProps={{
-                    shrink: true,
-                  }}
-                />
-              </Grid>
-              <Grid item xs={4}>
-                <TextField
-                  label="Air Waybill"
-                  name="packingSlip"
-                  value={shipment?.packingSlip || ""}
-                  fullWidth
-                  disabled
-                  InputLabelProps={{
-                    shrink: true,
-                  }}
-                />
-              </Grid>
-              <Grid item xs={4}>
-                <TextField
-                  label="Number of Packages"
-                  type="number"
-                  name="numPackages"
-                  value={packages?.length || ""}
-                  fullWidth
-                  disabled
-                  InputLabelProps={{
-                    shrink: true,
-                  }}
-                />
-              </Grid>
+              <ReadOnlyField
+                label="Preparation Date"
+                type="date"
+                name="preparationDate"
+                value={shipment?.preparationDate?.split("T")[0] || ""}
+              />
+              <ReadOnlyField
+                label="Sending Date"
+                type="date"
+                name="sendingDate"
+                value={shipment?.sendingDate?.split("T")[0] || ""}
+              />
+              <ReadOnlyField
+                label="Carrier Order Date"
+                type="date"
+                name="carrierOrderDate"
+                value={shipment?.carrierOrderDate?.split("T")[0] || ""}
+              />
+              <ReadOnlyField
+                label="Carrier Name"
+                name="carrier"
+                value={shipment?.carrier || ""}
+              />
+              <ReadOnlyField
+                label="Air Waybill"
+                name="packingSlip"
+                value={shipment?.packingSlip || ""}
+              />
+              <ReadOnlyField
+                label="Number of Packages"
+                type="number"
+                name="numPackages"
+                value={packages?.length || ""}
+              />
             </Grid>
             <Grid
               className="shipping-information"
@@ -677,70 +550,11 @@ export const ScreenShippingInfo = (props) => {
               style={{ marginTop: "8px" }}
             >
               {Array.from({ length: packages?.length }, (_, index) => (
-                <React.Fragment key={index}>
-                  <Grid item xs={3}>
-                    <Typography variant="body1">
-                      Package {index + 1}:
-                    </Typography>
-                  </Grid>
-                  <Grid item xs={2}>
-                    <TextField
-                      label="Length"
-                      type="number"
-                      value={packages[index]?.length || ""}
-                      InputProps={{
-                        endAdornment: (
-                          <InputAdornment position="end">cm</InputAdornment>
-                        ),
-                      }}
-                      fullWidth
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xs={2}>
-                    <TextField
-                      label="Height"
-                      type="number"
-                      value={packages[index]?.height || ""}
-                      InputProps={{
-                        endAdornment: (
-                          <InputAdornment position="end">cm</InputAdornment>
-                        ),
-                      }}
-                      fullWidth
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xs={2}>
-                    <TextField
-                      label="Width"
-                      type="number"
-                      value={packages[index]?.width || ""}
-                      InputProps={{
-                        endAdornment: (
-                          <InputAdornment position="end">cm</InputAdornment>
-                        ),
-                      }}
-                      fullWidth
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xs={2}>
-                    <TextField
-                      label="Volumetric Weight"
-                      value={packages[index]?.volumetricWeight || ""}
-                      type="number"
-                      InputProps={{
-                        readOnly: true,
-                        endAdornment: (
-                          <InputAdornment position="end">kg</InputAdornment>
-                        ),
-                      }}
-                      fullWidth
-                      disabled
-                    />
-                  </Grid>
-                </React.Fragment>
+                <PackageDetails
+                  key={index}
+                  index={index}
+                  packageData={packages[index]}
+                />
               ))}
             </Grid>
           </Box>
@@ -799,15 +613,12 @@ export const ScreenShippingInfo = (props) => {
               container
               spacing={2}
               style={{ marginTop: "8px" }}
-              justifyContent="center"
-              alignItems={"center"}
-              textAlign={"center"}
             >
-              <Grid item xs={6}>
+              <Grid item xs={4}>
                 <Button
                   variant="contained"
                   color="secondary"
-                  size="large"
+                 
                   onClick={() => {
                     navigate("/order", {
                       state: {
@@ -831,11 +642,11 @@ export const ScreenShippingInfo = (props) => {
               </Grid>
               {shipment?.status === "shipped" && (
                 <>
-                  <Grid item xs={6}>
+                                   <Grid item xs={4} container justifyContent="center">
                     <Button
                       variant="contained"
                       color="primary"
-                      size="large"
+                     
                       onClick={handleLostShipment}
                       style={{
                         padding: "16px",
@@ -846,7 +657,7 @@ export const ScreenShippingInfo = (props) => {
                       Shipment lost
                     </Button>
                   </Grid>
-                  <Grid item xs={6}>
+                  <Grid item xs={4} container justifyContent="right">
                     <LocalizationProvider
                       dateAdapter={AdapterDayjs}
                       adapterLocale="en-gb"
@@ -864,11 +675,10 @@ export const ScreenShippingInfo = (props) => {
                       />
                     </LocalizationProvider>
                   </Grid>
-                  <Grid item xs={6}>
+                  <Grid item xs={12} container justifyContent="right">
                     <Button
                       variant="contained"
                       color="primary"
-                      size="large"
                       onClick={confirmDelivery}
                       style={{
                         padding: "16px",
@@ -893,11 +703,10 @@ export const ScreenShippingInfo = (props) => {
                 </Grid>
               )}
               {shipment?.status === "delivered" && (
-                <Grid item xs={6}>
+                <Grid item xs={4} container justifyContent="right">
                   <Button
                     variant="contained"
                     color="primary"
-                    size="large"
                     onClick={handleAOR}
                     style={{
                       padding: "16px",
@@ -910,11 +719,10 @@ export const ScreenShippingInfo = (props) => {
                 </Grid>
               )}
               {shipment?.status === "received" && (
-                <Grid item xs={6}>
+                <Grid item container justifyContent="right" xs={4}>
                   <Button
                     variant="contained"
                     color="primary"
-                    size="large"
                     onClick={seeAOR}
                     style={{
                       padding: "16px",

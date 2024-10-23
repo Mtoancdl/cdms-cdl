@@ -309,7 +309,6 @@ export const ScreenOrderInfo = (props) => {
           {centerUser && order.status === "delivered" && (
             <Button
               variant="contained"
-              size="large"
               color="primary"
               style={{
                 padding: "16px 88px",
@@ -351,7 +350,6 @@ export const ScreenOrderInfo = (props) => {
             ) < order.totalQuantity && (
               <Button
                 variant="contained"
-                size="large"
                 color="primary"
                 style={{
                   padding: "16px 88px",
@@ -528,7 +526,6 @@ export const ScreenOrderInfo = (props) => {
                 <Button
                   variant="contained"
                   color="secondary"
-                  size="large"
                   style={{
                     padding: "16px",
                     marginBottom: "4px",
@@ -541,7 +538,6 @@ export const ScreenOrderInfo = (props) => {
                 {/* <Button
                   variant="contained"
                   color="primary"
-                  size="large"
                   style={{
                     padding: "16px",
                     marginBottom: "4px",
@@ -556,7 +552,6 @@ export const ScreenOrderInfo = (props) => {
 
                 <Button
                   variant="contained"
-                  size="large"
                   color="primary"
                   style={{
                     padding: "16px",

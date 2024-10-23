@@ -273,7 +273,6 @@ export const ScreenAor = (props) => {
           <Button
             variant="contained"
             color="secondary"
-            size="large"
             onClick={() => {
               navigate("/order", {
                 state: { orderId, order, centerNumber, studyCode, studyId, centerId },

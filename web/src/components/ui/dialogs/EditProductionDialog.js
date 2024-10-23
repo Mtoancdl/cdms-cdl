@@ -152,11 +152,9 @@ const EditProductionDialog = ({
             />
           </div>
         </LocalizationProvider>
-
         <Button
           variant="contained"
           color="secondary"
-          size="large"
           style={{ padding: '16px', margin: '16px' }}
           onClick={handleDeleteProduction}
         >
@@ -175,7 +173,6 @@ const EditProductionDialog = ({
         <Button
           variant="contained"
           color="primary"
-          size="large"
           style={{ padding: '16px 32px', margin: '16px' }}
           onClick={handleUpdateReference}
         >

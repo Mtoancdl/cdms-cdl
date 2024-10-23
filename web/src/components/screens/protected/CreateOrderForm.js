@@ -68,7 +68,7 @@ export const ScreenCreateOrderForm = (props) => {
     setFloor(initialOrderData.floor || center?.floor || "");
     setZipcode(initialOrderData.zipcode || center?.zipcode || "");
     setPhone(initialOrderData.phone || center?.contactPhone || "");
-    setName(initialOrderData.name || center?.contactName || "");
+    setName(initialOrderData.name || (center?.contactName ? center.contactName.replace(/,\s*/, ' ') : ""));
     setEmail(initialOrderData.email || center?.contactEmail || "");
     // eslint-disable-next-line
   }, [center]);
@@ -438,7 +438,6 @@ export const ScreenCreateOrderForm = (props) => {
             <Button
               variant="contained"
               color="primary"
-              size="large"
               onClick={handleNewOrder}
               style={{ padding: "16px 88px" }}
             >

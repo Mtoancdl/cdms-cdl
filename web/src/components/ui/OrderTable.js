@@ -119,7 +119,6 @@ export default function OrderTable({
                 <TableCell style={{ padding: "6px 16px" }}>
                   <Button
                     variant="contained"
-                    size="large"
                     color="primary"
                     style={{
                       padding: "16px 24px",

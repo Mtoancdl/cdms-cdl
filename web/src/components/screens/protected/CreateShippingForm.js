@@ -1,9 +1,8 @@
+import * as React from "react";
 import { Grid, Paper, Box, TextField } from "@mui/material";
-import { LinearProgress, Button, InputAdornment } from "@mui/material";
+import { LinearProgress, Button } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { DataGrid } from "@mui/x-data-grid";
-import { Typography } from "@material-ui/core";
-import * as React from "react";
 import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import ReadOnlyTextField from "../../ui/ReadOnlyTextField";
@@ -13,21 +12,13 @@ import { getOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
 import { getProductionsByMaterial } from "../../../redux/actions/production";
 import { useNavigate } from "react-router-dom";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { FormControl, InputLabel, Select, MenuItem } from "@mui/material";
-import dayjs from "dayjs";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormGroup,
-  FormControlLabel,
-  Checkbox,
-} from "@material-ui/core";
+import { Dialog, DialogTitle } from "@material-ui/core";
+import { DialogContent, DialogActions } from "@material-ui/core";
+import { FormGroup, FormControlLabel, Checkbox } from "@material-ui/core";
 import { fetchProductionsByOrderId } from "../../../services/productionService";
+import CustomDatePicker from "../../ui/utils/CustomDatePicker";
+import HandlePackageDetails from "../../ui/HandlePackageDetails";
 
 export const ScreenCreateShippingForm = (props) => {
   const location = useLocation();
@@ -36,7 +27,10 @@ export const ScreenCreateShippingForm = (props) => {
   const user = useSelector((state) => state.user.user);
   const isAdmin = user.role === "admin";
   const cdlUsers = users.filter(
-    (user) => user.organization === "CDL" && user.role !== "employee"
+    (user) =>
+      user.organization === "CDL" &&
+      user.role !== "employee" &&
+      user.status === "active"
   );
   const orderId = location.state?.orderId;
   const centerId = location.state?.centerId;
@@ -46,7 +40,9 @@ export const ScreenCreateShippingForm = (props) => {
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
   const today = new Date().toISOString().split("T")[0];
-  const [selectedUser, setSelectedUser] = React.useState(initialShipment.shippedBy || "");
+  const [selectedUser, setSelectedUser] = React.useState(
+    initialShipment.shippedBy || ""
+  );
   const [productions, setProductions] = React.useState({});
   const [productionsSent, setProductionsSent] = React.useState(
     initialShipment.productionsSent || {}
@@ -134,27 +130,6 @@ export const ScreenCreateShippingForm = (props) => {
     setShippedQuantity(total);
   }, [productionsSent]);
 
-  // function to have the dimensions of the packages
-  const handleDimensionChange = (index, dimension, value) => {
-    const newPackages = [...packages];
-    newPackages[index] = {
-      ...newPackages[index],
-      [dimension]: Number(value),
-    };
-    if (
-      newPackages[index].length &&
-      newPackages[index].height &&
-      newPackages[index].width
-    ) {
-      newPackages[index].volumetricWeight =
-        (newPackages[index].length *
-          newPackages[index].height *
-          newPackages[index].width) /
-        5000;
-    }
-    setPackages(newPackages);
-  };
-
   const handleNumPackagesChange = (event) => {
     setNumPackages(event.target.value);
   };
@@ -208,9 +183,7 @@ export const ScreenCreateShippingForm = (props) => {
       setShowErrorMessage(true);
       return;
     }
-
     setShowErrorMessage(false);
-
     navigate("/shipping/confirm", {
       state: {
         newShipment,
@@ -322,7 +295,7 @@ export const ScreenCreateShippingForm = (props) => {
                 onClose={() => handleClose(params.row.Material.id)}
                 aria-labelledby="form-dialog-title"
                 PaperProps={{
-                  style: { padding: "20px", maxHeight: "70vh" },  
+                  style: { padding: "20px", maxHeight: "70vh" },
                 }}
               >
                 <DialogTitle id="form-dialog-title">
@@ -379,7 +352,8 @@ export const ScreenCreateShippingForm = (props) => {
                 <DialogActions>
                   <Button
                     onClick={() => handleClose(params.row.Material.id)}
-                    color="primary" variant="contained"
+                    color="primary"
+                    variant="contained"
                   >
                     Close
                   </Button>
@@ -562,58 +536,24 @@ export const ScreenCreateShippingForm = (props) => {
           />
 
           <Grid container spacing={2} style={{ marginTop: "12px" }}>
-            <Grid item xs={4}>
-              <LocalizationProvider
-                dateAdapter={AdapterDayjs}
-                adapterLocale="en-gb"
-              >
-                <DatePicker
-                  label="Preparation Date"
-                  name="preparationDate"
-                  value={dayjs(preparationDate)}
-                  onChange={(newValue) => {
-                    setPreparationDate(newValue.format("YYYY-MM-DD"));
-                  }}
-                  format="DD/MM/YYYY"
-                  sx={{ width: "100%" }}
-                />
-              </LocalizationProvider>
-            </Grid>
-            <Grid item xs={4}>
-              <LocalizationProvider
-                dateAdapter={AdapterDayjs}
-                adapterLocale="en-gb"
-              >
-                <DatePicker
-                  label="Carrier Order Date"
-                  name="carrierOrderDate"
-                  value={dayjs(carrierOrderDate)}
-                  onChange={(newValue) => {
-                    setCarrierOrderDate(newValue.format("YYYY-MM-DD"));
-                  }}
-                  format="DD/MM/YYYY"
-                  sx={{ width: "100%" }}
-                />
-              </LocalizationProvider>
-            </Grid>
-            <Grid item xs={4}>
-              <LocalizationProvider
-                dateAdapter={AdapterDayjs}
-                adapterLocale="en-gb"
-              >
-                <DatePicker
-                  label="Sending Date"
-                  name="sendingDate"
-                  value={dayjs(sendingDate)}
-                  onChange={(newValue) => {
-                    setSendingDate(newValue.format("YYYY-MM-DD"));
-                  }}
-                  format="DD/MM/YYYY"
-                  sx={{ width: "100%" }}
-                />
-              </LocalizationProvider>
-            </Grid>
-
+            <CustomDatePicker
+              label="Preparation Date"
+              name="preparationDate"
+              value={preparationDate}
+              onChange={setPreparationDate}
+            />
+            <CustomDatePicker
+              label="Carrier Order Date"
+              name="carrierOrderDate"
+              value={carrierOrderDate}
+              onChange={setCarrierOrderDate}
+            />
+            <CustomDatePicker
+              label="Sending Date"
+              name="sendingDate"
+              value={sendingDate}
+              onChange={setSendingDate}
+            />
             <Grid item xs={4}>
               <FormControl fullWidth>
                 <InputLabel>Carrier Name</InputLabel>
@@ -659,83 +599,13 @@ export const ScreenCreateShippingForm = (props) => {
             style={{ marginTop: "8px" }}
           >
             {Array.from({ length: numPackages }, (_, index) => (
-              <React.Fragment key={index}>
-                <Grid item xs={3}>
-                  <Typography variant="body1">Package {index + 1}:</Typography>
-                </Grid>
-                <Grid item xs={2}>
-                  <TextField
-                    label="Length"
-                    name="length"
-                    type="number"
-                    value={packages[index] ? packages[index].length : ""}
-                    onChange={(e) =>
-                      handleDimensionChange(index, "length", e.target.value)
-                    }
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">cm</InputAdornment>
-                      ),
-                    }}
-                    inputProps={{ min: 0 }}
-                    fullWidth
-                  />
-                </Grid>
-                <Grid item xs={2}>
-                  <TextField
-                    label="Height"
-                    name="height"
-                    type="number"
-                    value={packages[index] ? packages[index].height : ""}
-                    onChange={(e) =>
-                      handleDimensionChange(index, "height", e.target.value)
-                    }
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">cm</InputAdornment>
-                      ),
-                    }}
-                    inputProps={{ min: 0 }}
-                    fullWidth
-                  />
-                </Grid>
-                <Grid item xs={2}>
-                  <TextField
-                    label="Width"
-                    name="width"
-                    type="number"
-                    value={packages[index] ? packages[index].width : ""}
-                    onChange={(e) =>
-                      handleDimensionChange(index, "width", e.target.value)
-                    }
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">cm</InputAdornment>
-                      ),
-                    }}
-                    inputProps={{ min: 0 }}
-                    fullWidth
-                  />
-                </Grid>
-                <Grid item xs={2}>
-                  <TextField
-                    label="Volumetric Weight"
-                    name="volumetricWeight"
-                    value={
-                      (packages[index] && packages[index].volumetricWeight) || 0
-                    }
-                    type="number"
-                    InputProps={{
-                      readOnly: true,
-                      endAdornment: (
-                        <InputAdornment position="end">kg</InputAdornment>
-                      ),
-                    }}
-                    fullWidth
-                    disabled
-                  />
-                </Grid>
-              </React.Fragment>
+              <HandlePackageDetails
+                key={index}
+                index={index}
+                packageData={packages[index]}
+                packages={packages}
+                setPackages={setPackages}
+              />
             ))}
           </Grid>
         </Box>
@@ -784,25 +654,21 @@ export const ScreenCreateShippingForm = (props) => {
           <Button
             variant="contained"
             color="primary"
-            size="large"
             onClick={handleNewShipment}
             style={{ padding: "16px 88px", margin: "16px" }}
           >
             Send shipping information
           </Button>
-        </Grid>{" "}
+        </Grid>
         {showErrorMessage && (
           <p
             style={{
               color: "#721c24",
               backgroundColor: "#f8d7da",
-              borderColor: "#f5c6cb",
               padding: "10px",
               borderRadius: "4px",
-              marginBottom: "12px",
-              marginLeft: "16px",
-              marginRight: "16px",
-              marginTop: "0px",
+              margin: "16px",
+              marginTop: 0,
               textAlign: "center",
             }}
           >

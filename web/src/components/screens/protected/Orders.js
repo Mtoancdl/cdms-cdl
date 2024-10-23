@@ -363,7 +363,8 @@ export const ScreenOrders = (props) => {
   React.useEffect(() => {
     if (orders.length > 0) {
       setOrdersWithFormattedDates(
-        orders.map((order) => ({
+        // todo : remove the filter when study is validated
+        orders.filter(order => order.Center.Study.cdlStudyCode !== '2021-07').map((order) => ({
           studyCode: order.Center?.Study?.cdlStudyCode,
           sponsorCode: order.Center?.Study?.sponsorStudyCode,
           id: order.id,

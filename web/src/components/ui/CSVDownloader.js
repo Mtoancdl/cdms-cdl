@@ -44,7 +44,6 @@ const CSVDownloader = ({ data, filename, name }) => {
         onClick={handleDownload}
         variant="contained"
         color="primary"
-        size="large"
         style={{ padding: "16px 8px", margin: "16px" }}
         fullWidth
       >

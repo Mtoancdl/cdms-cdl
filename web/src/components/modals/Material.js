@@ -154,7 +154,6 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
                 required
               >
                 <MenuItem value={"active"}>Active</MenuItem>
-                <MenuItem value={"finished"}>Finished</MenuItem>
                 <MenuItem value={"planned"}>Planned</MenuItem>
               </Select>
             </FormControl>

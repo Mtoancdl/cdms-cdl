@@ -469,7 +469,6 @@ export const ScreenConfirmShippingForm = (props) => {
           <Button
             variant="contained"
             color="primary"
-            size="large"
             onClick={editShipment}
             style={{ padding: "16px 88px", margin: "16px" }}
           >
@@ -478,7 +477,6 @@ export const ScreenConfirmShippingForm = (props) => {
           <Button
             variant="contained"
             color="primary"
-            size="large"
             onClick={handleCreateShipment}
             style={{ padding: "16px 88px", margin: "16px" }}
           >

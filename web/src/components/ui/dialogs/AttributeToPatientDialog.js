@@ -81,7 +81,6 @@ const AttributeToPatientDialog = ({
         <Button
           variant="contained"
           color="primary"
-          size="large"
           style={{ padding: "16px", margin: "16px" }}
           onClick={() =>
             handleStatusFormSubmit(patientNumber, attributionDate)

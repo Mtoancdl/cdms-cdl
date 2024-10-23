@@ -445,7 +445,7 @@ export const ScreenCenterInfo = (props) => {
                 <Button
                   variant="contained"
                   color="primary"
-                  size="large"
+       
                   style={{ padding: "16px 8px", flex: 0.3, margin: "4px " }}
                   onClick={clearChanges}
                 >
@@ -454,7 +454,7 @@ export const ScreenCenterInfo = (props) => {
                 <Button
                   variant="contained"
                   color="primary"
-                  size="large"
+           
                   style={{ padding: "16px 8px", flex: 0.3, margin: "4px" }}
                   onClick={saveChanges}
                 >
@@ -574,7 +574,7 @@ export const ScreenCenterInfo = (props) => {
           <Button
             variant="contained"
             color="secondary"
-            size="large"
+            style={{ padding: "16px", margin: "16px" }}
             onClick={handleDeleteCenter}
           >
             Delete the center

@@ -476,7 +476,6 @@ export const ScreenAorForm = (props) => {
               color="primary"
               onClick={handleSubmitAor}
               style={{ padding: "16px 88px", margin: "16px" }}
-              size="large"
             >
               Submit
             </Button>

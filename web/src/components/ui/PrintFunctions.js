@@ -6,16 +6,18 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
   const pdf = new jsPDF("p", "mm", "a4"); // A4 size page of PDF
   const logoHeight = addLogoToPdf(pdf);
   const pageWidth = pdf.internal.pageSize.getWidth();
-  
+
   const pageCenter = pdf.internal.pageSize.getWidth() / 2;
   pdf.setFontSize(12);
-  const text = "Shipping file of sampling kits, specific materials and documents";
+  const text =
+    "Shipping file of sampling kits, specific materials and documents";
   const textHeight = 12;
   const y = logoHeight + 30;
   const leftMargin = 10;
   const leftColumn = 60;
   const rectWidth = pageWidth - leftMargin * 2;
   const rightColumn = pageWidth / 2 + 50;
+
   function formatDate(isoDateString) {
     const date = new Date(isoDateString);
     return `${String(date.getDate()).padStart(2, "0")}/${String(
@@ -30,46 +32,57 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
   const formattedDeliveryDate = shipment.deliveryDate
     ? formatDate(shipment.deliveryDate)
     : null;
+  const formattedAorDate = shipment.confirmedDeliveryDate
+    ? formatDate(shipment.confirmedDeliveryDate)
+    : null;
 
-  
   pdf.setFillColor(173, 216, 230); // Set fill color to light blue
   pdf.rect(leftMargin, y - textHeight, rectWidth, textHeight, "F"); // Draw a filled rectangle behind the text
-  
+
   const textY = y - textHeight + pdf.internal.getLineHeight() / 2;
   pdf.text(text.toUpperCase(), pageCenter, textY, { align: "center" });
-  
+
   pdf.setFontSize(10);
-   const lineHeight = 7; // Adjusted line height for more spacing
-  
+  const lineHeight = 7; // Adjusted line height for more spacing
+
   // First row: Study code + Sponsor name
-  pdf.text(`${study.sponsorStudyCode} (${study.sponsor.name})`, pageCenter, logoHeight + 35, { align: "center" });
-  
+  pdf.text(
+    `${study?.sponsorStudyCode} (${study?.sponsor?.name})`,
+    pageCenter,
+    logoHeight + 35,
+    { align: "center" }
+  );
+
   // Second row: CDL Study Code
   const cdlStudyCodeText = `CDL Study Code: ${study.cdlStudyCode}`;
-  pdf.text(cdlStudyCodeText, pageCenter, logoHeight + 35 + lineHeight, { align: "center" });
-  
+  pdf.text(cdlStudyCodeText, pageCenter, logoHeight + 35 + lineHeight, {
+    align: "center",
+  });
+
   // Center Number row
   pdf.text(`Center Number:`, leftMargin, logoHeight + 35 + 2 * lineHeight);
   pdf.text(centerNumber, leftColumn, logoHeight + 35 + 2 * lineHeight);
-  
+
   // Order Number row
   pdf.text(`Order Number:`, leftMargin, logoHeight + 35 + 3 * lineHeight);
-  pdf.text(order.orderNumber, leftColumn, logoHeight + 35 + 3 * lineHeight);
-  
+  pdf.text(order?.orderNumber, leftColumn, logoHeight + 35 + 3 * lineHeight);
+
   // Client Order Date row
   pdf.text(`Client Order Date:`, leftMargin, logoHeight + 35 + 4 * lineHeight);
   pdf.text(formattedOrderDate, leftColumn, logoHeight + 35 + 4 * lineHeight);
-  
+
   // Recipient row
+  const recipient = order?.contactName || "Unknown";
   pdf.text(`Recipient:`, leftMargin, logoHeight + 35 + 5 * lineHeight);
-  pdf.text(order.contactName, leftColumn, logoHeight + 35 + 5 * lineHeight);
-  
+  pdf.text(recipient, leftColumn, logoHeight + 35 + 5 * lineHeight);
+
   // Country row
   const addressParts = order.shippingAddress.split(",");
   const country = addressParts[addressParts.length - 1].trim();
   pdf.text(`Country:`, leftMargin, logoHeight + 35 + 6 * lineHeight);
   pdf.text(country, leftColumn, logoHeight + 35 + 6 * lineHeight);
-  const tableData = order.Supplies.map((supply) => {
+
+  const tableData = order?.Supplies?.map((supply) => {
     const materialName = supply.Material.name;
     const shippingQuantity =
       shipment?.productions?.filter(
@@ -161,7 +174,7 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
   ];
 
   // Map the packages data to the table rows
-  const packageRows = packages.map((pkg, index) => [
+  const packageRows = packages?.map((pkg, index) => [
     `Package ${index + 1}`,
     `${pkg.length || ""} cm`,
     `${pkg.height || ""} cm`,
@@ -187,78 +200,103 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
   currentY = pdf.autoTable.previous.finalY + 10;
 
   const checkboxSize = 3;
-  
+
   // Row 1: Preparation date and Email to recipient
   pdf.text(`Preparation date:`, 10, currentY);
   pdf.text(formattedPreparationDate, leftColumn, currentY);
   pdf.text("Email to recipient:", 120, currentY);
   pdf.rect(rightColumn, currentY - checkboxSize, checkboxSize, checkboxSize); // Checkbox 'Yes'
   pdf.text("Yes", rightColumn + 5, currentY);
-  pdf.rect(rightColumn + 20, currentY - checkboxSize, checkboxSize, checkboxSize); // Checkbox 'No'
+  pdf.rect(
+    rightColumn + 20,
+    currentY - checkboxSize,
+    checkboxSize,
+    checkboxSize
+  ); // Checkbox 'No'
   pdf.text("No", rightColumn + 25, currentY);
-  
+
   currentY += lineHeight;
-  
+
   // Row 2: Carrier order date and Email to client
   pdf.text(`Carrier order date:`, 10, currentY);
   pdf.text(formattedCarrierOrderDate, leftColumn, currentY);
   pdf.text("Email to client:", 120, currentY);
   pdf.rect(rightColumn, currentY - checkboxSize, checkboxSize, checkboxSize); // Checkbox 'Yes'
   pdf.text("Yes", rightColumn + 5, currentY);
-  pdf.rect(rightColumn + 20, currentY - checkboxSize, checkboxSize, checkboxSize); // Checkbox 'No'
+  pdf.rect(
+    rightColumn + 20,
+    currentY - checkboxSize,
+    checkboxSize,
+    checkboxSize
+  ); // Checkbox 'No'
   pdf.text("No", rightColumn + 25, currentY);
-  
+
   currentY += lineHeight;
-  
-  // Row 3: Sending date and Date of AOR
+
+  // Row 3: Sending date and Date of delivery
   pdf.text(`Sending date:`, 10, currentY);
   pdf.text(formattedSendingDate, leftColumn, currentY);
-  pdf.text("Date of AOR:", 120, currentY);
-  pdf.text(formattedDeliveryDate != null ? formattedDeliveryDate : "", rightColumn, currentY);
-  
+  pdf.text("Date of delivery:", 120, currentY);
+  pdf.text(
+    formattedDeliveryDate != null ? formattedDeliveryDate : "",
+    rightColumn,
+    currentY
+  );
+
   currentY += lineHeight;
-  
-  // Row 4: Shipped by
+
+  // Row 4: Shipped by and Date of AOR
   const shippedByName = `${shipment.shippedBy.firstname} ${shipment.shippedBy.name}`;
   pdf.text(`Shipped by:`, 10, currentY);
   pdf.text(shippedByName, leftColumn, currentY);
-  
+  pdf.text("Date of AOR:", 120, currentY);
+  pdf.text(
+    formattedAorDate != null ? formattedAorDate : "",
+    rightColumn,
+    currentY
+  );
+
   currentY += lineHeight;
-  
+
   // Row 5: Carrier name
   pdf.text(`Carrier name:`, 10, currentY);
   pdf.text(shipment.carrier, leftColumn, currentY);
-  
+
   currentY += lineHeight;
-  
+
   // Row 6: Airwaybill
   pdf.text(`Airwaybill:`, 10, currentY);
   pdf.text(shipment.packingSlip, leftColumn, currentY);
-  
+
   currentY += lineHeight;
-  
+
   // Row 7: First supply
   pdf.text("First supply:", 10, currentY);
   pdf.rect(leftColumn, currentY - checkboxSize, checkboxSize, checkboxSize); // Draw the checkbox
-  
+
   if (order.isFirstSupply) {
     // Draw an "X" inside the checkbox
-    pdf.line(leftColumn, currentY - checkboxSize, leftColumn + checkboxSize, currentY);
-    pdf.line(leftColumn + checkboxSize, currentY - checkboxSize, leftColumn, currentY);
+    pdf.line(
+      leftColumn,
+      currentY - checkboxSize,
+      leftColumn + checkboxSize,
+      currentY
+    );
+    pdf.line(
+      leftColumn + checkboxSize,
+      currentY - checkboxSize,
+      leftColumn,
+      currentY
+    );
   }
-  
+
   pdf.text("Yes", leftColumn + 5, currentY);
-  
+
   currentY += lineHeight;
   pdf.save(`cdltracking_${order.orderNumber}.pdf`);
 };
 
-export const printPackingList = (
-  shipment,
-  study,
-  order,
-  centerNumber
-) => {
+export const printPackingList = (shipment, study, order, centerNumber) => {
   const pdf = new jsPDF("p", "mm", "a4"); // A4 size page of PDF
   const logoHeight = addLogoToPdf(pdf);
   const pageWidth = pdf.internal.pageSize.getWidth();
@@ -296,12 +334,22 @@ export const printPackingList = (
   pdf.rect(frameX, frameY, frameWidth, frameHeight).stroke();
 
   pdf.setFontSize(12);
-  pdf.text(`${study.sponsorStudyCode} (${study.sponsor.name})`, pageCenter, logoHeight + 40, {
-    align: "center",
-  });
-  pdf.text(`CDL study code: ${study.cdlStudyCode}`, pageCenter, logoHeight + 45, {
-    align: "center",
-  });
+  pdf.text(
+    `${study.sponsorStudyCode} (${study.sponsor.name})`,
+    pageCenter,
+    logoHeight + 40,
+    {
+      align: "center",
+    }
+  );
+  pdf.text(
+    `CDL study code: ${study.cdlStudyCode}`,
+    pageCenter,
+    logoHeight + 45,
+    {
+      align: "center",
+    }
+  );
   // Set the font to bold
   pdf.setFont("helvetica", "bold");
 
@@ -409,38 +457,42 @@ export const printShippingLabel = (order, shipment) => {
 
   // Draw underline for "SENDER:"
   doc.line(15, 42, 90, 42);
-  
+
   doc.setFontSize(12);
   doc.text("CDL PHARMA ", 15, 50);
   doc.text("34 RUE PEYSSONNEL", 15, 55);
   doc.text("13003 MARSEILLE", 15, 60);
   doc.text("FRANCE", 15, 65);
-  
+
   const senderNameY = 75;
-  
+
   const senderName = `Name: ${shipment.shippedBy.firstname.toUpperCase()} ${shipment.shippedBy.name.toUpperCase()}`;
   const senderEmail = `Email: ${shipment.shippedBy.email}`;
   const senderNameLines = doc.splitTextToSize(senderName, 80);
   const senderEmailLines = doc.splitTextToSize(senderEmail, 80);
-  
+
   doc.text(senderNameLines, 15, senderNameY);
-  doc.text("Phone: +33 04 96 20 96 25", 15, senderNameY + senderNameLines.length * 5);
+  doc.text(
+    "Phone: +33 04 96 20 96 25",
+    15,
+    senderNameY + senderNameLines.length * 5
+  );
   doc.text(senderEmailLines, 15, senderNameY + senderNameLines.length * 5 + 5);
 
   // Calculate sender block height
   const senderBlockHeight =
     60 + senderNameLines.length * 5 + senderEmailLines.length * 5;
 
-   // Recipient
+  // Recipient
   doc.setFontSize(14);
   doc.text("RECIPIENT:", 100, 40);
-  
+
   // Draw underline for "RECIPIENT:"
   doc.line(100, 42, 195, 42);
-  
+
   doc.setFontSize(12);
-  
-   const addressLines = [
+
+  const addressLines = [
     `${order.hospital}`, // Hospital
     `${order.street}`, // Street
     order.ward ? `Ward: ${order.ward}` : "", // Ward (optional)
@@ -459,7 +511,7 @@ export const printShippingLabel = (order, shipment) => {
     `Email: ${order.contactEmail}`, // Contact Email
   ];
   const filteredAddressLines = addressLines.filter((line) => line);
-  
+
   let currentY = 50;
   let recipientBlockHeight = 0;
   filteredAddressLines.forEach((line, index) => {
@@ -524,31 +576,38 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
   const country = addressParts[1];
   const hospital = order.hospital;
 
-     const lineHeight = 7; 
-  
+  const lineHeight = 7;
+
   // Study row
-  pdf.text(`${study.sponsorStudyCode} (${study.sponsor.name})`, pageCenter, logoHeight + 35, { align: "center" });
-  
-  // CDL Study Code row 
+  pdf.text(
+    `${study.sponsorStudyCode} (${study.sponsor.name})`,
+    pageCenter,
+    logoHeight + 35,
+    { align: "center" }
+  );
+
+  // CDL Study Code row
   const cdlStudyCodeText = `CDL Study Code: ${study.cdlStudyCode}`;
-  pdf.text(cdlStudyCodeText, pageCenter, logoHeight + 35 + lineHeight, { align: "center" });
-  
+  pdf.text(cdlStudyCodeText, pageCenter, logoHeight + 35 + lineHeight, {
+    align: "center",
+  });
+
   // Order Number row
   pdf.text(`Order Number:`, leftMargin, logoHeight + 35 + 2 * lineHeight);
   pdf.text(order.orderNumber, leftColumn, logoHeight + 35 + 2 * lineHeight);
-  
+
   // Center Number row
   pdf.text(`Center Number:`, leftMargin, logoHeight + 35 + 3 * lineHeight);
   pdf.text(centerNumber, leftColumn, logoHeight + 35 + 3 * lineHeight);
-  
+
   // Hospital row
   pdf.text(`Hospital:`, leftMargin, logoHeight + 35 + 4 * lineHeight);
   pdf.text(hospital, leftColumn, logoHeight + 35 + 4 * lineHeight);
-  
+
   // City row
   pdf.text("City:", leftMargin, logoHeight + 35 + 5 * lineHeight);
   pdf.text(city, leftColumn, logoHeight + 35 + 5 * lineHeight);
-  
+
   // Country row
   pdf.text(`Country:`, leftMargin, logoHeight + 35 + 6 * lineHeight);
   pdf.text(country, leftColumn, logoHeight + 35 + 6 * lineHeight);

@@ -319,7 +319,6 @@ export const ScreenUsers = (props) => {
             <Button
               variant="contained"
               color="secondary"
-              size="large"
               style={{ padding: "16px 28px", margin: "16px" }}
               onClick={handleDeactivateUser}
             >

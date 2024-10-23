@@ -13,17 +13,19 @@ import Grid from "@mui/material/Grid";
 import { useSelector } from "react-redux";
 import { createProduction } from "../../redux/actions/production";
 import { store } from "../../store";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
 import OutlinedInput from "@mui/material/OutlinedInput";
 import { getMaterials } from "../../redux/actions/material";
 import * as React from "react";
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
-import { closeLoadingAlert, showErrorAlert, showLoadingAlert, showSuccessAlert } from "../ui/utils/AlertUtils";
-
+import {
+  closeLoadingAlert,
+  showErrorAlert,
+  showLoadingAlert,
+  showSuccessAlert,
+} from "../ui/utils/AlertUtils";
+import CustomDatePicker from "../ui/utils/CustomDatePicker";
 
 export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
   const isLoading = useSelector(
@@ -87,11 +89,16 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
       let sendingAuthorizationError = false;
 
       if (productionDate && expirationDate) {
-        expirationDateError = dayjs(expirationDate).isBefore(dayjs(productionDate));
+        expirationDateError = dayjs(expirationDate).isBefore(
+          dayjs(productionDate)
+        );
       }
 
       if (productionDate && sendingAuthorization) {
-        sendingAuthorizationError = dayjs(sendingAuthorization).isBefore(dayjs(productionDate)) || (expirationDate && dayjs(sendingAuthorization).isAfter(dayjs(expirationDate)));
+        sendingAuthorizationError =
+          dayjs(sendingAuthorization).isBefore(dayjs(productionDate)) ||
+          (expirationDate &&
+            dayjs(sendingAuthorization).isAfter(dayjs(expirationDate)));
       }
 
       setDateError({
@@ -103,65 +110,65 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
     validateDates();
   }, [productionDate, expirationDate, sendingAuthorization]);
 
-    const handleSubmit = async (event) => {
-      event.preventDefault();
-  
-      const isMaterialType =
-          selectedMaterial && selectedMaterial.type === "material";
-  
-      // if all fields are filled
-      if (
-          (isMaterialType &&
-              batchNumber &&
-              productionDate &&
-              expirationDate &&
-              sendingAuthorization &&
-              selectedMaterial &&
-              firstReference &&
-              quantity) ||
-          (!isMaterialType &&
-              productionDate &&
-              sendingAuthorization &&
-              selectedMaterial &&
-              quantity)
-      ) {
-          try {
-            onClose(true);
-              showLoadingAlert("Your productions are being created...");
-              for (const reference of references) {
-                  const production = {
-                      batchNumber,
-                      productionDate,
-                      expirationDate,
-                      sendingAuthorization,
-                      comment,
-                      studyId,
-                      materialId: selectedMaterial.id,
-                      reference,
-                      status: "produced",
-                  };
-                  await store.dispatch(createProduction(production));
-              }
-              setBatchNumber("");
-              setProductionDate(null);
-              setExpirationDate(null);
-              setSendingAuthorization(null);
-              setComment("");
-              setSelectedMaterial("");
-              setFirstReference("");
-              setQuantity("");
-              setErrorMessage("");
-              showSuccessAlert("The productions were successfully created");
-          } catch (err) {
-              showErrorAlert("An error occurred while creating the production.");
-          } finally {
-              setTimeout(() => {
-                  closeLoadingAlert();
-              }, 2000); 
-          }
-      } else {
-          setErrorMessage("Please fill all fields");
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    const isMaterialType =
+      selectedMaterial && selectedMaterial.type === "material";
+
+    // if all fields are filled
+    if (
+      (isMaterialType &&
+        batchNumber &&
+        productionDate &&
+        expirationDate &&
+        sendingAuthorization &&
+        selectedMaterial &&
+        firstReference &&
+        quantity) ||
+      (!isMaterialType &&
+        productionDate &&
+        sendingAuthorization &&
+        selectedMaterial &&
+        quantity)
+    ) {
+      try {
+        onClose(true);
+        showLoadingAlert("Your productions are being created...");
+        for (const reference of references) {
+          const production = {
+            batchNumber,
+            productionDate,
+            expirationDate,
+            sendingAuthorization,
+            comment,
+            studyId,
+            materialId: selectedMaterial.id,
+            reference,
+            status: "produced",
+          };
+          await store.dispatch(createProduction(production));
+        }
+        setBatchNumber("");
+        setProductionDate(null);
+        setExpirationDate(null);
+        setSendingAuthorization(null);
+        setComment("");
+        setSelectedMaterial("");
+        setFirstReference("");
+        setQuantity("");
+        setErrorMessage("");
+        showSuccessAlert("The productions were successfully created");
+      } catch (err) {
+        showErrorAlert("An error occurred while creating the production.");
+      } finally {
+        setTimeout(() => {
+          closeLoadingAlert();
+        }, 2000);
       }
+    } else {
+      setErrorMessage("Please fill all fields");
+    }
   };
 
   React.useEffect(() => {
@@ -311,84 +318,55 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
               </FormControl>
             </Grid>
           )}
-          <Grid item xs={4}>
-            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
-              <DatePicker
-                label="Production date"
-                name="productionDate"
-                value={productionDate}
-                onChange={(newValue) => {
-                  setProductionDate(newValue);
-                }}
-                format="DD/MM/YYYY"
-                maxDate={dayjs()}
-                sx={{ width: "100%" }}
-              />
-            </LocalizationProvider>
-          </Grid>
-          <Grid item xs={4}>
-            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
-              <DatePicker
-                label="Expiration date"
-                name="expirationDate"
-                value={expirationDate}
-                onChange={(newValue) => {
-                  setExpirationDate(newValue);
-                }}
-                format="DD/MM/YYYY"
-                sx={{ width: "100%" }}
-                required={
-                  selectedMaterial && selectedMaterial.type === "material"
-                }
-                slotProps={{
-                  textField: {
-                    fullWidth: true,
-                    error: dateError.expirationDate,
-                    helperText: dateError.expirationDate ? "Expiration date must be after production date" : "",
-                  },
-                }}
-              />
-            </LocalizationProvider>
-            {selectedMaterial && selectedMaterial.type !== "material" && (
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={isExpirationDateNA}
-                    onChange={(event) => {
-                      setIsExpirationDateNA(event.target.checked);
-                      if (event.target.checked) {
-                        setExpirationDate(dayjs("2999-01-01"));
-                      }
-                    }}
-                  />
-                }
-                label="Expiration date is N/A"
-              />
-            )}
-          </Grid>
-          <Grid item xs={4}>
-            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
-              <DatePicker
-                label="Sending Authorization Date"
-                name="sendingAuthorization"
-                value={sendingAuthorization}
-                onChange={(newValue) => {
-                  setSendingAuthorization(newValue);
-                }}
-                format="DD/MM/YYYY"
-                maxDate={dayjs()}
-                sx={{ width: "100%" }}
-                slotProps={{
-                  textField: {
-                    fullWidth: true,
-                    error: dateError.sendingAuthorization,
-                    helperText: dateError.sendingAuthorization ? "Sending Authorization must be after production and before expiration date" : "",
-                  },
-                }}
-              />
-            </LocalizationProvider>
-          </Grid>
-
+          <CustomDatePicker
+            label="Production date"
+            name="productionDate"
+            value={productionDate}
+            onChange={setProductionDate}
+            maxDate={dayjs()}
+          />
+          <CustomDatePicker
+            label="Expiration date"
+            name="expirationDate"
+            value={expirationDate}
+            onChange={setExpirationDate}
+            required={selectedMaterial && selectedMaterial.type === "material"}
+            error={dateError.expirationDate}
+            helperText={
+              dateError.expirationDate
+                ? "Expiration date must be after production date"
+                : ""
+            }
+          />
+          {selectedMaterial && selectedMaterial.type !== "material" && (
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={isExpirationDateNA}
+                  onChange={(event) => {
+                    setIsExpirationDateNA(event.target.checked);
+                    if (event.target.checked) {
+                      setExpirationDate(dayjs("2999-01-01"));
+                    }
+                  }}
+                />
+              }
+              label="Expiration date is N/A"
+            />
+          )}
+          <CustomDatePicker
+            label="Sending Authorization Date"
+            name="sendingAuthorization"
+            value={sendingAuthorization}
+            onChange={setSendingAuthorization}
+            maxDate={dayjs()}
+            error={dateError.sendingAuthorization}
+            helperText={
+              dateError.sendingAuthorization
+                ? "Sending Authorization must be after production and before expiration date"
+                : ""
+            }
+          />
           <Grid item xs={12}>
             <FormControl fullWidth>
               <TextField

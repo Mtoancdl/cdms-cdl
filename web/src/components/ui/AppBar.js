@@ -64,7 +64,6 @@ const AppBarComponent = ({ open, toggleDrawer, showTitle, user }) => {
         <Box sx={{ flexGrow: 1 }} />
         <Stack direction="row" spacing={2}>
           <IconButton
-            size="large"
             aria-label="show 2 new notifications"
             color="inherit"
             disabled

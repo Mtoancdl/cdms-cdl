@@ -31,7 +31,7 @@ export const ScreenStudies = (props) => {
   const user = useSelector((state) => state.user.user);
   const sponsorUser = user.organization === "Sponsor";
   const adminUser = user.role === "admin";
-  const employeeUser = user.role === "employee" && user.organization === "CDL";  
+  const employeeUser = user.role === "employee" && user.organization === "CDL";
   const studies = useSelector((state) => state.study.studies);
   const isLoading = useSelector((state) => state.study.isLoadingStudies);
   const [changes, setChanges] = React.useState({});
@@ -83,10 +83,13 @@ export const ScreenStudies = (props) => {
   React.useEffect(() => {
     if (studies) {
       setStudiesWithSponsorName(
-        studies.map((study) => ({
-          ...study,
-          sponsorName: study.sponsor ? study.sponsor.name : "",
-        }))
+        // todo : remove the filter when study is validated
+        studies
+          .filter((study) => study.cdlStudyCode !== "201-07")
+          .map((study) => ({
+            ...study,
+            sponsorName: study.sponsor ? study.sponsor.name : "",
+          }))
       );
     }
   }, [studies]);
@@ -175,12 +178,12 @@ export const ScreenStudies = (props) => {
       {
         field: "sponsorStudyCode",
         headerName: "Study code",
-       flex: 0.4,
+        flex: 0.4,
         renderCell: (params) => (
           <div style={{ cursor: "pointer" }}>{params.value}</div>
         ),
       },
-      { field: "status", headerName: "Status", flex: 0.3},
+      { field: "status", headerName: "Status", flex: 0.3 },
     ];
   }
 
@@ -232,7 +235,6 @@ export const ScreenStudies = (props) => {
             <Button
               variant="contained"
               color="primary"
-              size="large"
               style={{ padding: "16px 8px", flex: 0.3, margin: "4px " }}
               onClick={clearChanges}
             >
@@ -241,7 +243,6 @@ export const ScreenStudies = (props) => {
             <Button
               variant="contained"
               color="primary"
-              size="large"
               style={{ padding: "16px 8px", flex: 0.3, margin: "4px" }}
               onClick={saveChanges}
             >

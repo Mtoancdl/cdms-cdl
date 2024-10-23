@@ -293,7 +293,6 @@ export const ScreenConfirmOrderForm = (props) => {
               variant="contained"
               color="secondary"
               onClick={handleEditOrder}
-              size="large"
               style={{ padding: "16px 88px" }}
             >
               Edit Order
@@ -301,7 +300,6 @@ export const ScreenConfirmOrderForm = (props) => {
 
             <Button
               variant="contained"
-              size="large"
               color="primary"
               style={{ padding: "16px 88px" }}
               onClick={handleConfirmOrder}

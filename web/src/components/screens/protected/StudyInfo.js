@@ -235,7 +235,6 @@ export const ScreenStudyInfo = (props) => {
         <Button
           variant="contained"
           color="primary"
-          size="large"
           onClick={onClick}
         >
           Manage Centers
@@ -503,7 +502,6 @@ export const ScreenStudyInfo = (props) => {
                 <Button
                   variant="contained"
                   color="primary"
-                  size="large"
                   onClick={handleConfirmDate}
                 >
                   Confirm
@@ -515,7 +513,6 @@ export const ScreenStudyInfo = (props) => {
               <Button
                 variant="contained"
                 color="primary"
-                size="large"
                 onClick={handleNewProtocol}
                 style={{ padding: "16px 88px", marginTop: "16px" }}
               >
@@ -613,7 +610,6 @@ export const ScreenStudyInfo = (props) => {
               onClick={handleCentersDialogClose}
               color="primary"
               variant="contained"
-              size="large"
               style={{ padding: "16px 88px", margin: "16px" }}
             >
               Cancel
@@ -622,7 +618,6 @@ export const ScreenStudyInfo = (props) => {
               onClick={handleConfirm}
               color="primary"
               variant="contained"
-              size="large"
               style={{
                 padding: "16px 88px",
                 margin: "16px",

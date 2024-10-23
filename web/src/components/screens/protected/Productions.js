@@ -28,20 +28,6 @@ import {
   updateProductionStatus,
 } from "../../../services/productionService";
 import { getToday } from "../../ui/DateUtils";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import {
-  TextField,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  Box,
-  Select,
-  MenuItem,
-} from "@mui/material";
 import dayjs from "dayjs";
 import {
   showErrorAlert,
@@ -51,8 +37,10 @@ import {
 import "dayjs/locale/en-gb";
 import EditProductionDialog from "../../ui/dialogs/EditProductionDialog";
 import AttributeToPatientDialog from "../../ui/dialogs/AttributeToPatientDialog";
+import TransferProductionDialog from "../../ui/dialogs/TransferProductionDialog";
 import CustomFilter from "../../table/CustomFilter";
 import getUniqueOptions from "../../table/getUniqueOptions";
+import DestructionDateDialog from "../../ui/dialogs/DestructionDateDialog";
 
 dayjs.locale("en-gb");
 
@@ -327,6 +315,7 @@ export const ScreenProductions = (props) => {
         headerName: "Attribution Date",
         headerAlign: "left",
         minWidth: 150,
+        type: "date",
         renderHeader: () => (
           <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
             Attribution date <br />
@@ -334,19 +323,19 @@ export const ScreenProductions = (props) => {
           </div>
         ),
         valueGetter: (params) => {
-          return params.value ? moment(params.value).format("DD/MM/YYYY") : "";
+          return params.value ? new Date(params.value) : null;
         },
         renderCell: (params) => {
           if (params.value === null) {
             return null;
           }
 
-          const attributionDate = moment(params.value, "DD/MM/YYYY");
+          const attributionDate = moment(params.value);
           const expirationDate = moment(params.row.expirationDate);
           const isAfterExpiration = attributionDate.isAfter(expirationDate);
           return (
             <div style={isAfterExpiration ? { color: "red" } : {}}>
-              {params.value}
+              {attributionDate.format("DD/MM/YYYY")}
             </div>
           );
         },
@@ -355,6 +344,7 @@ export const ScreenProductions = (props) => {
         field: "destructionDate",
         headerName: "Destruction date",
         headerAlign: "left",
+        type: "date",
         minWidth: 150,
         renderHeader: () => (
           <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
@@ -363,7 +353,15 @@ export const ScreenProductions = (props) => {
           </div>
         ),
         valueGetter: (params) => {
-          return params.value ? moment(params.value).format("DD/MM/YYYY") : "";
+          return params.value ? new Date(params.value) : null;
+        },
+        renderCell: (params) => {
+          if (params.value === null) {
+            return null;
+          }
+
+          const destructionDate = moment(params.value);
+          return <div>{destructionDate.format("DD/MM/YYYY")}</div>;
         },
       },
       {
@@ -770,52 +768,15 @@ export const ScreenProductions = (props) => {
         {/*  */}
         {/* TRANSFER PRODUCTION TO A CENTER */}
         {/*  */}
-        <Dialog
-          PaperProps={{
-            style: { padding: "20px" },
-          }}
+        <TransferProductionDialog
           open={centerDialogOpen}
           onClose={() => setCenterDialogOpen(false)}
-        >
-          <DialogTitle>Transfer a production to a center</DialogTitle>
-          <DialogContent>
-            <DialogContentText>
-              {selectedProduction ? selectedProduction.Material.name : ""}{" "}
-            </DialogContentText>
-            <DialogContentText>
-              Reference:{" "}
-              {selectedProduction ? selectedProduction.reference : ""}
-            </DialogContentText>
-          </DialogContent>
-          <DialogContent>
-            <DialogContentText>Select a center</DialogContentText>
-            <Select
-              value={selectedCenterId || "At CDL"}
-              onChange={(e) => setSelectedCenterId(e.target.value)}
-            >
-              {selectedProduction?.centerId === null && (
-                <MenuItem value="At CDL">At CDL</MenuItem>
-              )}
-              {centers.map((center) => (
-                <MenuItem key={center.id} value={center.id}>
-                  {center.centerNumber}
-                </MenuItem>
-              ))}
-            </Select>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setCenterDialogOpen(false)}>Cancel</Button>
-            <Button
-              variant="contained"
-              color="primary"
-              size="large"
-              style={{ padding: "16px", margin: "16px" }}
-              onClick={handleTransferProduction}
-            >
-              Confirm
-            </Button>
-          </DialogActions>
-        </Dialog>
+          selectedProduction={selectedProduction}
+          selectedCenterId={selectedCenterId}
+          setSelectedCenterId={setSelectedCenterId}
+          centers={centers}
+          handleTransferProduction={handleTransferProduction}
+        />
         {showSuccessMessage && (
           <div
             style={{
@@ -838,48 +799,18 @@ export const ScreenProductions = (props) => {
                 onClick={handleDestroyExpiringProductions}
                 variant="contained"
                 color="secondary"
-                size="large"
                 style={{ padding: "16px 8px", margin: "16px" }}
                 fullWidth
               >
                 Destroy Selected Productions
               </Button>
-              <Dialog
-                PaperProps={{
-                  style: { padding: "20px" },
-                }}
+              <DestructionDateDialog
                 open={openDialog}
                 onClose={() => setOpenDialog(false)}
-              >
-                <DialogTitle>Select a destruction date</DialogTitle>
-                <DialogContent>
-                  <LocalizationProvider
-                    dateAdapter={AdapterDayjs}
-                    adapterLocale="en-gb"
-                  >
-                    <DatePicker
-                      value={destructionDate || dayjs()}
-                      onChange={handleDateChange}
-                      maxDate={dayjs()}
-                      components={{
-                        textField: TextField,
-                      }}
-                    />
-                  </LocalizationProvider>
-                </DialogContent>
-                <DialogActions>
-                  <Button onClick={() => setOpenDialog(false)}>Cancel</Button>
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    size="large"
-                    style={{ padding: "16px", margin: "16px" }}
-                    onClick={handleConfirmDestruction}
-                  >
-                    Confirm
-                  </Button>
-                </DialogActions>
-              </Dialog>
+                destructionDate={destructionDate}
+                handleDateChange={handleDateChange}
+                handleConfirmDestruction={handleConfirmDestruction}
+              />
             </Grid>
             <CSVDownloader
               data={handleCSVSelectedProductions()}

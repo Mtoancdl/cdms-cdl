@@ -504,7 +504,6 @@ export const ScreenMaterials = (props) => {
               onClick={() => setShowProtocolSelector(true)}
               variant="contained"
               color="primary"
-              size="large"
               style={{ padding: "16px 88px", margin: "16px" }}
             >
               Add to a protocol

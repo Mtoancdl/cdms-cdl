@@ -143,7 +143,6 @@ export const ScreenAudit = () => {
           />
           <Button
             variant="contained"
-            size="large"
             style={{ padding: "16px" }}
             onClick={() => handleFilter()}
           >
@@ -163,7 +162,6 @@ export const ScreenAudit = () => {
         </div>
         <Button
           variant="contained"
-          size="large"
           style={{ padding: "16px", marginTop: "16px", float: "right" }}
           onClick={() => setPage((prev) => prev + 1)}
         >
