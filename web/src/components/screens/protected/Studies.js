@@ -85,7 +85,7 @@ export const ScreenStudies = (props) => {
       setStudiesWithSponsorName(
         // todo : remove the filter when study is validated
         studies
-          .filter((study) => study.cdlStudyCode !== "201-07")
+          .filter((study) => study.cdlStudyCode !== "2021-07")
           .map((study) => ({
             ...study,
             sponsorName: study.sponsor ? study.sponsor.name : "",

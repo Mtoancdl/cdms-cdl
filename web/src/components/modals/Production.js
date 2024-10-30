@@ -28,9 +28,7 @@ import {
 import CustomDatePicker from "../ui/utils/CustomDatePicker";
 
 export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
-  const isLoading = useSelector(
-    (state) => state.production.isLoadingProduction
-  );
+  const isLoading = useSelector((state) => state.production.isLoadingProduction);
   const materials = useSelector((state) => state.material.materials);
   const [selectedMaterial, setSelectedMaterial] = React.useState(null);
   const [quantity, setQuantity] = React.useState("");

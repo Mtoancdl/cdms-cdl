@@ -14,7 +14,7 @@ const app = express();
 
 AuditLogger.checkHttpRequestsTable((err) => {
   if (err) {
-    console.error('Error creating http_requests table:', err);
+    console.error("Error creating http_requests table:", err);
     process.exit(1);
   }
 });
@@ -54,7 +54,6 @@ app.all("/*", (req, res, next) => {
   }
 });
 
-
 app.use("/encode", global.jsonParser, async (req, res) => {
   let hash = crypto.createHash("sha512");
   let data = hash.update(req.body.password, "utf-8");
@@ -68,7 +67,6 @@ let modelAutoloaderApi = new ModelsAutoloader(config);
 modelAutoloaderApi.load();
 app.models = modelAutoloaderApi.getModels();
 routesAutoloader.load(app);
-
 
 app.use((req, res, next) => {
   res.render("index");
@@ -106,13 +104,12 @@ server.listen(config.port, () => {
   );
 });
 
-// Cron job to schedule tasks
-const cron = require('node-cron');
+const cron = require("node-cron");
+const { exec } = require("child_process");
 
-// Shipment will be marked as shipped at 4PM every day
-cron.schedule('0 16 * * *', async () => {
+// cron job to mark shipments as shipped
+cron.schedule("0 16 * * *", async () => {
   try {
-    // Update status of all shipments with a sendingDate of today or earlier
     const [result, metadata] = await modelAutoloaderApi.sequelize.query(`
       UPDATE shipments
       SET status = 'shipped'
@@ -122,8 +119,73 @@ cron.schedule('0 16 * * *', async () => {
 
     console.log(`Updated ${metadata.affectedRows} shipment statuses`);
   } catch (err) {
-    console.error('Failed to update shipment statuses:', err);
+    console.error("Failed to update shipment statuses:", err);
   }
+});
+
+// ensure the backup directory exists
+function ensureDirectoryExistence(dir) {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+}
+
+async function backupDatabase() {
+  const backupPath = path.resolve(config.backupPath); 
+  ensureDirectoryExistence(backupPath); 
+
+  const date = new Date().toISOString().slice(0, 10); // YYYY-MM-DD format
+  const time = new Date().toISOString().slice(11, 16).replace(":", "-"); // HH-MM format
+  const backupFile = `${backupPath}/db_backup_${date}_${time}.sql`;
+
+  try {
+    const tables = await modelAutoloaderApi.sequelize.query("SHOW TABLES", {
+      type: modelAutoloaderApi.sequelize.QueryTypes.SHOWTABLES,
+    });
+
+    let backupData = "";
+
+    for (const tableName of tables) {
+
+      if (!tableName) {
+        console.error("Invalid table name:", tableName);
+        continue;
+      }
+
+      try {
+        const createTable = await modelAutoloaderApi.sequelize.query(
+          `SHOW CREATE TABLE \`${tableName}\``,
+          { type: modelAutoloaderApi.sequelize.QueryTypes.SHOWCREATETABLE }
+        );
+        backupData += `${createTable[0][0]["Create Table"]};\n\n`;
+        const rows = await modelAutoloaderApi.sequelize.query(
+          `SELECT * FROM \`${tableName}\``,
+          { type: modelAutoloaderApi.sequelize.QueryTypes.SELECT }
+        );
+        for (const row of rows) {
+          const columns = Object.keys(row)
+            .map((col) => `\`${col}\``)
+            .join(", ");
+          const values = Object.values(row)
+            .map((val) => modelAutoloaderApi.sequelize.escape(val))
+            .join(", ");
+          backupData += `INSERT INTO \`${tableName}\` (${columns}) VALUES (${values});\n`;
+        }
+        backupData += "\n\n";
+      } catch (err) {
+        console.error(`Failed to process table ${tableName}:`, err);
+      }
+    }
+
+    fs.writeFileSync(backupFile, backupData);
+    console.log(`Database backup successful: ${backupFile}`);
+  } catch (err) {
+    console.error("Failed to backup database:", err);
+  }
+}
+
+cron.schedule("0 0 * * 1,4", async () => {
+  await backupDatabase();
 });
 
 // console.log(expressListEndpoints(app));
