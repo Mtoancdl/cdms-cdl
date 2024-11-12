@@ -31,8 +31,11 @@ import AppBarComponent from "../ui/AppBar";
 import renderTitle from "./Title";
 import { getCenterData } from "../../redux/actions/center";
 import HelpIcon from "@mui/icons-material/Help";
+import { useTranslation } from 'react-i18next';
+import LanguageSwitcher from "../LanguageSwitcher";
 
 export const Protected = ({ children }) => {
+  const { t } = useTranslation();
   const [, setStudySelected] = React.useState(false);
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
@@ -59,7 +62,7 @@ export const Protected = ({ children }) => {
     studyCode,
     centerNumber,
     centerUser,
-    centerId
+    centerId, t
   );
 
   React.useEffect(() => {
@@ -112,7 +115,7 @@ export const Protected = ({ children }) => {
                   <ListItemIcon>
                     <StudiesIcon />
                   </ListItemIcon>
-                  <ListItemText primary={"Studies"} />
+                  <ListItemText primary={t("studies")} />
                 </ListItemButton>
               )}
               {studyCode && !centerUser && (
@@ -146,7 +149,7 @@ export const Protected = ({ children }) => {
                   <ListItemIcon>
                     <CentersIcon />
                   </ListItemIcon>
-                  <ListItemText primary={"Centers"} />
+                  <ListItemText primary={t("centers")} />
                 </ListItemButton>
               )}
 
@@ -160,8 +163,7 @@ export const Protected = ({ children }) => {
                         <CentersIcon />
                       </ListItemIcon>
                       <Typography variant="h6">
-                        {" "}
-                        Center {centerNumber}{" "}
+                        {t("center")} {centerNumber}
                       </Typography>
                     </Box>
                   </ListItemButton>
@@ -184,7 +186,7 @@ export const Protected = ({ children }) => {
                     <ListItemIcon>
                       <KitsIcon />
                     </ListItemIcon>
-                    <ListItemText primary="Material List" />
+                    <ListItemText primary={t("materialList")} />
                   </ListItemButton>
                   <Divider />
                 </>
@@ -209,8 +211,8 @@ export const Protected = ({ children }) => {
                     <ListItemText
                       primary={
                         centerUser || location.state?.centerId
-                          ? "Inventory"
-                          : "Productions"
+                          ? t("inventory")
+                          : t("productions")
                       }
                     />
                   </ListItemButton>
@@ -233,7 +235,7 @@ export const Protected = ({ children }) => {
                       <ListItemIcon>
                         <ShoppingCartIcon />
                       </ListItemIcon>
-                      <ListItemText primary="Orders" />
+                      <ListItemText primary={t("orders")} />
                     </ListItemButton>
                   )}
                   {adminUser && !centerNumber && (
@@ -251,7 +253,7 @@ export const Protected = ({ children }) => {
                         <ListItemIcon>
                           <StudiesIcon />
                         </ListItemIcon>
-                        <ListItemText primary="Study Info" />
+                        <ListItemText primary={t("studyInfo")} />
                       </ListItemButton>
                     </>
                   )}
@@ -276,7 +278,7 @@ export const Protected = ({ children }) => {
                         <ListItemIcon>
                           <CentersIcon />
                         </ListItemIcon>
-                        <ListItemText primary="Center Info" />
+                        <ListItemText primary={t("centerInfo")} />
                       </ListItemButton>
                     </>
                   )}
@@ -296,7 +298,7 @@ export const Protected = ({ children }) => {
                     <ListItemIcon>
                       <SponsorsIcon />
                     </ListItemIcon>
-                    <ListItemText primary="Sponsors" />
+                    <ListItemText primary={t("sponsors")} />
                   </ListItemButton>
                   <Divider />
                   <ListItemButton
@@ -309,7 +311,7 @@ export const Protected = ({ children }) => {
                     <ListItemIcon>
                       <UsersIcon />
                     </ListItemIcon>
-                    <ListItemText primary="Users" />
+                    <ListItemText primary={t("users")} />
                   </ListItemButton>
                   <Divider />
                 </>
@@ -324,7 +326,7 @@ export const Protected = ({ children }) => {
                   <ListItemIcon>
                     <ShoppingCartIcon />
                   </ListItemIcon>
-                  <ListItemText primary="Orders" />
+                  <ListItemText primary={t("orders")} />
                 </ListItemButton>
               )}
               <Divider />
@@ -337,11 +339,13 @@ export const Protected = ({ children }) => {
                 <ListItemIcon>
                   <LogoutIcon />
                 </ListItemIcon>
-                <ListItemText primary="Logout" />
+                <ListItemText primary={t("logout")} />
               </ListItemButton>
             </List>
           </div>
           <div>
+          <LanguageSwitcher />
+            <Divider />
             <ListItemButton
               onClick={() => {
                 window.open(
@@ -353,7 +357,7 @@ export const Protected = ({ children }) => {
               <ListItemIcon>
                 <HelpIcon />
               </ListItemIcon>
-              <ListItemText primary="Support" />
+              <ListItemText primary={t("support")} />
             </ListItemButton>
           </div>
         </Drawer>

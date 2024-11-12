@@ -1,7 +1,14 @@
-import React from 'react';
-import { Grid, TextField, Typography, InputAdornment } from '@mui/material';
+import React from "react";
+import { Grid, TextField, Typography, InputAdornment } from "@mui/material";
+import { useTranslation } from "react-i18next";
 
-const HandlePackageDetails = ({ index, packageData, packages, setPackages }) => {
+const HandlePackageDetails = ({
+  index,
+  packageData,
+  packages,
+  setPackages,
+}) => {
+  const { t } = useTranslation();
   const handleDimensionChange = (dimension, value) => {
     const newPackages = [...packages];
     newPackages[index] = {
@@ -25,11 +32,13 @@ const HandlePackageDetails = ({ index, packageData, packages, setPackages }) => 
   return (
     <React.Fragment key={index}>
       <Grid item xs={3}>
-        <Typography variant="body1">Package {index + 1}:</Typography>
+        <Typography variant="body1">
+          {t("package")} {index + 1}:
+        </Typography>
       </Grid>
       <Grid item xs={2}>
         <TextField
-          label="Length"
+          label={t("length")}
           name="length"
           type="number"
           value={packageData ? packageData.length : ""}
@@ -43,7 +52,7 @@ const HandlePackageDetails = ({ index, packageData, packages, setPackages }) => 
       </Grid>
       <Grid item xs={2}>
         <TextField
-          label="Height"
+          label={t("height")}
           name="height"
           type="number"
           value={packageData ? packageData.height : ""}
@@ -57,7 +66,7 @@ const HandlePackageDetails = ({ index, packageData, packages, setPackages }) => 
       </Grid>
       <Grid item xs={2}>
         <TextField
-          label="Width"
+          label={t("width")}
           name="width"
           type="number"
           value={packageData ? packageData.width : ""}
@@ -71,7 +80,7 @@ const HandlePackageDetails = ({ index, packageData, packages, setPackages }) => 
       </Grid>
       <Grid item xs={2}>
         <TextField
-          label="Volumetric Weight"
+          label={t("volumetricWeight")}
           name="volumetricWeight"
           value={(packageData && packageData.volumetricWeight) || 0}
           type="number"

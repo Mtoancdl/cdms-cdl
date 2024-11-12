@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   Dialog,
   DialogTitle,
@@ -6,10 +6,11 @@ import {
   DialogActions,
   Button,
   TextField,
-} from '@mui/material';
-import { LocalizationProvider, DatePicker } from '@mui/x-date-pickers';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import dayjs from 'dayjs';
+} from "@mui/material";
+import { LocalizationProvider, DatePicker } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
+import { useTranslation } from "react-i18next";
 
 const DestructionDateDialog = ({
   open,
@@ -18,15 +19,17 @@ const DestructionDateDialog = ({
   handleDateChange,
   handleConfirmDestruction,
 }) => {
+  const { t } = useTranslation();
+
   return (
     <Dialog
       PaperProps={{
-        style: { padding: '20px' },
+        style: { padding: "20px" },
       }}
       open={open}
       onClose={onClose}
     >
-      <DialogTitle>Select a destruction date</DialogTitle>
+      <DialogTitle>{t("selectDestructionDate")}</DialogTitle>
       <DialogContent>
         <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
           <DatePicker
@@ -38,14 +41,20 @@ const DestructionDateDialog = ({
         </LocalizationProvider>
       </DialogContent>
       <DialogActions>
-        <Button variant="outlined" style={{ padding: '16px', margin: '16px' }} onClick={onClose}>Cancel</Button>
+        <Button
+          variant="outlined"
+          style={{ padding: "16px", margin: "16px" }}
+          onClick={onClose}
+        >
+          {t("cancel")}
+        </Button>
         <Button
           variant="contained"
           color="primary"
-          style={{ padding: '16px', margin: '16px' }}
+          style={{ padding: "16px", margin: "16px" }}
           onClick={handleConfirmDestruction}
         >
-          Confirm
+          {t("confirm")}
         </Button>
       </DialogActions>
     </Dialog>

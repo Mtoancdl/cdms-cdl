@@ -69,7 +69,7 @@ const sendOrderNotification = async (models, order) => {
     .filter((part) => part && part.trim() !== "")
     .join(", ");
 
-  const orderDate = new Date(order.orderDate);
+    const orderDate = new Date(order.orderDate);
   const formattedDate = new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
     month: "long",
@@ -77,7 +77,7 @@ const sendOrderNotification = async (models, order) => {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "UTC",
+    timeZone: "Europe/Paris",
   }).format(orderDate);
 
   const suppliesTable = `
@@ -133,7 +133,7 @@ const sendOrderNotification = async (models, order) => {
       <tr>
         <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Order Date</th>
         <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${
-          formattedDate + " UTC"
+          formattedDate 
         }</td>
       </tr>
       <tr>

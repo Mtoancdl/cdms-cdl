@@ -1,5 +1,4 @@
 import { Grid, Paper, Box, TextField } from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import Button from "@mui/material/Button";
@@ -24,8 +23,11 @@ import {
   updateOrderStatus,
 } from "../../../services/orderService";
 import { showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
+import { useTranslation } from "react-i18next";
+import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
 
 export const ScreenOrderInfo = (props) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const orderId = location.state?.orderId;
@@ -64,18 +66,18 @@ export const ScreenOrderInfo = (props) => {
   const cancelOrder = async () => {
     try {
       const result = await Swal.fire({
-        title: "You are about to cancel this order. Are you sure?",
-        text: "Enter the reason for the cancellation of the order.",
+        title: t("cancelOrderTitle"),
+        text: t("cancelOrderText"),
         icon: "warning",
         input: "text",
-        inputPlaceholder: "Enter your comment here",
+        inputPlaceholder: t("enterCommentPlaceholder"),
         showCancelButton: true,
-        confirmButtonText: "Yes, cancel the order",
+        confirmButtonText: t("confirmCancelOrder"),
         confirmButtonColor: "#1e3179",
-        cancelButtonText: "No, keep it",
+        cancelButtonText: t("keepOrder"),
         inputValidator: (value) => {
           if (!value) {
-            return "You need to specify a reason for the cancellation";
+            return t("specifyReason");
           }
         },
       });
@@ -90,7 +92,7 @@ export const ScreenOrderInfo = (props) => {
 
         // Update the order
         await updateOrderStatus(orderId, "cancelled", newComment);
-        showSuccessAlert("The order was successfully cancelled").then(() => {
+        showSuccessAlert(t("orderCancelledSuccess")).then(() => {
           window.location.reload();
         });
       } else {
@@ -124,13 +126,13 @@ export const ScreenOrderInfo = (props) => {
   const getStatusMessage = (status) => {
     switch (status) {
       case "placed":
-        return "CDL has been notified of your order and will confirm it as soon as possible.";
+        return t("statusMessages.placed");
       case "confirmed":
-        return "Your order has been confirmed and will be sent shortly.";
+        return t("statusMessages.confirmed");
       case "shipped":
-        return "Your order has been shipped. Please allow 3 working days for delivery.";
+        return t("statusMessages.shipped");
       case "delivered":
-        return "Your order has been delivered. Please confirm reception";
+        return t("statusMessages.delivered");
       default:
         return null;
     }
@@ -152,7 +154,7 @@ export const ScreenOrderInfo = (props) => {
       quantity: Number(quantity),
     };
     store.dispatch(editOrder(selectedRow.id, body));
-    await showSuccessAlert("The quantity was successfully updated");
+    await showSuccessAlert(t("quantityUpdatedSuccess"));
     handleDialogClose();
   };
 
@@ -187,7 +189,7 @@ export const ScreenOrderInfo = (props) => {
       },
       {
         field: "quantity",
-        headerName: "Quantity",
+        headerName: t("quantity"),
         flex: 0.2,
         sortable: false,
         filterable: false,
@@ -201,7 +203,7 @@ export const ScreenOrderInfo = (props) => {
 
     return (
       <>
-        <DataGrid
+        <LocalizedDataGrid
           slots={{
             noRowsOverlay: NoRowOverlay,
             loadingOverlay: LinearProgress,
@@ -225,9 +227,7 @@ export const ScreenOrderInfo = (props) => {
   };
 
   const confirmOrder = async () => {
-    showWarningAlert(
-      "This action will confirm the order and notify the center."
-    ).then(async (result) => {
+    showWarningAlert(t("confirmOrderWarning")).then(async (result) => {
       if (result.isConfirmed) {
         const confirmationDate = new Date();
         const confirmedById = user.id;
@@ -239,7 +239,7 @@ export const ScreenOrderInfo = (props) => {
             confirmedById,
             confirmationDate
           );
-          showSuccessAlert("The order was successfully confirmed").then(() => {
+          showSuccessAlert(t("orderConfirmedSuccess")).then(() => {
             window.location.reload();
           });
         } catch (error) {
@@ -319,7 +319,7 @@ export const ScreenOrderInfo = (props) => {
               }}
               onClick={handleAOR}
             >
-              Confirm reception
+              {t("confirmReception")}
             </Button>
           )}
 
@@ -336,7 +336,7 @@ export const ScreenOrderInfo = (props) => {
                 textAlign: "center",
               }}
             >
-              This order was cancelled
+              {t("orderCancelled")}{" "}
             </div>
           )}
 
@@ -361,13 +361,13 @@ export const ScreenOrderInfo = (props) => {
                 onClick={handleShipment}
               >
                 {order.status === "confirmed"
-                  ? "Add shipping information"
-                  : "Add a new shipment"}
+                  ? t("addShippingInfo")
+                  : t("addNewShipment")}
               </Button>
             )}
 
           <ReadOnlyTextField
-            title="SHIPPING ADDRESS"
+            title={t("shippingAddress").toUpperCase()}
             value={filteredAddress}
             multiline
             maxRows={4}
@@ -376,7 +376,7 @@ export const ScreenOrderInfo = (props) => {
           <Box sx={{ p: 2 }}>
             <div style={{ width: "100%" }}>
               <TextField
-                value="MATERIAL ORDER"
+                value={t("materialOrder").toUpperCase()}
                 InputProps={{
                   readOnly: true,
                 }}
@@ -386,18 +386,21 @@ export const ScreenOrderInfo = (props) => {
                 fullWidth
               />
               <CustomDataGrid
-                rows={materialsTypeMaterial}
-                headerName="Material"
-              />
-              <CustomDataGrid rows={materialsTypeSupply} headerName="Supply" />
-              <CustomDataGrid
-                rows={materialsTypeReagent}
-                headerName="Reagent"
-              />
-              <CustomDataGrid
-                rows={materialsTypeDocuments}
-                headerName="Document"
-              />
+      rows={materialsTypeMaterial}
+      headerName={t("material")}
+    />
+    <CustomDataGrid
+      rows={materialsTypeSupply}
+      headerName={t("supply")}
+    />
+    <CustomDataGrid
+      rows={materialsTypeReagent}
+      headerName={t("reagent")}
+    />
+    <CustomDataGrid
+      rows={materialsTypeDocuments}
+      headerName={t("document")}
+    />
             </div>
           </Box>
           <Box sx={{ px: 2 }}>
@@ -405,7 +408,7 @@ export const ScreenOrderInfo = (props) => {
               control={
                 <Checkbox checked={order.isFirstSupply} name="isFirstSupply" />
               }
-              label="First supply"
+              label={t("firstSupply")}
               disabled
             />
             <FormControlLabel
@@ -427,7 +430,7 @@ export const ScreenOrderInfo = (props) => {
               <TextField
                 id="comment"
                 name="comment"
-                label="Comment"
+                label={t("comment")}
                 multiline
                 rows={3}
                 sx={{ mr: 2, width: "70%" }}
@@ -450,54 +453,54 @@ export const ScreenOrderInfo = (props) => {
                     showSuccessAlert("The comment was successfully updated");
                   }}
                 >
-                  Update comment
+                  {t("updateComment")}
                 </Button>
               )}
             </Box>
           )}
-            <Dialog open={dialogOpen} onClose={handleDialogClose}>
-              <DialogTitle>Edit Quantity</DialogTitle>
-              <DialogContent>
-                <TextField
-                  autoFocus
-                  margin="dense"
-                  label="Quantity"
-                  type="number"
-                  value={quantity}
-                  onChange={(event) => {
-                    try {
-                      const value = event.target.value;
-                      setQuantity(value);
-                    } catch (error) {
-                      console.error("Error setting quantity:", error);
-                    }
-                  }}
-                  fullWidth
-                />
-              </DialogContent>
-              <DialogActions>
-                <Button variant="outlined" onClick={handleDialogClose}>
-                  Cancel
-                </Button>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  sx={{ m: 1, padding: "8px 16px" }}
-                  onClick={handleSaveEditQuantity}
-                >
-                  Save
-                </Button>
-              </DialogActions>
-            </Dialog>
+          <Dialog open={dialogOpen} onClose={handleDialogClose}>
+            <DialogTitle>{t("editQuantity")}</DialogTitle>
+            <DialogContent>
+              <TextField
+                autoFocus
+                margin="dense"
+                label={t("quantity")}
+                type="number"
+                value={quantity}
+                onChange={(event) => {
+                  try {
+                    const value = event.target.value;
+                    setQuantity(value);
+                  } catch (error) {
+                    console.error("Error setting quantity:", error);
+                  }
+                }}
+                fullWidth
+              />
+            </DialogContent>
+            <DialogActions>
+              <Button variant="outlined" onClick={handleDialogClose}>
+              {t("cancel")}
+              </Button>
+              <Button
+                variant="contained"
+                color="primary"
+                sx={{ m: 1, padding: "8px 16px" }}
+                onClick={handleSaveEditQuantity}
+              >
+                {t("save")}
+              </Button>
+            </DialogActions>
+          </Dialog>
           <Box sx={{ p: 2 }}>
             <UserInfo
-              title="PERSON WHO PLACED THIS ORDER"
+              title={t("personWhoPlacedOrder").toUpperCase()}
               user={order?.placedBy}
               date={formatDate(order?.orderDate)}
             />
             {order?.confirmedBy && (
               <UserInfo
-                title="PERSON WHO CONFIRMED THIS ORDER"
+                title={t("personWhoConfirmedOrder").toUpperCase()}
                 user={order?.confirmedBy}
                 date={
                   order?.confirmationDate
@@ -510,7 +513,7 @@ export const ScreenOrderInfo = (props) => {
               order.shipments[0]?.confirmedDeliveryDate &&
               !cdlUser && (
                 <UserInfo
-                  title="PERSON IN CHARGE OF RECEPTION"
+                  title={t("personInChargeOfReception").toUpperCase()}
                   user={order.shipments[0].receivedBy}
                   date={formatDate(order.shipments[0]?.confirmedDeliveryDate)}
                 />
@@ -533,23 +536,8 @@ export const ScreenOrderInfo = (props) => {
                   }}
                   onClick={cancelOrder}
                 >
-                  CANCEL ORDER
+                  {t("cancelOrder")}
                 </Button>
-                {/* <Button
-                  variant="contained"
-                  color="primary"
-                  style={{
-                    padding: "16px",
-                    marginBottom: "4px",
-                    width: "350px",
-                  }}
-                  onClick={() => {
-                    console.log("centerId", centerId);
-                  }}
-                >
-                  EDIT ORDER
-                </Button> */}
-
                 <Button
                   variant="contained"
                   color="primary"
@@ -560,7 +548,7 @@ export const ScreenOrderInfo = (props) => {
                   }}
                   onClick={confirmOrder}
                 >
-                  Confirm Order
+                  {t("confirmOrder")}
                 </Button>
               </Grid>
             )}

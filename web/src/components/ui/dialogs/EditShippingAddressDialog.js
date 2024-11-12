@@ -1,5 +1,6 @@
 import React from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, TextField, Button } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 
 const EditShippingAddressDialog = ({
   open,
@@ -21,6 +22,8 @@ const EditShippingAddressDialog = ({
   errorMessage,
   handleSave
 }) => {
+  const { t } = useTranslation();
+
   return (
     <Dialog
       PaperProps={{
@@ -31,12 +34,12 @@ const EditShippingAddressDialog = ({
       aria-hidden={!open}
       {...(!open && { inert: "true" })}
     >
-      <DialogTitle>Edit the shipping address</DialogTitle>
+      <DialogTitle>{t("editShippingAddress")}</DialogTitle>
       <DialogContent>
         <TextField
           autoFocus
           margin="dense"
-          label="Hospital"
+          label={t("hospital")}
           type="text"
           fullWidth
           value={hospital}
@@ -44,7 +47,7 @@ const EditShippingAddressDialog = ({
         />
         <TextField
           margin="dense"
-          label="Ward"
+          label={t("ward")}
           type="text"
           fullWidth
           value={ward}
@@ -52,7 +55,7 @@ const EditShippingAddressDialog = ({
         />
         <TextField
           margin="dense"
-          label="Building"
+          label={t("building")}
           type="text"
           fullWidth
           value={building}
@@ -60,7 +63,7 @@ const EditShippingAddressDialog = ({
         />
         <TextField
           margin="dense"
-          label="Street"
+          label={t("street")}
           type="text"
           fullWidth
           value={street}
@@ -68,7 +71,7 @@ const EditShippingAddressDialog = ({
         />
         <TextField
           margin="dense"
-          label="Floor"
+          label={t("floor")}
           type="text"
           fullWidth
           value={floor}
@@ -76,7 +79,7 @@ const EditShippingAddressDialog = ({
         />
         <TextField
           margin="dense"
-          label="Zipcode"
+          label={t("zipcode")}
           type="text"
           fullWidth
           value={zipcode}
@@ -84,7 +87,7 @@ const EditShippingAddressDialog = ({
         />
         <TextField
           margin="dense"
-          label="Shipping Address"
+          label={t("shippingAddress")}
           type="text"
           fullWidth
           multiline
@@ -100,7 +103,7 @@ const EditShippingAddressDialog = ({
       </DialogContent>
       <DialogActions>
         <Button onClick={handleClose} color="primary">
-          Cancel
+          {t("cancel")}
         </Button>
         <Button
           onClick={handleSave}
@@ -108,7 +111,7 @@ const EditShippingAddressDialog = ({
           variant="contained"
           sx={{ m: 1, padding: "8px 16px" }}
         >
-          Save
+          {t("save")}
         </Button>
       </DialogActions>
     </Dialog>

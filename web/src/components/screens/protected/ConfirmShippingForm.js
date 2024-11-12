@@ -15,8 +15,10 @@ import UserInfo from "../../ui/UserInfo";
 import { fetchOrder, updateOrderStatus } from "../../../services/orderService";
 import { updateProductionStatus } from "../../../services/productionService";
 import { showErrorAlert, showSuccessAlert } from "../../ui/utils/AlertUtils";
+import { useTranslation } from "react-i18next";
 
 export const ScreenConfirmShippingForm = (props) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const newShipment = location.state?.newShipment;
@@ -158,7 +160,7 @@ export const ScreenConfirmShippingForm = (props) => {
       },
       {
         field: "quantity",
-        headerName: "Needed Quantity",
+        headerName: t("neededQuantity"),
         flex: 0.1,
         sortable: false,
         filterable: false,
@@ -166,7 +168,7 @@ export const ScreenConfirmShippingForm = (props) => {
       },
       {
         field: "shippingQuantity",
-        headerName: "Sent Quantity",
+        headerName: t("sentQuantity"),
         flex: 0.1,
         sortable: false,
         filterable: false,
@@ -184,7 +186,7 @@ export const ScreenConfirmShippingForm = (props) => {
       },
       {
         field: "productionsSent",
-        headerName: "Selected Productions",
+        headerName: t("selectedProductions"),
         flex: 0.2,
         sortable: false,
         filterable: false,
@@ -250,7 +252,7 @@ export const ScreenConfirmShippingForm = (props) => {
             centerNumber={centerNumber}
           />
           <ReadOnlyTextField
-            title="SHIPPING ADDRESS"
+            title={t("shippingAddress").toUpperCase()}
             value={filteredAddress}
             multiline
             maxRows={4}
@@ -259,7 +261,7 @@ export const ScreenConfirmShippingForm = (props) => {
           <Box sx={{ p: 2 }}>
             <div style={{ width: "100%" }}>
               <TextField
-                value="MATERIAL ORDER"
+                value={t("material").toUpperCase()}
                 InputProps={{
                   readOnly: true,
                 }}
@@ -270,16 +272,17 @@ export const ScreenConfirmShippingForm = (props) => {
               />
               <CustomDataGrid
                 rows={materialsTypeMaterial}
-                headerName="Material"
+                headerName={t("material").toUpperCase()}
               />
-              <CustomDataGrid rows={materialsTypeSupply} headerName="Supply" />
+              <CustomDataGrid rows={materialsTypeSupply} headerName= {t("supply").toUpperCase()}
+               />
               <CustomDataGrid
                 rows={materialsTypeReagent}
-                headerName="Reagent"
+                headerName={t("reagent").toUpperCase()}
               />
               <CustomDataGrid
                 rows={materialsTypeDocuments}
-                headerName="Document"
+                headerName={t("document").toUpperCase()}
               />
             </div>
           </Box>
@@ -287,7 +290,7 @@ export const ScreenConfirmShippingForm = (props) => {
 
         <Box sx={{ p: 2 }}>
           <TextField
-            value="SHIPPING INFORMATION"
+            value={t("shippingInformation").toUpperCase()}
             InputProps={{
               readOnly: true,
             }}
@@ -300,7 +303,7 @@ export const ScreenConfirmShippingForm = (props) => {
           <Grid container spacing={2} style={{ marginTop: "12px" }}>
             <Grid item xs={4}>
               <TextField
-                label="Preparation Date"
+                label={t("preparationDate")}
                 type="date"
                 name="preparationDate"
                 value={newShipment?.preparationDate}
@@ -313,7 +316,7 @@ export const ScreenConfirmShippingForm = (props) => {
             </Grid>
             <Grid item xs={4}>
               <TextField
-                label="Sending Date"
+                label={t("sendingDate")}
                 type="date"
                 name="sendingDate"
                 value={newShipment?.sendingDate}
@@ -326,7 +329,7 @@ export const ScreenConfirmShippingForm = (props) => {
             </Grid>
             <Grid item xs={4}>
               <TextField
-                label="Carrier Order Date"
+                label={t("carrierOrderDate")}
                 type="date"
                 name="carrierOrderDate"
                 value={newShipment?.carrierOrderDate}
@@ -339,7 +342,7 @@ export const ScreenConfirmShippingForm = (props) => {
             </Grid>
             <Grid item xs={4}>
               <TextField
-                label="Carrier Name"
+                label={t("carrier")}
                 fullWidth
                 name="carrier"
                 value={newShipment?.carrier}
@@ -348,7 +351,7 @@ export const ScreenConfirmShippingForm = (props) => {
             </Grid>
             <Grid item xs={4}>
               <TextField
-                label="Airwaybill Number"
+                label={t("airwaybill")}
                 name="packingSlip"
                 value={newShipment?.packingSlip}
                 fullWidth
@@ -357,7 +360,7 @@ export const ScreenConfirmShippingForm = (props) => {
             </Grid>
             <Grid item xs={4}>
               <TextField
-                label="Number of Packages"
+                label={t("numberOfPackages")}
                 type="number"
                 name="numPackages"
                 value={newShipment?.numPackages}
@@ -375,11 +378,11 @@ export const ScreenConfirmShippingForm = (props) => {
             {Array.from({ length: newShipment?.numPackages }, (_, index) => (
               <React.Fragment key={index}>
                 <Grid item xs={3}>
-                  <Typography variant="body1">Package {index + 1}:</Typography>
+                  <Typography variant="body1">{t("package")} {index + 1}:</Typography>
                 </Grid>
                 <Grid item xs={2}>
                   <TextField
-                    label="Length"
+                    label={t("length")}
                     type="number"
                     value={newShipment?.packages[index]?.length || ""}
                     InputProps={{
@@ -393,7 +396,7 @@ export const ScreenConfirmShippingForm = (props) => {
                 </Grid>
                 <Grid item xs={2}>
                   <TextField
-                    label="Height"
+                    label={t("height")}
                     type="number"
                     value={newShipment?.packages[index]?.height || ""}
                     InputProps={{
@@ -407,7 +410,7 @@ export const ScreenConfirmShippingForm = (props) => {
                 </Grid>
                 <Grid item xs={2}>
                   <TextField
-                    label="Width"
+                    label={t("width")}
                     type="number"
                     value={newShipment?.packages[index]?.width || ""}
                     InputProps={{
@@ -421,7 +424,7 @@ export const ScreenConfirmShippingForm = (props) => {
                 </Grid>
                 <Grid item xs={2}>
                   <TextField
-                    label="Volumetric Weight"
+                    label={t("volumetricWeight")}
                     value={
                       (newShipment?.packages[index] &&
                         newShipment?.packages[index].volumetricWeight) ||
@@ -456,7 +459,7 @@ export const ScreenConfirmShippingForm = (props) => {
             />
           )}
           <UserInfo
-            title={"PERSON IN CHARGE OF SHIPPING"}
+            title={t("personInChargeOfShipping").toUpperCase()}
             user={user}
             date={new Date().toLocaleDateString()}
           />
@@ -468,20 +471,20 @@ export const ScreenConfirmShippingForm = (props) => {
         >
           <Button
             variant="contained"
-            color="primary"
+            color="secondary"
             onClick={editShipment}
             style={{ padding: "16px 88px", margin: "16px" }}
           >
-            Edit shipping information
-          </Button>
+      {t("editShippingInfo")}
+      </Button>
           <Button
             variant="contained"
             color="primary"
             onClick={handleCreateShipment}
             style={{ padding: "16px 88px", margin: "16px" }}
           >
-            Confirm shipping information
-          </Button>
+      {t("confirmShippingInfo")}
+      </Button>
         </Grid>
       </Paper>
     </Grid>

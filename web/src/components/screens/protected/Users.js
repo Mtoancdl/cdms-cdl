@@ -3,16 +3,11 @@ import Paper from "@mui/material/Paper";
 import { useSelector } from "react-redux";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import * as React from "react";
-import { DataGrid } from "@mui/x-data-grid";
 import Fab from "@mui/material/Fab";
 import LinearProgress from "@mui/material/LinearProgress";
 import AddIcon from "@mui/icons-material/Add";
-import {
-  getUsers,
-  updateUser,
-  editUser,
-  deactivateUser,
-} from "../../../redux/actions/user";
+import { getUsers, updateUser } from "../../../redux/actions/user";
+import { editUser, deactivateUser } from "../../../redux/actions/user";
 import { store } from "../../../store";
 import { ModalUser } from "../../modals/User";
 import { getStudies, getStudiesBySponsor } from "../../../redux/actions/study";
@@ -31,10 +26,13 @@ import TextField from "@mui/material/TextField";
 import DialogContent from "@mui/material/DialogContent";
 import getUniqueOptions from "../../table/getUniqueOptions";
 import CustomFilter from "../../table/CustomFilter";
+import { useTranslation } from 'react-i18next';
+import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
 
 const SPACING = 50;
 
 export const ScreenUsers = (props) => {
+  const { t } = useTranslation();
   const users = useSelector((state) => state.user.users);
   const isLoading = useSelector((state) => state.user.isLoadingUsers);
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
@@ -51,34 +49,34 @@ export const ScreenUsers = (props) => {
   const [email, setEmail] = React.useState("");
   const [userUpdated, setUserUpdated] = React.useState(false);
   const [selectedRows, setSelectedRows] = React.useState([]);
-    const [organizationOptions, setOrganizationOptions] = React.useState([]);
+  const [organizationOptions, setOrganizationOptions] = React.useState([]);
   const [roleOptions, setRoleOptions] = React.useState([]);
 
-    React.useEffect(() => {
+  React.useEffect(() => {
     if (users.length > 0) {
-      setOrganizationOptions(getUniqueOptions(users, 'organization'));
-      setRoleOptions(getUniqueOptions(users, 'role'));
+      setOrganizationOptions(getUniqueOptions(users, "organization"));
+      setRoleOptions(getUniqueOptions(users, "role"));
     }
   }, [users]);
 
   const columns = [
     {
       field: "name",
-      headerName: "Name",
+      headerName: t("name"),
       flex: 1,
       renderCell: (params) => params.value.toUpperCase(),
     },
-    { field: "firstname", headerName: "First name", flex: 1 },
+    { field: "firstname", headerName: t("firstname"), flex: 1 },
     {
       field: "organization",
-      headerName: "Organization",
+      headerName: t("organization"),
       flex: 1,
       filterable: true,
       renderCell: (params) => params.value,
       filterOperators: [
         {
-          label: 'Organization',
-          value: 'organization',
+          label: t("organization"),
+          value: "organization",
           getApplyFilterFn: (filterItem) => {
             if (!filterItem.value) {
               return null;
@@ -86,17 +84,14 @@ export const ScreenUsers = (props) => {
             return ({ value }) => value === filterItem.value;
           },
           InputComponent: (props) => (
-            <CustomFilter
-              {...props}
-              options={organizationOptions}
-            />
+            <CustomFilter {...props} options={organizationOptions} />
           ),
         },
       ],
     },
     {
       field: "role",
-      headerName: "Role",
+      headerName: t("role"),
       flex: 1,
       renderCell: (params) =>
         params.value.charAt(0).toUpperCase() +
@@ -104,8 +99,8 @@ export const ScreenUsers = (props) => {
       filterable: true,
       filterOperators: [
         {
-          label: 'Role',
-          value: 'role',
+          label: t("role"),
+          value: "role",
           getApplyFilterFn: (filterItem) => {
             if (!filterItem.value) {
               return null;
@@ -113,22 +108,19 @@ export const ScreenUsers = (props) => {
             return ({ value }) => value === filterItem.value;
           },
           InputComponent: (props) => (
-            <CustomFilter
-              {...props}
-              options={roleOptions}
-            />
+            <CustomFilter {...props} options={roleOptions} />
           ),
         },
       ],
     },
-    { field: "email", headerName: "Mail", flex: 1.4 },
-    { field: "phoneNumber", headerName: "Phone", flex: 0.8 },
+    { field: "email", headerName: t("email"), flex: 1.4 },
+    { field: "phoneNumber", headerName: t("phoneNumber"), flex: 0.8 },
     {
       field: "status",
-      headerName: "Account",
+      headerName: t("account"),
       flex: 0.8,
       renderCell: (params) => {
-        return params.value === "inactive" ? "deactivated" : params.value;
+        return params.value === "inactive" ? t("deactivated") : params.value;
       },
     },
   ];
@@ -283,7 +275,7 @@ export const ScreenUsers = (props) => {
         }}
       >
         <div style={{ width: "100%", height: "90vh" }}>
-          <DataGrid
+          <LocalizedDataGrid
             slots={{
               noRowsOverlay: NoRowOverlay,
               loadingOverlay: LinearProgress,
@@ -322,7 +314,7 @@ export const ScreenUsers = (props) => {
               style={{ padding: "16px 28px", margin: "16px" }}
               onClick={handleDeactivateUser}
             >
-              Deactivate Accounts
+              {t("deactivateAccounts")}
             </Button>
           )}
         </div>
@@ -333,45 +325,45 @@ export const ScreenUsers = (props) => {
             style: { padding: "20px" },
           }}
         >
-          <DialogTitle>Edit User</DialogTitle>
-          <DialogContent>
-            <TextField
-              label="Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              fullWidth
-              margin="normal"
-            />
-            <TextField
-              label="First Name"
-              value={firstname}
-              onChange={(e) => setFirstname(e.target.value)}
-              fullWidth
-              margin="normal"
-            />
-            <TextField
-              label="Phone"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              fullWidth
-              margin="normal"
-            />
-            <TextField
-              label="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              fullWidth
-              margin="normal"
-            />
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={onClose} color="primary" variant="outlined">
-              Cancel
-            </Button>
-            <Button onClick={handleSave} color="primary" variant="contained">
-              Save
-            </Button>
-          </DialogActions>
+          <DialogTitle>{t("editUser")}</DialogTitle>
+      <DialogContent>
+        <TextField
+          label={t("name")}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          fullWidth
+          margin="normal"
+        />
+        <TextField
+          label={t("firstname")}
+          value={firstname}
+          onChange={(e) => setFirstname(e.target.value)}
+          fullWidth
+          margin="normal"
+        />
+        <TextField
+          label={t("phone")}
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          fullWidth
+          margin="normal"
+        />
+        <TextField
+          label={t("email")}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          fullWidth
+          margin="normal"
+        />
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} color="primary" variant="outlined">
+          {t("cancel")}
+        </Button>
+        <Button onClick={handleSave} color="primary" variant="contained">
+          {t("save")}
+        </Button>
+      </DialogActions>
         </Dialog>
         <Dialog
           open={visibleDialog}

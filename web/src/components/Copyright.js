@@ -1,7 +1,10 @@
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
+import { useTranslation } from "react-i18next";
 
 export const Copyright = (props) => {
+  const { t } = useTranslation();
+
   return (
     <div >
       <Typography
@@ -10,7 +13,7 @@ export const Copyright = (props) => {
         align="center"
         {...props}
       >
-        {"Copyright © "}
+        {t("copyright") + " © "}
         <Link color="inherit" href="https://cdlpharma.com/">
           CDL Pharma
         </Link>{" "}
@@ -25,7 +28,7 @@ export const Copyright = (props) => {
         {...props}
       >
         <Link color="inherit" href="/legal">
-          Legal Notices & Privacy Policy
+        {t("legalNotices")}
         </Link>
       </Typography>
     </div>

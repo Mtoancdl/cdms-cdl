@@ -1,9 +1,0 @@
-api_protocol: http
-database_user: "cdms_cdl"
-database_password: "changeme"
-crypt_secret: "Abl2023$"
-ansible_connection: local
-sources_path: "{{ playbook_dir }}/.."
-database_path: "{{ playbook_dir }}/../database"
-database_port: 3310
-api_port: 3004

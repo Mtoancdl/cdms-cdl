@@ -1,18 +1,7 @@
-import {
-  FormControl,
-  TextField,
-  FormHelperText,
-  Button,
-  Modal,
-  Box,
-  IconButton,
-  Typography,
-  InputLabel,
-  Select,
-  MenuItem,
-  OutlinedInput,
-  Grid,
-} from "@mui/material";
+import { FormControl, TextField, FormHelperText } from "@mui/material";
+import { Button, Modal, Box } from "@mui/material";
+import { IconButton, Typography, InputLabel } from "@mui/material";
+import { Select, MenuItem, OutlinedInput, Grid } from "@mui/material";
 import { Close as CloseIcon } from "@mui/icons-material";
 import { useSelector } from "react-redux";
 import * as React from "react";
@@ -21,11 +10,13 @@ import { store } from "../../store";
 import countries from "i18n-iso-countries";
 import { showSuccessAlert } from "../ui/utils/AlertUtils";
 import { getProtocols } from "../../services/protocolService";
+import { useTranslation } from "react-i18next";
 
 countries.registerLocale(require("i18n-iso-countries/langs/en.json"));
 const countryList = countries.getNames("en", { select: "official" });
 
 export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
+  const { t } = useTranslation();
   const [centerNumber, setCenterNumber] = React.useState("");
   const [city, setCity] = React.useState("");
   const [country, setCountry] = React.useState("");
@@ -49,20 +40,14 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
 
     const newErrors = {};
 
-    if (!centerNumber.trim())
-      newErrors.centerNumber = "Center number is required";
-    if (!city.trim()) newErrors.city = "City is required";
-    if (!country.trim()) newErrors.country = "Country is required";
-    if (!contactFirstName.trim())
-      newErrors.contactFirstName = "Contact first name is required";
-    if (!contactLastName.trim())
-      newErrors.contactLastName = "Contact last name is required";
-    if (!contactEmail.trim())
-      newErrors.contactEmail = "Contact email is required";
-    if (!contactPhone.trim())
-      newErrors.contactPhone = "Contact phone is required";
-    if (!selectedProtocolId)
-      newErrors.selectedProtocolId = "Current applicable protocol is required";
+    if (!centerNumber.trim()) newErrors.centerNumber = t("fieldRequired");
+    if (!city.trim()) newErrors.city = t("cityRequired");
+    if (!country.trim()) newErrors.country = t("countryRequired");
+    if (!contactFirstName.trim()) newErrors.contactFirstName = t("contactFirstNameRequired");
+    if (!contactLastName.trim()) newErrors.contactLastName = t("contactLastNameRequired");
+    if (!contactEmail.trim()) newErrors.contactEmail = t("contactEmailRequired");
+    if (!contactPhone.trim()) newErrors.contactPhone = t("contactPhoneRequired");
+    if (!selectedProtocolId) newErrors.selectedProtocolId = t("protocolRequired");
 
     setErrors(newErrors);
 
@@ -85,8 +70,8 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
 
   React.useEffect(() => {
     if (created) {
-      showSuccessAlert("The center was successfully created");
-      // Reset form fields
+      showSuccessAlert(t("centerCreatedSuccess"));
+            // Reset form fields
       setCenterNumber("");
       setCity("");
       setCountry("");
@@ -99,6 +84,7 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
       setSelectedProtocolId("");
       onClose(true);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [created, onClose]);
 
   React.useEffect(() => {
@@ -141,12 +127,12 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <Typography variant="h6" component="h2">
-              Create a center
+            {t("createCenter")}
             </Typography>
           </Grid>
           <Grid item xs={12}>
             <Typography variant="body1" gutterBottom>
-              Please indicate the following fields to create a center
+            {t("pleaseIndicateFields")}
             </Typography>
           </Grid>
           <Grid item xs={12}>
@@ -160,7 +146,7 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
                     setCenterNumber(event.target.value);
                   }}
                   id="input-centerNumber"
-                  label="Center Number"
+                  label={t("centerNumber")}
                   type="text"
                   error={!!errors.centerNumber}
                   helperText={errors.centerNumber}
@@ -172,7 +158,7 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
             <FormControl fullWidth>
               <TextField
                 id="input-city"
-                label="City"
+                label={t("city")}
                 value={city}
                 onChange={(event) => setCity(event.target.value)}
                 error={!!errors.city}
@@ -182,14 +168,15 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
           </Grid>
           <Grid item xs={6}>
             <FormControl fullWidth error={!!errors.country}>
-              <InputLabel id="select-country">Country</InputLabel>
+              <InputLabel id="select-country"> {t("country")}
+              </InputLabel>
               <Select
                 labelId="select-country"
                 id="select-country"
                 value={country}
                 onChange={(event) => setCountry(event.target.value)}
                 name="select-country"
-                label="Country"
+                label={t("country")}
               >
                 {Object.entries(countryList).map(([code, name]) => (
                   <MenuItem key={code} value={name}>
@@ -204,7 +191,7 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
             <FormControl fullWidth>
               <TextField
                 id="input-contact-first-name"
-                label="Contact First Name"
+                label={t("contactFirstName")}
                 value={contactFirstName}
                 onChange={(event) => setContactFirstName(event.target.value)}
                 error={!!errors.contactFirstName}
@@ -216,9 +203,11 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
             <FormControl fullWidth>
               <TextField
                 id="input-contact-last-name"
-                label="Contact Last Name"
+                label={t("contactLastName")}
                 value={contactLastName}
-                onChange={(event) => setContactLastName(event.target.value.toUpperCase())}
+                onChange={(event) =>
+                  setContactLastName(event.target.value.toUpperCase())
+                }
                 error={!!errors.contactLastName}
                 helperText={errors.contactLastName}
               />
@@ -228,7 +217,7 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
             <FormControl fullWidth>
               <TextField
                 id="input-contact-email"
-                label="Contact Email"
+                label={t("contactEmail")}
                 value={contactEmail}
                 onChange={(event) => setContactEmail(event.target.value)}
                 error={!!errors.contactEmail}
@@ -240,7 +229,7 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
             <FormControl fullWidth>
               <TextField
                 id="input-contact-phone"
-                label="Contact Phone"
+                label={t("contactPhone")}
                 value={contactPhone}
                 onChange={(event) => setContactPhone(event.target.value)}
                 error={!!errors.contactPhone}
@@ -250,7 +239,8 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
           </Grid>
           <Grid item xs={6}>
             <FormControl fullWidth>
-              <InputLabel id="select-status">Status</InputLabel>
+              <InputLabel id="select-status">{t("status")}
+              </InputLabel>
               <Select
                 labelId="select-status"
                 id="select-status"
@@ -259,14 +249,16 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
                 name="select-status"
                 label="Status"
               >
-                <MenuItem value="active">Active</MenuItem>
-                <MenuItem value="closed">Closed</MenuItem>
+                <MenuItem value="active"> {t("active")}</MenuItem>
+                <MenuItem value="closed"> {t("closed")}
+                </MenuItem>
               </Select>
             </FormControl>
           </Grid>
           <Grid item xs={6}>
             <FormControl fullWidth error={!!errors.selectedProtocolId}>
-              <InputLabel id="select-protocol">Protocol</InputLabel>
+              <InputLabel id="select-protocol"> {t("protocol")}
+              </InputLabel>
               <Select
                 labelId="select-protocol"
                 id="select-protocol"
@@ -288,7 +280,8 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
           </Grid>
           <Grid item xs={6}>
             <FormControl fullWidth>
-              <InputLabel id="study-label">Study</InputLabel>
+              <InputLabel id="study-label"> {t("study")}
+              </InputLabel>
               <Select
                 labelId="study-label"
                 id="study-select"
@@ -308,7 +301,7 @@ export const ModalCenter = ({ visible, onClose, studyId, studyCode }) => {
               disabled={isLoading}
               sx={{ mt: 3, mb: 2, padding: 2 }}
             >
-              Create
+              {t("create")}
             </Button>
           </Grid>
         </Grid>

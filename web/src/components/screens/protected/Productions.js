@@ -1,6 +1,5 @@
 import Grid from "@mui/material/Grid";
 import Paper from "@mui/material/Paper";
-import { DataGrid } from "@mui/x-data-grid";
 import Fab from "@mui/material/Fab";
 import Button from "@mui/material/Button";
 import AddIcon from "@mui/icons-material/Add";
@@ -27,7 +26,7 @@ import {
   attributeProduction,
   updateProductionStatus,
 } from "../../../services/productionService";
-import { getToday } from "../../ui/DateUtils";
+import { getToday } from "../../ui/utils/DateUtils";
 import dayjs from "dayjs";
 import {
   showErrorAlert,
@@ -41,12 +40,15 @@ import TransferProductionDialog from "../../ui/dialogs/TransferProductionDialog"
 import CustomFilter from "../../table/CustomFilter";
 import getUniqueOptions from "../../table/getUniqueOptions";
 import DestructionDateDialog from "../../ui/dialogs/DestructionDateDialog";
+import { useTranslation } from "react-i18next";
+import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
 
 dayjs.locale("en-gb");
 
 const SPACING = 50;
 
 export const ScreenProductions = (props) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const productions = useSelector((state) => state.production.productions);
@@ -101,6 +103,15 @@ export const ScreenProductions = (props) => {
   const [batchOptions, setBatchOptions] = React.useState([]);
   const [statusOptions, setStatusOptions] = React.useState([]);
 
+  const statusTranslations = {
+    "produced": t("produced"),
+    "at center": t("atCenter"),
+    "attributed to patient": t("attributedToPatient"),
+    "in transit": t("inTransit"),
+    "lost": t("lost"),
+    "destroyed": t("destroyed"),
+  };
+
   React.useEffect(() => {
     if (sortedProductions) {
       setCenterOptions(
@@ -116,14 +127,14 @@ export const ScreenProductions = (props) => {
     const baseColumns = [
       {
         field: "centerNumber",
-        headerName: "Center",
+        headerName: t("center"),
         valueGetter: (params) => {
           return params.row.Center ? params.row.Center.centerNumber : "At CDL";
         },
         filterable: true,
         filterOperators: [
           {
-            label: "Center",
+            label: t("center"),
             value: "centerNumber",
             getApplyFilterFn: (filterItem) => {
               if (!filterItem.value) {
@@ -132,19 +143,19 @@ export const ScreenProductions = (props) => {
               return ({ value }) => value === filterItem.value;
             },
             InputComponent: (props) => (
-              <CustomFilter label="Center" options={centerOptions} {...props} />
+              <CustomFilter label={t("center")} options={centerOptions} {...props} />
             ),
           },
         ],
       },
       {
         field: "batchNumber",
-        headerName: "Batch",
+        headerName: t("batch"),
         width: 80,
         filterable: true,
         filterOperators: [
           {
-            label: "Batch",
+            label: t("batch"),
             value: "batchNumber",
             getApplyFilterFn: (filterItem) => {
               if (!filterItem.value) {
@@ -153,15 +164,15 @@ export const ScreenProductions = (props) => {
               return ({ value }) => value === filterItem.value;
             },
             InputComponent: (props) => (
-              <CustomFilter label="Batch" options={batchOptions} {...props} />
+              <CustomFilter label={t("batch")} options={batchOptions} {...props} />
             ),
           },
         ],
       },
-      { field: "reference", headerName: "Reference", width: 100 },
+      { field: "reference", headerName: t("reference"), width: 100 },
       {
         field: "materialName",
-        headerName: "Material type",
+        headerName: t("materialType"),
         flex: 2,
         minWidth: 250,
         valueGetter: (params) => {
@@ -170,7 +181,7 @@ export const ScreenProductions = (props) => {
         filterable: true,
         filterOperators: [
           {
-            label: "Material type",
+            label: t("materialType"),
             value: "materialName",
             getApplyFilterFn: (filterItem) => {
               if (!filterItem.value) {
@@ -180,7 +191,7 @@ export const ScreenProductions = (props) => {
             },
             InputComponent: (props) => (
               <CustomFilter
-                label="Material type"
+                label={t("materialType")}
                 options={materialOptions}
                 {...props}
               />
@@ -191,12 +202,12 @@ export const ScreenProductions = (props) => {
       {
         field: "productionDate",
         type: "date",
-        headerName: "Production date",
+        headerName: t("productionDate"),
         minWidth: 150,
         headerAlign: "left",
         renderHeader: () => (
           <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-            Production date <br />
+          {t("productionDate")} <br />
             <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
           </div>
         ),
@@ -210,12 +221,12 @@ export const ScreenProductions = (props) => {
       {
         field: "expirationDate",
         type: "date",
-        headerName: "Expiration date",
+        headerName: t("expirationDate"),
         minWidth: 150,
         headerAlign: "left",
         renderHeader: () => (
           <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-            Expiration date
+            {t("expirationDate")}
             <br />
             <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
           </div>
@@ -256,7 +267,7 @@ export const ScreenProductions = (props) => {
       },
       {
         field: "status",
-        headerName: "Status",
+        headerName: t("status"),
         flex: 2,
         minWidth: 150,
         filterable: true,
@@ -275,16 +286,16 @@ export const ScreenProductions = (props) => {
             ),
           },
         ],
-        renderCell: (params) => params.value,
+        renderCell: (params) => statusTranslations[params.value] || params.value,
       },
       {
         field: "sendingAuthorization",
         type: "date",
-        headerName: "Sending Authorization",
+        headerName: t("sendingAuthorization"),
         headerAlign: "left",
         renderHeader: () => (
           <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-            Sending Authorization
+           {t("sendingAuthorization")}
             <br />
             <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
           </div>
@@ -298,7 +309,7 @@ export const ScreenProductions = (props) => {
       },
       {
         field: "Shipment.packingSlip",
-        headerName: "Airwaybill",
+        headerName: t("airwaybill"),
         flex: 1,
         minWidth: 150,
         valueGetter: (params) =>
@@ -306,19 +317,19 @@ export const ScreenProductions = (props) => {
       },
       {
         field: "patientNumber",
-        headerName: "Patient Number",
+        headerName: t("patientNumber"),
         flex: 1,
         minWidth: 150,
       },
       {
         field: "attributionDate",
-        headerName: "Attribution Date",
+        headerName: t("attributionDate"),
         headerAlign: "left",
         minWidth: 150,
         type: "date",
         renderHeader: () => (
           <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-            Attribution date <br />
+            {t("attributionDate")} <br />
             <span style={{ fontSize: "x-small" }}> (DD/MM/YYYY)</span>
           </div>
         ),
@@ -342,13 +353,13 @@ export const ScreenProductions = (props) => {
       },
       {
         field: "destructionDate",
-        headerName: "Destruction date",
+        headerName: t("destructionDate") ,
         headerAlign: "left",
         type: "date",
         minWidth: 150,
         renderHeader: () => (
           <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-            Destruction date <br />
+          {t("destructionDate")}  <br />
             <span style={{ fontSize: "x-small" }}> (DD/MM/YYYY)</span>
           </div>
         ),
@@ -366,7 +377,7 @@ export const ScreenProductions = (props) => {
       },
       {
         field: "comment",
-        headerName: "Comments",
+        headerName: t("comment"),
         flex: 1.3,
         minWidth: 200,
         editable: true,
@@ -417,21 +428,19 @@ export const ScreenProductions = (props) => {
 
     // After date selection, display the confirmation dialog
     Swal.fire({
-      title: `Do you really want to destroy these productions?`,
-      text: `The destruction date will be ${dayjs(destructionDate).format(
-        "YYYY-MM-DD"
-      )}`,
+      title: t("destroyProductionsTitle"),
+      text: t("destroyProductionsText", { date: dayjs(destructionDate).format("YYYY-MM-DD") }),
       showCancelButton: true,
       confirmButtonColor: "#1e3179",
-      confirmButtonText: "Yes, destroy them",
-      cancelButtonText: "No, cancel",
+      confirmButtonText: t("confirmDestroy"),
+      cancelButtonText: t("cancelDestroy"),
       reverseButtons: true,
     }).then(async (result) => {
       // If the user confirmed the action, destroy the productions
       if (result.isConfirmed) {
         try {
           await destroyProductions(selectedRows, destructionDate);
-          showSuccessAlert("Productions destroyed successfully");
+          showSuccessAlert(t("destroyProductionsSuccess"));
           setCommentUpdated(true);
         } catch (error) {
           console.error("Error destroying productions:", error);
@@ -583,16 +592,16 @@ export const ScreenProductions = (props) => {
     const productionId = selectedProduction.id;
     try {
       const result = await showWarningAlert(
-        "Do you really want to delete this production?"
+        t("deleteProductionWarning")
       );
       if (result.isConfirmed) {
         await store.dispatch(deleteProduction(productionId));
-        showSuccessAlert("Production deleted successfully");
+        showSuccessAlert(t("deleteProductionSuccess"));
         setCommentUpdated(true);
       }
     } catch (error) {
       console.error(error);
-      showErrorAlert("Failed to delete production");
+      showErrorAlert(t("deleteProductionFailed"));
     }
   };
 
@@ -610,7 +619,7 @@ export const ScreenProductions = (props) => {
       setShowAlert(false);
 
       const result = await showWarningAlert(
-        "You won't be able to revert this!"
+         t("attributeProductionWarning")
       );
       if (result.isConfirmed) {
         try {
@@ -619,11 +628,11 @@ export const ScreenProductions = (props) => {
             attributionDate,
             patientNumber
           );
-          showSuccessAlert("Production attributed to patient successfully");
+          showSuccessAlert(t("attributeProductionSuccess"));
           setCommentUpdated(true);
         } catch (error) {
           console.error(error);
-          showErrorAlert("Failed to attribute production to patient");
+          showErrorAlert(t("attributeProductionFailed"));
         }
       }
     } else if (patientNumber === "") {
@@ -663,11 +672,11 @@ export const ScreenProductions = (props) => {
       }
 
       const statusOrder = {
-        produced: 1,
+        "produced": 1,
         "at center": 2,
         "attributed to patient": 3,
         "in transit": 4,
-        destroyed: 5,
+        "destroyed": 5,
       };
 
       sorted.sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
@@ -703,7 +712,7 @@ export const ScreenProductions = (props) => {
         }}
       >
         <div style={{ width: "100%", height: "85vh" }}>
-          <DataGrid
+          <LocalizedDataGrid
             autoWidth
             slots={{
               noRowsOverlay: NoRowOverlay,
@@ -789,7 +798,7 @@ export const ScreenProductions = (props) => {
               borderRadius: ".25em",
             }}
           >
-            The production comment has been updated
+            {t("productionCommentUpdated")}
           </div>
         )}
         {selectedRows.length > 0 && (
@@ -802,7 +811,7 @@ export const ScreenProductions = (props) => {
                 style={{ padding: "16px 8px", margin: "16px" }}
                 fullWidth
               >
-                Destroy Selected Productions
+                {t("destroySelectedProductions")}
               </Button>
               <DestructionDateDialog
                 open={openDialog}
@@ -817,7 +826,7 @@ export const ScreenProductions = (props) => {
               filename={`${studyCode}${
                 centerNumber ? `_${centerNumber}` : ""
               }_productions_${getToday()}`}
-              name="selected productions"
+              name={t("selectedProductions")}
             />
           </Grid>
         )}

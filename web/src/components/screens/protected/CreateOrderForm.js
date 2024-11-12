@@ -18,9 +18,11 @@ import { getCenterData } from "../../../redux/actions/center";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 
 export const ScreenCreateOrderForm = (props) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
@@ -68,7 +70,10 @@ export const ScreenCreateOrderForm = (props) => {
     setFloor(initialOrderData.floor || center?.floor || "");
     setZipcode(initialOrderData.zipcode || center?.zipcode || "");
     setPhone(initialOrderData.phone || center?.contactPhone || "");
-    setName(initialOrderData.name || (center?.contactName ? center.contactName.replace(/,\s*/, ' ') : ""));
+    setName(
+      initialOrderData.name ||
+        (center?.contactName ? center.contactName.replace(/,\s*/, " ") : "")
+    );
     setEmail(initialOrderData.email || center?.contactEmail || "");
     // eslint-disable-next-line
   }, [center]);
@@ -134,7 +139,7 @@ export const ScreenCreateOrderForm = (props) => {
       },
       {
         field: "quantity",
-        headerName: "QUANTITY",
+        headerName: t("quantity"),
         flex: 0.2,
         editable: true,
         sortable: false,
@@ -254,7 +259,7 @@ export const ScreenCreateOrderForm = (props) => {
         <Box sx={{ p: 2 }}>
           <Grid container spacing={2}>
             <TextField
-              value="SHIPPING ADDRESS"
+              value={t("shippingAddress").toUpperCase()}
               InputProps={{
                 readOnly: true,
               }}
@@ -266,12 +271,13 @@ export const ScreenCreateOrderForm = (props) => {
             />
             <CustomTextField
               name="centerNumber"
-              label="N° Site"
+              label={t("centerNumber")}
               value={centerNumber}
               readOnly
             />
             <CustomTextField
               name="hospital"
+              label={t("hospital")}
               value={hospital}
               onChange={(e) => setHospital(e.target.value)}
               error={!!fieldErrors.hospital}
@@ -279,18 +285,21 @@ export const ScreenCreateOrderForm = (props) => {
             />
             <CustomTextField
               name="ward"
+              label={t("ward")}
               value={ward}
               required={false}
               onChange={(e) => setWard(e.target.value)}
             />
             <CustomTextField
               name="building"
+              label={t("building")}
               value={building}
               required={false}
               onChange={(e) => setBuilding(e.target.value)}
             />
             <CustomTextField
               name="street"
+              label={t("street")}
               value={street}
               onChange={(e) => setStreet(e.target.value)}
               error={!!fieldErrors.street}
@@ -298,12 +307,14 @@ export const ScreenCreateOrderForm = (props) => {
             />
             <CustomTextField
               name="floor"
+              label={t("floor")}
               value={floor}
               required={false}
               onChange={(e) => setFloor(e.target.value)}
             />
             <CustomTextField
               name="zipcode"
+              label={t("zipcode")}
               value={zipcode}
               onChange={(e) => setZipcode(e.target.value)}
               error={!!fieldErrors.zipcode}
@@ -311,32 +322,37 @@ export const ScreenCreateOrderForm = (props) => {
             />
             <CustomTextField
               name="city"
+              label={t("city")}
               value={center?.city}
               readOnly
               InputLabelProps={{ shrink: true }}
             />
             <CustomTextField
               name="country"
+              label={t("country")}
               value={center?.country}
               readOnly
               InputLabelProps={{ shrink: true }}
             />
             <CustomTextField
               name="phone"
+              label={t("phoneNumber")}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               error={!!fieldErrors.phone}
               helperText={fieldErrors.phone}
             />
             <CustomTextField
-              name="Recipient Name"
+              name="recipientName"
+              label={t("recipientName")}
               value={name}
               onChange={(e) => setName(e.target.value)}
               error={!!fieldErrors.name}
               helperText={fieldErrors.name}
             />
             <CustomTextField
-              name="Email"
+              name="email"
+              label={t("email")}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               error={!!fieldErrors.email}
@@ -358,13 +374,19 @@ export const ScreenCreateOrderForm = (props) => {
             />
             <CustomDataGrid
               rows={materialsTypeMaterial}
-              headerName="MATERIALS"
+              headerName={t("material").toUpperCase()}
             />
-            <CustomDataGrid rows={materialsTypeSupply} headerName="SUPPLIES" />
-            <CustomDataGrid rows={materialsTypeReagent} headerName="REAGENTS" />
+            <CustomDataGrid
+              rows={materialsTypeSupply}
+              headerName={t("supply").toUpperCase()}
+            />
+            <CustomDataGrid
+              rows={materialsTypeReagent}
+              headerName={t("reagent").toUpperCase()}
+            />
             <CustomDataGrid
               rows={materialsTypeDocuments}
-              headerName="DOCUMENTS"
+              headerName={t("document").toUpperCase()}
             />
           </div>
         </Box>
@@ -372,7 +394,7 @@ export const ScreenCreateOrderForm = (props) => {
           <TextField
             id="comment"
             name="comment"
-            label="Comment"
+            label={t("comment")}
             fullWidth
             multiline
             rows={3}
@@ -391,7 +413,7 @@ export const ScreenCreateOrderForm = (props) => {
                       name="isFirstSupply"
                     />
                   }
-                  label="First supply"
+                  label={t("firstSupply")}
                 />
               </Grid>
               <Grid item xs={4}>
@@ -412,7 +434,7 @@ export const ScreenCreateOrderForm = (props) => {
                   adapterLocale="en-gb"
                 >
                   <DatePicker
-                    label="Order date"
+                    label={t("orderDate")}
                     name="orderDate"
                     value={orderDate}
                     onChange={(newValue) => {
@@ -441,7 +463,7 @@ export const ScreenCreateOrderForm = (props) => {
               onClick={handleNewOrder}
               style={{ padding: "16px 88px" }}
             >
-              Create Order
+              {t("createOrder")}
             </Button>
           </Grid>
           {errorMessage && (

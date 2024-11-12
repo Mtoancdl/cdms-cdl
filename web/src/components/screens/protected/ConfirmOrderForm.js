@@ -12,10 +12,17 @@ import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { useSelector } from "react-redux";
 import UserInfo from "../../ui/UserInfo";
 import { createOrder, createSupply } from "../../../services/orderService";
-import { showErrorAlert, showSuccessAlert, showLoadingAlert, closeLoadingAlert } from "../../ui/utils/AlertUtils";
+import {
+  showErrorAlert,
+  showSuccessAlert,
+  showLoadingAlert,
+  closeLoadingAlert,
+} from "../../ui/utils/AlertUtils";
+import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 
 export const ScreenConfirmOrderForm = (props) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
@@ -26,6 +33,7 @@ export const ScreenConfirmOrderForm = (props) => {
   const studyId = location.state?.studyId;
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
+  console.log("orderData", orderData);
 
   if (!orderData) {
     return null;
@@ -50,7 +58,9 @@ export const ScreenConfirmOrderForm = (props) => {
       // Create the order
       const orderResponse = await createOrder({
         status: "placed",
-        orderDate: orderData.orderDate ? dayjs(orderData.orderDate, 'DD/MM/YYYY').toDate() : new Date(),
+        orderDate: orderData.orderDate
+        ? dayjs(orderData.orderDate, "DD/MM/YYYY").hour(12).minute(0).second(0).toDate()
+        : new Date(),
         UserId: user.id,
         centerId: centerId,
         totalQuantity: materials.reduce(
@@ -82,13 +92,13 @@ export const ScreenConfirmOrderForm = (props) => {
         });
       }
       closeLoadingAlert();
-      showSuccessAlert("Your order was successfully created");
+      showSuccessAlert(t("orderCreatedSuccess"));
       navigate(`/order`, {
         state: { orderId, studyId, centerNumber, centerId, studyCode },
       });
     } catch (error) {
       closeLoadingAlert();
-      showErrorAlert("An error occurred while creating the order");
+      showErrorAlert(t("orderCreationError"));
       console.error("An error occurred while creating the order:", error);
     }
   };
@@ -118,7 +128,7 @@ export const ScreenConfirmOrderForm = (props) => {
       },
       {
         field: "quantity",
-        headerName: "Quantity",
+        headerName: t("quantity"),
         flex: 0.2,
         sortable: false,
         filterable: false,
@@ -166,7 +176,7 @@ export const ScreenConfirmOrderForm = (props) => {
       >
         <Box sx={{ p: 2 }}>
           <TextField
-            value="SHIPPING ADDRESS"
+            value={t("shippingAddress").toUpperCase()}
             InputProps={{
               readOnly: true,
             }}
@@ -180,9 +190,13 @@ export const ScreenConfirmOrderForm = (props) => {
           <Grid container spacing={2}>
             {Object.entries(orderData).map(([key, value]) => {
               if (
-                ["centerId", "comment", "isFirstSupply", "isDemokit"].includes(
-                  key
-                )
+                [
+                  "centerId",
+                  "comment",
+                  "isFirstSupply",
+                  "isDemokit",
+                  "orderDate",
+                ].includes(key)
               ) {
                 return null;
               }
@@ -190,6 +204,7 @@ export const ScreenConfirmOrderForm = (props) => {
               return (
                 <CustomTextField
                   key={key}
+                  label={t(key)}
                   name={key}
                   defaultValue={value}
                   disabled
@@ -202,7 +217,7 @@ export const ScreenConfirmOrderForm = (props) => {
         <Box sx={{ p: 2 }}>
           <div style={{ width: "100%" }}>
             <TextField
-              value="MATERIAL ORDER"
+              value={t("materialOrder").toUpperCase()}
               InputProps={{
                 readOnly: true,
               }}
@@ -213,22 +228,22 @@ export const ScreenConfirmOrderForm = (props) => {
             />
             <CustomDataGrid
               rows={materialsTypeMaterial}
-              headerName="Material"
+              headerName={t("material").toUpperCase()}
               disabled
             />
             <CustomDataGrid
               rows={materialsTypeSupply}
-              headerName="Supply"
+              headerName={t("supply").toUpperCase()}
               disabled
             />
             <CustomDataGrid
               rows={materialsTypeReagent}
-              headerName="Reagent"
+              headerName={t("reagent").toUpperCase()}
               disabled
             />
             <CustomDataGrid
               rows={materialsTypeDocuments}
-              headerName="Document"
+              headerName={t("document").toUpperCase()}
               disabled
             />
           </div>
@@ -259,32 +274,34 @@ export const ScreenConfirmOrderForm = (props) => {
                       name="isFirstSupply"
                     />
                   }
-                  label="First supply"
+                  label={t("firstSupply")}
                   disabled
                 />
                 <FormControlLabel
                   control={
-                    <Checkbox checked={orderData.isDemokit} name="isDemoKit" />
+                    <Checkbox checked={orderData.isDemoKit} name="isDemoKit" />
                   }
-                  label="Demo kit"
+                  label={t("demoKit")}
                   disabled
                 />
                 <Grid item xs={4}>
-                  <TextField
-                    label="Order date"
-                    name="orderDate"
-                    value={orderData.orderDate}
-                    InputProps={{
-                      readOnly: true,
-                    }}
-                    sx={{ width: "100%" }}
-                  />
+                  {orderData.orderDate && (
+                    <TextField
+                      label={t("orderDate")}
+                      name="orderDate"
+                      value={orderData.orderDate}
+                      InputProps={{
+                        readOnly: true,
+                      }}
+                      sx={{ width: "100%" }}
+                    />
+                  )}
                 </Grid>
               </Grid>
             </Box>
           )}
           <UserInfo
-            title="PERSON PLACING THIS ORDER"
+            title={t("personPlacingOrder").toUpperCase()}
             user={user}
             date={new Date().toLocaleDateString()}
           />
@@ -295,7 +312,7 @@ export const ScreenConfirmOrderForm = (props) => {
               onClick={handleEditOrder}
               style={{ padding: "16px 88px" }}
             >
-              Edit Order
+              {t("editOrder")}
             </Button>
 
             <Button
@@ -304,7 +321,7 @@ export const ScreenConfirmOrderForm = (props) => {
               style={{ padding: "16px 88px" }}
               onClick={handleConfirmOrder}
             >
-              Confirm Order
+              {t("confirmOrder")}
             </Button>
           </Grid>
         </Box>

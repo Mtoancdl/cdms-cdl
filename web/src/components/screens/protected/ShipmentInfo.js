@@ -37,8 +37,10 @@ import {
 import EditShippingAddressDialog from "../../ui/dialogs/EditShippingAddressDialog";
 import PackageDetails from "../../ui/PackageDetails";
 import ReadOnlyField from "../../ui/ReadOnlyField";
+import { useTranslation } from "react-i18next";
 
 export const ScreenShippingInfo = (props) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const order = useSelector((state) => state.order.order);
@@ -98,9 +100,7 @@ export const ScreenShippingInfo = (props) => {
       zipcode.trim() === "" ||
       shippingAddress.trim() === ""
     ) {
-      setErrorMessage(
-        "Hospital, Street, Zipcode, City and Country cannot be empty."
-      );
+      setErrorMessage(t("addressError"));
       return;
     }
     const updatedOrder = {
@@ -117,7 +117,7 @@ export const ScreenShippingInfo = (props) => {
     setUpdateStatus((prevStatus) => !prevStatus);
     setErrorMessage("");
     setDialogOpen(false);
-    showSuccessAlert("The order address has been updated");
+    showSuccessAlert(t("orderAddressUpdated"));
   };
 
   React.useEffect(() => {
@@ -157,9 +157,7 @@ export const ScreenShippingInfo = (props) => {
   }, [order?.shipments, shipmentIndex, updateStatus]);
 
   const handleLostShipment = async () => {
-    const result = await showWarningAlert(
-      "You are about to mark the shipment as lost. This action is not reversible"
-    );
+    const result = await showWarningAlert(t("markShipmentAsLostWarning"));
 
     if (result.isConfirmed) {
       try {
@@ -181,22 +179,20 @@ export const ScreenShippingInfo = (props) => {
         );
         await Promise.all(updateProductions);
 
-        showSuccessAlert("The shipment has been marked as lost");
+        await showSuccessAlert(t("shipmentMarkedAsLost"));
 
         navigate("/order", {
           state: { orderId, order, centerNumber, studyCode },
         });
       } catch (error) {
         console.error(error);
-        showErrorAlert("An error occurred. Please try again.");
+        showErrorAlert(t("errorOccured"));
       }
     }
   };
 
   const confirmDelivery = async () => {
-    const result = await showWarningAlert(
-      "You're about to confirm the delivery"
-    );
+    const result = await showWarningAlert(t("confirmDeliveryWarning"));
 
     if (result.isConfirmed) {
       try {
@@ -234,7 +230,7 @@ export const ScreenShippingInfo = (props) => {
         });
       } catch (error) {
         console.error(error);
-        showErrorAlert("An error occurred. Please try again.");
+        showErrorAlert(t("errorOccured"));
       }
     }
   };
@@ -293,7 +289,7 @@ export const ScreenShippingInfo = (props) => {
       },
       {
         field: "shippingQuantity",
-        headerName: "Sent Quantity",
+        headerName: t("sentQuantity"),
         flex: 0.1,
         sortable: false,
         filterable: false,
@@ -309,7 +305,7 @@ export const ScreenShippingInfo = (props) => {
       },
       {
         field: "productionsSent",
-        headerName: "Selected Productions",
+        headerName: t("selectedProductions"),
         flex: 0.3,
         sortable: false,
         filterable: false,
@@ -398,7 +394,7 @@ export const ScreenShippingInfo = (props) => {
               }}
               style={{ padding: "16px 32px", margin: "16px" }}
             >
-              CDL TRACKING
+              {t("cdlTracking")}
             </Button>
             {["shipped", "programmed"].includes(shipment?.status) && (
               <>
@@ -410,7 +406,7 @@ export const ScreenShippingInfo = (props) => {
                   }}
                   style={{ padding: "16px 32px", margin: "16px" }}
                 >
-                  AOR FORM
+                  {t("aorForm")}
                 </Button>
                 <Button
                   variant="contained"
@@ -420,7 +416,7 @@ export const ScreenShippingInfo = (props) => {
                   }}
                   style={{ padding: "16px 32px", margin: "16px" }}
                 >
-                  PACKING LIST
+                  {t("packingList")}
                 </Button>
                 <Button
                   variant="contained"
@@ -430,13 +426,13 @@ export const ScreenShippingInfo = (props) => {
                   }}
                   style={{ padding: "16px 32px", margin: "16px" }}
                 >
-                  SHIPPING LABEL
+                  {t("shippingLabel")}
                 </Button>
               </>
             )}
           </Grid>
           <ReadOnlyTextField
-            title="SHIPPING ADDRESS"
+            title={t("shippingAddress").toUpperCase()}
             value={filteredAddress}
             multiline
             maxRows={4}
@@ -465,7 +461,7 @@ export const ScreenShippingInfo = (props) => {
           <Box sx={{ p: 2 }}>
             <div style={{ width: "100%" }}>
               <TextField
-                value="MATERIAL ORDER"
+                value={t("materialOrder").toUpperCase()}
                 InputProps={{
                   readOnly: true,
                 }}
@@ -477,19 +473,19 @@ export const ScreenShippingInfo = (props) => {
               <div id="packing-list">
                 <CustomDataGrid
                   rows={materialsTypeMaterial}
-                  headerName="Material"
+                  headerName={t("material")}
                 />
                 <CustomDataGrid
                   rows={materialsTypeSupply}
-                  headerName="Supply"
+                  headerName={t("supply")}
                 />
                 <CustomDataGrid
                   rows={materialsTypeReagent}
-                  headerName="Reagent"
+                  headerName={t("reagent")}
                 />
                 <CustomDataGrid
                   rows={materialsTypeDocuments}
-                  headerName="Document"
+                  headerName={t("document")}
                 />{" "}
               </div>
             </div>
@@ -497,7 +493,7 @@ export const ScreenShippingInfo = (props) => {
 
           <Box sx={{ p: 2 }}>
             <TextField
-              value="SHIPPING INFORMATION"
+              value={t("shippingInformation").toUpperCase()}
               InputProps={{
                 readOnly: true,
               }}
@@ -508,35 +504,35 @@ export const ScreenShippingInfo = (props) => {
             />
             <Grid container spacing={2} style={{ marginTop: "4px" }}>
               <ReadOnlyField
-                label="Preparation Date"
+                label={t("preparationDate")}
                 type="date"
                 name="preparationDate"
                 value={shipment?.preparationDate?.split("T")[0] || ""}
               />
               <ReadOnlyField
-                label="Sending Date"
+                label={t("sendingDate")}
                 type="date"
                 name="sendingDate"
                 value={shipment?.sendingDate?.split("T")[0] || ""}
               />
               <ReadOnlyField
-                label="Carrier Order Date"
+                label={t("carrierOrderDate")}
                 type="date"
                 name="carrierOrderDate"
                 value={shipment?.carrierOrderDate?.split("T")[0] || ""}
               />
               <ReadOnlyField
-                label="Carrier Name"
+                label={t("carrier")}
                 name="carrier"
                 value={shipment?.carrier || ""}
               />
               <ReadOnlyField
-                label="Air Waybill"
+                label={t("airwaybill")}
                 name="packingSlip"
                 value={shipment?.packingSlip || ""}
               />
               <ReadOnlyField
-                label="Number of Packages"
+                label={t("numberOfPackages")}
                 type="number"
                 name="numPackages"
                 value={packages?.length || ""}
@@ -569,7 +565,7 @@ export const ScreenShippingInfo = (props) => {
               <TextField
                 id="comment"
                 name="comment"
-                label="Comment"
+                label={t("comment")}
                 multiline
                 rows={4}
                 sx={{ m: 1, width: "70%" }}
@@ -592,33 +588,28 @@ export const ScreenShippingInfo = (props) => {
                   showSuccessAlert("The comment was successfully updated");
                 }}
               >
-                Update comment
+                {t("updateComment")}
               </Button>
             </Box>
             <UserInfo
-              title="PERSON IN CHARGE OF SHIPPING"
+              title={t("personInChargeOfShipping").toUpperCase()}
               user={shipment?.shippedBy}
               date={dayjs(shipment?.sendingDate).format("DD/MM/YYYY")}
             />
             {shipment?.receivedBy && (
               <UserInfo
-                title="PERSON IN CHARGE OF RECEPTION"
+                title={t("personInChargeOfReception").toUpperCase()}
                 user={shipment?.receivedBy}
                 date={dayjs(shipment?.confirmedDeliveryDate).format(
                   "DD/MM/YYYY"
                 )}
               />
             )}
-            <Grid
-              container
-              spacing={2}
-              style={{ marginTop: "8px" }}
-            >
+            <Grid container spacing={2} style={{ marginTop: "8px" }}>
               <Grid item xs={4}>
                 <Button
                   variant="contained"
                   color="secondary"
-                 
                   onClick={() => {
                     navigate("/order", {
                       state: {
@@ -637,16 +628,15 @@ export const ScreenShippingInfo = (props) => {
                     width: "350px",
                   }}
                 >
-                  Back to order
+                  {t("backToOrder")}
                 </Button>
               </Grid>
               {shipment?.status === "shipped" && (
                 <>
-                                   <Grid item xs={4} container justifyContent="center">
+                  <Grid item xs={4} container justifyContent="center">
                     <Button
                       variant="contained"
                       color="primary"
-                     
                       onClick={handleLostShipment}
                       style={{
                         padding: "16px",
@@ -654,7 +644,7 @@ export const ScreenShippingInfo = (props) => {
                         width: "350px",
                       }}
                     >
-                      Shipment lost
+                      {t("shipmentLost")}
                     </Button>
                   </Grid>
                   <Grid item xs={4} container justifyContent="right">
@@ -663,7 +653,7 @@ export const ScreenShippingInfo = (props) => {
                       adapterLocale="en-gb"
                     >
                       <DatePicker
-                        label="Delivery Date"
+                        label={t("deliveryDate")}
                         type="date"
                         name="deliveryDate"
                         value={dayjs(deliveryDate)}
@@ -686,7 +676,7 @@ export const ScreenShippingInfo = (props) => {
                         width: "350px",
                       }}
                     >
-                      Confirm delivery
+                     {t("confirmDelivery")}
                     </Button>
                   </Grid>
                 </>
@@ -694,7 +684,7 @@ export const ScreenShippingInfo = (props) => {
               {shipment?.deliveryDate && (
                 <Grid item xs={4}>
                   <TextField
-                    label="Delivery Date"
+                    label={t("deliveryDate")}
                     fullWidth
                     name="deliveryDate"
                     value={dayjs(shipment?.deliveryDate).format("DD/MM/YYYY")}
@@ -714,7 +704,7 @@ export const ScreenShippingInfo = (props) => {
                       width: "350px",
                     }}
                   >
-                    COMPLETE THE AOR
+                    {t("completeAor")}
                   </Button>
                 </Grid>
               )}
@@ -730,7 +720,7 @@ export const ScreenShippingInfo = (props) => {
                       width: "350px",
                     }}
                   >
-                    SEE THE AOR
+                    {t("seeAor")}
                   </Button>
                 </Grid>
               )}

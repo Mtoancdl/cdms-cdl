@@ -26,8 +26,10 @@ import {
   showSuccessAlert,
 } from "../ui/utils/AlertUtils";
 import CustomDatePicker from "../ui/utils/CustomDatePicker";
+import { useTranslation } from "react-i18next";
 
 export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
+  const { t } = useTranslation();
   const isLoading = useSelector((state) => state.production.isLoadingProduction);
   const materials = useSelector((state) => state.material.materials);
   const [selectedMaterial, setSelectedMaterial] = React.useState(null);
@@ -156,16 +158,16 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
         setFirstReference("");
         setQuantity("");
         setErrorMessage("");
-        showSuccessAlert("The productions were successfully created");
+        showSuccessAlert(t("productionsCreatedSuccess"));
       } catch (err) {
-        showErrorAlert("An error occurred while creating the production.");
+        showErrorAlert(t("productionCreationError"));
       } finally {
         setTimeout(() => {
           closeLoadingAlert();
         }, 2000);
       }
     } else {
-      setErrorMessage("Please fill all fields");
+      setErrorMessage(t("pleaseFillAllRequiredFields"));
     }
   };
 
@@ -206,18 +208,18 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <Typography variant="h6" component="h2">
-              Create a production
+            {t("createProduction")}
             </Typography>
           </Grid>
           <Grid item xs={12}>
             <Typography variant="body1" gutterBottom>
-              Please indicate the following fields to create a production
+            {t("pleaseIndicateFields")}
             </Typography>
           </Grid>
 
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <InputLabel id="select-material">Material</InputLabel>
+              <InputLabel id="select-material">{t("material")}</InputLabel>
               <Select
                 labelId="select-material"
                 id="select-material"
@@ -254,7 +256,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                   setBatchNumber(event.target.value);
                 }}
                 id="batch-number"
-                label="Batch number"
+                label={t("batchNumber")}
               />
             </FormControl>
           </Grid>
@@ -264,7 +266,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                 required
                 id="quantity"
                 name="quantity"
-                label="Quantity"
+                label={t("quantity")}
                 type="number"
                 value={quantity}
                 onChange={(event) => {
@@ -284,7 +286,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                   setFirstReference(event.target.value);
                 }}
                 id="firstReference"
-                label="First Reference Number"
+                label={t("firstReference")}
               />
             </FormControl>
             {selectedMaterial && selectedMaterial.type !== "material" && (
@@ -297,7 +299,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                     }}
                   />
                 }
-                label="Reference is N/A"
+                label={t("referenceNA")}
               />
             )}
           </Grid>
@@ -309,7 +311,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                   name="references"
                   value={references.join(", ")}
                   id="references"
-                  label="References"
+                  label={t("references")}
                   multiline
                   rowsMax={4}
                 />
@@ -317,14 +319,14 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
             </Grid>
           )}
           <CustomDatePicker
-            label="Production date"
+            label={t("productionDate")}
             name="productionDate"
             value={productionDate}
             onChange={setProductionDate}
             maxDate={dayjs()}
           />
           <CustomDatePicker
-            label="Expiration date"
+            label={t("expirationDate")}
             name="expirationDate"
             value={expirationDate}
             onChange={setExpirationDate}
@@ -332,7 +334,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
             error={dateError.expirationDate}
             helperText={
               dateError.expirationDate
-                ? "Expiration date must be after production date"
+                ? t("expirationDateAfterProductionDate")
                 : ""
             }
           />
@@ -349,11 +351,11 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
                   }}
                 />
               }
-              label="Expiration date is N/A"
+              label={t("expirationDateNA")}
             />
           )}
           <CustomDatePicker
-            label="Sending Authorization Date"
+            label={t("sendingAuthorization")}
             name="sendingAuthorization"
             value={sendingAuthorization}
             onChange={setSendingAuthorization}
@@ -361,7 +363,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
             error={dateError.sendingAuthorization}
             helperText={
               dateError.sendingAuthorization
-                ? "Sending Authorization must be after production and before expiration date"
+                ? t("sendingAuthorizationDateError")
                 : ""
             }
           />
@@ -370,7 +372,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
               <TextField
                 name="comment"
                 id="comment"
-                label="Comment"
+                label={t("comment")}
                 multiline
                 rows={2}
                 value={comment}
@@ -382,7 +384,8 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
           </Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <InputLabel id="study-label">Study</InputLabel>
+              <InputLabel id="study-label">{t("study")}
+              </InputLabel>
               <Select
                 labelId="study-label"
                 id="study-select"
@@ -402,7 +405,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
           disabled={isLoading}
           sx={{ mt: 3, mb: 2, padding: 2 }}
         >
-          Create
+          {t("create")}
         </Button>
         {errorMessage && (
           <p

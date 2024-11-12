@@ -1,31 +1,35 @@
-import FormControl from "@mui/material/FormControl";
-import FormHelperText from "@mui/material/FormHelperText";
-import TextField from "@mui/material/TextField";
-import Button from "@mui/material/Button";
-import CloseIcon from "@mui/icons-material/Close";
-import Modal from "@mui/material/Modal";
-import Box from "@mui/material/Box";
-import IconButton from "@mui/material/IconButton";
-import Typography from "@mui/material/Typography";
-import Grid from "@mui/material/Grid";
-import { useSelector } from "react-redux";
-import InputLabel from "@mui/material/InputLabel";
-import Select from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
-import countries from "i18n-iso-countries";
-import { store } from "../../store";
-import { createSponsor } from "../../redux/actions/sponsor";
-import * as React from "react";
-import { showSuccessAlert } from "../ui/utils/AlertUtils";
+import React from 'react';
+import {
+  TextField,
+  Button,
+  FormControl,
+  FormHelperText,
+  Select,
+  MenuItem,
+  InputLabel,
+  Typography,
+  Grid,
+  Box,
+  IconButton,
+  Modal
+} from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
+import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
+import countries from 'i18n-iso-countries';
+import { store } from '../../store';
+import { createSponsor } from '../../redux/actions/sponsor';
+import { showSuccessAlert } from '../ui/utils/AlertUtils';
 
-countries.registerLocale(require("i18n-iso-countries/langs/en.json"));
-const countryList = countries.getNames("en", { select: "official" });
+countries.registerLocale(require('i18n-iso-countries/langs/en.json'));
+const countryList = countries.getNames('en', { select: 'official' });
 
 export const ModalSponsor = ({ visible, onClose }) => {
-  const [name, setName] = React.useState("");
-  const [address, setAddress] = React.useState("");
-  const [city, setCity] = React.useState("");
-  const [country, setCountry] = React.useState("");
+  const { t } = useTranslation();
+  const [name, setName] = React.useState('');
+  const [address, setAddress] = React.useState('');
+  const [city, setCity] = React.useState('');
+  const [country, setCountry] = React.useState('');
   const [errors, setErrors] = React.useState({});
   const isLoading = useSelector((state) => state.sponsor.isLoadingSponsor);
 
@@ -33,22 +37,22 @@ export const ModalSponsor = ({ visible, onClose }) => {
     event.preventDefault();
     const newErrors = {};
 
-    if (!name.trim()) newErrors.name = "Name is required";
-    if (!address.trim()) newErrors.address = "Address is required";
-    if (!city.trim()) newErrors.city = "City is required";
-    if (!country.trim()) newErrors.country = "Country is required";
+    if (!name.trim()) newErrors.name = t('nameRequired');
+    if (!address.trim()) newErrors.address = t('addressRequired');
+    if (!city.trim()) newErrors.city = t('cityRequired');
+    if (!country.trim()) newErrors.country = t('countryRequired');
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
     } else {
-      const created = await store.dispatch(createSponsor({name: name, address: address, city: city, country: country}));
+      const created = await store.dispatch(createSponsor({ name, address, city, country }));
       if (created) {
-        showSuccessAlert("The sponsor was successfully created");
+        showSuccessAlert(t('sponsorCreatedSuccess'));
         // Reset form fields
-        setName("");
-        setAddress("");
-        setCity("");
-        setCountry("");
+        setName('');
+        setAddress('');
+        setCity('');
+        setCountry('');
       }
       onClose(true);
     }
@@ -58,12 +62,12 @@ export const ModalSponsor = ({ visible, onClose }) => {
     <Modal open={visible}>
       <Box
         sx={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
           width: 400,
-          bgcolor: "background.paper",
+          bgcolor: 'background.paper',
           boxShadow: 24,
           p: 4,
         }}
@@ -73,7 +77,7 @@ export const ModalSponsor = ({ visible, onClose }) => {
       >
         <IconButton
           style={{
-            position: "absolute",
+            position: 'absolute',
             top: 10,
             right: 10,
           }}
@@ -81,17 +85,17 @@ export const ModalSponsor = ({ visible, onClose }) => {
             onClose(false);
           }}
         >
-          <CloseIcon></CloseIcon>
+          <CloseIcon />
         </IconButton>
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <Typography variant="h6" component="h2">
-              Create a sponsor
+              {t('createSponsor')}
             </Typography>
           </Grid>
           <Grid item xs={12}>
             <Typography variant="body1" gutterBottom>
-              Please indicate the following fields :
+              {t('pleaseIndicateFields')}
             </Typography>
           </Grid>
           <Grid item xs={12}>
@@ -104,15 +108,15 @@ export const ModalSponsor = ({ visible, onClose }) => {
                   setName(event.target.value);
                 }}
                 id="input-name"
-                label="Name"
+                label={t('name')}
               />
             </FormControl>
           </Grid>
           <Grid item xs={12}>
-          <FormControl fullWidth>
+            <FormControl fullWidth>
               <TextField
                 id="input-address"
-                label="Address"
+                label={t('address')}
                 value={address}
                 onChange={(event) => setAddress(event.target.value)}
                 error={!!errors.address}
@@ -121,10 +125,10 @@ export const ModalSponsor = ({ visible, onClose }) => {
             </FormControl>
           </Grid>
           <Grid item xs={12}>
-          <FormControl fullWidth>
+            <FormControl fullWidth>
               <TextField
                 id="input-city"
-                label="City"
+                label={t('city')}
                 value={city}
                 onChange={(event) => setCity(event.target.value)}
                 error={!!errors.city}
@@ -133,15 +137,15 @@ export const ModalSponsor = ({ visible, onClose }) => {
             </FormControl>
           </Grid>
           <Grid item xs={12}>
-          <FormControl fullWidth error={!!errors.country}>
-              <InputLabel id="select-country">Country</InputLabel>
+            <FormControl fullWidth error={!!errors.country}>
+              <InputLabel id="select-country">{t('country')}</InputLabel>
               <Select
                 labelId="select-country"
                 id="select-country"
                 value={country}
                 onChange={(event) => setCountry(event.target.value)}
                 name="select-country"
-                label="Country"
+                label={t('country')}
               >
                 {Object.entries(countryList).map(([code, name]) => (
                   <MenuItem key={code} value={name}>
@@ -160,7 +164,7 @@ export const ModalSponsor = ({ visible, onClose }) => {
               disabled={isLoading}
               sx={{ mt: 3, mb: 2, padding: 2 }}
             >
-              Create
+              {t('create')}
             </Button>
           </Grid>
         </Grid>

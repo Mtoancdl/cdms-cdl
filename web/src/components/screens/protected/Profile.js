@@ -1,21 +1,20 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
-import { TextField, Button } from "@mui/material";
-import { Grid, Paper } from "@mui/material";
-import Typography from "@mui/material/Typography";
+import { TextField, Button, Grid, Paper, Typography, Box, Alert } from "@mui/material";
 import { store } from "../../../store";
 import { changePassword } from "../../../redux/actions/user";
-import Box from "@mui/material/Box";
-import Alert from "@mui/material/Alert";
 import { showErrorAlert, showSuccessAlert } from "../../ui/utils/AlertUtils";
 import usePasswordValidation from "../../ui/utils/ValidatePassword";
+import { useTranslation } from 'react-i18next';
 
 export const ScreenProfile = (props) => {
+  const { t } = useTranslation();
   const user = useSelector((state) => state.user.user);
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
   const { validatePassword, passwordError } = usePasswordValidation();
   const [showAlert, setShowAlert] = useState(false);
+
   const handlePasswordBlur = () => {
     validatePassword(newPassword);
   };
@@ -38,11 +37,11 @@ export const ScreenProfile = (props) => {
         });
 
       if (response === true) {
-        showSuccessAlert("Password changed successfully!");
+        showSuccessAlert(t("passwordChangedSuccess"));
         setNewPassword("");
         setConfirmNewPassword("");
       } else {
-        showErrorAlert("Password change failed");
+        showErrorAlert(t("passwordChangeFailed"));
       }
     } catch (error) {
       console.error("Error in handlePasswordChange: ", error);
@@ -63,7 +62,7 @@ export const ScreenProfile = (props) => {
             <Grid container direction="row" spacing={2}>
               <Grid item xs={6}>
                 <TextField
-                  label="Last Name"
+                  label={t("lastName")}
                   value={user.name || ""}
                   inputProps={{
                     style: { textAlign: "center" },
@@ -74,7 +73,7 @@ export const ScreenProfile = (props) => {
               </Grid>
               <Grid item xs={6}>
                 <TextField
-                  label="First Name"
+                  label={t("firstname")}
                   value={user.firstname || ""}
                   inputProps={{
                     style: { textAlign: "center" },
@@ -85,7 +84,7 @@ export const ScreenProfile = (props) => {
               </Grid>
               <Grid item xs={6}>
                 <TextField
-                  label="Email"
+                  label={t("email")}
                   value={user.email || ""}
                   inputProps={{
                     style: { textAlign: "center" },
@@ -96,7 +95,7 @@ export const ScreenProfile = (props) => {
               </Grid>
               <Grid item xs={6}>
                 <TextField
-                  label="Telephone"
+                  label={t("phone")}
                   value={user.phoneNumber || ""}
                   InputLabelProps={{
                     shrink: true,
@@ -117,16 +116,15 @@ export const ScreenProfile = (props) => {
                 style={{ fontWeight: "bold" }}
                 mb={1}
               >
-                CHANGE YOUR PASSWORD:
+                {t("changeYourPassword")}
               </Typography>
               <Typography variant="body2" mb={2}>
-                Password must contain at least 8 characters, 1
-                uppercase letter, 1 lowercase letter, and 1 symbol.
+                {t("passwordRequirements")}
               </Typography>
               <form onSubmit={handlePasswordChange}>
                 <Grid item mb={2}>
                   <TextField
-                    label="New Password"
+                    label={t("newPassword")}
                     type="password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
@@ -141,7 +139,7 @@ export const ScreenProfile = (props) => {
                 </Grid>
                 <Grid item mb={2}>
                   <TextField
-                    label="Confirm New Password"
+                    label={t("confirmNewPassword")}
                     type="password"
                     value={confirmNewPassword}
                     onChange={(e) => setConfirmNewPassword(e.target.value)}
@@ -150,7 +148,7 @@ export const ScreenProfile = (props) => {
                 </Grid>
                 {showAlert && (
                   <Grid item mb={2}>
-                    <Alert severity="error">New passwords do not match!</Alert>
+                    <Alert severity="error">{t("passwordsDoNotMatch")}</Alert>
                   </Grid>
                 )}
                 <Grid item mb={4}>
@@ -161,7 +159,7 @@ export const ScreenProfile = (props) => {
                     fullWidth
                     type="submit"
                   >
-                    Change Password
+                    {t("changePassword")}
                   </Button>
                 </Grid>
               </form>

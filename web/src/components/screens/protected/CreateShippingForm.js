@@ -19,8 +19,10 @@ import { FormGroup, FormControlLabel, Checkbox } from "@material-ui/core";
 import { fetchProductionsByOrderId } from "../../../services/productionService";
 import CustomDatePicker from "../../ui/utils/CustomDatePicker";
 import HandlePackageDetails from "../../ui/HandlePackageDetails";
+import { useTranslation } from "react-i18next";
 
 export const ScreenCreateShippingForm = (props) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const users = useSelector((state) => state.user.users);
@@ -213,7 +215,7 @@ export const ScreenCreateShippingForm = (props) => {
     const columns = [
       {
         field: "materialName",
-        headerName: headerName,
+        headerName: t("materialName"),
         flex: 0.2,
         sortable: false,
         filterable: false,
@@ -222,7 +224,7 @@ export const ScreenCreateShippingForm = (props) => {
       },
       {
         field: "quantity",
-        headerName: "Needed Quantity",
+        headerName: t("neededQuantity"),
         flex: 0.08,
         sortable: false,
         filterable: false,
@@ -236,7 +238,7 @@ export const ScreenCreateShippingForm = (props) => {
       },
       {
         field: "shippingQuantity",
-        headerName: "Sent Quantity",
+        headerName: t("sentQuantity"),
         flex: 0.08,
         sortable: false,
         filterable: false,
@@ -247,10 +249,9 @@ export const ScreenCreateShippingForm = (props) => {
           );
         },
       },
-      // References field to pick productions from the stock to select to send
       {
         field: "productions",
-        headerName: "Available Productions",
+        headerName: t("availableProductions"),
         flex: 0.12,
         sortable: false,
         filterable: false,
@@ -276,7 +277,7 @@ export const ScreenCreateShippingForm = (props) => {
                   wordWrap: "break-word",
                 }}
               >
-                No production available at CDL
+                {t("noProductionAvailable")}
               </div>
             );
           }
@@ -287,8 +288,13 @@ export const ScreenCreateShippingForm = (props) => {
                 color="primary"
                 onClick={() => handleClickOpen(params.row.Material.id)}
                 disabled={neededQuantity <= totalSent}
+                sx={{
+                  whiteSpace: "normal",
+                  wordWrap: "break-word",
+                  textAlign: "center",
+                }}
               >
-                Select Options
+                {t("selectOptions")}
               </Button>
               <Dialog
                 open={open[params.row.Material.id] || false}
@@ -299,7 +305,7 @@ export const ScreenCreateShippingForm = (props) => {
                 }}
               >
                 <DialogTitle id="form-dialog-title">
-                  Select Productions to Send
+                  {t("selectProductionsToSend")}
                 </DialogTitle>
                 <DialogContent>
                   <FormGroup>
@@ -355,7 +361,7 @@ export const ScreenCreateShippingForm = (props) => {
                     color="primary"
                     variant="contained"
                   >
-                    Close
+                    {t("close")}
                   </Button>
                 </DialogActions>
               </Dialog>
@@ -365,7 +371,7 @@ export const ScreenCreateShippingForm = (props) => {
       },
       {
         field: "selectedProductions",
-        headerName: "Selected Productions",
+        headerName: t("selectedProductions"),
         flex: 0.3,
         sortable: false,
         filterable: false,
@@ -490,7 +496,7 @@ export const ScreenCreateShippingForm = (props) => {
             centerNumber={centerNumber}
           />
           <ReadOnlyTextField
-            title="SHIPPING ADDRESS"
+            title={t("shippingAddress").toUpperCase()}
             value={filteredAddress}
             multiline
           />
@@ -498,7 +504,7 @@ export const ScreenCreateShippingForm = (props) => {
           <Box sx={{ p: 2 }}>
             <div style={{ width: "100%" }}>
               <TextField
-                value="MATERIAL ORDER"
+                value={t("materialOrder").toUpperCase()}
                 InputProps={{
                   readOnly: true,
                 }}
@@ -509,23 +515,26 @@ export const ScreenCreateShippingForm = (props) => {
               />
               <CustomDataGrid
                 rows={materialsTypeMaterial}
-                headerName="Material"
+                headerName={t("material").toUpperCase()}
               />
-              <CustomDataGrid rows={materialsTypeSupply} headerName="Supply" />
+              <CustomDataGrid
+                rows={materialsTypeSupply}
+                headerName={t("supply").toUpperCase()}
+              />
               <CustomDataGrid
                 rows={materialsTypeReagent}
-                headerName="Reagent"
+                headerName={t("reagent").toUpperCase()}
               />
               <CustomDataGrid
                 rows={materialsTypeDocuments}
-                headerName="Document"
+                headerName={t("document").toUpperCase()}
               />
             </div>
           </Box>
         </div>
         <Box sx={{ p: 2 }}>
           <TextField
-            value="SHIPPING INFORMATION"
+            value={t("shippingInformation").toUpperCase()}
             InputProps={{
               readOnly: true,
             }}
@@ -537,28 +546,28 @@ export const ScreenCreateShippingForm = (props) => {
 
           <Grid container spacing={2} style={{ marginTop: "12px" }}>
             <CustomDatePicker
-              label="Preparation Date"
+              label={t("preparationDate")}
               name="preparationDate"
               value={preparationDate}
               onChange={setPreparationDate}
             />
             <CustomDatePicker
-              label="Carrier Order Date"
+              label={t("carrierOrderDate")}
               name="carrierOrderDate"
               value={carrierOrderDate}
               onChange={setCarrierOrderDate}
             />
             <CustomDatePicker
-              label="Sending Date"
+              label={t("sendingDate")}
               name="sendingDate"
               value={sendingDate}
               onChange={setSendingDate}
             />
             <Grid item xs={4}>
               <FormControl fullWidth>
-                <InputLabel>Carrier Name</InputLabel>
+                <InputLabel>{t("carrier")}</InputLabel>
                 <Select
-                  label="Carrier Name"
+                  label={t("carrier")}
                   value={carrier}
                   onChange={(e) => setCarrier(e.target.value)}
                   name="carrier"
@@ -573,7 +582,7 @@ export const ScreenCreateShippingForm = (props) => {
             </Grid>
             <Grid item xs={4}>
               <TextField
-                label="Air Waybill"
+                label={t("airwaybill")}
                 name="packingSlip"
                 value={packingSlip}
                 onChange={(e) => setPackingSlip(e.target.value)}
@@ -582,7 +591,7 @@ export const ScreenCreateShippingForm = (props) => {
             </Grid>
             <Grid item xs={4}>
               <TextField
-                label="Number of Packages"
+                label={t("numberOfPackages")}
                 type="number"
                 name="numPackages"
                 value={numPackages}
@@ -614,7 +623,7 @@ export const ScreenCreateShippingForm = (props) => {
             <TextField
               id="comment"
               name="comment"
-              label="Comment"
+              label={t("comment")}
               multiline
               rows={3}
               sx={{ m: 2 }}
@@ -627,7 +636,7 @@ export const ScreenCreateShippingForm = (props) => {
             <Grid item xs={4}>
               <Box sx={{ m: 2 }}>
                 <FormControl fullWidth>
-                  <InputLabel id="shipped-by-label">Shipped By</InputLabel>
+                  <InputLabel id="shipped-by-label">{t("shippedBy")}</InputLabel>
                   <Select
                     labelId="shipped-by-label"
                     id="shipped-by"
@@ -657,7 +666,7 @@ export const ScreenCreateShippingForm = (props) => {
             onClick={handleNewShipment}
             style={{ padding: "16px 88px", margin: "16px" }}
           >
-            Send shipping information
+            {t("sendShippingInfo")}
           </Button>
         </Grid>
         {showErrorMessage && (
@@ -672,7 +681,7 @@ export const ScreenCreateShippingForm = (props) => {
               textAlign: "center",
             }}
           >
-            Please fill all the required fields
+               {t("fillRequiredFields")}
           </p>
         )}
       </Paper>

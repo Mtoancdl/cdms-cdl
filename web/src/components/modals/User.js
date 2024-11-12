@@ -26,8 +26,10 @@ import { getStudies, getStudiesBySponsor } from "../../redux/actions/study";
 import { getCenters } from "../../redux/actions/center";
 import { getSponsors } from "../../redux/actions/sponsor";
 import { generatePassword } from "../ui/utils/PasswordGenerator";
+import { useTranslation } from "react-i18next";
 
 export const ModalUser = ({ visible, onClose }) => {
+  const { t } = useTranslation();
   const [name, setName] = React.useState("");
   const [firstname, setFirstname] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -49,23 +51,18 @@ export const ModalUser = ({ visible, onClose }) => {
 
   const validateForm = () => {
     const newErrors = {};
-
-    if (!name.trim()) newErrors.name = "Name is required";
+    if (!name.trim()) newErrors.name = t("nameRequired");
     else if (/[\d!@#$%^&*(),.?":{}|<>]/g.test(name))
-      newErrors.name = "Name can't contain digits or special characters";
-
-    if (!firstname.trim()) newErrors.firstname = "First name is required";
+      newErrors.name = t("nameInvalid");
+    if (!firstname.trim()) newErrors.firstname = t("firstnameRequired");
     else if (/[\d!@#$%^&*(),.?":{}|<>]/g.test(firstname))
-      newErrors.firstname =
-        "First name can't contain digits or special characters";
-
-    if (!email.trim()) newErrors.email = "Email is required";
-    if (!password.trim()) newErrors.password = "Password is required";
-    if (!role.trim()) newErrors.role = "Role is required";
+      newErrors.firstname = t("firstnameInvalid");
+    if (!email.trim()) newErrors.email = t("emailRequired");
+    if (!password.trim()) newErrors.password = t("passwordRequired");
+    if (!role.trim()) newErrors.role = t("roleRequired");
     if (!organization.trim())
-      newErrors.organization = "Organization is required";
-    if (!phoneNumber.trim()) newErrors.phoneNumber = "Phone number is required";
-
+      newErrors.organization = t("organizationRequired");
+    if (!phoneNumber.trim()) newErrors.phoneNumber = t("phoneNumberRequired");
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0; // returns true if no errors
   };
@@ -203,7 +200,7 @@ export const ModalUser = ({ visible, onClose }) => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <Typography variant="h6" component="h2">
-              Create a new user
+              {t("createNewUser")}
             </Typography>
           </Grid>
           <Grid item xs={6}>
@@ -216,7 +213,7 @@ export const ModalUser = ({ visible, onClose }) => {
                   setName(event.target.value.toUpperCase());
                 }}
                 id="input-name"
-                label="Name"
+                label={t("name")}
                 error={!!errors.name}
                 helperText={errors.name}
               />
@@ -232,7 +229,7 @@ export const ModalUser = ({ visible, onClose }) => {
                   setFirstname(event.target.value);
                 }}
                 id="input-firstname"
-                label="First Name"
+                label={t("firstname")}
                 error={!!errors.firstname}
                 helperText={errors.firstname}
               />
@@ -246,7 +243,7 @@ export const ModalUser = ({ visible, onClose }) => {
                 value={email}
                 onChange={handleEmailChange}
                 id="input-email"
-                label="Email"
+                label={t("email")}
                 error={!!errors.email}
                 helperText={errors.email}
               />
@@ -260,7 +257,7 @@ export const ModalUser = ({ visible, onClose }) => {
                 value={phoneNumber}
                 onChange={handlePhoneNumberChange}
                 id="input-phoneNumber"
-                label="Phone Number"
+                label={t("phoneNumber")}
                 error={!!errors.phoneNumber}
                 helperText={errors.phoneNumber}
               />
@@ -278,7 +275,7 @@ export const ModalUser = ({ visible, onClose }) => {
                   setPassword(event.target.value);
                 }}
                 id="input-password"
-                label="Password"
+                label={t("password")}
                 type={showPassword ? "text" : "password"}
                 error={!!errors.password}
                 helperText={errors.password}
@@ -291,7 +288,7 @@ export const ModalUser = ({ visible, onClose }) => {
                     name="show-password"
                   />
                 }
-                label="Show password"
+                label={t("showPassword")}
               />
             </FormControl>
           </Grid>
@@ -309,13 +306,13 @@ export const ModalUser = ({ visible, onClose }) => {
               color="primary"
               onClick={() => setPassword(generatePassword())}
             >
-              Generate Password
+              {t("generatePassword")}
             </Button>
           </Grid>
           <Grid item xs={6}>
             <FormControl fullWidth error={!!errors.organization}>
               <InputLabel id="organization-select-label">
-                Organization
+                {t("organization")}
               </InputLabel>
               <Select
                 required
@@ -333,9 +330,9 @@ export const ModalUser = ({ visible, onClose }) => {
                 id="input-organization"
                 label="Organization"
               >
-                <MenuItem value="CDL">CDL</MenuItem>
-                <MenuItem value="Sponsor">Sponsor</MenuItem>
-                <MenuItem value="Center">Center</MenuItem>
+                <MenuItem value="CDL">{t("cdl")}</MenuItem>
+                <MenuItem value="Sponsor">{t("sponsor")}</MenuItem>
+                <MenuItem value="Center">{t("center")}</MenuItem>
               </Select>
               {errors.organization && (
                 <FormHelperText>{errors.organization}</FormHelperText>
@@ -353,36 +350,36 @@ export const ModalUser = ({ visible, onClose }) => {
                   setRole(event.target.value);
                 }}
                 id="input-role"
-                label="Role"
+                label={t("role")}
               >
                 {organization === "CDL"
                   ? [
-                      <MenuItem key="admin" value="admin">
-                        Admin
-                      </MenuItem>,
-                      <MenuItem key="technician" value="technician">
-                        Technician
-                      </MenuItem>,
-                      <MenuItem key="employee" value="employee">
-                        Employee
-                      </MenuItem>,
+                    <MenuItem key="admin" value="admin">
+                    {t("admin")}
+                  </MenuItem>,
+                  <MenuItem key="technician" value="technician">
+                    {t("technician")}
+                  </MenuItem>,
+                  <MenuItem key="employee" value="employee">
+                    {t("employee")}
+                  </MenuItem>,
                     ]
                   : organization === "Center"
                   ? [
-                      <MenuItem key="manager" value="manager">
-                        Manager
-                      </MenuItem>,
-                      <MenuItem key="employee" value="employee">
-                        Employee
-                      </MenuItem>,
+                    <MenuItem key="manager" value="manager">
+                    {t("manager")}
+                  </MenuItem>,
+                  <MenuItem key="employee" value="employee">
+                    {t("employee")}
+                  </MenuItem>,
                     ]
                   : [
-                      <MenuItem key="manager" value="manager">
-                        Manager
-                      </MenuItem>,
-                      <MenuItem key="monitor" value="monitor">
-                        Monitor
-                      </MenuItem>,
+                    <MenuItem key="manager" value="manager">
+                    {t("manager")}
+                  </MenuItem>,
+                  <MenuItem key="monitor" value="monitor">
+                    {t("monitor")}
+                  </MenuItem>,
                     ]}
               </Select>
               {errors.role && <FormHelperText>{errors.role}</FormHelperText>}
@@ -392,7 +389,8 @@ export const ModalUser = ({ visible, onClose }) => {
             <>
               <Grid item xs={6}>
                 <FormControl fullWidth>
-                  <InputLabel id="study-select-label">Study</InputLabel>
+                  <InputLabel id="study-select-label">{t("study")}
+                  </InputLabel>
                   <Select
                     required
                     name="input-studyId"
@@ -405,7 +403,7 @@ export const ModalUser = ({ visible, onClose }) => {
                       setCenterId("");
                     }}
                     id="input-studyId"
-                    label="Study"
+                    label={t("study")}
                   >
                     {studies.map((study) => (
                       <MenuItem key={study.id} value={study.id}>
@@ -421,7 +419,7 @@ export const ModalUser = ({ visible, onClose }) => {
                     {centers.length > 0 ? (
                       <>
                         <InputLabel id="center-select-label">
-                          Center Number
+                          {t("centerNumber")}
                         </InputLabel>
                         <Select
                           required
@@ -434,7 +432,7 @@ export const ModalUser = ({ visible, onClose }) => {
                             setCenterId(selectedCenter.id);
                           }}
                           id="input-centerId"
-                          label="Center Number"
+                          label={t("centerNumber")}
                         >
                           {centers.map((center) => (
                             <MenuItem key={center.id} value={center.id}>
@@ -446,7 +444,7 @@ export const ModalUser = ({ visible, onClose }) => {
                     ) : (
                       <Box mt={2}>
                         <Typography variant="body1">
-                          No centers for this study
+                        {t("noCentersForStudy")}
                         </Typography>
                       </Box>
                     )}
@@ -458,7 +456,7 @@ export const ModalUser = ({ visible, onClose }) => {
           {organization === "Sponsor" && (
             <Grid item xs={6}>
               <FormControl fullWidth>
-                <InputLabel id="sponsor-select-label">Sponsor</InputLabel>
+                <InputLabel id="sponsor-select-label">{t("sponsor")}</InputLabel>
                 <Select
                   required
                   name="input-sponsorId"
@@ -469,7 +467,7 @@ export const ModalUser = ({ visible, onClose }) => {
                     setCheckedCenters([]);
                   }}
                   id="input-sponsorId"
-                  label="Sponsor"
+                  label={t("sponsor")}
                 >
                   {sponsors.map((sponsor) => (
                     <MenuItem key={sponsor.id} value={sponsor.id}>
@@ -484,7 +482,7 @@ export const ModalUser = ({ visible, onClose }) => {
             (organization === "CDL" && role === "employee")) && (
             <Grid item xs={12}>
               <FormControl component="fieldset">
-                <FormLabel component="legend">Studies</FormLabel>
+                <FormLabel component="legend">{t("studies")}</FormLabel>
                 <FormGroup row wrap="wrap">
                   {studies && studies.length > 0 ? (
                     studies.map((study) => (
@@ -511,7 +509,7 @@ export const ModalUser = ({ visible, onClose }) => {
                       />
                     ))
                   ) : (
-                    <FormHelperText>No studies</FormHelperText>
+                    <FormHelperText>{t("noStudies")}</FormHelperText>
                   )}
                 </FormGroup>
               </FormControl>
@@ -522,7 +520,7 @@ export const ModalUser = ({ visible, onClose }) => {
             <>
               <Grid item xs={6}>
                 <FormControl fullWidth variant="outlined">
-                  <InputLabel id="study-label">Study</InputLabel>
+                  <InputLabel id="study-label">{t("study")}</InputLabel>
                   <Select
                     labelId="study-label"
                     id="study-select"
@@ -531,7 +529,7 @@ export const ModalUser = ({ visible, onClose }) => {
                       setStudyId(event.target.value);
                       setCheckedCenters([]);
                     }}
-                    label="Study"
+                    label={t("study")}
                   >
                     {studies &&
                       studies.map((study) => (
@@ -545,7 +543,7 @@ export const ModalUser = ({ visible, onClose }) => {
               {studyId && (
                 <Grid item xs={6}>
                   <FormControl component="fieldset">
-                    <FormLabel component="legend">Centers</FormLabel>
+                    <FormLabel component="legend">{t("centers")}</FormLabel>
                     <FormGroup
                       style={{ flexDirection: "row", flexWrap: "wrap" }}
                     >
@@ -589,7 +587,7 @@ export const ModalUser = ({ visible, onClose }) => {
               disabled={isLoading}
               sx={{ mt: 3, mb: 2, padding: 2 }}
             >
-              Create
+            {t("create")}
             </Button>
           </Grid>
         </Grid>

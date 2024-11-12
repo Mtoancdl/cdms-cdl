@@ -52,14 +52,12 @@ export default function App() {
   const tokenAccess = useSelector((state) => state.root.tokenAccess);
   const user = useSelector((state) => state.user.user);
   const [isAdmin, setIsAdmin] = React.useState(false);
-  const [isMonitor, setIsMonitor] = React.useState(false);
   const [centerUser, setCenterUser] = React.useState(false);
 
   React.useEffect(() => {
     if (user && tokenAccess) {
       setCenterUser(user.organization === "Center");
       setIsAdmin(user.role === "admin");
-      setIsMonitor(user.role === "monitor");
     }
   }, [user, tokenAccess]);
 

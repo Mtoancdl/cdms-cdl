@@ -11,8 +11,10 @@ import { store } from "../../../store";
 import { useSelector } from "react-redux";
 import { getUsers } from "../../../redux/actions/user";
 import { FormControl, InputLabel } from "@mui/material";
+import { useTranslation } from 'react-i18next';
 
 export const ScreenAudit = () => {
+  const { t } = useTranslation();
   const users = useSelector((state) => state.user.users);
   const [httpRequests, setHttpRequests] = useState([]);
   const [pageSize, setPageSize] = useState(100);
@@ -46,23 +48,22 @@ export const ScreenAudit = () => {
     };
 
     fetchData().catch(console.error);
-    // eslint-disable-next-line
-  }, [page, pageSize, filter]);
+  }, [page, pageSize, filter, startDate, endDate, userId]);
 
   // Fetch users
-  React.useEffect(() => {
+  useEffect(() => {
     store.dispatch(getUsers());
   }, []);
 
   const columns = [
     {
       field: "user",
-      headerName: "User",
+      headerName: t("user"),
       width: 150,
       editable: true,
       valueGetter: (params) => {
         if (params.value === "Unauthenticated user") {
-          return "Unauthenticated User";
+          return t("unauthenticatedUser");
         }
 
         const userId = parseInt(params.value, 10);
@@ -71,50 +72,51 @@ export const ScreenAudit = () => {
         if (user) {
           return `${user.name.toUpperCase()} ${user.firstname}`;
         }
-        return "Unknown User";
+        return t("unknownUser");
       },
     },
     {
       field: "ip",
-      headerName: "IP Address",
+      headerName: t("ipAddress"),
       width: 200,
       editable: true,
     },
     {
       field: "method",
-      headerName: "Method",
+      headerName: t("method"),
       width: 100,
       editable: true,
     },
     {
       field: "url",
-      headerName: "URL",
+      headerName: t("url"),
       width: 200,
       editable: true,
     },
     {
       field: "datetime",
-      headerName: "Date Time",
+      headerName: t("dateTime"),
       width: 180,
       editable: true,
       type: "dateTime",
       valueFormatter: ({ value }) => new Date(value).toLocaleString(),
     },
   ];
+
   return (
     <Grid item xs={12}>
       <Paper style={{ padding: "16px" }}>
         <div style={{ display: "flex", gap: "8px" }}>
           <FormControl variant="outlined">
-            <InputLabel id="user-select-label">User</InputLabel>
+            <InputLabel id="user-select-label">{t("user")}</InputLabel>
             <Select
-              label="User"
+              label={t("user")}
               value={userId}
               onChange={(e) => setUserId(e.target.value)}
               variant="outlined"
             >
               <MenuItem key="Unauthenticated user" value="Unauthenticated user">
-                Unauthenticated User
+                {t("unauthenticatedUser")}
               </MenuItem>
               {users.map((user) => (
                 <MenuItem key={user.id} value={user.id}>
@@ -124,7 +126,7 @@ export const ScreenAudit = () => {
             </Select>
           </FormControl>
           <TextField
-            label="Start Date"
+            label={t("startDate")}
             type="date"
             InputLabelProps={{
               shrink: true,
@@ -133,7 +135,7 @@ export const ScreenAudit = () => {
             onChange={(e) => setStartDate(e.target.value)}
           />
           <TextField
-            label="End Date"
+            label={t("endDate")}
             type="date"
             InputLabelProps={{
               shrink: true,
@@ -146,7 +148,7 @@ export const ScreenAudit = () => {
             style={{ padding: "16px" }}
             onClick={() => handleFilter()}
           >
-            Filter
+            {t("filter")}
           </Button>
         </div>
         <div style={{ width: "100%", height: "85vh" }}>
@@ -165,7 +167,7 @@ export const ScreenAudit = () => {
           style={{ padding: "16px", marginTop: "16px", float: "right" }}
           onClick={() => setPage((prev) => prev + 1)}
         >
-          Next page
+          {t("nextPage")}
         </Button>
       </Paper>
     </Grid>

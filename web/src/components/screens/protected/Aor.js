@@ -16,8 +16,10 @@ import Checkbox from "@mui/material/Checkbox";
 import dayjs from "dayjs";
 import { getShipmentById } from "../../../services/shipmentService";
 import { getAORsByShipmentId } from "../../../services/aorService";
+import { useTranslation } from "react-i18next";
 
 export const ScreenAor = (props) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const orderId = location.state.orderId;
@@ -33,23 +35,25 @@ export const ScreenAor = (props) => {
   const shipmentIndex = location.state.shipmentIndex;
 
   const [materialsTypeMaterial, setMaterialsTypeMaterial] = React.useState(
-    order.Supplies.filter((supply) => supply.Material.type === "material")
+    order?.Supplies.filter((supply) => supply.Material.type === "material")
   );
   const [materialsTypeSupply, setMaterialsTypeSupply] = React.useState(
-    order.Supplies.filter((supply) => supply.Material.type === "supply")
+    order?.Supplies.filter((supply) => supply.Material.type === "supply")
   );
   const [materialsTypeReagent, setMaterialsTypeReagent] = React.useState(
-    order.Supplies.filter((supply) => supply.Material.type === "reagent")
+    order?.Supplies.filter((supply) => supply.Material.type === "reagent")
   );
   const [materialsTypeDocuments, setMaterialsTypeDocuments] = React.useState(
-    order.Supplies.filter((supply) => supply.Material.type === "documents")
+    order?.Supplies.filter((supply) => supply.Material.type === "documents")
   );
 
   React.useEffect(() => {
-    getShipmentById(order.shipments[shipmentIndex].id).then((shipment) => {
-      setShipment(shipment);
-    });
-  }, [order.shipments, shipmentIndex]);
+    if (order?.shipments && order.shipments[shipmentIndex]) {
+      getShipmentById(order.shipments[shipmentIndex].id).then((shipment) => {
+        setShipment(shipment);
+      });
+    }
+  }, [order?.shipments, shipmentIndex]);
 
   React.useEffect(() => {
     if (shipment) {
@@ -74,7 +78,7 @@ export const ScreenAor = (props) => {
       },
       {
         field: "shippingQuantity",
-        headerName: "Sent Quantity",
+        headerName: t("quantitySent"),
         flex: 0.1,
         sortable: false,
         filterable: false,
@@ -95,16 +99,14 @@ export const ScreenAor = (props) => {
                 padding: "5px",
               }}
             >
-              Quantity
-              <br />
-              Sent
+              {t("quantitySent")}
             </div>
           );
         },
       },
       {
         field: "quantityReceived",
-        headerName: "Quantity Received",
+        headerName: t("quantityReceived"),
         flex: 0.1,
         sortable: false,
         filterable: false,
@@ -124,16 +126,14 @@ export const ScreenAor = (props) => {
                 padding: "5px",
               }}
             >
-              Quantity
-              <br />
-              Received
+              {t("quantityReceived")}
             </div>
           );
         },
       },
       {
         field: "materialConform",
-        headerName: "Material Conform ?",
+        headerName: t("materialConform"),
         flex: 0.1,
         sortable: false,
         filterable: false,
@@ -152,9 +152,7 @@ export const ScreenAor = (props) => {
                 whiteSpace: "normal",
               }}
             >
-              Material
-              <br />
-              Conform ?
+              {t("materialConform")}
             </div>
           );
         },
@@ -162,7 +160,7 @@ export const ScreenAor = (props) => {
       // Add a comment section for non-conform material
       {
         field: "comment",
-        headerName: "If not, describe the error.",
+        headerName: t("describeError"),
         flex: 0.2,
         sortable: false,
         filterable: false,
@@ -176,7 +174,7 @@ export const ScreenAor = (props) => {
       },
     ];
 
-    if (rows.length === 0) {
+    if (rows?.length === 0) {
       return <div></div>;
     }
 
@@ -223,7 +221,7 @@ export const ScreenAor = (props) => {
         <Box sx={{ p: 2 }}>
           <div style={{ width: "100%" }}>
             <TextField
-              value="ACKNOWLEDGEMENT OF RECEIPT"
+              value={t("acknowledgementOfReceipt")}
               InputProps={{
                 readOnly: true,
               }}
@@ -234,7 +232,7 @@ export const ScreenAor = (props) => {
               fullWidth
             />
             <TextField
-              value="MATERIAL ORDER"
+              value={t("materialOrder").toUpperCase()}
               InputProps={{
                 readOnly: true,
               }}
@@ -246,26 +244,26 @@ export const ScreenAor = (props) => {
             <CustomDataGrid
               rows={materialsTypeMaterial}
               setRows={setMaterialsTypeMaterial}
-              headerName="Material"
+              headerName={t("material")}
             />
             <CustomDataGrid
               rows={materialsTypeSupply}
               setRows={setMaterialsTypeSupply}
-              headerName="Supply"
+              headerName={t("supply")}
             />
             <CustomDataGrid
               rows={materialsTypeReagent}
               setRows={setMaterialsTypeReagent}
-              headerName="Reagent"
+              headerName={t("reagent")}
             />
             <CustomDataGrid
               rows={materialsTypeDocuments}
               setRows={setMaterialsTypeDocuments}
-              headerName="Document"
+              headerName={t("document")}
             />
           </div>
           <UserInfo
-            title="PERSON IN CHARGE OF RECEPTION"
+            title={t("personInChargeOfReception").toUpperCase()}
             user={shipment?.receivedBy}
             date={dayjs(shipment?.confirmedDeliveryDate).format("DD/MM/YYYY")}
           />
@@ -280,7 +278,7 @@ export const ScreenAor = (props) => {
             }}
             style={{ padding: "16px 88px", margin: "16px" }}
           >
-            Back to order
+            {t("backToOrder")}
           </Button>
         </Box>
       </Paper>

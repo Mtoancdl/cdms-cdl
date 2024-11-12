@@ -2,8 +2,10 @@ import React from "react";
 import { saveAs } from "file-saver";
 import { utils, write } from "xlsx";
 import { Button, Grid } from "@mui/material";
+import { useTranslation } from "react-i18next";
 
 const CSVDownloader = ({ data, filename, name }) => {
+  const { t } = useTranslation();
   const handleDownload = () => {
     const headers = Object.keys(data[0]);
     const aoaData = [headers];
@@ -47,7 +49,7 @@ const CSVDownloader = ({ data, filename, name }) => {
         style={{ padding: "16px 8px", margin: "16px" }}
         fullWidth
       >
-        Download {name}
+        {t("download")} {name}
       </Button>
     </Grid>
   );

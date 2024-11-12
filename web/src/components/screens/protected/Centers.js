@@ -3,7 +3,7 @@ import Paper from "@mui/material/Paper";
 import { useSelector } from "react-redux";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import * as React from "react";
-import { DataGrid } from "@mui/x-data-grid";
+import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
 import Fab from "@mui/material/Fab";
 import LinearProgress from "@mui/material/LinearProgress";
 import AddIcon from "@mui/icons-material/Add";
@@ -13,13 +13,15 @@ import { store } from "../../../store";
 import { useNavigate } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import CSVDownloader from "../../ui/CSVDownloader";
-import { getToday } from "../../ui/DateUtils";
+import { getToday } from "../../ui/utils/DateUtils";
 import CustomFilter from "../../table/CustomFilter";
 import getUniqueOptions from "../../table/getUniqueOptions";
+import { useTranslation } from 'react-i18next';
 
 const SPACING = 50;
 
 export const ScreenCenters = (props) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const user = useSelector((state) => state.user.user);
@@ -32,18 +34,18 @@ export const ScreenCenters = (props) => {
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
   const [selectedCentersForDownload, setSelectedCentersForDownload] =
     React.useState([]);
-        const [countryOptions, setCountryOptions] = React.useState([]);
+  const [countryOptions, setCountryOptions] = React.useState([]);
 
-                React.useEffect(() => {
-          if (centers.length > 0) {
-            setCountryOptions(getUniqueOptions(centers, 'country'));
-          }
-        }, [centers]);
+  React.useEffect(() => {
+    if (centers.length > 0) {
+      setCountryOptions(getUniqueOptions(centers, 'country'));
+    }
+  }, [centers]);
 
   const columns = [
     {
       field: "centerNumber",
-      headerName: "Center number",
+      headerName: t("centerNumber"),
       flex: 0.2,
       renderCell: (params) => (
         <div
@@ -65,13 +67,13 @@ export const ScreenCenters = (props) => {
     },
     {
       field: "country",
-      headerName: "Country",
+      headerName: t("country"),
       flex: 0.2,
       renderCell: (params) => params.value.toUpperCase(),
       filterable: true,
       filterOperators: [
         {
-          label: 'Country',
+          label: t('country'),
           value: 'country',
           getApplyFilterFn: (filterItem) => {
             if (!filterItem.value) {
@@ -90,7 +92,7 @@ export const ScreenCenters = (props) => {
     },
     {
       field: "city",
-      headerName: "City",
+      headerName: t("city"),
       flex: 0.2,
       renderCell: (params) =>
         params.value
@@ -100,10 +102,10 @@ export const ScreenCenters = (props) => {
           )
           .join(" "),
     },
-    { field: "status", headerName: "Status", flex: 0.1 },
+    { field: "status", headerName: t("status"), flex: 0.1 },
     {
       field: "contactName",
-      headerName: "Contact",
+      headerName: t("contact"),
       flex: 0.3,
       renderCell: (params) => {
         if (!params.value || !params.value.includes(",")) {
@@ -123,7 +125,7 @@ export const ScreenCenters = (props) => {
     },
     {
       field: "Protocols",
-      headerName: "Protocol",
+      headerName: t("protocol"),
       flex: 0.2,
       renderCell: (params) => {
         const protocols = params.row.Protocols;
@@ -142,7 +144,6 @@ export const ScreenCenters = (props) => {
     } else {
       navigate("/studies");
     }
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studyId]);
 
@@ -155,7 +156,7 @@ export const ScreenCenters = (props) => {
         }}
       >
         <div style={{ width: "100%", height: "85vh" }}>
-          <DataGrid
+          <LocalizedDataGrid
             disableRowSelectionOnClick
             slots={{
               noRowsOverlay: NoRowOverlay,
@@ -200,7 +201,7 @@ export const ScreenCenters = (props) => {
           <CSVDownloader
             data={selectedCentersForDownload}
             filename={`${studyCode}_centers_${getToday()}`}
-            name="selected centers"
+            name={t("selectedCenters")}
           />
         )}
       </Paper>

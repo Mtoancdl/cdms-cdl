@@ -3,7 +3,6 @@ import Swal from "sweetalert2";
 // success alert
 export function showSuccessAlert(text) {
   return Swal.fire({
-    title: "Success",
     text: text,
     icon: "success",
     timer: 2000,
@@ -41,11 +40,10 @@ export function showInfoAlert(text) {
 // warning alert
 export function showWarningAlert(text) {
   return Swal.fire({
-    title: "Are you sure?",
     text: text,
     icon: "warning",
     showCancelButton: true,
-    confirmButtonText: "Yes, submit",
+    confirmButtonText: "Yes, save",
     cancelButtonText: "No, cancel",
     confirmButtonColor: "#1e3179",
     reverseButtons: true,
@@ -55,7 +53,6 @@ export function showWarningAlert(text) {
 // error alert
 export function showErrorAlert(text) {
   return Swal.fire({
-    title: "Error!",
     text: text,
     icon: "error",
     confirmButtonColor: "#1e3179",

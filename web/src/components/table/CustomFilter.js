@@ -1,7 +1,9 @@
 import React from 'react';
 import { MenuItem, Select, FormControl, InputLabel } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 
 const CustomFilter = ({ label, options, item = {}, applyValue }) => {
+  const { t } = useTranslation();
   const handleFilterChange = (event) => {
     applyValue({ ...item, value: event.target.value });
   };
@@ -19,13 +21,13 @@ const CustomFilter = ({ label, options, item = {}, applyValue }) => {
         label={label}
         renderValue={(selected) => {
           if (selected === '') {
-            return <em>All</em>;
+            return t("all");
           }
           return selected;
         }}
       >
         <MenuItem value="">
-          <em>All</em>
+          {t("all")}
         </MenuItem>
         {options.map((option) => (
           <MenuItem key={option.value} value={option.value}>

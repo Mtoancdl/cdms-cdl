@@ -1,39 +1,31 @@
 import Grid from "@mui/material/Grid";
 import Paper from "@mui/material/Paper";
-import { DataGrid } from "@mui/x-data-grid";
 import Fab from "@mui/material/Fab";
 import AddIcon from "@mui/icons-material/Add";
 import * as React from "react";
 import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-import {
-  getOrders,
-  getOrdersbyCenter,
-  getOrdersbyStudy,
-  updateOrder,
-} from "../../../redux/actions/order";
+import { getOrders, getOrdersbyCenter } from "../../../redux/actions/order";
+import { getOrdersbyStudy, updateOrder } from "../../../redux/actions/order";
 import { store } from "../../../store";
 import moment from "moment";
 import { useLocation, useNavigate } from "react-router-dom";
 import CSVDownloader from "../../ui/CSVDownloader";
 import { isWeekend } from "date-fns";
-import {
-  Button,
-  Checkbox,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-} from "@mui/material";
+import { Button, Checkbox, Dialog } from "@mui/material";
+import { DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
 import { showSuccessAlert } from "../../ui/utils/AlertUtils";
 import CustomFilter from "../../table/CustomFilter";
 import getUniqueOptions from "../../table/getUniqueOptions";
+import { useTranslation } from "react-i18next";
+import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
 
 const SPACING = 50;
 
 export const ScreenOrders = (props) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const orders = useSelector((state) => state.order.orders);
@@ -73,15 +65,15 @@ export const ScreenOrders = (props) => {
   const handleFSConfirm = () => {
     store.dispatch(updateOrder(selectedOrder.id, { isFirstSupply }));
     setFSDialogOpen(false);
-    showSuccessAlert("Order updated successfully");
+    showSuccessAlert(t("orderUpdatedSuccessfully"));
   };
 
   function calculateProcessingTime(order) {
-    if (!order.sendingDate || order.sendingDate === "Not sent yet") {
+    if (!order.sendingDate || order.sendingDate === t("notSentYet")) {
       return "";
     }
     if (order.isFirstSupply) {
-      return "First Supply";
+      return t("firstSupply");
     }
     const orderDate = moment(order.orderDate, "DD/MM/YYYY")
       .startOf("day")
@@ -92,7 +84,7 @@ export const ScreenOrders = (props) => {
 
     // Check if the sendingDate is before the orderDate
     if (sendingDate < orderDate) {
-      return "Not Possible";
+      return t("notPossible");
     }
 
     let workingDays = 0;
@@ -113,7 +105,7 @@ export const ScreenOrders = (props) => {
   const columns = [
     {
       field: "orderNumber",
-      headerName: "#Order",
+      headerName: t("orderNumber"),
       minWidth: 150,
       renderCell: (params) => (
         <div
@@ -142,35 +134,39 @@ export const ScreenOrders = (props) => {
     },
     {
       field: "status",
-      headerName: "Status",
-      flex: 2,
-      minWidth: 150,
-      filterable: true,
-      renderCell: (params) => params.value,
-      filterOperators: [
-        {
-          label: "Status",
-          value: "status",
-          getApplyFilterFn: (filterItem) => {
-            if (!filterItem.value) {
-              return null;
-            }
-            return ({ value }) => value === filterItem.value;
-          },
-          InputComponent: (props) => (
-            <CustomFilter label="Status" {...props} options={statusOptions} />
-          ),
+    headerName: t("status"),
+    flex: 2,
+    minWidth: 150,
+    filterable: true,
+    renderCell: (params) => t(`statusValues.${params.value}`),
+    filterOperators: [
+      {
+        label: t("status"),
+        value: "status",
+        getApplyFilterFn: (filterItem) => {
+          if (!filterItem.value) {
+            return null;
+          }
+          return ({ value }) => value === filterItem.value;
         },
-      ],
+        InputComponent: (props) => (
+          <CustomFilter
+            label={t("status")}
+            {...props}
+            options={statusOptions}
+          />
+        ),
+      },
+    ],
     },
     {
       field: "orderDate",
       type: "date",
-      headerName: "Order Date",
+      headerName: t("orderDate"),
       minWidth: 150,
       renderHeader: () => (
         <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          Order date
+          {t("orderDate")}
           <br />
           <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
         </div>
@@ -185,11 +181,11 @@ export const ScreenOrders = (props) => {
     {
       field: "sendingDate",
       type: "date",
-      headerName: "Sending Date",
+      headerName: t("sendingDate"),
       minWidth: 150,
       renderHeader: () => (
         <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          Sending date
+          {t("sendingDate")}
           <br />
           <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>{" "}
         </div>
@@ -200,17 +196,17 @@ export const ScreenOrders = (props) => {
       renderCell: (params) => {
         return params.value
           ? moment(params.value).format("DD/MM/YYYY")
-          : "Not sent yet";
+          : t("notSentYet");
       },
     },
     {
       field: "deliveryDate",
       type: "date",
       minWidth: 150,
-      headerName: "Delivery Date",
+      headerName: t("deliveryDate"),
       renderHeader: () => (
         <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          Delivery Date
+          {t("deliveryDate")}
           <br />
           <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>{" "}
         </div>
@@ -221,19 +217,19 @@ export const ScreenOrders = (props) => {
       renderCell: (params) => {
         return params.value
           ? moment(params.value).format("DD/MM/YYYY")
-          : "Not delivered yet";
+          : t("notDeliveredYet");
       },
     },
     {
       field: "centerValidatedDate",
       minWidth: 150,
       type: "date",
-      headerName: "Center Validated Date",
+      headerName: t("centerValidatedDate"),
       renderHeader: () => (
         <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          Center validation
+          {t("centerValidatedDate")}
           <br />
-          date <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
+          <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
         </div>
       ),
       valueGetter: (params) => {
@@ -242,7 +238,7 @@ export const ScreenOrders = (props) => {
       renderCell: (params) => {
         return params.value
           ? moment(params.value).format("DD/MM/YYYY")
-          : "Not validated yet";
+          : t("notValidatedYet");
       },
     },
   ];
@@ -250,26 +246,24 @@ export const ScreenOrders = (props) => {
     columns.push(
       {
         field: "processingTime",
-        headerName: "Processing Time",
+        headerName: t("processingTime"),
         minWidth: 130,
         renderHeader: () => (
           <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-            Processing
-            <br />
-            time
+            {t("processingTime")}
           </div>
         ),
         valueGetter: (params) => calculateProcessingTime(params.row),
       },
       {
         field: "carrier",
-        headerName: "Carrier",
+        headerName: t("carrier"),
         minWidth: 130,
         filterable: true,
         renderCell: (params) => params.value,
         filterOperators: [
           {
-            label: "Carrier",
+            label: t("carrier"),
             value: "carrier",
             getApplyFilterFn: (filterItem) => {
               if (!filterItem.value) {
@@ -279,7 +273,7 @@ export const ScreenOrders = (props) => {
             },
             InputComponent: (props) => (
               <CustomFilter
-                label="Carrier"
+                label={t("carrier")}
                 options={carrierOptions}
                 {...props}
               />
@@ -289,25 +283,25 @@ export const ScreenOrders = (props) => {
       },
       {
         field: "packingSlip",
-        headerName: "Airwaybill",
+        headerName: t("airwaybill"),
         headerAlign: "left",
         minWidth: 130,
       },
-      { field: "comment", headerName: "Comment", minWidth: 300 }
+      { field: "comment", headerName: t("comment"), minWidth: 300 }
     );
   }
 
   if (!centerId) {
     columns.unshift({
       field: "centerNumber",
-      headerName: "Center",
+      headerName: t("center"),
       flex: 1,
       minWidth: 100,
       filterable: true,
       renderCell: (params) => params.value,
       filterOperators: [
         {
-          label: "Center",
+          label: t("center"),
           value: "centerNumber",
           getApplyFilterFn: (filterItem) => {
             if (!filterItem.value) {
@@ -326,14 +320,14 @@ export const ScreenOrders = (props) => {
   if (!studyId && cdlUser) {
     columns.unshift({
       field: "studyCode",
-      headerName: "Study code",
+      headerName: t("studyCode"),
       flex: 1,
       minWidth: 110,
       filterable: true,
       renderCell: (params) => params.value,
       filterOperators: [
         {
-          label: "Study code",
+          label: t("studyCode"),
           value: "studyCode",
           getApplyFilterFn: (filterItem) => {
             if (!filterItem.value) {
@@ -364,39 +358,43 @@ export const ScreenOrders = (props) => {
     if (orders.length > 0) {
       setOrdersWithFormattedDates(
         // todo : remove the filter when study is validated
-        orders.filter(order => order.Center.Study.cdlStudyCode !== '2021-07').map((order) => ({
-          studyCode: order.Center?.Study?.cdlStudyCode,
-          sponsorCode: order.Center?.Study?.sponsorStudyCode,
-          id: order.id,
-          studyId: order.Center?.Study?.id,
-          centerId: order.centerId,
-          orderNumber: order.orderNumber,
-          status: order.status,
-          isFirstSupply: order.isFirstSupply,
-          orderDate: new Date(order.orderDate),
-          centerNumber: order.Center.centerNumber,
-          sendingDate:
-            order.shipments.length > 0
-              ? new Date(order.shipments[0].sendingDate)
-              : null,
-          deliveryDate:
-            order.shipments && order.shipments.length > 0
-              ? order.shipments[0].deliveryDate
-                ? new Date(order.shipments[0].deliveryDate)
-                : null
-              : null,
-          centerValidatedDate:
-            order.shipments && order.shipments.length > 0
-              ? order.shipments[0].confirmedDeliveryDate
-                ? new Date(order.shipments[0].confirmedDeliveryDate)
-                : null
-              : null,
-          carrier:
-            order.shipments.length > 0 ? order.shipments[0].carrier : null,
-          packingSlip:
-            order.shipments.length > 0 ? order.shipments[0].packingSlip : null,
-          comment: order.comment,
-        }))
+        orders
+          .filter((order) => order.Center.Study.cdlStudyCode !== "2021-07")
+          .map((order) => ({
+            studyCode: order.Center?.Study?.cdlStudyCode,
+            sponsorCode: order.Center?.Study?.sponsorStudyCode,
+            id: order.id,
+            studyId: order.Center?.Study?.id,
+            centerId: order.centerId,
+            orderNumber: order.orderNumber,
+            status: order.status,
+            isFirstSupply: order.isFirstSupply,
+            orderDate: new Date(order.orderDate),
+            centerNumber: order.Center.centerNumber,
+            sendingDate:
+              order.shipments.length > 0
+                ? new Date(order.shipments[0].sendingDate)
+                : null,
+            deliveryDate:
+              order.shipments && order.shipments.length > 0
+                ? order.shipments[0].deliveryDate
+                  ? new Date(order.shipments[0].deliveryDate)
+                  : null
+                : null,
+            centerValidatedDate:
+              order.shipments && order.shipments.length > 0
+                ? order.shipments[0].confirmedDeliveryDate
+                  ? new Date(order.shipments[0].confirmedDeliveryDate)
+                  : null
+                : null,
+            carrier:
+              order.shipments.length > 0 ? order.shipments[0].carrier : null,
+            packingSlip:
+              order.shipments.length > 0
+                ? order.shipments[0].packingSlip
+                : null,
+            comment: order.comment,
+          }))
       );
     }
   }, [orders]);
@@ -423,7 +421,7 @@ export const ScreenOrders = (props) => {
         }}
       >
         <div style={{ width: "100%", height: "90vh" }}>
-          <DataGrid
+          <LocalizedDataGrid
             slots={{
               noRowsOverlay: NoRowOverlay,
               loadingOverlay: LinearProgress,
@@ -464,14 +462,14 @@ export const ScreenOrders = (props) => {
               }
             }}
           />
-          <Dialog
+           <Dialog
             PaperProps={{
               style: { padding: "20px" },
             }}
             open={FSDialogOpen}
             onClose={() => setFSDialogOpen(false)}
           >
-            <DialogTitle>Is this order First Supply ?</DialogTitle>
+            <DialogTitle>{t("isFirstSupplyOrder")}</DialogTitle>
             <DialogContent>
               <FormControlLabel
                 control={
@@ -481,24 +479,24 @@ export const ScreenOrders = (props) => {
                     aria-label="FirstSupply"
                   />
                 }
-                label="First Supply"
+                label={t("firstSupply")}
               />
             </DialogContent>
             <DialogActions>
-              <Button onClick={() => setFSDialogOpen(false)}>Close</Button>
+              <Button onClick={() => setFSDialogOpen(false)}>{t("close")}</Button>
               <Button onClick={handleFSConfirm} variant="contained">
-                Confirm
+                {t("confirm")}
               </Button>
             </DialogActions>
           </Dialog>
-        </div>
-        {selectedRows.length > 0 && (
-          <CSVDownloader
-            data={selectedRows}
-            filename={filename}
-            name="Selected Orders"
-          />
-        )}
+          </div>
+          {selectedRows.length > 0 && (
+            <CSVDownloader
+              data={selectedRows}
+              filename={filename}
+              name={t("selectedOrders")}
+            />
+          )}
       </Paper>
       {centerId && (
         <Fab

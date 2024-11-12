@@ -27,9 +27,11 @@ import {
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 
 export const ScreenAorForm = (props) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const orderId = location.state.orderId;
@@ -66,33 +68,33 @@ export const ScreenAorForm = (props) => {
 
   React.useEffect(() => {
     setMaterialsTypeMaterial(
-      order.Supplies.filter(
+      order?.Supplies.filter(
         (supply) =>
           supply.Material.type === "material" &&
           getShippingQuantity(supply) !== 0
       )
     );
     setMaterialsTypeSupply(
-      order.Supplies.filter(
+      order?.Supplies.filter(
         (supply) =>
           supply.Material.type === "supply" && getShippingQuantity(supply) !== 0
       )
     );
     setMaterialsTypeReagent(
-      order.Supplies.filter(
+      order?.Supplies.filter(
         (supply) =>
           supply.Material.type === "reagent" &&
           getShippingQuantity(supply) !== 0
       )
     );
     setMaterialsTypeDocuments(
-      order.Supplies.filter(
+      order?.Supplies.filter(
         (supply) =>
           supply.Material.type === "document" &&
           getShippingQuantity(supply) !== 0
       )
     );
-  }, [shipment, getShippingQuantity, order.Supplies]);
+  }, [shipment, getShippingQuantity, order?.Supplies]);
 
   const handleSubmitAor = async () => {
     const allRows = [
@@ -109,7 +111,7 @@ export const ScreenAorForm = (props) => {
 
     if (invalidRow) {
       showErrorAlert(
-        "A material was not checked as conform. If not conform, please describe the error in the comment section."
+        t("materialNotConformError")
       );
       return;
     }
@@ -121,12 +123,12 @@ export const ScreenAorForm = (props) => {
         row.quantityReceived === undefined
     );
     if (blankQuantityRow) {
-      showErrorAlert("The quantity received cannot be blank");
+      showErrorAlert(t("blankQuantityError"));
       return;
     }
-
+    
     const result = await showWarningAlert(
-      "The Acknowledgement of Receipt will not be editable after submission."
+      t("aorNotEditableWarning")
     );
 
     if (result.isConfirmed) {
@@ -177,7 +179,7 @@ export const ScreenAorForm = (props) => {
       <TextField
         value={inputVal}
         onChange={(e) => setInputVal(e.target.value)}
-        placeholder="comment"
+        placeholder={t("comment")}
       />
     );
   };
@@ -208,11 +210,13 @@ export const ScreenAorForm = (props) => {
     );
   };
 
-  React.useEffect(() => {
-    getShipmentById(order.shipments[shipmentIndex].id).then((shipment) => {
-      setShipment(shipment);
-    });
-  }, [order.shipments, shipmentIndex]);
+    React.useEffect(() => {
+    if (order?.shipments && order.shipments[shipmentIndex]) {
+      getShipmentById(order.shipments[shipmentIndex].id).then((shipment) => {
+        setShipment(shipment);
+      });
+    }
+  }, [order?.shipments, shipmentIndex]);
 
   const CustomDataGrid = ({ rows, setRows, headerName }) => {
     const columns = [
@@ -227,7 +231,7 @@ export const ScreenAorForm = (props) => {
       },
       {
         field: "shippingQuantity",
-        headerName: "Sent Quantity",
+        headerName: t("quantitySent"),
         flex: 0.1,
         sortable: false,
         filterable: false,
@@ -248,16 +252,14 @@ export const ScreenAorForm = (props) => {
                 padding: "5px",
               }}
             >
-              Quantity
-              <br />
-              Sent
+              {t("quantitySent")}
             </div>
           );
         },
       },
       {
         field: "quantityReceived",
-        headerName: "Quantity Received",
+        headerName: t("quantityReceived"),
         flex: 0.1,
         sortable: false,
         filterable: false,
@@ -279,7 +281,7 @@ export const ScreenAorForm = (props) => {
                   setRows(newRows);
                 }
               }}
-              placeholder="quantity"
+              placeholder={t("quantity")}
               inputProps={{ min: 0 }}
             />
           );
@@ -293,16 +295,14 @@ export const ScreenAorForm = (props) => {
                 padding: "5px",
               }}
             >
-              Quantity
-              <br />
-              Received
+             {t("quantityReceived")}
             </div>
           );
         },
       },
       {
         field: "materialConform",
-        headerName: "Material Conform ?",
+        headerName: t("materialConform"),
         flex: 0.1,
         sortable: false,
         filterable: false,
@@ -331,9 +331,7 @@ export const ScreenAorForm = (props) => {
                 whiteSpace: "normal",
               }}
             >
-              Material
-              <br />
-              Conform ?
+              {t("materialConform")}
             </div>
           );
         },
@@ -341,7 +339,7 @@ export const ScreenAorForm = (props) => {
       // comment section for non-conform material
       {
         field: "comment",
-        headerName: "If not, describe the error.",
+        headerName: t("describeError"),
         flex: 0.2,
         sortable: false,
         filterable: false,
@@ -398,87 +396,84 @@ export const ScreenAorForm = (props) => {
       >
         <Box sx={{ p: 2 }}>
           <div style={{ width: "100%" }}>
-            <TextField
-              value="ACKNOWLEDGEMENT OF RECEIPT"
-              InputProps={{
-                readOnly: true,
-              }}
-              inputProps={{
-                style: { textAlign: "center", fontWeight: "bold" },
-              }}
-              sx={{ marginBottom: 2 }}
-              fullWidth
-            />
-            <TextField
-              value="MATERIAL ORDER"
-              InputProps={{
-                readOnly: true,
-              }}
-              inputProps={{
-                style: { textAlign: "center" },
-              }}
-              fullWidth
-            />
-            <CustomDataGrid
-              rows={materialsTypeMaterial}
-              setRows={setMaterialsTypeMaterial}
-              headerName="Material"
-            />
-            <CustomDataGrid
-              rows={materialsTypeSupply}
-              setRows={setMaterialsTypeSupply}
-              headerName="Supply"
-            />
-            <CustomDataGrid
-              rows={materialsTypeReagent}
-              setRows={setMaterialsTypeReagent}
-              headerName="Reagent"
-            />
-            <CustomDataGrid
-              rows={materialsTypeDocuments}
-              setRows={setMaterialsTypeDocuments}
-              headerName="Document"
-            />
-            {adminUser && (
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "center",
-                  marginTop: 4,
-                }}
-              >
-                <LocalizationProvider
-                  dateAdapter={AdapterDayjs}
-                  adapterLocale="en-gb"
-                >
-                  <DatePicker
-                    label="Date of Reception"
-                    name="confirmedDate"
-                    value={dayjs(confirmedDate)}
-                    onChange={(newValue) => {
-                      setConfirmedDate(newValue.format("YYYY-MM-DD"));
-                    }}
-                    format="DD/MM/YYYY"
-                    maxDate={dayjs()}
-                  />
-                </LocalizationProvider>
-              </Box>
-            )}
-          </div>
-          <UserInfo
-            title={"PERSON IN CHARGE OF RECEPTION"}
-            user={user}
-            date={new Date().toLocaleDateString()}
+          <TextField
+      value={t("acknowledgementOfReceipt")}
+      InputProps={{
+        readOnly: true,
+      }}
+      inputProps={{
+        style: { textAlign: "center", fontWeight: "bold" },
+      }}
+      sx={{ marginBottom: 2 }}
+      fullWidth
+    />
+    <TextField
+      value={t("materialOrder").toUpperCase()}
+      InputProps={{
+        readOnly: true,
+      }}
+      inputProps={{
+        style: { textAlign: "center" },
+      }}
+      fullWidth
+    />
+    <CustomDataGrid
+      rows={materialsTypeMaterial}
+      setRows={setMaterialsTypeMaterial}
+      headerName={t("material")}
+    />
+    <CustomDataGrid
+      rows={materialsTypeSupply}
+      setRows={setMaterialsTypeSupply}
+      headerName={t("supply")}
+    />
+    <CustomDataGrid
+      rows={materialsTypeReagent}
+      setRows={setMaterialsTypeReagent}
+      headerName={t("reagent")}
+    />
+    <CustomDataGrid
+      rows={materialsTypeDocuments}
+      setRows={setMaterialsTypeDocuments}
+      headerName={t("document")}
+    />
+    {adminUser && (
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          marginTop: 4,
+        }}
+      >
+        <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
+          <DatePicker
+            label={t("dateOfReception")}
+            name="confirmedDate"
+            value={dayjs(confirmedDate)}
+            onChange={(newValue) => {
+              setConfirmedDate(newValue.format("YYYY-MM-DD"));
+            }}
+            format="DD/MM/YYYY"
+            maxDate={dayjs()}
           />
-          <div style={{ display: "flex", justifyContent: "flex-end" }}>
-            <Button
-              variant="contained"
-              color="primary"
-              onClick={handleSubmitAor}
-              style={{ padding: "16px 88px", margin: "16px" }}
-            >
-              Submit
-            </Button>
+        </LocalizationProvider>
+      </Box>
+    )}
+  </div>
+  <UserInfo
+    title={t("personInChargeOfReception").toUpperCase()}
+    user={user}
+    date={new Date().toLocaleDateString()}
+  />
+  <div style={{ display: "flex", justifyContent: "flex-end" }}>
+    <Button
+      variant="contained"
+      color="primary"
+      onClick={handleSubmitAor}
+      style={{ padding: "16px 88px", margin: "16px" }}
+    >
+      {t("save")}
+    </Button>
           </div>
         </Box>
       </Paper>

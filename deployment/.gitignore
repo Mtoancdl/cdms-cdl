@@ -2,3 +2,5 @@
 
 # dependencies
 vault
+
+./inventory/host_vars

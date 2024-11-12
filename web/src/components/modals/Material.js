@@ -1,3 +1,4 @@
+import React from "react";
 import FormControl from "@mui/material/FormControl";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
@@ -14,11 +15,12 @@ import MenuItem from "@mui/material/MenuItem";
 import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import OutlinedInput from "@mui/material/OutlinedInput";
-import * as React from "react";
 import { showSuccessAlert } from "../ui/utils/AlertUtils";
 import { getProtocols } from "../../services/protocolService";
+import { useTranslation } from "react-i18next";
 
 export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
+  const { t } = useTranslation();
   const [name, setName] = React.useState("");
   const [type, setType] = React.useState("");
   const [status, setStatus] = React.useState("");
@@ -48,15 +50,15 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
         })
       ).then(() => onClose(true));
     } else {
-      setErrorMessage("Please fill all required fields");
+      setErrorMessage(t("pleaseFillAllRequiredFields"));
     }
   };
 
   React.useEffect(() => {
     if (created) {
-      showSuccessAlert("The material was successfully created");
+      showSuccessAlert(t("materialCreatedSuccess"));
     }
-  }, [created]);
+  }, [created, t]);
 
   React.useEffect(() => {
     const fetchProtocols = async () => {
@@ -100,12 +102,12 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <Typography variant="h6" component="h2">
-              Create a material
+              {t("createMaterial")}
             </Typography>
           </Grid>
           <Grid item xs={12}>
             <Typography variant="body1" gutterBottom>
-              Please indicate the following field to create a material
+              {t("pleaseIndicateFields")}
             </Typography>
           </Grid>
           <Grid item xs={12}>
@@ -118,56 +120,56 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
                   setName(event.target.value);
                 }}
                 id="input-name"
-                label="Name"
+                label={t("name")}
               />
             </FormControl>
           </Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <InputLabel id="type-label">Type</InputLabel>
+              <InputLabel id="type-label">{t("type")}</InputLabel>
               <Select
                 labelId="type-label"
-                label="Type"
+                label={t("type")}
                 id="type"
                 name="type"
                 value={type}
                 onChange={(event) => setType(event.target.value)}
                 required
               >
-                <MenuItem value={"material"}>Kit</MenuItem>
-                <MenuItem value={"supply"}>Supply</MenuItem>
-                <MenuItem value={"reagent"}>Reagent</MenuItem>
-                <MenuItem value={"document"}>Document</MenuItem>
+                <MenuItem value={"material"}>{t("kit")}</MenuItem>
+                <MenuItem value={"supply"}>{t("supply")}</MenuItem>
+                <MenuItem value={"reagent"}>{t("reagent")}</MenuItem>
+                <MenuItem value={"document"}>{t("document")}</MenuItem>
               </Select>
             </FormControl>
           </Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <InputLabel id="status-label">Status</InputLabel>
+              <InputLabel id="status-label">{t("status")}</InputLabel>
               <Select
                 labelId="status-label"
-                label="Status"
+                label={t("status")}
                 id="status"
                 name="status"
                 value={status}
                 onChange={(event) => setStatus(event.target.value)}
                 required
               >
-                <MenuItem value={"active"}>Active</MenuItem>
-                <MenuItem value={"planned"}>Planned</MenuItem>
+                <MenuItem value={"active"}>{t("active")}</MenuItem>
+                <MenuItem value={"planned"}>{t("planned")}</MenuItem>
               </Select>
             </FormControl>
           </Grid>
           <Grid item xs={12}>
-            <FormControl fullWidth >
-              <InputLabel id="select-protocol">Protocol</InputLabel>
+            <FormControl fullWidth>
+              <InputLabel id="select-protocol">{t("protocol")}</InputLabel>
               <Select
                 labelId="select-protocol"
                 id="select-protocol"
                 value={selectedProtocolId}
                 onChange={handleProtocolChange}
                 name="select-protocol"
-                label="Protocol"
+                label={t("protocol")}
               >
                 {protocols.map((protocol) => (
                   <MenuItem key={protocol.id} value={protocol.id}>
@@ -179,12 +181,12 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
           </Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <InputLabel id="study-label">Study</InputLabel>
+              <InputLabel id="study-label">{t("study")}</InputLabel>
               <Select
                 labelId="study-label"
                 id="study-select"
                 value={studyCode}
-                input={<OutlinedInput label="Study" />}
+                input={<OutlinedInput label={t("study")} />}
                 disabled
               >
                 <MenuItem value={studyCode}>{studyCode}</MenuItem>
@@ -198,25 +200,25 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
               fullWidth
               variant="contained"
               disabled={isLoading}
-              sx={{ mt: 3, mb: 2, padding: 2}}
+              sx={{ mt: 3, mb: 2, padding: 2 }}
             >
-              Create
+              {t("create")}
             </Button>
-          </Grid></Grid>
-          {errorMessage && 
-            <p style={{
-              color: '#721c24',
-              backgroundColor: '#f8d7da',
-              borderColor: '#f5c6cb',
-              padding: '.75rem 1.25rem',
-              marginBottom: '1rem',
-              border: '1px solid transparent',
-              borderRadius: '.25rem'
-            }}>
-              {errorMessage}
-            </p>
-          }
-        
+          </Grid>
+        </Grid>
+        {errorMessage && 
+          <p style={{
+            color: '#721c24',
+            backgroundColor: '#f8d7da',
+            borderColor: '#f5c6cb',
+            padding: '.75rem 1.25rem',
+            marginBottom: '1rem',
+            border: '1px solid transparent',
+            borderRadius: '.25rem'
+          }}>
+            {errorMessage}
+          </p>
+        }
       </Box>
     </Modal>
   );

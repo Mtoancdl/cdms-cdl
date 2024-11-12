@@ -3,7 +3,7 @@ import Paper from "@mui/material/Paper";
 import { useSelector } from "react-redux";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import * as React from "react";
-import { DataGrid } from "@mui/x-data-grid";
+import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
 import Fab from "@mui/material/Fab";
 import LinearProgress from "@mui/material/LinearProgress";
 import AddIcon from "@mui/icons-material/Add";
@@ -17,10 +17,12 @@ import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import { showSuccessAlert } from "../../ui/utils/AlertUtils";
+import { useTranslation } from "react-i18next";
 
 const SPACING = 50;
 
 export const ScreenSponsors = (props) => {
+  const { t } = useTranslation();
   const sponsors = useSelector((state) => state.sponsor.sponsors);
   const isLoading = useSelector((state) => state.sponsor.isLoadingSponsors);
   const user = useSelector((state) => state.user.user);
@@ -31,7 +33,7 @@ export const ScreenSponsors = (props) => {
   const updatedSponsor = useSelector((state) => state.sponsor.updatedSponsor);
 
   const handleCellDoubleClick = (params) => {
-    if (params.field === 'name' && admin)  {
+    if (params.field === "name" && admin) {
       setSelectedSponsor(params.row);
       setOpenDialog(true);
     }
@@ -40,7 +42,7 @@ export const ScreenSponsors = (props) => {
   const handleSave = async () => {
     setOpenDialog(false);
     await store.dispatch(updateSponsor(selectedSponsor));
-    showSuccessAlert('Sponsor updated successfully');
+    showSuccessAlert("Sponsor updated successfully");
   };
 
   React.useEffect(() => {
@@ -48,10 +50,10 @@ export const ScreenSponsors = (props) => {
   }, [updatedSponsor]);
 
   const columns = [
-    { field: "name", headerName: "Name", flex: 0.2 },
-    { field: "address", headerName: "Address", flex: 0.3 },
-    { field: "city", headerName: "City", flex: 0.2 },
-    { field: "country", headerName: "Country", flex: 0.2 },
+    { field: "name", headerName: t("name"), flex: 0.2 },
+    { field: "address", headerName: t("address"), flex: 0.3 },
+    { field: "city", headerName: t("city"), flex: 0.2 },
+    { field: "country", headerName: t("country"), flex: 0.2 },
   ];
 
   return (
@@ -63,7 +65,7 @@ export const ScreenSponsors = (props) => {
         }}
       >
         <div style={{ width: "100%", height: "85vh" }}>
-          <DataGrid
+          <LocalizedDataGrid
             disableRowSelectionOnClick
             slots={{
               noRowsOverlay: NoRowOverlay,
@@ -83,54 +85,76 @@ export const ScreenSponsors = (props) => {
             onCellDoubleClick={handleCellDoubleClick}
           />
         </div>
-        <Dialog PaperProps={{
-              style: { padding: "20px" },
-            }} open={openDialog} onClose={() => setOpenDialog(false)}>
-        <DialogTitle>Edit Sponsor</DialogTitle>
-        <DialogContent>
-          <TextField
-            autoFocus
-            margin="dense"
-            label="Name"
-            type="text"
-            fullWidth
-            value={selectedSponsor?.name || ''}
-            onChange={(e) => setSelectedSponsor({ ...selectedSponsor, name: e.target.value })}
-          />
-          <TextField
-            margin="dense"
-            label="Address"
-            type="text"
-            fullWidth
-            value={selectedSponsor?.address || ''}
-            onChange={(e) => setSelectedSponsor({ ...selectedSponsor, address: e.target.value })}
-          />
-          <TextField
-            margin="dense"
-            label="City"
-            type="text"
-            fullWidth
-            value={selectedSponsor?.city || ''}
-            onChange={(e) => setSelectedSponsor({ ...selectedSponsor, city: e.target.value })}
-          />
-          <TextField
-            margin="dense"
-            label="Country"
-            type="text"
-            fullWidth
-            value={selectedSponsor?.country || ''}
-            onChange={(e) => setSelectedSponsor({ ...selectedSponsor, country: e.target.value })}
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button variant="outlined" onClick={() => setOpenDialog(false)} color="primary">
-            Cancel
-          </Button>
-          <Button variant="contained" onClick={handleSave} color="primary">
-            Save
-          </Button>
-        </DialogActions>
-      </Dialog>
+        <Dialog
+          PaperProps={{
+            style: { padding: "20px" },
+          }}
+          open={openDialog}
+          onClose={() => setOpenDialog(false)}
+        >
+          <DialogTitle>{t("editSponsor")}</DialogTitle>
+          <DialogContent>
+            <TextField
+              autoFocus
+              margin="dense"
+              label={t("name")}
+              type="text"
+              fullWidth
+              value={selectedSponsor?.name || ""}
+              onChange={(e) =>
+                setSelectedSponsor({ ...selectedSponsor, name: e.target.value })
+              }
+            />
+            <TextField
+              margin="dense"
+              label={t("address")}
+              type="text"
+              fullWidth
+              value={selectedSponsor?.address || ""}
+              onChange={(e) =>
+                setSelectedSponsor({
+                  ...selectedSponsor,
+                  address: e.target.value,
+                })
+              }
+            />
+            <TextField
+              margin="dense"
+              label={t("city")}
+              type="text"
+              fullWidth
+              value={selectedSponsor?.city || ""}
+              onChange={(e) =>
+                setSelectedSponsor({ ...selectedSponsor, city: e.target.value })
+              }
+            />
+            <TextField
+              margin="dense"
+              label={t("country")}
+              type="text"
+              fullWidth
+              value={selectedSponsor?.country || ""}
+              onChange={(e) =>
+                setSelectedSponsor({
+                  ...selectedSponsor,
+                  country: e.target.value,
+                })
+              }
+            />
+          </DialogContent>
+          <DialogActions>
+            <Button
+              variant="outlined"
+              onClick={() => setOpenDialog(false)}
+              color="primary"
+            >
+              {t("cancel")}
+            </Button>
+            <Button variant="contained" onClick={handleSave} color="primary">
+              {t("save")}
+            </Button>
+          </DialogActions>
+        </Dialog>
       </Paper>
       <Fab
         color="primary"

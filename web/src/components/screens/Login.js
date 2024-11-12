@@ -13,8 +13,10 @@ import { store } from "../../store";
 import { useSelector } from "react-redux";
 import { loginAction } from "../../redux/actions/root";
 import { showErrorAlert } from "../ui/utils/AlertUtils";
+import { useTranslation } from 'react-i18next';
 
 export default function Login() {
+  const { t } = useTranslation();
   const error = useSelector((state) => state.root.error);
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -31,11 +33,12 @@ export default function Login() {
     if (error) {
       let errorMessage = error.message;
       if (error.message.includes('500')) {
-        errorMessage = 'Invalid email or password. Try again.';
+        errorMessage = t('invalidEmailOrPassword');
       }
       showErrorAlert(errorMessage);
     }
-  }, [error]);
+  }, [error, t]);
+
   return (
     <div>
       <Grid container component="main" sx={{ height: "100vh" }}>
@@ -81,7 +84,7 @@ export default function Login() {
                 required
                 fullWidth
                 id="email"
-                label="Email Address"
+                label={t("emailAddress")}
                 name="email"
                 autoComplete="email"
                 autoFocus
@@ -91,14 +94,14 @@ export default function Login() {
                 required
                 fullWidth
                 name="password"
-                label="Password"
+                label={t("password")}
                 type="password"
                 id="password"
                 autoComplete="current-password"
               />
               <FormControlLabel
                 control={<Checkbox value="remember" color="primary" />}
-                label="Remember me"
+                label={t("rememberMe")}
               />
               <Button
                 type="submit"
@@ -106,7 +109,7 @@ export default function Login() {
                 variant="contained"
                 sx={{ mt: 3, mb: 2 }}
               >
-                Sign In
+                {t("signIn")}
               </Button>
               <Copyright sx={{ mt: 5 }} />
             </Box>

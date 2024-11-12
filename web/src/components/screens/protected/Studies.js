@@ -1,6 +1,5 @@
 import Grid from "@mui/material/Grid";
 import Paper from "@mui/material/Paper";
-import { DataGrid } from "@mui/x-data-grid";
 import Fab from "@mui/material/Fab";
 import AddIcon from "@mui/icons-material/Add";
 import { ModalStudy } from "../../modals/Study";
@@ -21,12 +20,15 @@ import { getCenters } from "../../../redux/actions/center";
 import { Select, MenuItem, Button } from "@mui/material";
 import { Typography } from "@mui/material";
 import CSVDownloader from "../../ui/CSVDownloader";
-import { getToday } from "../../ui/DateUtils";
+import { getToday } from "../../ui/utils/DateUtils";
 import { showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
+import { useTranslation } from 'react-i18next';
+import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
 
 const SPACING = 50;
 
 export const ScreenStudies = (props) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
   const sponsorUser = user.organization === "Sponsor";
@@ -46,7 +48,7 @@ export const ScreenStudies = (props) => {
   const updated = useSelector((state) => state.study.updatedStudy);
 
   const saveChanges = async () => {
-    const result = await showWarningAlert("You're about to update a study");
+    const result = await showWarningAlert(t("You're about to update a study"));
     if (result.isConfirmed) {
       for (const id in changes) {
         const newStatus = changes[id];
@@ -62,9 +64,10 @@ export const ScreenStudies = (props) => {
 
   React.useEffect(() => {
     if (updated) {
-      showSuccessAlert("The study was successfully updated");
+      showSuccessAlert(t("The study was successfully updated"));
       store.dispatch(resetStudy());
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [updated]);
 
   React.useEffect(() => {
@@ -113,7 +116,7 @@ export const ScreenStudies = (props) => {
   let columns = [
     {
       field: "sponsorName",
-      headerName: "Sponsor",
+      headerName: t("sponsor"),
       flex: 0.4,
       renderCell: (params) => (
         <Typography variant="body1">{params.value}</Typography>
@@ -121,7 +124,7 @@ export const ScreenStudies = (props) => {
     },
     {
       field: "cdlStudyCode",
-      headerName: "CDL study code",
+      headerName: t("cdlStudyCode"),
       flex: 0.2,
       renderCell: (params) => (
         <div
@@ -134,7 +137,7 @@ export const ScreenStudies = (props) => {
     },
     {
       field: "sponsorStudyCode",
-      headerName: "Sponsor study code",
+      headerName: t("sponsorStudyCode"),
       flex: 0.3,
       renderCell: (params) => (
         <div style={{ cursor: "pointer" }}>
@@ -144,7 +147,7 @@ export const ScreenStudies = (props) => {
     },
     {
       field: "status",
-      headerName: "Status",
+      headerName: t("status"),
       flex: 0.2,
       renderCell: (params) =>
         adminUser ? (
@@ -162,10 +165,10 @@ export const ScreenStudies = (props) => {
               Object.keys(changes).length > 0 && !changes[params.row.id]
             }
           >
-            <MenuItem value="active">Active</MenuItem>
-            <MenuItem value="cancelled">Cancelled</MenuItem>
-            <MenuItem value="completed">Completed</MenuItem>
-            <MenuItem value="planned">Planned</MenuItem>
+            <MenuItem value="active">{t("active")}</MenuItem>
+            <MenuItem value="cancelled">{t("cancelled")}</MenuItem>
+            <MenuItem value="completed">{t("completed")}</MenuItem>
+            <MenuItem value="planned">{t("planned")}</MenuItem>
           </Select>
         ) : (
           <div>{params.row.status}</div>
@@ -177,13 +180,13 @@ export const ScreenStudies = (props) => {
     columns = [
       {
         field: "sponsorStudyCode",
-        headerName: "Study code",
+        headerName: t("sponsorStudyCode"),
         flex: 0.4,
         renderCell: (params) => (
           <div style={{ cursor: "pointer" }}>{params.value}</div>
         ),
       },
-      { field: "status", headerName: "Status", flex: 0.3 },
+      { field: "status", headerName: t("status"), flex: 0.3 },
     ];
   }
 
@@ -196,7 +199,7 @@ export const ScreenStudies = (props) => {
         }}
       >
         <div style={{ width: "100%", height: "90vh" }}>
-          <DataGrid
+          <LocalizedDataGrid
             disableRowSelectionOnClick
             slots={{
               noRowsOverlay: NoRowOverlay,
@@ -238,7 +241,7 @@ export const ScreenStudies = (props) => {
               style={{ padding: "16px 8px", flex: 0.3, margin: "4px " }}
               onClick={clearChanges}
             >
-              Cancel changes
+              {t("cancelChanges")}
             </Button>
             <Button
               variant="contained"
@@ -246,7 +249,7 @@ export const ScreenStudies = (props) => {
               style={{ padding: "16px 8px", flex: 0.3, margin: "4px" }}
               onClick={saveChanges}
             >
-              Update status
+              {t("updateStatus")}
             </Button>
           </div>
         )}
@@ -254,7 +257,7 @@ export const ScreenStudies = (props) => {
           <CSVDownloader
             data={selectedStudiesForDownload}
             filename={`studies_${getToday()}`}
-            name="selected studies"
+            name={t("selectedStudies")}
           />
         )}
       </Paper>

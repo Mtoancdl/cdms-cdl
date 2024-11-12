@@ -1,6 +1,6 @@
 import Grid from "@mui/material/Grid";
 import Paper from "@mui/material/Paper";
-import { DataGrid } from "@mui/x-data-grid";
+import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
 import Fab from "@mui/material/Fab";
 import AddIcon from "@mui/icons-material/Add";
 import { ModalMaterial } from "../../modals/Material";
@@ -8,26 +8,18 @@ import * as React from "react";
 import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
+import { deleteMaterial, editMaterial } from "../../../redux/actions/material";
 import {
-  deleteMaterial,
-  editMaterial,
   getMaterials,
   getMaterialsByCenter,
 } from "../../../redux/actions/material";
 import { store } from "../../../store";
 import { useLocation, useNavigate } from "react-router-dom";
 import CSVDownloader from "../../ui/CSVDownloader";
-import { getToday } from "../../ui/DateUtils";
+import { getToday } from "../../ui/utils/DateUtils";
 import { Button } from "@mui/material";
-import {
-  TextField,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Select,
-  MenuItem,
-} from "@mui/material";
+import { TextField, Dialog, DialogActions } from "@mui/material";
+import { DialogContent, DialogTitle, Select, MenuItem } from "@mui/material";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
 import {
@@ -40,10 +32,12 @@ import {
   showSuccessAlert,
   showWarningAlert,
 } from "../../ui/utils/AlertUtils";
+import { useTranslation } from "react-i18next";
 
 const SPACING = 50;
 
 export const ScreenMaterials = (props) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const studyCode = location.state?.studyCode;
@@ -94,9 +88,7 @@ export const ScreenMaterials = (props) => {
     if (selectedProtocol) {
       handleAddMaterialToProtocol(selectedProtocol);
       setShowProtocolSelector(false);
-      showSuccessAlert(
-        "Materials have successfully been added to the protocol."
-      );
+      showSuccessAlert(t("materialsAddedToProtocol"));
       setUpdatedProtocolMaterials(true);
     }
   };
@@ -122,16 +114,14 @@ export const ScreenMaterials = (props) => {
   const handleDeleteMaterial = async () => {
     setOpen(false);
     try {
-      const result = await showWarningAlert(
-        "Are you sure you want to delete this material?"
-      );
+      const result = await showWarningAlert(t("deleteMaterialConfirmation"));
       if (result.isConfirmed) {
         await store.dispatch(deleteMaterial(selectedCell));
-        showSuccessAlert("Material successfully deleted");
+        showSuccessAlert(t("materialDeleted"));
       }
     } catch (error) {
       console.error(error);
-      showErrorAlert("Failed to delete material");
+      showErrorAlert(t("materialDeleteFailed"));
     }
   };
 
@@ -148,13 +138,13 @@ export const ScreenMaterials = (props) => {
         editMaterial(selectedCell, updatedMaterial)
       );
       if (response) {
-        showSuccessAlert("Material successfully updated");
+        showSuccessAlert(t("materialUpdated"));
       } else {
-        showErrorAlert("Failed to update material");
+        showErrorAlert(t("materialUpdateFailed"));
       }
     } catch (error) {
       console.error(error);
-      showErrorAlert("Failed to update material");
+      showErrorAlert(t("materialUpdateFailed"));
     }
   };
 
@@ -175,10 +165,10 @@ export const ScreenMaterials = (props) => {
   const columns = React.useMemo(() => {
     if (centerId) {
       return [
-        { field: "name", headerName: "MATERIAL", width: 500 },
+        { field: "name", headerName: t("material"), width: 500 },
         {
           field: "productionCount",
-          headerName: "Stock",
+          headerName: t("stock"),
           width: 100,
         },
         {
@@ -207,7 +197,7 @@ export const ScreenMaterials = (props) => {
         },
         {
           field: "protocols",
-          headerName: "Protocol",
+          headerName: t("protocol"),
           width: 200,
           renderCell: (params) => {
             if (params.value) {
@@ -223,30 +213,30 @@ export const ScreenMaterials = (props) => {
     } else {
       if (!centerUser) {
         return [
-          { field: "name", headerName: "Material Type", width: 500 },
-          { field: "availableCount", headerName: "Available", width: 100 },
-          { field: "inTransitCount", headerName: "In Transit", width: 100 },
+          { field: "name", headerName: t("materialType"), width: 500 },
+          { field: "availableCount", headerName: t("available"), width: 100 },
+          { field: "inTransitCount", headerName: t("inTransit"), width: 100 },
           {
             field: "atCenterCount",
-            headerName: "At Center",
+            headerName: t("atCenter"),
             width: 100,
           },
           {
             field: "attributedCount",
-            headerName: "Attributed",
+            headerName: t("attributed"),
             width: 100,
             valueGetter: (params) =>
               params.row.type === "material" ? params.value : "NA",
           },
           {
             field: "destructionCount",
-            headerName: "Destroyed",
+            headerName: t("destroyed"),
             width: 100,
           },
-          { field: "totalCount", headerName: "Total", width: 100 },
+          { field: "totalCount", headerName: t("total"), width: 100 },
           {
             field: "Protocols",
-            headerName: "Used in protocols",
+            headerName: t("usedInProtocols"),
             width: 200,
             renderCell: (params) => {
               if (params.value) {
@@ -260,10 +250,10 @@ export const ScreenMaterials = (props) => {
           },
         ];
       } else {
-        return [{ field: "name", headerName: "MATERIAL", width: 500 }];
+        return [{ field: "name", headerName: t("material"), width: 500 }];
       }
     }
-  }, [centerId, centerUser, centerNumber, studyId, studyCode, navigate]);
+  }, [centerId, centerUser, centerNumber, studyId, studyCode, navigate, t]);
 
   // Extract the field values from the columns array
   const visibleColumns = columns.map((column) => column.field);
@@ -271,7 +261,7 @@ export const ScreenMaterials = (props) => {
     acc[column.field] = column.headerName;
     return acc;
   }, {});
-  headerMapping["Protocols"] = "Used in protocols";
+  headerMapping["Protocols"] = t("usedInProtocols");
 
   // Filter the data based on the visible columns and replace keys with headerName
   const materialsToDownload =
@@ -370,13 +360,13 @@ export const ScreenMaterials = (props) => {
               padding: "10px",
             }}
           >
-            Current protocols applicable:{" "}
+            {t("currentProtocolsApplicable")}{" "}
             {centerProtocols.map((protocol) => protocol.reference).join(", ")}
           </div>
         )}
         <div style={{ width: "100%", height: "80vh" }}>
           {materials ? (
-            <DataGrid
+            <LocalizedDataGrid
               autoWidth
               slots={{
                 noRowsOverlay: NoRowOverlay,
@@ -413,7 +403,7 @@ export const ScreenMaterials = (props) => {
             open={open}
             onClose={handleClose}
           >
-            <DialogTitle>Edit Material Type</DialogTitle>
+            <DialogTitle>{t("editMaterialType")}</DialogTitle>
             <DialogContent>
               <form onSubmit={handleEdit}>
                 <Grid container spacing={2}>
@@ -424,13 +414,13 @@ export const ScreenMaterials = (props) => {
                       name="name"
                       value={name}
                       onChange={(event) => setName(event.target.value)}
-                      label="Name"
+                      label={t("name")}
                       style={{ marginTop: "20px" }}
                     />
                   </Grid>
                   <Grid item xs={12}>
                     <FormControl fullWidth>
-                      <InputLabel id="type-label">Type</InputLabel>
+                      <InputLabel id="type-label">{t("type")}</InputLabel>
 
                       <Select
                         label="type"
@@ -441,16 +431,16 @@ export const ScreenMaterials = (props) => {
                         onChange={(event) => setType(event.target.value)}
                         required
                       >
-                        <MenuItem value={"material"}>Kit</MenuItem>
-                        <MenuItem value={"supply"}>Supply</MenuItem>
-                        <MenuItem value={"reagent"}>Reagent</MenuItem>
-                        <MenuItem value={"document"}>Document</MenuItem>
+                        <MenuItem value={"material"}>{t("material")}</MenuItem>
+                        <MenuItem value={"supply"}>{t("supply")}</MenuItem>
+                        <MenuItem value={"reagent"}>{t("reagent")}</MenuItem>
+                        <MenuItem value={"document"}>{t("document")}</MenuItem>
                       </Select>
                     </FormControl>
                   </Grid>
                   <Grid item xs={12}>
                     <FormControl fullWidth>
-                      <InputLabel id="status-label">Status</InputLabel>
+                      <InputLabel id="status-label">{t("status")}</InputLabel>
                       <Select
                         labelId="status-label"
                         label="status"
@@ -460,9 +450,9 @@ export const ScreenMaterials = (props) => {
                         onChange={(event) => setStatus(event.target.value)}
                         required
                       >
-                        <MenuItem value={"active"}>Active</MenuItem>
-                        <MenuItem value={"finished"}>Finished</MenuItem>
-                        <MenuItem value={"planned"}>Planned</MenuItem>
+                        <MenuItem value={"active"}>{t("active")}</MenuItem>
+                        <MenuItem value={"finished"}>{t("finished")}</MenuItem>
+                        <MenuItem value={"planned"}>{t("planned")}</MenuItem>
                       </Select>
                     </FormControl>
                   </Grid>
@@ -474,17 +464,17 @@ export const ScreenMaterials = (props) => {
                     variant="contained"
                     style={{ marginTop: "20px" }}
                   >
-                    Delete Material
+                    {t("deleteMaterial")}
                   </Button>
                 ) : null}
               </form>
             </DialogContent>
             <DialogActions>
               <Button variant="outlined" onClick={handleClose} color="primary">
-                Cancel
+                {t("cancel")}
               </Button>
               <Button onClick={handleEdit} color="primary" variant="contained">
-                Save
+                {t("save")}
               </Button>
             </DialogActions>
           </Dialog>
@@ -495,7 +485,7 @@ export const ScreenMaterials = (props) => {
             filename={`${studyCode}${
               centerNumber ? `_${centerNumber}` : ""
             }_materials_${getToday()}`}
-            name="material list"
+            name={t("materialList")}
           />
           {!centerId && adminUser && selectedRows.length > 0 && (
             <Button
@@ -506,7 +496,7 @@ export const ScreenMaterials = (props) => {
               color="primary"
               style={{ padding: "16px 88px", margin: "16px" }}
             >
-              Add to a protocol
+              {t("addToProtocol")}
             </Button>
           )}
 
@@ -518,17 +508,14 @@ export const ScreenMaterials = (props) => {
             }}
           >
             <DialogTitle style={{ marginBottom: "10px" }}>
-              Select a protocol to add materials to
+              {t("selectProtocol")}
             </DialogTitle>
             <DialogContent>
-              <FormControl
-                style={{ minWidth: 200, marginBottom: 16 }}
-              >
+              <FormControl style={{ minWidth: 200, marginBottom: 16 }}>
                 <Select
                   labelId="protocol-select-label"
                   value={selectedProtocol || protocols[0]?.id}
                   onChange={handleProtocolSelect}
-                 
                   style={{ paddingRight: 24 }}
                 >
                   {protocols.map((protocol) => (
@@ -544,14 +531,14 @@ export const ScreenMaterials = (props) => {
                 onClick={() => setShowProtocolSelector(false)}
                 variant="outlined"
               >
-                Cancel
+                {t("cancel")}
               </Button>
               <Button
                 onClick={handleConfirm}
                 color="primary"
                 variant="contained"
               >
-                Confirm
+                {t("confirm")}
               </Button>
             </DialogActions>
           </Dialog>

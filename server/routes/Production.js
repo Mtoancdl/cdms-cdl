@@ -66,9 +66,6 @@ module.exports = class RouteUser {
             {
               model: this.models.Material,
               attributes: ["name"],
-              where: {
-                type: "material",
-              },
             },
             {
               model: this.models.Center,

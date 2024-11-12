@@ -1,6 +1,7 @@
 import * as React from "react";
 import Box from "@mui/material/Box";
 import { styled } from "@mui/material/styles";
+import { useTranslation } from "react-i18next";
 
 const StyledGridOverlay = styled("div")(({ theme }) => ({
   display: "flex",
@@ -27,6 +28,8 @@ const StyledGridOverlay = styled("div")(({ theme }) => ({
 }));
 
 export function NoRowOverlay() {
+  const { t } = useTranslation();
+
   return (
     <StyledGridOverlay>
       <svg
@@ -68,7 +71,7 @@ export function NoRowOverlay() {
           </g>
         </g>
       </svg>
-      <Box sx={{ mt: 1 }}>No Rows</Box>
+      <Box sx={{ mt: 1 }}> {t("noRows")}</Box>
     </StyledGridOverlay>
   );
 }

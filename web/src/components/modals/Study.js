@@ -1,3 +1,4 @@
+import React from "react";
 import FormControl from "@mui/material/FormControl";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
@@ -14,10 +15,11 @@ import Select from "@mui/material/Select";
 import { store } from "../../store";
 import Grid from "@mui/material/Grid";
 import { getSponsors } from "../../redux/actions/sponsor";
-import * as React from "react";
 import { showSuccessAlert } from "../ui/utils/AlertUtils";
+import { useTranslation } from "react-i18next";
 
 export const ModalStudy = ({ visible, onClose }) => {
+  const { t } = useTranslation();
   const [cdlStudyCode, setCdlStudyCode] = React.useState("");
   const [sponsorStudyCode, setSponsorStudyCode] = React.useState("");
   const [status, setStatus] = React.useState("active");
@@ -46,11 +48,11 @@ export const ModalStudy = ({ visible, onClose }) => {
 
   React.useEffect(() => {
     if (created) {
-      showSuccessAlert("The study was successfully created");
+      showSuccessAlert(t("studyCreatedSuccess"));
       onClose(true);
     }
-  }, [created, onClose]);
-  
+  }, [created, onClose, t]);
+
   React.useEffect(() => {
     store.dispatch(getSponsors());
   }, []);
@@ -88,12 +90,12 @@ export const ModalStudy = ({ visible, onClose }) => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <Typography variant="h6" component="h2">
-              Create a study
+              {t("createStudy")}
             </Typography>
           </Grid>
           <Grid item xs={12}>
             <Typography variant="body1" gutterBottom>
-              Please indicate the following fields to create a study
+              {t("pleaseIndicateFields")}
             </Typography>
           </Grid>
           <Grid item xs={12}>
@@ -106,7 +108,7 @@ export const ModalStudy = ({ visible, onClose }) => {
                   setSponsorStudyCode(event.target.value);
                 }}
                 id="outlined-required"
-                label="Ref. sponsor code"
+                label={t("refSponsorCode")}
               />
             </FormControl>
           </Grid>
@@ -120,39 +122,39 @@ export const ModalStudy = ({ visible, onClose }) => {
                   setCdlStudyCode(event.target.value);
                 }}
                 id="outlined-required"
-                label="Ref. CDL code"
+                label={t("refCdlCode")}
               />
             </FormControl>
           </Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <InputLabel id="select-status">Status of the study</InputLabel>
+              <InputLabel id="select-status">{t("status")}</InputLabel>
               <Select
                 labelId="select-status"
                 id="select-status"
                 value={status}
                 name="selectfield"
-                label="Status of the study"
+                label={t("status")}
                 onChange={(event) => {
                   setStatus(event.target.value);
                 }}
               >
-                <MenuItem value="active">Active</MenuItem>
-                <MenuItem value="planned">Planned</MenuItem>
-                <MenuItem value="completed">Completed</MenuItem>
-                <MenuItem value="cancelled">Cancelled</MenuItem>
+                <MenuItem value="active">{t("active")}</MenuItem>
+                <MenuItem value="planned">{t("planned")}</MenuItem>
+                <MenuItem value="completed">{t("completed")}</MenuItem>
+                <MenuItem value="cancelled">{t("cancelled")}</MenuItem>
               </Select>
             </FormControl>
           </Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <InputLabel id="select-sponsor">Sponsor</InputLabel>
+              <InputLabel id="select-sponsor">{t("sponsor")}</InputLabel>
               <Select
                 labelId="select-sponsor"
                 id="select-sponsor"
                 value={sponsorId}
                 name="select-sponsor"
-                label="Sponsor"
+                label={t("sponsor")}
                 onChange={(event) => {
                   setSponsorId(event.target.value);
                 }}
@@ -173,7 +175,7 @@ export const ModalStudy = ({ visible, onClose }) => {
               disabled={isLoading}
               sx={{ mt: 3, mb: 2, padding: 2 }}
             >
-              Create
+              {t("create")}
             </Button>
           </Grid>
         </Grid>

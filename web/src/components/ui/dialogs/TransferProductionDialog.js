@@ -9,6 +9,7 @@ import {
   MenuItem,
   Button,
 } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 
 const TransferProductionDialog = ({
   open,
@@ -19,6 +20,8 @@ const TransferProductionDialog = ({
   centers,
   handleTransferProduction,
 }) => {
+  const { t } = useTranslation();
+
   return (
     <Dialog
       PaperProps={{
@@ -27,24 +30,23 @@ const TransferProductionDialog = ({
       open={open}
       onClose={onClose}
     >
-      <DialogTitle>Transfer a production to a center</DialogTitle>
+      <DialogTitle>{t("transferProduction")}</DialogTitle>
       <DialogContent>
         <DialogContentText>
           {selectedProduction ? selectedProduction.Material.name : ''}{' '}
         </DialogContentText>
         <DialogContentText>
-          Reference:{' '}
-          {selectedProduction ? selectedProduction.reference : ''}
+          {t("reference")}: {selectedProduction ? selectedProduction.reference : ''}
         </DialogContentText>
       </DialogContent>
       <DialogContent>
-        <DialogContentText>Select a center</DialogContentText>
+        <DialogContentText>{t("selectCenter")}</DialogContentText>
         <Select
           value={selectedCenterId || 'At CDL'}
           onChange={(e) => setSelectedCenterId(e.target.value)}
         >
           {selectedProduction?.centerId === null && (
-            <MenuItem value="At CDL">At CDL</MenuItem>
+            <MenuItem value="At CDL">{t("atCDL")}</MenuItem>
           )}
           {centers.map((center) => (
             <MenuItem key={center.id} value={center.id}>
@@ -54,14 +56,14 @@ const TransferProductionDialog = ({
         </Select>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Cancel</Button>
+        <Button onClick={onClose}>{t("cancel")}</Button>
         <Button
           variant="contained"
           color="primary"
           style={{ padding: '16px', margin: '16px' }}
           onClick={handleTransferProduction}
         >
-          Confirm
+          {t("confirm")}
         </Button>
       </DialogActions>
     </Dialog>

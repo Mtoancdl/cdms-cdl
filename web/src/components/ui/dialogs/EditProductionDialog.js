@@ -11,6 +11,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
+import { useTranslation } from 'react-i18next';
 import 'dayjs/locale/en-gb';
 
 dayjs.locale('en-gb');
@@ -28,6 +29,8 @@ const EditProductionDialog = ({
   handleUpdateReference,
 }) => {
 
+  const { t } = useTranslation();
+
   const formatDate = (dateString) => {
     const options = { year: "numeric", month: "short", day: "numeric" };
     return new Date(dateString).toLocaleDateString(undefined, options);
@@ -42,7 +45,7 @@ const EditProductionDialog = ({
       onClose={onClose}
     >
       <DialogTitle>
-        Edit Production - {selectedProduction?.Material.name}
+        {t("editProduction")} - {selectedProduction?.Material.name}
       </DialogTitle>
 
       <DialogContent>
@@ -55,14 +58,14 @@ const EditProductionDialog = ({
             }}
           >
             <TextField
-              label="Batch"
+              label={t("batch")}
               defaultValue={selectedProduction ? selectedProduction.batchNumber : ''}
               onChange={(e) => setBatch(e.target.value)}
               sx={{ margin: 2 }}
               disabled
             />
             <TextField
-              label="Reference"
+              label={t("reference")}
               defaultValue={selectedProduction ? selectedProduction.reference : ''}
               onChange={(e) => setReference(e.target.value)}
               sx={{ margin: 2 }}
@@ -78,7 +81,7 @@ const EditProductionDialog = ({
             }}
           >
             <TextField
-              label="Production Date"
+              label={t("productionDate")}
               defaultValue={
                 selectedProduction ? formatDate(selectedProduction.productionDate) : ''
               }
@@ -86,7 +89,7 @@ const EditProductionDialog = ({
               disabled
             />
             <DatePicker
-              label="New Production Date"
+              label={t("newProductionDate")}
               value={
                 selectedProduction ? dayjs(selectedProduction.productionDate) : null
               }
@@ -105,7 +108,7 @@ const EditProductionDialog = ({
             }}
           >
             <TextField
-              label="Expiration Date"
+              label={t("expirationDate")}
               defaultValue={
                 selectedProduction ? formatDate(selectedProduction.expirationDate) : ''
               }
@@ -114,7 +117,7 @@ const EditProductionDialog = ({
             />
             <DatePicker
               id="date-picker"
-              label="New Expiration Date"
+              label={t("newExpirationDate")}
               value={
                 selectedProduction ? dayjs(selectedProduction.expirationDate) : null
               }
@@ -133,7 +136,7 @@ const EditProductionDialog = ({
             }}
           >
             <TextField
-              label="Sending Authorization"
+              label={t("sendingAuthorization")}
               defaultValue={
                 selectedProduction ? formatDate(selectedProduction.sendingAuthorization) : ''
               }
@@ -141,7 +144,7 @@ const EditProductionDialog = ({
               disabled
             />
             <DatePicker
-              label="New Authorization Date"
+              label={t("newAuthorizationDate")}
               value={
                 selectedProduction ? dayjs(selectedProduction.sendingAuthorization) : null
               }
@@ -158,7 +161,7 @@ const EditProductionDialog = ({
           style={{ padding: '16px', margin: '16px' }}
           onClick={handleDeleteProduction}
         >
-          Delete production
+          {t("deleteProduction")}
         </Button>
       </DialogContent>
       <DialogActions>
@@ -168,7 +171,7 @@ const EditProductionDialog = ({
           style={{ padding: '16px' }}
           onClick={onClose}
         >
-          Cancel
+          {t("cancel")}
         </Button>
         <Button
           variant="contained"
@@ -176,7 +179,7 @@ const EditProductionDialog = ({
           style={{ padding: '16px 32px', margin: '16px' }}
           onClick={handleUpdateReference}
         >
-          Update
+          {t("update")}
         </Button>
       </DialogActions>
     </Dialog>
