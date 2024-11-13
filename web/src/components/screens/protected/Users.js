@@ -12,22 +12,14 @@ import { store } from "../../../store";
 import { ModalUser } from "../../modals/User";
 import { getStudies, getStudiesBySponsor } from "../../../redux/actions/study";
 import { getCenters } from "../../../redux/actions/center";
-import Dialog from "@mui/material/Dialog";
-import DialogTitle from "@mui/material/DialogTitle";
-import FormControl from "@mui/material/FormControl";
-import DialogActions from "@mui/material/DialogActions";
 import Button from "@mui/material/Button";
-import Checkbox from "@mui/material/Checkbox";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import FormGroup from "@mui/material/FormGroup";
-import FormLabel from "@mui/material/FormLabel";
 import { showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
-import TextField from "@mui/material/TextField";
-import DialogContent from "@mui/material/DialogContent";
+import AssignDialog from "../../ui/dialogs/AssignDialog";
 import getUniqueOptions from "../../table/getUniqueOptions";
 import CustomFilter from "../../table/CustomFilter";
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from "react-i18next";
 import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
+import EditUserDialog from "../../ui/dialogs/EditUserDialog";
 
 const SPACING = 50;
 
@@ -318,121 +310,31 @@ export const ScreenUsers = (props) => {
             </Button>
           )}
         </div>
-        <Dialog
+        <EditUserDialog
           open={visibleEditDialog}
           onClose={onClose}
-          PaperProps={{
-            style: { padding: "20px" },
-          }}
-        >
-          <DialogTitle>{t("editUser")}</DialogTitle>
-      <DialogContent>
-        <TextField
-          label={t("name")}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          fullWidth
-          margin="normal"
+          name={name}
+          setName={setName}
+          firstname={firstname}
+          setFirstname={setFirstname}
+          phone={phone}
+          setPhone={setPhone}
+          email={email}
+          setEmail={setEmail}
+          handleSave={handleSave}
         />
-        <TextField
-          label={t("firstname")}
-          value={firstname}
-          onChange={(e) => setFirstname(e.target.value)}
-          fullWidth
-          margin="normal"
-        />
-        <TextField
-          label={t("phone")}
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          fullWidth
-          margin="normal"
-        />
-        <TextField
-          label={t("email")}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          fullWidth
-          margin="normal"
-        />
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} color="primary" variant="outlined">
-          {t("cancel")}
-        </Button>
-        <Button onClick={handleSave} color="primary" variant="contained">
-          {t("save")}
-        </Button>
-      </DialogActions>
-        </Dialog>
-        <Dialog
-          open={visibleDialog}
-          onClose={() => setVisibleDialog(false)}
-          PaperProps={{
-            style: { padding: "20px" },
-          }}
-        >
-          <DialogTitle>
-            {selectedUser?.role === "monitor"
-              ? "Select centers"
-              : "Select studies"}{" "}
-            to assign to {selectedUser?.firstname} {selectedUser?.name}{" "}
-          </DialogTitle>
-          {selectedUser?.role === "manager" ||
-          selectedUser?.organization === "CDL" ? (
-            // Form to add studies
-            <FormControl component="fieldset" fullWidth>
-              <FormLabel component="legend">Studies</FormLabel>
-              <FormGroup>
-                {studies.map((study) => (
-                  <FormControlLabel
-                    key={study.id}
-                    control={
-                      <Checkbox
-                        checked={selectedStudies.includes(study.id)}
-                        onChange={(e) => handleStudyChange(e, study.id)}
-                        name={study.cdlStudyCode}
-                      />
-                    }
-                    label={study.cdlStudyCode}
-                  />
-                ))}
-              </FormGroup>
-            </FormControl>
-          ) : selectedUser?.role === "monitor" ? (
-            // Form to add centers
-            <FormControl component="fieldset" fullWidth>
-              <FormLabel component="legend">Centers</FormLabel>
-              <FormGroup>
-                {centers.map((center) => (
-                  <FormControlLabel
-                    key={center.id}
-                    control={
-                      <Checkbox
-                        checked={selectedCenters.includes(center.id)}
-                        onChange={(e) => handleCenterChange(e, center.id)}
-                        name={center.centerNumber}
-                      />
-                    }
-                    label={center.centerNumber}
-                  />
-                ))}
-              </FormGroup>
-            </FormControl>
-          ) : null}
-          <DialogActions>
-            <Button
-              onClick={() => setVisibleDialog(false)}
-              color="primary"
-              variant="outlined"
-            >
-              Cancel
-            </Button>
-            <Button onClick={handleConfirm} color="primary" variant="contained">
-              Confirm
-            </Button>
-          </DialogActions>
-        </Dialog>
+        <AssignDialog
+      open={visibleDialog}
+      handleClose={() => setVisibleDialog(false)}
+      selectedUser={selectedUser}
+      studies={studies}
+      centers={centers}
+      selectedStudies={selectedStudies}
+      selectedCenters={selectedCenters}
+      handleStudyChange={handleStudyChange}
+      handleCenterChange={handleCenterChange}
+      handleConfirm={handleConfirm}
+    />
       </Paper>
       <Fab
         color="primary"

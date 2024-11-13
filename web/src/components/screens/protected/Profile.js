@@ -130,6 +130,7 @@ export const ScreenProfile = (props) => {
                     onChange={(e) => setNewPassword(e.target.value)}
                     onBlur={handlePasswordBlur}
                     fullWidth
+                    autoComplete="new-password"
                   />
                   {passwordError && (
                     <Grid item mb={2}>
@@ -144,6 +145,7 @@ export const ScreenProfile = (props) => {
                     value={confirmNewPassword}
                     onChange={(e) => setConfirmNewPassword(e.target.value)}
                     fullWidth
+                    autoComplete="new-password"
                   />
                 </Grid>
                 {showAlert && (

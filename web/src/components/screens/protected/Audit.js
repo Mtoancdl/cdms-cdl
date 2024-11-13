@@ -59,7 +59,7 @@ export const ScreenAudit = () => {
     {
       field: "user",
       headerName: t("user"),
-      width: 150,
+      width: 250,
       editable: true,
       valueGetter: (params) => {
         if (params.value === "Unauthenticated user") {
@@ -90,7 +90,7 @@ export const ScreenAudit = () => {
     {
       field: "url",
       headerName: t("url"),
-      width: 200,
+      width: 300,
       editable: true,
     },
     {

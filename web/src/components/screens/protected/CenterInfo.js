@@ -16,11 +16,7 @@ import { Box } from "@mui/system";
 import { DataGrid } from "@mui/x-data-grid";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import LinearProgress from "@mui/material/LinearProgress";
-import Dialog from "@material-ui/core/Dialog";
 import Typography from "@material-ui/core/Typography";
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
 import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
@@ -31,6 +27,7 @@ import {
   showWarningAlert,
 } from "../../ui/utils/AlertUtils";
 import { useTranslation } from "react-i18next";
+import UpdateCenterAddressDialog from "../../ui/dialogs/UpdateCenterAddressDialog";
 
 const columns = [
   { field: "name", headerName: "Name", flex: 1 },
@@ -290,93 +287,27 @@ export const ScreenCenterInfo = (props) => {
               }}
               fullWidth
             />
-            <Dialog
+            <UpdateCenterAddressDialog
               open={open}
-              onClose={handleClose}
-              aria-labelledby="form-dialog-title"
-              PaperProps={{
-                style: { padding: "20px" },
-              }}
-            >
-             <DialogTitle id="form-dialog-title">
-      {t("updateCenterAddress")}
-    </DialogTitle>
-    <DialogContent>
-      <TextField
-        autoFocus
-        margin="dense"
-        label={t("hospital")}
-        value={hospital}
-        fullWidth
-        onChange={(e) => setHospital(e.target.value)}
-      />
-      <TextField
-        margin="dense"
-        label={t("ward")}
-        value={ward}
-        fullWidth
-        onChange={(e) => setWard(e.target.value)}
-      />
-      <TextField
-        margin="dense"
-        label={t("building")}
-        value={building}
-        fullWidth
-        onChange={(e) => setBuilding(e.target.value)}
-      />
-      <TextField
-        margin="dense"
-        label={t("street")}
-        value={street}
-        fullWidth
-        onChange={(e) => setStreet(e.target.value)}
-      />
-      <TextField
-        margin="dense"
-        label={t("floor")}
-        value={floor}
-        fullWidth
-        onChange={(e) => setFloor(e.target.value)}
-      />
-      <TextField
-        margin="dense"
-        label={t("zipcode")}
-        value={zipcode}
-        fullWidth
-        onChange={(e) => setZipcode(e.target.value)}
-      />
-      <TextField
-        margin="dense"
-        label={t("city")}
-        value={city}
-        fullWidth
-        onChange={(e) => setCity(e.target.value)}
-      />
-      <TextField
-        margin="dense"
-        label={t("country")}
-        value={country}
-        fullWidth
-        onChange={(e) => setCountry(e.target.value)}
-      />
-    </DialogContent>
-              <DialogActions>
-                <Button
-                  onClick={handleClose}
-                  color="primary"
-                  variant="outlined"
-                >
-                  {t("cancel")}
-                </Button>
-                <Button
-                  onClick={handleSaveAddress}
-                  color="primary"
-                  variant="contained"
-                >
-                 {t("save")}
-                </Button>
-              </DialogActions>
-            </Dialog>
+              handleClose={handleClose}
+              hospital={hospital}
+              setHospital={setHospital}
+              ward={ward}
+              setWard={setWard}
+              building={building}
+              setBuilding={setBuilding}
+              street={street}
+              setStreet={setStreet}
+              floor={floor}
+              setFloor={setFloor}
+              zipcode={zipcode}
+              setZipcode={setZipcode}
+              city={city}
+              setCity={setCity}
+              country={country}
+              setCountry={setCountry}
+              handleSaveAddress={handleSaveAddress}
+            />
           </Box>
 
           <Box m={4}>
@@ -458,7 +389,7 @@ export const ScreenCenterInfo = (props) => {
                   style={{ padding: "16px 8px", flex: 0.3, margin: "4px" }}
                   onClick={saveChanges}
                 >
-                 {t("updateStatus")}
+                  {t("updateStatus")}
                 </Button>
               </div>
             </Box>
@@ -534,41 +465,41 @@ export const ScreenCenterInfo = (props) => {
               />
             ) : (
               <div style={{ display: "flex", justifyContent: "center" }}>
-             {t("noMonitors")}
+                {t("noMonitors")}
               </div>
             )}
           </Box>
           <Box m={4}>
-      {protocols && protocols?.length > 0 ? (
-        <DataGrid
-          disableRowSelectionOnClick
-          slots={{
-            noRowsOverlay: NoRowOverlay,
-            loadingOverlay: LinearProgress,
-          }}
-          rows={protocols}
-          columns={[
-            {
-              field: "reference",
-              headerName: t("currentProtocols").toUpperCase(),
-              flex: 1,
-              headerAlign: "center",
-              align: "center",
-              sortable: false,
-              disableColumnMenu: true,
-            },
-          ]}
-          rowHeight={40}
-          loading={isLoading}
-          pageSizeOptions={[10, 20]}
-          hideFooter
-        />
-      ) : (
-        <div style={{ display: "flex", justifyContent: "center" }}>
-          {t("initialProtocolMessage")}
-        </div>
-      )}
-    </Box>
+            {protocols && protocols?.length > 0 ? (
+              <DataGrid
+                disableRowSelectionOnClick
+                slots={{
+                  noRowsOverlay: NoRowOverlay,
+                  loadingOverlay: LinearProgress,
+                }}
+                rows={protocols}
+                columns={[
+                  {
+                    field: "reference",
+                    headerName: t("currentProtocols").toUpperCase(),
+                    flex: 1,
+                    headerAlign: "center",
+                    align: "center",
+                    sortable: false,
+                    disableColumnMenu: true,
+                  },
+                ]}
+                rowHeight={40}
+                loading={isLoading}
+                pageSizeOptions={[10, 20]}
+                hideFooter
+              />
+            ) : (
+              <div style={{ display: "flex", justifyContent: "center" }}>
+                {t("initialProtocolMessage")}
+              </div>
+            )}
+          </Box>
         </div>
         {employees?.length === 0 && centerStock?.length === 0 ? (
           <Button
@@ -577,7 +508,7 @@ export const ScreenCenterInfo = (props) => {
             style={{ padding: "16px", margin: "16px" }}
             onClick={handleDeleteCenter}
           >
-          {t("deleteCenter")}
+            {t("deleteCenter")}
           </Button>
         ) : null}
       </Paper>

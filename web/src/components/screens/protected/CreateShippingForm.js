@@ -13,13 +13,11 @@ import OrderTable from "../../ui/OrderTable";
 import { getProductionsByMaterial } from "../../../redux/actions/production";
 import { useNavigate } from "react-router-dom";
 import { FormControl, InputLabel, Select, MenuItem } from "@mui/material";
-import { Dialog, DialogTitle } from "@material-ui/core";
-import { DialogContent, DialogActions } from "@material-ui/core";
-import { FormGroup, FormControlLabel, Checkbox } from "@material-ui/core";
 import { fetchProductionsByOrderId } from "../../../services/productionService";
 import CustomDatePicker from "../../ui/utils/CustomDatePicker";
 import HandlePackageDetails from "../../ui/HandlePackageDetails";
 import { useTranslation } from "react-i18next";
+import SelectOptionsDialog from "../../ui/dialogs/SelectOptionsDialog";
 
 export const ScreenCreateShippingForm = (props) => {
   const { t } = useTranslation();
@@ -296,75 +294,17 @@ export const ScreenCreateShippingForm = (props) => {
               >
                 {t("selectOptions")}
               </Button>
-              <Dialog
-                open={open[params.row.Material.id] || false}
-                onClose={() => handleClose(params.row.Material.id)}
-                aria-labelledby="form-dialog-title"
-                PaperProps={{
-                  style: { padding: "20px", maxHeight: "70vh" },
-                }}
-              >
-                <DialogTitle id="form-dialog-title">
-                  {t("selectProductionsToSend")}
-                </DialogTitle>
-                <DialogContent>
-                  <FormGroup>
-                    {options
-                      .sort((a, b) => a.reference - b.reference) // sort options in ascending order
-                      .map((option, index) => (
-                        <FormControlLabel
-                          key={index}
-                          control={
-                            <Checkbox
-                              checked={selectedProductions.some(
-                                (selected) => selected.id === option.id
-                              )}
-                              onChange={(event) => {
-                                if (event.target.checked) {
-                                  setProductionsSent({
-                                    ...productionsSent,
-                                    [params.row.Material.id]: [
-                                      ...(productionsSent[
-                                        params.row.Material.id
-                                      ] || []),
-                                      option,
-                                    ],
-                                  });
-
-                                  // Check if totalSent equals neededQuantity after the option is added
-                                  if (totalSent + 1 >= neededQuantity) {
-                                    handleClose(params.row.Material.id);
-                                  }
-                                } else {
-                                  setProductionsSent({
-                                    ...productionsSent,
-                                    [params.row.Material.id]: (
-                                      productionsSent[params.row.Material.id] ||
-                                      []
-                                    ).filter(
-                                      (selected) => selected.id !== option.id
-                                    ),
-                                  });
-                                }
-                              }}
-                              disabled={totalSent >= neededQuantity}
-                            />
-                          }
-                          label={`(${option.batchNumber}) ${option.reference}`}
-                        />
-                      ))}
-                  </FormGroup>
-                </DialogContent>
-                <DialogActions>
-                  <Button
-                    onClick={() => handleClose(params.row.Material.id)}
-                    color="primary"
-                    variant="contained"
-                  >
-                    {t("close")}
-                  </Button>
-                </DialogActions>
-              </Dialog>
+              <SelectOptionsDialog
+        open={open}
+        handleClose={handleClose}
+        params={params}
+        options={options}
+        selectedProductions={selectedProductions}
+        setProductionsSent={setProductionsSent}
+        productionsSent={productionsSent}
+        neededQuantity={neededQuantity}
+        totalSent={totalSent}
+      />
             </div>
           );
         },

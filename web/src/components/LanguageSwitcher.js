@@ -11,20 +11,20 @@ const LanguageSwitcher = () => {
   };
 
   return (
-    <Box display="flex" justifyContent="center" gap={1}>
+    <Box display="flex" justifyContent="center" gap={1} mb={1}>
       <Button
         variant={currentLanguage === 'en' ? 'contained' : 'outlined'}
         color="primary"
         onClick={() => changeLanguage('en')}
       >
-        English
+        En
       </Button>
       <Button
         variant={currentLanguage === 'fr' ? 'contained' : 'outlined'}
         color="primary"
         onClick={() => changeLanguage('fr')}
       >
-        Français
+        Fr
       </Button>
     </Box>
   );

@@ -13,14 +13,12 @@ import moment from "moment";
 import { useLocation, useNavigate } from "react-router-dom";
 import CSVDownloader from "../../ui/CSVDownloader";
 import { isWeekend } from "date-fns";
-import { Button, Checkbox, Dialog } from "@mui/material";
-import { DialogActions, DialogContent, DialogTitle } from "@mui/material";
-import FormControlLabel from "@material-ui/core/FormControlLabel";
 import { showSuccessAlert } from "../../ui/utils/AlertUtils";
 import CustomFilter from "../../table/CustomFilter";
 import getUniqueOptions from "../../table/getUniqueOptions";
 import { useTranslation } from "react-i18next";
 import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
+import FirstSupplyDialog from "../../ui/dialogs/FirstSupplyDialog";
 
 const SPACING = 50;
 
@@ -134,30 +132,30 @@ export const ScreenOrders = (props) => {
     },
     {
       field: "status",
-    headerName: t("status"),
-    flex: 2,
-    minWidth: 150,
-    filterable: true,
-    renderCell: (params) => t(`statusValues.${params.value}`),
-    filterOperators: [
-      {
-        label: t("status"),
-        value: "status",
-        getApplyFilterFn: (filterItem) => {
-          if (!filterItem.value) {
-            return null;
-          }
-          return ({ value }) => value === filterItem.value;
+      headerName: t("status"),
+      flex: 2,
+      minWidth: 150,
+      filterable: true,
+      renderCell: (params) => t(`statusValues.${params.value}`),
+      filterOperators: [
+        {
+          label: t("status"),
+          value: "status",
+          getApplyFilterFn: (filterItem) => {
+            if (!filterItem.value) {
+              return null;
+            }
+            return ({ value }) => value === filterItem.value;
+          },
+          InputComponent: (props) => (
+            <CustomFilter
+              label={t("status")}
+              {...props}
+              options={statusOptions}
+            />
+          ),
         },
-        InputComponent: (props) => (
-          <CustomFilter
-            label={t("status")}
-            {...props}
-            options={statusOptions}
-          />
-        ),
-      },
-    ],
+      ],
     },
     {
       field: "orderDate",
@@ -462,41 +460,21 @@ export const ScreenOrders = (props) => {
               }
             }}
           />
-           <Dialog
-            PaperProps={{
-              style: { padding: "20px" },
-            }}
+          <FirstSupplyDialog
             open={FSDialogOpen}
-            onClose={() => setFSDialogOpen(false)}
-          >
-            <DialogTitle>{t("isFirstSupplyOrder")}</DialogTitle>
-            <DialogContent>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={isFirstSupply}
-                    onChange={(event) => setIsFirstSupply(event.target.checked)}
-                    aria-label="FirstSupply"
-                  />
-                }
-                label={t("firstSupply")}
-              />
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={() => setFSDialogOpen(false)}>{t("close")}</Button>
-              <Button onClick={handleFSConfirm} variant="contained">
-                {t("confirm")}
-              </Button>
-            </DialogActions>
-          </Dialog>
-          </div>
-          {selectedRows.length > 0 && (
-            <CSVDownloader
-              data={selectedRows}
-              filename={filename}
-              name={t("selectedOrders")}
-            />
-          )}
+            handleClose={() => setFSDialogOpen(false)}
+            isFirstSupply={isFirstSupply}
+            setIsFirstSupply={setIsFirstSupply}
+            handleFSConfirm={handleFSConfirm}
+          />
+        </div>
+        {selectedRows.length > 0 && (
+          <CSVDownloader
+            data={selectedRows}
+            filename={filename}
+            name={t("selectedOrders")}
+          />
+        )}
       </Paper>
       {centerId && (
         <Fab

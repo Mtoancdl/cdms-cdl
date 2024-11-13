@@ -13,10 +13,6 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import Checkbox from "@mui/material/Checkbox";
 import ReadOnlyTextField from "../../ui/ReadOnlyTextField";
 import UserInfo from "../../ui/UserInfo";
-import Dialog from "@mui/material/Dialog";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import DialogActions from "@mui/material/DialogActions";
 import {
   fetchOrder,
   updateOrderComment,
@@ -25,6 +21,7 @@ import {
 import { showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
 import { useTranslation } from "react-i18next";
 import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
+import EditQuantityDialog from "../../ui/dialogs/EditQuantityDialog";
 
 export const ScreenOrderInfo = (props) => {
   const { t } = useTranslation();
@@ -386,21 +383,21 @@ export const ScreenOrderInfo = (props) => {
                 fullWidth
               />
               <CustomDataGrid
-      rows={materialsTypeMaterial}
-      headerName={t("material")}
-    />
-    <CustomDataGrid
-      rows={materialsTypeSupply}
-      headerName={t("supply")}
-    />
-    <CustomDataGrid
-      rows={materialsTypeReagent}
-      headerName={t("reagent")}
-    />
-    <CustomDataGrid
-      rows={materialsTypeDocuments}
-      headerName={t("document")}
-    />
+                rows={materialsTypeMaterial}
+                headerName={t("material")}
+              />
+              <CustomDataGrid
+                rows={materialsTypeSupply}
+                headerName={t("supply")}
+              />
+              <CustomDataGrid
+                rows={materialsTypeReagent}
+                headerName={t("reagent")}
+              />
+              <CustomDataGrid
+                rows={materialsTypeDocuments}
+                headerName={t("document")}
+              />
             </div>
           </Box>
           <Box sx={{ px: 2 }}>
@@ -458,40 +455,13 @@ export const ScreenOrderInfo = (props) => {
               )}
             </Box>
           )}
-          <Dialog open={dialogOpen} onClose={handleDialogClose}>
-            <DialogTitle>{t("editQuantity")}</DialogTitle>
-            <DialogContent>
-              <TextField
-                autoFocus
-                margin="dense"
-                label={t("quantity")}
-                type="number"
-                value={quantity}
-                onChange={(event) => {
-                  try {
-                    const value = event.target.value;
-                    setQuantity(value);
-                  } catch (error) {
-                    console.error("Error setting quantity:", error);
-                  }
-                }}
-                fullWidth
-              />
-            </DialogContent>
-            <DialogActions>
-              <Button variant="outlined" onClick={handleDialogClose}>
-              {t("cancel")}
-              </Button>
-              <Button
-                variant="contained"
-                color="primary"
-                sx={{ m: 1, padding: "8px 16px" }}
-                onClick={handleSaveEditQuantity}
-              >
-                {t("save")}
-              </Button>
-            </DialogActions>
-          </Dialog>
+          <EditQuantityDialog
+            open={dialogOpen}
+            handleClose={handleDialogClose}
+            quantity={quantity}
+            setQuantity={setQuantity}
+            handleSaveEditQuantity={handleSaveEditQuantity}
+          />
           <Box sx={{ p: 2 }}>
             <UserInfo
               title={t("personWhoPlacedOrder").toUpperCase()}

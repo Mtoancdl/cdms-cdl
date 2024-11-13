@@ -53,13 +53,19 @@ export default function App() {
   const user = useSelector((state) => state.user.user);
   const [isAdmin, setIsAdmin] = React.useState(false);
   const [centerUser, setCenterUser] = React.useState(false);
+  const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
     if (user && tokenAccess) {
       setCenterUser(user.organization === "Center");
       setIsAdmin(user.role === "admin");
+      setLoading(false);
     }
   }, [user, tokenAccess]);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <div data-testid="app">

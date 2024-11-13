@@ -18,10 +18,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import CSVDownloader from "../../ui/CSVDownloader";
 import { getToday } from "../../ui/utils/DateUtils";
 import { Button } from "@mui/material";
-import { TextField, Dialog, DialogActions } from "@mui/material";
-import { DialogContent, DialogTitle, Select, MenuItem } from "@mui/material";
-import FormControl from "@mui/material/FormControl";
-import InputLabel from "@mui/material/InputLabel";
 import {
   addMaterialToProtocol,
   getCenterProtocols,
@@ -33,6 +29,8 @@ import {
   showWarningAlert,
 } from "../../ui/utils/AlertUtils";
 import { useTranslation } from "react-i18next";
+import EditMaterialDialog from "../../ui/dialogs/EditMaterialDialog";
+import ProtocolSelectorDialog from "../../ui/dialogs/ProtocolSelectorDialog";
 
 const SPACING = 50;
 
@@ -396,88 +394,19 @@ export const ScreenMaterials = (props) => {
           )}
         </div>
         <div>
-          <Dialog
-            PaperProps={{
-              style: { padding: "20px" },
-            }}
+          <EditMaterialDialog
             open={open}
-            onClose={handleClose}
-          >
-            <DialogTitle>{t("editMaterialType")}</DialogTitle>
-            <DialogContent>
-              <form onSubmit={handleEdit}>
-                <Grid container spacing={2}>
-                  <Grid item xs={12}>
-                    <TextField
-                      required
-                      id="name"
-                      name="name"
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      label={t("name")}
-                      style={{ marginTop: "20px" }}
-                    />
-                  </Grid>
-                  <Grid item xs={12}>
-                    <FormControl fullWidth>
-                      <InputLabel id="type-label">{t("type")}</InputLabel>
-
-                      <Select
-                        label="type"
-                        labelId="type-label"
-                        id="type"
-                        name="type"
-                        value={type}
-                        onChange={(event) => setType(event.target.value)}
-                        required
-                      >
-                        <MenuItem value={"material"}>{t("material")}</MenuItem>
-                        <MenuItem value={"supply"}>{t("supply")}</MenuItem>
-                        <MenuItem value={"reagent"}>{t("reagent")}</MenuItem>
-                        <MenuItem value={"document"}>{t("document")}</MenuItem>
-                      </Select>
-                    </FormControl>
-                  </Grid>
-                  <Grid item xs={12}>
-                    <FormControl fullWidth>
-                      <InputLabel id="status-label">{t("status")}</InputLabel>
-                      <Select
-                        labelId="status-label"
-                        label="status"
-                        id="status"
-                        name="status"
-                        value={status}
-                        onChange={(event) => setStatus(event.target.value)}
-                        required
-                      >
-                        <MenuItem value={"active"}>{t("active")}</MenuItem>
-                        <MenuItem value={"finished"}>{t("finished")}</MenuItem>
-                        <MenuItem value={"planned"}>{t("planned")}</MenuItem>
-                      </Select>
-                    </FormControl>
-                  </Grid>
-                </Grid>
-                {count === 0 ? (
-                  <Button
-                    onClick={handleDeleteMaterial}
-                    color="secondary"
-                    variant="contained"
-                    style={{ marginTop: "20px" }}
-                  >
-                    {t("deleteMaterial")}
-                  </Button>
-                ) : null}
-              </form>
-            </DialogContent>
-            <DialogActions>
-              <Button variant="outlined" onClick={handleClose} color="primary">
-                {t("cancel")}
-              </Button>
-              <Button onClick={handleEdit} color="primary" variant="contained">
-                {t("save")}
-              </Button>
-            </DialogActions>
-          </Dialog>
+            handleClose={handleClose}
+            handleEdit={handleEdit}
+            handleDeleteMaterial={handleDeleteMaterial}
+            name={name}
+            setName={setName}
+            type={type}
+            setType={setType}
+            status={status}
+            setStatus={setStatus}
+            count={count}
+          />
         </div>
         <div style={{ display: "flex", justifyContent: "space-around" }}>
           <CSVDownloader
@@ -499,49 +428,14 @@ export const ScreenMaterials = (props) => {
               {t("addToProtocol")}
             </Button>
           )}
-
-          <Dialog
+          <ProtocolSelectorDialog
             open={showProtocolSelector}
-            onClose={() => setShowProtocolSelector(false)}
-            PaperProps={{
-              style: { padding: "20px" },
-            }}
-          >
-            <DialogTitle style={{ marginBottom: "10px" }}>
-              {t("selectProtocol")}
-            </DialogTitle>
-            <DialogContent>
-              <FormControl style={{ minWidth: 200, marginBottom: 16 }}>
-                <Select
-                  labelId="protocol-select-label"
-                  value={selectedProtocol || protocols[0]?.id}
-                  onChange={handleProtocolSelect}
-                  style={{ paddingRight: 24 }}
-                >
-                  {protocols.map((protocol) => (
-                    <MenuItem key={protocol.id} value={protocol.id}>
-                      {protocol.reference}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </DialogContent>
-            <DialogActions>
-              <Button
-                onClick={() => setShowProtocolSelector(false)}
-                variant="outlined"
-              >
-                {t("cancel")}
-              </Button>
-              <Button
-                onClick={handleConfirm}
-                color="primary"
-                variant="contained"
-              >
-                {t("confirm")}
-              </Button>
-            </DialogActions>
-          </Dialog>
+            handleClose={() => setShowProtocolSelector(false)}
+            protocols={protocols}
+            selectedProtocol={selectedProtocol}
+            handleProtocolSelect={handleProtocolSelect}
+            handleConfirm={handleConfirm}
+          />
         </div>
       </Paper>
       {adminUser && (
