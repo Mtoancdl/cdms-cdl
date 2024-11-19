@@ -156,7 +156,7 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
 
   // PACKAGES
   const packageDetails = shipment.packageDetails.match(
-    /pkg \d+: \d+ l, \d+ h, \d+ w, \d+.\d+ vw/g
+    /pkg \d+: \d+ l, \d+ h, \d+ w, \d+(\.\d+)? vw/g
   );
   // Convert into an array of objects with length, height, width, and volumetric weight
   const packages = packageDetails?.map((detail) => {

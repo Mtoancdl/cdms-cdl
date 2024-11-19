@@ -131,7 +131,7 @@ export const ScreenShippingInfo = (props) => {
         if (fetchedShipment && fetchedShipment.packageDetails) {
           // Extract the package details
           const packageDetails = fetchedShipment.packageDetails.match(
-            /pkg \d+: \d+ l, \d+ h, \d+ w, \d+.\d+ vw/g
+            /pkg \d+: \d+ l, \d+ h, \d+ w, \d+(\.\d+)? vw/g
           );
           // Convert into an array of objects with length, height, width, and volumetric weight
           const packages = packageDetails?.map((detail) => {
@@ -676,7 +676,7 @@ export const ScreenShippingInfo = (props) => {
                         width: "350px",
                       }}
                     >
-                     {t("confirmDelivery")}
+                      {t("confirmDelivery")}
                     </Button>
                   </Grid>
                 </>

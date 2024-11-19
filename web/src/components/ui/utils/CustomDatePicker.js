@@ -26,7 +26,7 @@ const CustomDatePicker = ({ label, name, value, onChange, maxDate, required, err
               helperText: helperText,
             },
           }}
-          renderInput={(params) => <TextField {...params} />}
+          textField={(params) => <TextField {...params} />}
         />
       </LocalizationProvider>
     </Grid>

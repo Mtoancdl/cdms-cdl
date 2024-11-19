@@ -25,7 +25,7 @@ const EditStartDateDialog = ({ open, handleClose, dialog, setDialog, handleConfi
               const dateStr = newValue.format("YYYY-MM-DD");
               setDialog({ ...dialog, date: new Date(dateStr) });
             }}
-            renderInput={(params) => <TextField {...params} />}
+            TextField={(params) => <TextField {...params} />}
           />
         </DialogContent>
         <DialogActions>

@@ -13,7 +13,13 @@ export const getHttpRequests = async ({ page, pageSize, startDate, endDate, user
   return response.data;
 };
 
-export const getAuditLogs = async (tableName) => {
-  const response = await instance.get(`audit/audit-logs/${tableName}`);
+export const getAuditLogs = async (tableName, { startDate, endDate, userId } = {}) => {
+  const params = new URLSearchParams({
+    ...(startDate && { startDate }),
+    ...(endDate && { endDate }),
+    ...(userId && { userId }),
+  }).toString();
+
+  const response = await instance.get(`audit/${tableName}-audit?${params}`);
   return response.data;
-}
+};

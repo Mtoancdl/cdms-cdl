@@ -48,7 +48,7 @@ module.exports = class RouteAutoloader {
           let FileRoute = require(this.BASE_PATH +
             "/" +
             path.basename(fullPath, ".js"));
-          let fileRoute = new FileRoute(app.models);
+          let fileRoute = new FileRoute(app.models, app.sequelize);
           let routeName = file.replace(".js", "").toLowerCase();
           if (typeof fileRoute.private === "function") {
             // private

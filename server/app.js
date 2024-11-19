@@ -66,6 +66,7 @@ app.use("/encode", global.jsonParser, async (req, res) => {
 let modelAutoloaderApi = new ModelsAutoloader(config);
 modelAutoloaderApi.load();
 app.models = modelAutoloaderApi.getModels();
+app.sequelize = modelAutoloaderApi.getSequelize();
 routesAutoloader.load(app);
 
 app.use((req, res, next) => {

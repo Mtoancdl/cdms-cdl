@@ -29,13 +29,6 @@ import {
 import { useTranslation } from "react-i18next";
 import UpdateCenterAddressDialog from "../../ui/dialogs/UpdateCenterAddressDialog";
 
-const columns = [
-  { field: "name", headerName: "Name", flex: 1 },
-  { field: "firstname", headerName: "First name", flex: 1 },
-  { field: "email", headerName: "Mail", flex: 1 },
-  { field: "phoneNumber", headerName: "Phone", flex: 1 },
-];
-
 export const ScreenCenterInfo = (props) => {
   const { t } = useTranslation();
   const location = useLocation();
@@ -67,6 +60,13 @@ export const ScreenCenterInfo = (props) => {
   const [floor, setFloor] = React.useState("");
   const [city, setCity] = React.useState("");
   const [country, setCountry] = React.useState("");
+
+  const columns = [
+    { field: "name", headerName: t("name"), flex: 1 },
+    { field: "firstname", headerName: t("firstname"), flex: 1 },
+    { field: "email", headerName: t("email"), flex: 1 },
+    { field: "phoneNumber", headerName: t("phone"), flex: 1 },
+  ];
 
   React.useEffect(() => {
     setHospital(center?.hospital || "");

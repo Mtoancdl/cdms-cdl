@@ -36,7 +36,7 @@ const DestructionDateDialog = ({
             value={destructionDate || dayjs()}
             onChange={handleDateChange}
             maxDate={dayjs()}
-            renderInput={(params) => <TextField {...params} />}
+            TextField={(params) => <TextField {...params} />}
           />
         </LocalizationProvider>
       </DialogContent>
