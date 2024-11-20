@@ -109,7 +109,7 @@ export default function Login() {
                 variant="contained"
                 sx={{ mt: 3, mb: 2 }}
               >
-                {t("signIn")}
+                {t("logIn")}
               </Button>
               <Copyright sx={{ mt: 5 }} />
             </Box>

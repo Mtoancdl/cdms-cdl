@@ -1,4 +1,4 @@
-const getUniqueOptions = (rows, field) => {
+const getUniqueOptions = (rows, field, translations = {}) => {
   const uniqueValues = new Set();
   rows.forEach((row) => {
     const value = field.split('.').reduce((acc, part) => acc && acc[part], row);
@@ -10,7 +10,7 @@ const getUniqueOptions = (rows, field) => {
     .sort((a, b) => a.localeCompare(b)) // Sort alphabetically
     .map((value) => ({
       value,
-      label: value,
+      label: translations[value] || value,
     }));
 };
 

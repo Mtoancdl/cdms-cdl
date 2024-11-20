@@ -155,6 +155,20 @@ export const ScreenMaterials = (props) => {
           if (idA !== idB) {
             return idB - idA;
           }
+  
+          // Extract numerical part from the name
+          const extractNumber = (name) => {
+            const match = name.match(/(\d+)/);
+            return match ? parseInt(match[0], 10) : 0;
+          };
+  
+          const numA = extractNumber(a.name);
+          const numB = extractNumber(b.name);
+  
+          if (numA !== numB) {
+            return numA - numB;
+          }
+  
           return a.name.localeCompare(b.name);
         })
         .concat(materials.filter((material) => material.type !== "material"))

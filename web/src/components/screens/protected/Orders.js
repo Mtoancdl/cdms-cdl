@@ -399,7 +399,21 @@ export const ScreenOrders = (props) => {
 
   React.useEffect(() => {
     if (ordersWithFormattedDates.length > 0) {
-      setStatusOptions(getUniqueOptions(ordersWithFormattedDates, "status"));
+      const statusTranslations = {
+        "cancelled": t("statusValues.cancelled"),
+        "confirmed": t("statusValues.confirmed"),
+        "delivered": t("statusValues.delivered"),
+        "lost": t("statusValues.lost"),
+        "partially delivered": t("statusValues.partially delivered"),
+        "partially shipped": t("statusValues.partially shipped"),
+        "placed": t("statusValues.placed"),
+        "received": t("statusValues.received"),
+        "shipped": t("statusValues.shipped"),
+        "shipped 1/2": t("statusValues.shipped 1/2"),
+        "delivered 1/2": t("statusValues.delivered 1/2"),
+        "received 1/2": t("statusValues.received 1/2"),
+      };
+      setStatusOptions(getUniqueOptions(ordersWithFormattedDates, "status", statusTranslations));
       setCarrierOptions(getUniqueOptions(ordersWithFormattedDates, "carrier"));
       setStudyCodeOptions(
         getUniqueOptions(ordersWithFormattedDates, "studyCode")
@@ -408,6 +422,7 @@ export const ScreenOrders = (props) => {
         getUniqueOptions(ordersWithFormattedDates, "centerNumber")
       );
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ordersWithFormattedDates]);
 
   return (

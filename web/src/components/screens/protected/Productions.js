@@ -119,8 +119,9 @@ export const ScreenProductions = (props) => {
       );
       setMaterialOptions(getUniqueOptions(sortedProductions, "Material.name"));
       setBatchOptions(getUniqueOptions(sortedProductions, "batchNumber"));
-      setStatusOptions(getUniqueOptions(sortedProductions, "status"));
+      setStatusOptions(getUniqueOptions(sortedProductions, "status", statusTranslations));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sortedProductions]);
 
   const columns = React.useMemo(() => {
@@ -282,7 +283,7 @@ export const ScreenProductions = (props) => {
               return ({ value }) => value === filterItem.value;
             },
             InputComponent: (props) => (
-              <CustomFilter label="Status" options={statusOptions} {...props} />
+              <CustomFilter label={t("Status")} options={statusOptions} {...props} />
             ),
           },
         ],

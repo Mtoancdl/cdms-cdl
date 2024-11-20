@@ -27,6 +27,9 @@ import { useTranslation } from "react-i18next";
 import NewProtocolDialog from "../../ui/dialogs/NewProtocolDialog";
 import EditStartDateDialog from "../../ui/dialogs/EditStartDateProtocol";
 import CentersForProtocolDialog from "../../ui/dialogs/CentersForProtocolDialog";
+import DeleteIcon from '@mui/icons-material/Delete';
+import Tooltip from '@mui/material/Tooltip';
+
 
 export const ScreenStudyInfo = (props) => {
   const { t } = useTranslation();
@@ -291,9 +294,11 @@ export const ScreenStudyInfo = (props) => {
         };
 
         return (
-          <Button onClick={onClick} color="secondary" variant="contained">
-            {t("delete")}
-          </Button>
+          <Tooltip title={t("delete")}>
+      <Button onClick={onClick} color="secondary" >
+        <DeleteIcon />
+      </Button>
+    </Tooltip>
         );
       },
     },

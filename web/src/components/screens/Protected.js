@@ -19,6 +19,7 @@ import StudiesIcon from "@mui/icons-material/QueryStats";
 import KitsIcon from "@mui/icons-material/Science";
 import CentersIcon from "@mui/icons-material/Store";
 import SponsorsIcon from "@mui/icons-material/Apartment";
+import { Tooltip } from '@mui/material';
 import { Copyright } from "../Copyright";
 import { store } from "../../store";
 import { logoutAction } from "../../redux/actions/root";
@@ -357,7 +358,9 @@ export const Protected = ({ children }) => {
               <ListItemIcon>
                 <HelpIcon />
               </ListItemIcon>
-              <ListItemText primary={t("support")} />
+              <Tooltip title={t("sendTicketToCustomerSupport")}>
+      <ListItemText primary={t("support")} />
+    </Tooltip>
             </ListItemButton>
           </div>
         </Drawer>
