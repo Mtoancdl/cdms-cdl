@@ -143,17 +143,14 @@ export const ScreenCreateOrderForm = (props) => {
         flex: 0.2,
         editable: true,
         sortable: false,
-        renderCell: (params) => (
+        renderCell: ({ id, field, api }) => (
           <TextField
             type="number"
-            value={quantities[params.id] || 0}
+            value={quantities[id] || 0}
             onChange={(e) => {
-              let value = parseInt(e.target.value, 10);
-              if (isNaN(value) || value < 0) {
-                value = 0;
-              }
-              params.api.setEditCellValue(params.id, params.field, value);
-              setQuantities((prev) => ({ ...prev, [params.id]: value })); // update quantities
+              const value = Math.max(0, parseInt(e.target.value, 10) || 0);
+              api.setEditCellValue(id, field, value);
+              setQuantities((prev) => ({ ...prev, [id]: value }));
             }}
           />
         ),

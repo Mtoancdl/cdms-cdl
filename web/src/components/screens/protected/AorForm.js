@@ -110,9 +110,7 @@ export const ScreenAorForm = (props) => {
     );
 
     if (invalidRow) {
-      showErrorAlert(
-        t("materialNotConformError")
-      );
+      showErrorAlert(t("materialNotConformError"));
       return;
     }
     // Check if any quantityReceived is blank
@@ -126,10 +124,8 @@ export const ScreenAorForm = (props) => {
       showErrorAlert(t("blankQuantityError"));
       return;
     }
-    
-    const result = await showWarningAlert(
-      t("aorNotEditableWarning")
-    );
+
+    const result = await showWarningAlert(t("aorNotEditableWarning"));
 
     if (result.isConfirmed) {
       const aors = allRows.map((row) => ({
@@ -210,7 +206,7 @@ export const ScreenAorForm = (props) => {
     );
   };
 
-    React.useEffect(() => {
+  React.useEffect(() => {
     if (order?.shipments && order.shipments[shipmentIndex]) {
       getShipmentById(order.shipments[shipmentIndex].id).then((shipment) => {
         setShipment(shipment);
@@ -295,7 +291,7 @@ export const ScreenAorForm = (props) => {
                 padding: "5px",
               }}
             >
-             {t("quantityReceived")}
+              {t("quantityReceived")}
             </div>
           );
         },
@@ -396,84 +392,87 @@ export const ScreenAorForm = (props) => {
       >
         <Box sx={{ p: 2 }}>
           <div style={{ width: "100%" }}>
-          <TextField
-      value={t("acknowledgementOfReceipt")}
-      InputProps={{
-        readOnly: true,
-      }}
-      inputProps={{
-        style: { textAlign: "center", fontWeight: "bold" },
-      }}
-      sx={{ marginBottom: 2 }}
-      fullWidth
-    />
-    <TextField
-      value={t("materialOrder").toUpperCase()}
-      InputProps={{
-        readOnly: true,
-      }}
-      inputProps={{
-        style: { textAlign: "center" },
-      }}
-      fullWidth
-    />
-    <CustomDataGrid
-      rows={materialsTypeMaterial}
-      setRows={setMaterialsTypeMaterial}
-      headerName={t("material")}
-    />
-    <CustomDataGrid
-      rows={materialsTypeSupply}
-      setRows={setMaterialsTypeSupply}
-      headerName={t("supply")}
-    />
-    <CustomDataGrid
-      rows={materialsTypeReagent}
-      setRows={setMaterialsTypeReagent}
-      headerName={t("reagent")}
-    />
-    <CustomDataGrid
-      rows={materialsTypeDocuments}
-      setRows={setMaterialsTypeDocuments}
-      headerName={t("document")}
-    />
-    {adminUser && (
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "center",
-          marginTop: 4,
-        }}
-      >
-        <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
-          <DatePicker
-            label={t("dateOfReception")}
-            name="confirmedDate"
-            value={dayjs(confirmedDate)}
-            onChange={(newValue) => {
-              setConfirmedDate(newValue.format("YYYY-MM-DD"));
-            }}
-            format="DD/MM/YYYY"
-            maxDate={dayjs()}
+            <TextField
+              value={t("acknowledgementOfReceipt")}
+              InputProps={{
+                readOnly: true,
+              }}
+              inputProps={{
+                style: { textAlign: "center", fontWeight: "bold" },
+              }}
+              sx={{ marginBottom: 2 }}
+              fullWidth
+            />
+            <TextField
+              value={t("materialOrder").toUpperCase()}
+              InputProps={{
+                readOnly: true,
+              }}
+              inputProps={{
+                style: { textAlign: "center" },
+              }}
+              fullWidth
+            />
+            <CustomDataGrid
+              rows={materialsTypeMaterial}
+              setRows={setMaterialsTypeMaterial}
+              headerName={t("material")}
+            />
+            <CustomDataGrid
+              rows={materialsTypeSupply}
+              setRows={setMaterialsTypeSupply}
+              headerName={t("supply")}
+            />
+            <CustomDataGrid
+              rows={materialsTypeReagent}
+              setRows={setMaterialsTypeReagent}
+              headerName={t("reagent")}
+            />
+            <CustomDataGrid
+              rows={materialsTypeDocuments}
+              setRows={setMaterialsTypeDocuments}
+              headerName={t("document")}
+            />
+            {adminUser && (
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "center",
+                  marginTop: 4,
+                }}
+              >
+                <LocalizationProvider
+                  dateAdapter={AdapterDayjs}
+                  adapterLocale="en-gb"
+                >
+                  <DatePicker
+                    label={t("dateOfReception")}
+                    name="confirmedDate"
+                    value={dayjs(confirmedDate)}
+                    onChange={(newValue) => {
+                      setConfirmedDate(newValue.format("YYYY-MM-DD"));
+                    }}
+                    format="DD/MM/YYYY"
+                    maxDate={dayjs()}
+                  />
+                </LocalizationProvider>
+              </Box>
+            )}
+          </div>
+          <UserInfo
+            title={t("personInChargeOfReception").toUpperCase()}
+            user={user}
+            date={new Date().toLocaleDateString()}
           />
-        </LocalizationProvider>
-      </Box>
-    )}
-  </div>
-  <UserInfo
-    title={t("personInChargeOfReception").toUpperCase()}
-    user={user}
-    date={new Date().toLocaleDateString()}
-  />
-  <div style={{ display: "flex", justifyContent: "flex-end" }}>
-    <Button
-      variant="contained"
-      color="primary"
-      onClick={handleSubmitAor}
-      style={{ padding: "16px 88px", margin: "16px" }}
-    >
-      {t("save")}
-    </Button>
+          <div style={{ display: "flex", justifyContent: "flex-end" }}>
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleSubmitAor}
+              style={{ padding: "16px 88px", margin: "16px" }}
+            >
+              {t("save")}
+            </Button>
           </div>
         </Box>
       </Paper>

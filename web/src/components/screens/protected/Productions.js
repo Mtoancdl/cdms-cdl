@@ -115,7 +115,7 @@ export const ScreenProductions = (props) => {
   React.useEffect(() => {
     if (sortedProductions) {
       setCenterOptions(
-        getUniqueOptions(sortedProductions, "Center.centerNumber")
+        getUniqueOptions(sortedProductions, "Center.centerNumber", { "At CDL": t("atCDL") }, "At CDL")
       );
       setMaterialOptions(getUniqueOptions(sortedProductions, "Material.name"));
       setBatchOptions(getUniqueOptions(sortedProductions, "batchNumber"));

@@ -22,7 +22,7 @@ export const ScreenAudit = () => {
   const [auditLogs, setAuditLogs] = useState([]);
   const [httpRequests, setHttpRequests] = useState([]);
   const [pageSize, setPageSize] = useState(100);
-  const [page, setPage] = useState(0);
+  const [page,] = useState(0);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [userId, setUserId] = useState("All");
