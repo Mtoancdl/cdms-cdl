@@ -1,71 +1,114 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { Button, Typography } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import { useTheme } from "@mui/material/styles";
 
 const LegalNotice = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const theme = useTheme();
 
   return (
-    <div>
-      <h2 style={{ textAlign: "center" }}>{t("legalNotice")}</h2>
+    <div style={{ margin: "20px 100px" }}>
+      <Typography variant="h3" align="center" sx={{ color: theme.palette.primary.main }}>
+        {t("legalNotice")}
+      </Typography>
       <div>
-       <h3>{t("ownershipTitle")}</h3>
-        <p style={{ fontSize: "0.8rem" }}>
+        <Typography variant="h5" sx={{ color: theme.palette.primary.main }}>
+          {t("ownershipTitle")}
+        </Typography>
+        <Typography variant="body2">
           {t("ownershipContent")}
-        </p>
+        </Typography>
 
-        <h3>{t("technicalInformationTitle")}</h3>
-        <p style={{ fontSize: "0.8rem" }}>
+        <Typography variant="h5" sx={{ color: theme.palette.primary.main }}>
+          {t("technicalInformationTitle")}
+        </Typography>
+        <Typography variant="body2">
           {t("technicalInformationContent")}
-        </p>
+        </Typography>
 
-        <h3>{t("siteContentTitle")}</h3>
-        <p style={{ fontSize: "0.8rem" }}>
+        <Typography variant="h5" sx={{ color: theme.palette.primary.main }}>
+          {t("siteContentTitle")}
+        </Typography>
+        <Typography variant="body2">
           {t("siteContentContent")}
-        </p>
+        </Typography>
 
-        <h3>{t("hypertextLinkTitle")}</h3>
-        <p style={{ fontSize: "0.8rem" }}>
+        <Typography variant="h5" sx={{ color: theme.palette.primary.main }}>
+          {t("hypertextLinkTitle")}
+        </Typography>
+        <Typography variant="body2">
           {t("hypertextLinkContent")}
-        </p>
+        </Typography>
 
-        <h3>{t("authorizationToReproduceTitle")}</h3>
-        <p style={{ fontSize: "0.8rem" }}>
+        <Typography variant="h5" sx={{ color: theme.palette.primary.main }}>
+          {t("authorizationToReproduceTitle")}
+        </Typography>
+        <Typography variant="body2">
           {t("authorizationToReproduceContent")}
-        </p>
+        </Typography>
       </div>
 
-      <h2 style={{ textAlign: "center", marginTop: "10rem" }}>{t("privacyPolicy")}</h2>
-      <p style={{ fontSize: "0.8rem" }}>
-      {t("privacyPolicyContent")}
-      </p>
-      <h3>{t("consentTitle")}</h3>
-      <p style={{ fontSize: "0.8rem" }}>
+      <Typography variant="h3" align="center" sx={{ color: theme.palette.primary.main, marginTop: "5rem" }}>
+        {t("privacyPolicy")}
+      </Typography>
+      <Typography variant="body2">
+        {t("privacyPolicyContent")}
+      </Typography>
+      <Typography variant="h5" sx={{ color: theme.palette.primary.main }}>
+        {t("consentTitle")}
+      </Typography>
+      <Typography variant="body2">
         {t("consentContent")}
-      </p>
-      <h3>{t("informationWeCollectTitle")}</h3>
-      <p style={{ fontSize: "0.8rem" }}>
+      </Typography>
+      <Typography variant="h5" sx={{ color: theme.palette.primary.main }}>
+        {t("informationWeCollectTitle")}
+      </Typography>
+      <Typography variant="body2">
         {t("informationWeCollectContent")}
-      </p>
-      <h3>{t("howWeUseYourInformationTitle")}</h3>
-      <p style={{ fontSize: "0.8rem" }}>
+      </Typography>
+      <Typography variant="h5" sx={{ color: theme.palette.primary.main }}>
+        {t("howWeUseYourInformationTitle")}
+      </Typography>
+      <Typography variant="body2">
         {t("howWeUseYourInformationContent")}
-      </p>
-      <h3>{t("logFilesTitle")}</h3>
-      <p style={{ fontSize: "0.8rem" }}>
+      </Typography>
+      <Typography variant="h5" sx={{ color: theme.palette.primary.main }}>
+        {t("logFilesTitle")}
+      </Typography>
+      <Typography variant="body2">
         {t("logFilesContent")}
-      </p>
-      <h3>{t("cookiesTitle")}</h3>
-      <p style={{ fontSize: "0.8rem" }}>
+      </Typography>
+      <Typography variant="h5" sx={{ color: theme.palette.primary.main }}>
+        {t("cookiesTitle")}
+      </Typography>
+      <Typography variant="body2">
         {t("cookiesContent")}
-      </p>
-      <h3>{t("gdprDataProtectionRightsTitle")}</h3>
-      <p style={{ fontSize: "0.8rem" }}>
+      </Typography>
+      <Typography variant="h5" sx={{ color: theme.palette.primary.main }}>
+        {t("gdprDataProtectionRightsTitle")}
+      </Typography>
+      <Typography variant="body2">
         {t("gdprDataProtectionRightsContent")}
-      </p>
-      <h3>{t("exerciseYourRightsTitle")}</h3>
-      <p style={{ fontSize: "0.8rem" }}>
+      </Typography>
+      <Typography variant="h5" sx={{ color: theme.palette.primary.main }}>
+        {t("exerciseYourRightsTitle")}
+      </Typography>
+      <Typography variant="body2">
         {t("exerciseYourRightsContent")}
-      </p>
+      </Typography>
+
+      <div style={{ display: "flex", justifyContent: "center", marginTop: "20px" }}>
+        <Button
+          variant="contained"
+          color="primary"
+          onClick={() => navigate("/")}
+        >
+          {t("home")}
+        </Button>
+      </div>
     </div>
   );
 };

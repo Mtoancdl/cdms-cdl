@@ -63,7 +63,6 @@ export default function App() {
       setIsAdmin(user.role === "admin");
       setLoading(false);
     } else {
-      navigate("/");
       setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -77,6 +76,7 @@ export default function App() {
     <div data-testid="app">
       <ThemeProvider theme={defaultTheme}>
         <Routes>
+          <Route path="/legal" element={<LegalNotice />} />
           {tokenAccess ? (
             <Route path="/" element={<Protected />}>
               <Route
@@ -171,7 +171,6 @@ export default function App() {
               />
               <Route path="profile" element={<ScreenProfile />} />
               <Route path="/*" element={<Navigate to="/" />} />
-              <Route path="/legal" element={<LegalNotice />} />
               <Route
                 path="/audit"
                 element={isAdmin ? <ScreenAudit /> : <Navigate to="/" />}
@@ -180,7 +179,6 @@ export default function App() {
           ) : (
             <>
               <Route path="/" element={<Login />} />
-              <Route path="/legal" element={<LegalNotice />} />
               <Route path="/*" element={<Navigate to="/" />} />
             </>
           )}

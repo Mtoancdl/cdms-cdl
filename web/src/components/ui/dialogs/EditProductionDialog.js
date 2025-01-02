@@ -62,14 +62,12 @@ const EditProductionDialog = ({
               defaultValue={selectedProduction ? selectedProduction.batchNumber : ''}
               onChange={(e) => setBatch(e.target.value)}
               sx={{ margin: 2 }}
-              disabled
             />
             <TextField
               label={t("reference")}
               defaultValue={selectedProduction ? selectedProduction.reference : ''}
               onChange={(e) => setReference(e.target.value)}
               sx={{ margin: 2 }}
-              disabled
             />
           </div>
 

@@ -28,7 +28,7 @@ import {
 import CustomDatePicker from "../ui/utils/CustomDatePicker";
 import { useTranslation } from "react-i18next";
 
-export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
+export const ModalProduction = ({ visible, onClose, studyCode, studyId, productions }) => {
   const { t } = useTranslation();
   const isLoading = useSelector((state) => state.production.isLoadingProduction);
   const materials = useSelector((state) => state.material.materials);
@@ -80,8 +80,30 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
 
   // update references when quantity changes
   React.useEffect(() => {
-    setReferences(generateReferences());
-  }, [generateReferences]);
+    if (selectedMaterial?.type !== "material") {
+      setErrorMessage("");
+      return;
+    }
+
+    const newReferences = generateReferences();
+    if (newReferences.length > 0) {
+      const existingReferences = productions.map(prod => prod.reference);
+      const duplicateReferences = newReferences.filter(ref => {
+        if (ref.includes("NA")) {
+          return false;
+        }
+        return existingReferences.includes(ref);
+      });
+
+      if (duplicateReferences.length > 0) {
+        setErrorMessage(`The reference "${duplicateReferences[0]}" is already created. Please change the first reference.`);
+      } else {
+        setReferences(newReferences);
+        setErrorMessage("");
+      }
+    }
+  }, [generateReferences, productions, selectedMaterial]);
+
 
   React.useEffect(() => {
     const validateDates = () => {
@@ -159,6 +181,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId }) => {
         setQuantity("");
         setErrorMessage("");
         showSuccessAlert(t("productionsCreatedSuccess"));
+        onClose(true);
       } catch (err) {
         showErrorAlert(t("productionCreationError"));
       } finally {

@@ -170,7 +170,7 @@ export const ScreenProductions = (props) => {
           },
         ],
       },
-      { field: "reference", headerName: t("reference"), width: 100 },
+      { field: "reference", headerName: t("reference"), width: 130 },
       {
         field: "materialName",
         headerName: t("materialType"),
@@ -854,6 +854,7 @@ export const ScreenProductions = (props) => {
                 store.dispatch(getProductions(studyId));
               }
             }}
+            productions={productions}
           ></ModalProduction>
         </>
       )}

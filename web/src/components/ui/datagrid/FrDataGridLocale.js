@@ -35,12 +35,13 @@ export const frDataGridLocale = {
   columnsPanelDragIconLabel: 'Réorganiser la colonne',
   columnsPanelShowAllButton: 'Afficher tout',
   columnsPanelHideAllButton: 'Masquer tout',
-  columnsPanelManageColumns: 'Gérer les colonnes',
+  columnsPanelManageColumnsLabel: 'Gérer les colonnes',
 
   // Filter panel text
   filterPanelAddFilter: 'Ajouter un filtre',
   filterPanelDeleteIconLabel: 'Supprimer',
   filterPanelLinkOperator: 'Opérateur logique',
+  filterPanelOperator: 'Opérateur',
   filterPanelOperators: 'Opérateurs',
   filterPanelOperatorAnd: 'Et',
   filterPanelOperatorOr: 'Ou',
@@ -71,6 +72,7 @@ export const frDataGridLocale = {
   columnMenuUnsort: 'Désactiver le tri',
   columnMenuSortAsc: 'Trier par ordre croissant',
   columnMenuSortDesc: 'Trier par ordre décroissant',
+  columnMenuManageColumns: 'Gérer les colonnes',
 
   // Column header text
   columnHeaderFiltersTooltipActive: (count) =>
@@ -133,5 +135,7 @@ export const frDataGridLocale = {
   aggregationFunctionLabelSize: 'taille',
 
   // Pagination
-  footerPaginationRowsPerPage: 'Lignes par page:', // Add this line
+  MuiTablePagination: {
+    labelRowsPerPage: 'Lignes par page:', 
+  },
 };

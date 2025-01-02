@@ -7,7 +7,9 @@ const LanguageSwitcher = () => {
   const currentLanguage = i18n.language;
 
   const changeLanguage = (lng) => {
-    i18n.changeLanguage(lng);
+    i18n.changeLanguage(lng).then(() => {
+      window.location.reload();
+    });
   };
 
   return (
