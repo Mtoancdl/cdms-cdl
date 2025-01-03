@@ -16,7 +16,7 @@ import CSVDownloader from "../../ui/CSVDownloader";
 import { getToday } from "../../ui/utils/DateUtils";
 import CustomFilter from "../../table/CustomFilter";
 import getUniqueOptions from "../../table/getUniqueOptions";
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from "react-i18next";
 
 const SPACING = 50;
 
@@ -38,7 +38,7 @@ export const ScreenCenters = (props) => {
 
   React.useEffect(() => {
     if (centers.length > 0) {
-      setCountryOptions(getUniqueOptions(centers, 'country'));
+      setCountryOptions(getUniqueOptions(centers, "country"));
     }
   }, [centers]);
 
@@ -73,8 +73,8 @@ export const ScreenCenters = (props) => {
       filterable: true,
       filterOperators: [
         {
-          label: t('country'),
-          value: 'country',
+          label: t("country"),
+          value: "country",
           getApplyFilterFn: (filterItem) => {
             if (!filterItem.value) {
               return null;
@@ -82,10 +82,7 @@ export const ScreenCenters = (props) => {
             return ({ value }) => value === filterItem.value;
           },
           InputComponent: (props) => (
-            <CustomFilter
-              {...props}
-              options={countryOptions}
-            />
+            <CustomFilter {...props} options={countryOptions} />
           ),
         },
       ],
@@ -102,7 +99,13 @@ export const ScreenCenters = (props) => {
           )
           .join(" "),
     },
-    { field: "status", headerName: t("status"), flex: 0.1 },
+    {
+      field: "status",
+      headerName: t("status"),
+      flex: 0.1,
+      renderCell: (params) =>
+        params.value === "active" ? t("active") : params.value,
+    },
     {
       field: "contactName",
       headerName: t("contact"),

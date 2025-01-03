@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   Table,
   TableBody,
@@ -10,7 +10,7 @@ import {
 } from "@mui/material";
 import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from "react-i18next";
 
 export default function OrderTable({
   order,
@@ -50,7 +50,9 @@ export default function OrderTable({
               (!cdlUser && order.status === "confirmed")) && (
               <TableCell>{t("confirmationDate")}</TableCell>
             )}
-            <TableCell>{t("status")}</TableCell>
+            {!order.shipments || order.shipments.length === 0 ? (
+              <TableCell>{t("status")}</TableCell>
+            ) : null}{" "}
             {order.shipments && order.shipments.length > 0 && (
               <>
                 <TableCell>{t("sendingDate")}</TableCell>
@@ -71,7 +73,9 @@ export default function OrderTable({
                 {new Date(order.confirmationDate).toLocaleDateString("en-GB")}
               </TableCell>
             )}
-            <TableCell> {t(`statusValues.${order.status}`)}</TableCell>
+            {!order.shipments || order.shipments.length === 0 ? (
+              <TableCell>{t(`statusValues.${order.status}`)}</TableCell>
+            ) : null}{" "}
             {order.shipments && order.shipments.length > 0 && (
               <>
                 <TableCell>
@@ -102,14 +106,24 @@ export default function OrderTable({
                 <TableCell style={{ fontWeight: "800", textAlign: "center" }}>
                   {t("shipment")} {index + 1}:
                 </TableCell>
-                <TableCell style={{ fontWeight: "800" }}>{t("status")}</TableCell>
-                <TableCell style={{ fontWeight: "800" }}>{t("sendingDate")}</TableCell>
-                <TableCell style={{ fontWeight: "800" }}>{t("deliveryDate")}</TableCell>
+                <TableCell style={{ fontWeight: "800" }}>
+                  {t("status")}
+                </TableCell>
+                <TableCell style={{ fontWeight: "800" }}>
+                  {t("sendingDate")}
+                </TableCell>
+                <TableCell style={{ fontWeight: "800" }}>
+                  {t("deliveryDate")}
+                </TableCell>
                 {cdlUser && (
-                  <TableCell style={{ fontWeight: "800" }}>{t("airwaybill")}</TableCell>
+                  <TableCell style={{ fontWeight: "800" }}>
+                    {t("airwaybill")}
+                  </TableCell>
                 )}
                 {shipment.comment && (
-                  <TableCell style={{ fontWeight: "800" }}>{t("comment")}</TableCell>
+                  <TableCell style={{ fontWeight: "800" }}>
+                    {t("comment")}
+                  </TableCell>
                 )}
               </TableRow>
               <TableRow>

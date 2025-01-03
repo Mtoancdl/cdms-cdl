@@ -18,6 +18,7 @@ import CustomDatePicker from "../../ui/utils/CustomDatePicker";
 import HandlePackageDetails from "../../ui/HandlePackageDetails";
 import { useTranslation } from "react-i18next";
 import SelectOptionsDialog from "../../ui/dialogs/SelectOptionsDialog";
+import AddressContactInfo from "../../ui/AddressContactInfo";
 
 export const ScreenCreateShippingForm = (props) => {
   const { t } = useTranslation();
@@ -74,18 +75,8 @@ export const ScreenCreateShippingForm = (props) => {
   const [totalSentByMaterial, setTotalSentByMaterial] = React.useState({});
   const [showErrorMessage, setShowErrorMessage] = React.useState(false);
   const [open, setOpen] = React.useState(false);
-  const addressParts = [
-    order?.hospital,
-    order?.ward,
-    order?.building ? `Building: ${order.building}` : null,
-    order?.street,
-    order?.floor ? `Floor: ${order.floor}` : null,
-    order?.zipcode,
-    order?.shippingAddress,
-  ];
-  const filteredAddress = addressParts
-    .filter((part) => part && part.trim() !== "")
-    .join(", ");
+  const fullAddress = AddressContactInfo({ order });
+
 
   // for the select Shipped By
   const handleChange = (event) => {
@@ -437,7 +428,7 @@ export const ScreenCreateShippingForm = (props) => {
           />
           <ReadOnlyTextField
             title={t("shippingAddress").toUpperCase()}
-            value={filteredAddress}
+            value={fullAddress}
             multiline
           />
 

@@ -22,6 +22,7 @@ import { showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
 import { useTranslation } from "react-i18next";
 import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
 import EditQuantityDialog from "../../ui/dialogs/EditQuantityDialog";
+import AddressContactInfo from "../../ui/AddressContactInfo";
 
 export const ScreenOrderInfo = (props) => {
   const { t } = useTranslation();
@@ -47,19 +48,8 @@ export const ScreenOrderInfo = (props) => {
   // eslint-disable-next-line
   const centerId = location.state?.centerId || order.centerId;
   const [comment, setComment] = React.useState("");
-  const addressParts = [
-    order?.hospital,
-    order?.ward,
-    order?.building ? `Building: ${order.building}` : null,
-    order?.street,
-    order?.floor ? `Floor: ${order.floor}` : null,
-    order?.zipcode,
-    order?.shippingAddress,
-  ];
-  const filteredAddress = addressParts
-    .filter((part) => part && part.trim() !== "")
-    .join(", ");
-
+  const fullAddress = AddressContactInfo({ order });
+  
   const cancelOrder = async () => {
     try {
       const result = await Swal.fire({
@@ -365,7 +355,7 @@ export const ScreenOrderInfo = (props) => {
 
           <ReadOnlyTextField
             title={t("shippingAddress").toUpperCase()}
-            value={filteredAddress}
+            value={fullAddress}
             multiline
             maxRows={4}
           />

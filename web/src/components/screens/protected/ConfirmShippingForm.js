@@ -16,6 +16,7 @@ import { fetchOrder, updateOrderStatus } from "../../../services/orderService";
 import { updateProductionStatus } from "../../../services/productionService";
 import { showErrorAlert, showSuccessAlert } from "../../ui/utils/AlertUtils";
 import { useTranslation } from "react-i18next";
+import AddressContactInfo from "../../ui/AddressContactInfo";
 
 export const ScreenConfirmShippingForm = (props) => {
   const { t } = useTranslation();
@@ -35,18 +36,7 @@ export const ScreenConfirmShippingForm = (props) => {
   const [isLoading, setIsLoading] = React.useState(true);
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
-  const addressParts = [
-    order?.hospital,
-    order?.ward,
-    order?.building ? `Building: ${order.building}` : null,
-    order?.street,
-    order?.floor ? `Floor: ${order.floor}` : null,
-    order?.zipcode,
-    order?.shippingAddress,
-  ];
-  const filteredAddress = addressParts
-    .filter((part) => part && part.trim() !== "")
-    .join(", ");
+  const fullAddress = AddressContactInfo({ order });
 
   const editShipment = () => {
     navigate("/shipping/new", {
@@ -253,7 +243,7 @@ export const ScreenConfirmShippingForm = (props) => {
           />
           <ReadOnlyTextField
             title={t("shippingAddress").toUpperCase()}
-            value={filteredAddress}
+            value={fullAddress}
             multiline
             maxRows={4}
           />
@@ -274,8 +264,10 @@ export const ScreenConfirmShippingForm = (props) => {
                 rows={materialsTypeMaterial}
                 headerName={t("material").toUpperCase()}
               />
-              <CustomDataGrid rows={materialsTypeSupply} headerName= {t("supply").toUpperCase()}
-               />
+              <CustomDataGrid
+                rows={materialsTypeSupply}
+                headerName={t("supply").toUpperCase()}
+              />
               <CustomDataGrid
                 rows={materialsTypeReagent}
                 headerName={t("reagent").toUpperCase()}
@@ -378,7 +370,9 @@ export const ScreenConfirmShippingForm = (props) => {
             {Array.from({ length: newShipment?.numPackages }, (_, index) => (
               <React.Fragment key={index}>
                 <Grid item xs={3}>
-                  <Typography variant="body1">{t("package")} {index + 1}:</Typography>
+                  <Typography variant="body1">
+                    {t("package")} {index + 1}:
+                  </Typography>
                 </Grid>
                 <Grid item xs={2}>
                   <TextField
@@ -475,16 +469,16 @@ export const ScreenConfirmShippingForm = (props) => {
             onClick={editShipment}
             style={{ padding: "16px 88px", margin: "16px" }}
           >
-      {t("editShippingInfo")}
-      </Button>
+            {t("editShippingInfo")}
+          </Button>
           <Button
             variant="contained"
             color="primary"
             onClick={handleCreateShipment}
             style={{ padding: "16px 88px", margin: "16px" }}
           >
-      {t("confirmShippingInfo")}
-      </Button>
+            {t("confirmShippingInfo")}
+          </Button>
         </Grid>
       </Paper>
     </Grid>

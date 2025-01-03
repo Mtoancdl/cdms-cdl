@@ -367,6 +367,7 @@
   },
   "statusOfStudy": "Statut de l'étude",
   "statusValues": {
+    "programmed": "Programmée",
     "placed": "Passée",
     "confirmed": "Confirmée",
     "cancelled": "Annulée",

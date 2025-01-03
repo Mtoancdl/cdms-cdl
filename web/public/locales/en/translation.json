@@ -363,6 +363,7 @@
   },
   "statusOfStudy": "Status of the study",
   "statusValues": {
+    "programmed": "Programmed",
     "cancelled": "Cancelled",
     "confirmed": "Confirmed",
     "delivered": "Delivered",

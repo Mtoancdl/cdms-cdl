@@ -111,9 +111,12 @@ export const ScreenUsers = (props) => {
       field: "status",
       headerName: t("account"),
       flex: 0.8,
-      renderCell: (params) => {
-        return params.value === "inactive" ? t("deactivated") : params.value;
-      },
+      renderCell: (params) =>
+        params.value === "active"
+          ? t("active")
+          : params.value === "inactive"
+          ? t("deactivated")
+          : params.value,
     },
   ];
 
@@ -324,17 +327,17 @@ export const ScreenUsers = (props) => {
           handleSave={handleSave}
         />
         <AssignDialog
-      open={visibleDialog}
-      handleClose={() => setVisibleDialog(false)}
-      selectedUser={selectedUser}
-      studies={studies}
-      centers={centers}
-      selectedStudies={selectedStudies}
-      selectedCenters={selectedCenters}
-      handleStudyChange={handleStudyChange}
-      handleCenterChange={handleCenterChange}
-      handleConfirm={handleConfirm}
-    />
+          open={visibleDialog}
+          handleClose={() => setVisibleDialog(false)}
+          selectedUser={selectedUser}
+          studies={studies}
+          centers={centers}
+          selectedStudies={selectedStudies}
+          selectedCenters={selectedCenters}
+          handleStudyChange={handleStudyChange}
+          handleCenterChange={handleCenterChange}
+          handleConfirm={handleConfirm}
+        />
       </Paper>
       <Fab
         color="primary"

@@ -80,12 +80,12 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId, producti
 
   // update references when quantity changes
   React.useEffect(() => {
+    const newReferences = generateReferences();  
     if (selectedMaterial?.type !== "material") {
+      setReferences(newReferences);
       setErrorMessage("");
       return;
     }
-
-    const newReferences = generateReferences();
     if (newReferences.length > 0) {
       const existingReferences = productions.map(prod => prod.reference);
       const duplicateReferences = newReferences.filter(ref => {
@@ -157,6 +157,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId, producti
       try {
         onClose(true);
         showLoadingAlert("Your productions are being created...");
+                console.log("References to be created:", references);
         for (const reference of references) {
           const production = {
             batchNumber,
@@ -169,24 +170,35 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId, producti
             reference,
             status: "produced",
           };
-          await store.dispatch(createProduction(production));
+        
+          console.log("Creating production with data:", production);
+        
+          try {
+            await store.dispatch(createProduction(production));
+            console.log("Production created successfully:", production);
+          } catch (error) {
+            console.error("Error creating production:", error);
+            throw error; // Re-throw the error to be caught by the outer try-catch
+          }
         }
         setBatchNumber("");
         setProductionDate(null);
         setExpirationDate(null);
+        setIsExpirationDateNA(false);
         setSendingAuthorization(null);
+        setReferences([]);
         setComment("");
         setSelectedMaterial("");
         setFirstReference("");
         setQuantity("");
         setErrorMessage("");
-        showSuccessAlert(t("productionsCreatedSuccess"));
-        onClose(true);
       } catch (err) {
         showErrorAlert(t("productionCreationError"));
       } finally {
         setTimeout(() => {
           closeLoadingAlert();
+          showSuccessAlert(t("productionsCreatedSuccess"));
+          onClose(true);
         }, 2000);
       }
     } else {

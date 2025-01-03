@@ -40,15 +40,6 @@ export const ScreenOrders = (props) => {
   );
   const [selectedRows, setSelectedRows] = React.useState([]);
   const today = new Date();
-  const formattedDate = `${today.getFullYear()}-${
-    today.getMonth() + 1
-  }-${today.getDate()}`;
-  let filename = `orders_${formattedDate}`;
-  if (studyCode || centerNumber) {
-    filename = `${studyCode ? studyCode + "_" : ""}${
-      centerNumber ? centerNumber + "_" : ""
-    }orders_${formattedDate}`;
-  }
   const [FSDialogOpen, setFSDialogOpen] = React.useState(false);
   const [isFirstSupply, setIsFirstSupply] = React.useState(false);
   const [selectedOrder, setSelectedOrder] = React.useState({});
@@ -59,6 +50,15 @@ export const ScreenOrders = (props) => {
   const [centerNumberOptions, setCenterNumberOptions] = React.useState([]);
   const [ordersWithFormattedDates, setOrdersWithFormattedDates] =
     React.useState([]);
+  const formattedDate = `${today.getFullYear()}-${
+    today.getMonth() + 1
+  }-${today.getDate()}`;
+  let filename = `orders_${formattedDate}`;
+  if (studyCode || centerNumber) {
+    filename = `${studyCode ? studyCode + "_" : ""}${
+      centerNumber ? centerNumber + "_" : ""
+    }orders_${formattedDate}`;
+  }
 
   const handleFSConfirm = () => {
     store.dispatch(updateOrder(selectedOrder.id, { isFirstSupply }));
@@ -84,9 +84,7 @@ export const ScreenOrders = (props) => {
     if (sendingDate < orderDate) {
       return t("notPossible");
     }
-
     let workingDays = 0;
-
     for (
       let day = new Date(orderDate);
       day <= sendingDate;
@@ -96,7 +94,6 @@ export const ScreenOrders = (props) => {
         workingDays++;
       }
     }
-
     return workingDays > 0 ? workingDays - 1 : 0;
   }
 
@@ -354,66 +351,84 @@ export const ScreenOrders = (props) => {
   // Map over the orders and format the dates
   React.useEffect(() => {
     if (orders.length > 0) {
-      setOrdersWithFormattedDates(
-        // todo : remove the filter when study is validated
-        orders
-          .filter((order) => order.Center.Study.cdlStudyCode !== "2021-07")
-          .map((order) => ({
-            studyCode: order.Center?.Study?.cdlStudyCode,
-            sponsorCode: order.Center?.Study?.sponsorStudyCode,
-            id: order.id,
-            studyId: order.Center?.Study?.id,
-            centerId: order.centerId,
-            orderNumber: order.orderNumber,
-            status: order.status,
-            isFirstSupply: order.isFirstSupply,
-            orderDate: new Date(order.orderDate),
-            centerNumber: order.Center.centerNumber,
-            sendingDate:
-              order.shipments.length > 0
-                ? new Date(order.shipments[0].sendingDate)
-                : null,
-            deliveryDate:
-              order.shipments && order.shipments.length > 0
-                ? order.shipments[0].deliveryDate
-                  ? new Date(order.shipments[0].deliveryDate)
-                  : null
-                : null,
-            centerValidatedDate:
-              order.shipments && order.shipments.length > 0
-                ? order.shipments[0].confirmedDeliveryDate
-                  ? new Date(order.shipments[0].confirmedDeliveryDate)
-                  : null
-                : null,
-            carrier:
-              order.shipments.length > 0 ? order.shipments[0].carrier : null,
-            packingSlip:
-              order.shipments.length > 0
-                ? order.shipments[0].packingSlip
-                : null,
-            comment: order.comment,
-          }))
-      );
+      console.log(orders);
+      const ordersWithShipments = orders
+        .filter((order) => order.Center.Study.cdlStudyCode !== "2021-07")
+        .flatMap((order) => {
+          if (order.shipments.length > 0) {
+            return order.shipments.map((shipment, index) => {
+              return {
+                key: `${order.id}-${index}`,
+                studyCode: order.Center?.Study?.cdlStudyCode,
+                sponsorCode: order.Center?.Study?.sponsorStudyCode,
+                id: order.id,
+                studyId: order.Center?.Study?.id,
+                centerId: order.centerId,
+                orderNumber: order.orderNumber,
+                status: shipment.status,
+                isFirstSupply: order.isFirstSupply,
+                orderDate: new Date(order.orderDate),
+                centerNumber: order.Center.centerNumber,
+                sendingDate: shipment ? new Date(shipment.sendingDate) : null,
+                deliveryDate: shipment?.deliveryDate
+                  ? new Date(shipment.deliveryDate)
+                  : null,
+                centerValidatedDate: shipment?.confirmedDeliveryDate
+                  ? new Date(shipment.confirmedDeliveryDate)
+                  : null,
+                carrier: shipment?.carrier || null,
+                packingSlip: shipment?.packingSlip || null,
+                comment: order.comment,
+              };
+            });
+          } else {
+            return [
+              {
+                key: `${order.id}-0`,
+                studyCode: order.Center?.Study?.cdlStudyCode,
+                sponsorCode: order.Center?.Study?.sponsorStudyCode,
+                id: order.id,
+                studyId: order.Center?.Study?.id,
+                centerId: order.centerId,
+                orderNumber: order.orderNumber,
+                status: order.status,
+                isFirstSupply: order.isFirstSupply,
+                orderDate: new Date(order.orderDate),
+                centerNumber: order.Center.centerNumber,
+                sendingDate: null,
+                deliveryDate: null,
+                centerValidatedDate: null,
+                carrier: null,
+                packingSlip: null,
+                comment: order.comment,
+              },
+            ];
+          }
+        });
+
+      setOrdersWithFormattedDates(ordersWithShipments);
     }
   }, [orders]);
 
   React.useEffect(() => {
     if (ordersWithFormattedDates.length > 0) {
       const statusTranslations = {
-        "cancelled": t("statusValues.cancelled"),
-        "confirmed": t("statusValues.confirmed"),
-        "delivered": t("statusValues.delivered"),
-        "lost": t("statusValues.lost"),
+        cancelled: t("statusValues.cancelled"),
+        confirmed: t("statusValues.confirmed"),
+        delivered: t("statusValues.delivered"),
+        lost: t("statusValues.lost"),
         "partially delivered": t("statusValues.partially delivered"),
         "partially shipped": t("statusValues.partially shipped"),
-        "placed": t("statusValues.placed"),
-        "received": t("statusValues.received"),
-        "shipped": t("statusValues.shipped"),
+        placed: t("statusValues.placed"),
+        received: t("statusValues.received"),
+        shipped: t("statusValues.shipped"),
         "shipped 1/2": t("statusValues.shipped 1/2"),
         "delivered 1/2": t("statusValues.delivered 1/2"),
         "received 1/2": t("statusValues.received 1/2"),
       };
-      setStatusOptions(getUniqueOptions(ordersWithFormattedDates, "status", statusTranslations));
+      setStatusOptions(
+        getUniqueOptions(ordersWithFormattedDates, "status", statusTranslations)
+      );
       setCarrierOptions(getUniqueOptions(ordersWithFormattedDates, "carrier"));
       setStudyCodeOptions(
         getUniqueOptions(ordersWithFormattedDates, "studyCode")
@@ -447,18 +462,18 @@ export const ScreenOrders = (props) => {
                 paginationModel: { page: 0, pageSize: 20 },
               },
             }}
+            getRowId={(row) => row.key}
             rowHeight={40}
             pageSizeOptions={[20, 50]}
             checkboxSelection
             onRowSelectionModelChange={(newSelection) => {
               const selectedOrders = ordersWithFormattedDates
-                .filter((order) => newSelection.includes(order.id))
+                .filter((order) => newSelection.includes(order.key))
                 .map((order) => {
                   const filteredOrder = {};
                   columns.forEach((column) => {
                     if (column.field === "processingTime") {
-                      filteredOrder[column.headerName] =
-                        calculateProcessingTime(order);
+                      filteredOrder[column.headerName] = calculateProcessingTime(order);
                     } else {
                       filteredOrder[column.headerName] = order[column.field];
                     }

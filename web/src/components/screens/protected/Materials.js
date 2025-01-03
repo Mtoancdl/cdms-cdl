@@ -85,11 +85,17 @@ export const ScreenMaterials = (props) => {
   const handleConfirm = () => {
     if (selectedProtocol) {
       handleAddMaterialToProtocol(selectedProtocol);
+      setUpdatedProtocolMaterials(true);
       setShowProtocolSelector(false);
       showSuccessAlert(t("materialsAddedToProtocol"));
-      setUpdatedProtocolMaterials(true);
     }
   };
+
+  React.useEffect(() => {
+    if (updatedProtocolMaterials) {
+      setUpdatedProtocolMaterials(false);
+    }
+  }, [updatedProtocolMaterials]);
 
   const handleCellDoubleClick = (params) => {
     if (params.field === "name") {

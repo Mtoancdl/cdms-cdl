@@ -38,6 +38,7 @@ import EditShippingAddressDialog from "../../ui/dialogs/EditShippingAddressDialo
 import PackageDetails from "../../ui/PackageDetails";
 import ReadOnlyField from "../../ui/ReadOnlyField";
 import { useTranslation } from "react-i18next";
+import AddressContactInfo from "../../ui/AddressContactInfo";
 
 export const ScreenShippingInfo = (props) => {
   const { t } = useTranslation();
@@ -73,19 +74,7 @@ export const ScreenShippingInfo = (props) => {
     order?.shippingAddress || ""
   );
   const [updateStatus, setUpdateStatus] = React.useState(false);
-
-  const addressParts = [
-    order?.hospital,
-    order?.ward,
-    order?.building ? `Building: ${order.building}` : null,
-    order?.street,
-    order?.floor ? `Floor: ${order.floor}` : null,
-    order?.zipcode,
-    order?.shippingAddress,
-  ];
-  const filteredAddress = addressParts
-    .filter((part) => part && part.trim() !== "")
-    .join(", ");
+  const fullAddress = AddressContactInfo({ order });
 
   const handleDoubleClick = () => {
     setDialogOpen(true);
@@ -433,7 +422,7 @@ export const ScreenShippingInfo = (props) => {
           </Grid>
           <ReadOnlyTextField
             title={t("shippingAddress").toUpperCase()}
-            value={filteredAddress}
+            value={fullAddress}
             multiline
             maxRows={4}
             onDoubleClick={adminUser ? handleDoubleClick : null}

@@ -120,9 +120,11 @@ const sendOrderNotification = async (models, order) => {
       </tr>
       <tr>
         <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Order Number</th>
-        <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${
-          order.orderNumber
-        }</td>
+              <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">
+          ${order.orderNumber}  
+          ${order.isFirstSupply ? '(First Supply)' : ''} 
+          ${order.isDemokit ? '(Demokit)' : ''}
+        </td>
       </tr>
           <tr>
       <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Order Placed By</th>

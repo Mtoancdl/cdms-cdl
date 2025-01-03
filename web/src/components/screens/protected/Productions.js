@@ -132,6 +132,9 @@ export const ScreenProductions = (props) => {
         valueGetter: (params) => {
           return params.row.Center ? params.row.Center.centerNumber : "At CDL";
         },
+        renderCell: (params) => {
+          return params.row.Center ? params.row.Center.centerNumber : t("atCDL");
+        },
         filterable: true,
         filterOperators: [
           {
@@ -287,7 +290,9 @@ export const ScreenProductions = (props) => {
             ),
           },
         ],
-        renderCell: (params) => statusTranslations[params.value] || params.value,
+        valueGetter: (params) => {
+          return t(params.value);
+        },
       },
       {
         field: "sendingAuthorization",

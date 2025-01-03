@@ -41,7 +41,7 @@ const CentersDialog = ({ open, handleClose, selectedProtocol, centers, selectedC
       <DialogActions>
         <Button
           onClick={handleClose}
-          color="primary"
+          color="secondary"
           variant="contained"
           style={{ padding: "16px 88px", margin: "16px" }}
         >
