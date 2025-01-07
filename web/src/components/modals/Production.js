@@ -157,7 +157,6 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId, producti
       try {
         onClose(true);
         showLoadingAlert("Your productions are being created...");
-                console.log("References to be created:", references);
         for (const reference of references) {
           const production = {
             batchNumber,
@@ -170,15 +169,11 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId, producti
             reference,
             status: "produced",
           };
-        
-          console.log("Creating production with data:", production);
-        
           try {
             await store.dispatch(createProduction(production));
-            console.log("Production created successfully:", production);
           } catch (error) {
             console.error("Error creating production:", error);
-            throw error; // Re-throw the error to be caught by the outer try-catch
+            throw error;
           }
         }
         setBatchNumber("");

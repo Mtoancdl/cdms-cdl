@@ -351,7 +351,6 @@ export const ScreenOrders = (props) => {
   // Map over the orders and format the dates
   React.useEffect(() => {
     if (orders.length > 0) {
-      console.log(orders);
       const ordersWithShipments = orders
         .filter((order) => order.Center.Study.cdlStudyCode !== "2021-07")
         .flatMap((order) => {

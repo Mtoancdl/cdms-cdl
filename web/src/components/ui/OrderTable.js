@@ -45,14 +45,15 @@ export default function OrderTable({
             <TableCell>{t("study")}</TableCell>
             <TableCell>{t("centerNumber")}</TableCell>
             <TableCell>{t("orderNumber")}</TableCell>
+            {!cdlUser && <TableCell>{t("status")}</TableCell>}
             <TableCell>{t("orderDate")}</TableCell>
             {((cdlUser && order.status !== "placed") ||
               (!cdlUser && order.status === "confirmed")) && (
               <TableCell>{t("confirmationDate")}</TableCell>
             )}
-            {!order.shipments || order.shipments.length === 0 ? (
+            {cdlUser && (!order.shipments || order.shipments.length === 0) && (
               <TableCell>{t("status")}</TableCell>
-            ) : null}{" "}
+            )}
             {order.shipments && order.shipments.length > 0 && (
               <>
                 <TableCell>{t("sendingDate")}</TableCell>
@@ -64,6 +65,9 @@ export default function OrderTable({
             <TableCell>{studyCode}</TableCell>
             <TableCell>{centerNumber}</TableCell>
             <TableCell>{order.orderNumber}</TableCell>
+            {!cdlUser && (
+              <TableCell>{t(`statusValues.${order.status}`)}</TableCell>
+            )}
             <TableCell>
               {new Date(order.orderDate).toLocaleDateString("en-GB")}
             </TableCell>
@@ -73,9 +77,9 @@ export default function OrderTable({
                 {new Date(order.confirmationDate).toLocaleDateString("en-GB")}
               </TableCell>
             )}
-            {!order.shipments || order.shipments.length === 0 ? (
+            {cdlUser && (!order.shipments || order.shipments.length === 0) && (
               <TableCell>{t(`statusValues.${order.status}`)}</TableCell>
-            ) : null}{" "}
+            )}
             {order.shipments && order.shipments.length > 0 && (
               <>
                 <TableCell>

@@ -141,7 +141,7 @@ export const ScreenCreateOrderForm = (props) => {
         field: "quantity",
         headerName: t("quantity"),
         flex: 0.2,
-        editable: true,
+        filterable: false,
         sortable: false,
         renderCell: ({ id, field, api }) => (
           <TextField

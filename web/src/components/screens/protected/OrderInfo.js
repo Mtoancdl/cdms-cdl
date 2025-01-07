@@ -49,7 +49,8 @@ export const ScreenOrderInfo = (props) => {
   const centerId = location.state?.centerId || order.centerId;
   const [comment, setComment] = React.useState("");
   const fullAddress = AddressContactInfo({ order });
-  
+  console.log("order", order);
+
   const cancelOrder = async () => {
     try {
       const result = await Swal.fire({
@@ -97,33 +98,72 @@ export const ScreenOrderInfo = (props) => {
   };
 
   const handleAOR = () => {
+    let shipmentIndex = 0;
+
+    // Find the first shipment with deliveryDate but no confirmedDeliveryDate
+    const unvalidatedShipmentIndex = order.shipments.findIndex(
+      (shipment) => shipment.deliveryDate && !shipment.confirmedDeliveryDate
+    );
+
+    if (unvalidatedShipmentIndex !== -1) {
+      shipmentIndex = unvalidatedShipmentIndex;
+    } else {
+      // Find the first shipment with no deliveryDate
+      const undeliveredShipmentIndex = order.shipments.findIndex(
+        (shipment) => !shipment.deliveryDate
+      );
+
+      if (undeliveredShipmentIndex !== -1) {
+        shipmentIndex = undeliveredShipmentIndex;
+      }
+    }
+
     navigate("/aor-form", {
       state: {
         orderId,
         order,
         centerNumber,
         studyCode,
-        shipmentIndex: 0,
+        shipmentIndex,
         centerId,
         studyId,
       },
     });
   };
 
-  const getStatusMessage = (status) => {
-    switch (status) {
-      case "placed":
-        return t("statusMessages.placed");
-      case "confirmed":
-        return t("statusMessages.confirmed");
-      case "shipped":
-        return t("statusMessages.shipped");
-      case "delivered":
-        return t("statusMessages.delivered");
-      default:
-        return null;
+  const getStatusMessage = (status, shipments) => {
+    if (status === "placed") {
+      return t("statusMessages.placed");
     }
+
+    if (status === "confirmed") {
+      return t("statusMessages.confirmed");
+    }
+
+    if (shipments?.length === 1) {
+      if (shipments[0].deliveryDate && !shipments[0].confirmedDeliveryDate) {
+        return t("statusMessages.delivered");
+      }
+      return shipments[0].deliveryDate ? null : t("statusMessages.shipped");
+    }
+
+    const hasUndeliveredShipment = shipments?.some(
+      (shipment) => !shipment.deliveryDate
+    );
+
+    if (hasUndeliveredShipment) {
+      return t("statusMessages.shipped");
+    }
+
+    const hasUnvalidatedShipment = shipments?.some(
+      (shipment) => shipment.deliveryDate && !shipment.confirmedDeliveryDate
+    );
+
+    return hasUnvalidatedShipment ? t("statusMessages.delivered") : null;
   };
+
+  const statusMessage = getStatusMessage(order?.status, order?.shipments);
+
   const handleCellDoubleClick = (params) => {
     if (adminUser) {
       setSelectedRow(params.row);
@@ -276,7 +316,7 @@ export const ScreenOrderInfo = (props) => {
             cdlUser={cdlUser}
             studyId={studyId}
           />
-          {centerUser && getStatusMessage(order.status) && (
+          {centerUser && statusMessage && (
             <div
               style={{
                 color: "#0c5460",
@@ -289,26 +329,28 @@ export const ScreenOrderInfo = (props) => {
                 textAlign: "center",
               }}
             >
-              {getStatusMessage(order.status)}
+              {statusMessage}
             </div>
           )}
 
-          {centerUser && order.status === "delivered" && (
-            <Button
-              variant="contained"
-              color="primary"
-              style={{
-                padding: "16px 88px",
-                marginTop: "1rem",
-                display: "block",
-                marginLeft: "auto",
-                marginRight: "auto",
-              }}
-              onClick={handleAOR}
-            >
-              {t("confirmReception")}
-            </Button>
-          )}
+{centerUser &&
+        (statusMessage === t("statusMessages.shipped") ||
+          statusMessage === t("statusMessages.delivered")) && (
+          <Button
+            variant="contained"
+            color="primary"
+            style={{
+              padding: "16px 88px",
+              marginTop: "1rem",
+              display: "block",
+              marginLeft: "auto",
+              marginRight: "auto",
+            }}
+            onClick={handleAOR}
+          >
+            {t("confirmReception")}
+          </Button>
+        )}
 
           {order.status === "cancelled" && (
             <div
