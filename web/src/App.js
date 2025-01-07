@@ -1,5 +1,4 @@
 import * as React from "react";
-import { useNavigate } from "react-router-dom";
 import Login from "./components/screens/Login";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
@@ -50,7 +49,6 @@ const defaultTheme = createTheme({
 });
 
 export default function App() {
-  const navigate = useNavigate();
   const tokenAccess = useSelector((state) => state.root.tokenAccess);
   const user = useSelector((state) => state.user.user);
   const [isAdmin, setIsAdmin] = React.useState(false);
