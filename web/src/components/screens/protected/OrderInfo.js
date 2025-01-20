@@ -75,8 +75,8 @@ export const ScreenOrderInfo = (props) => {
 
         // Fetch the current order data
         const orderData = await fetchOrder(orderId);
-        const existingComment = orderData.comment || ""; // Get the existing comment
-        const newComment = existingComment + " " + comment; // Append the new comment to the existing one
+        const existingComment = orderData.comment || ""; 
+        const newComment = existingComment + " " + comment;
 
         // Update the order
         await updateOrderStatus(orderId, "cancelled", newComment);

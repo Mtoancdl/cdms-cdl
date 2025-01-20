@@ -19,7 +19,8 @@ import StudiesIcon from "@mui/icons-material/QueryStats";
 import KitsIcon from "@mui/icons-material/Science";
 import CentersIcon from "@mui/icons-material/Store";
 import SponsorsIcon from "@mui/icons-material/Apartment";
-import { Tooltip } from '@mui/material';
+import SampleIcon from '@mui/icons-material/Send';
+import { Tooltip } from "@mui/material";
 import { Copyright } from "../Copyright";
 import { store } from "../../store";
 import { logoutAction } from "../../redux/actions/root";
@@ -32,7 +33,7 @@ import AppBarComponent from "../ui/AppBar";
 import renderTitle from "./Title";
 import { getCenterData } from "../../redux/actions/center";
 import HelpIcon from "@mui/icons-material/Help";
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "../LanguageSwitcher";
 
 export const Protected = ({ children }) => {
@@ -63,7 +64,8 @@ export const Protected = ({ children }) => {
     studyCode,
     centerNumber,
     centerUser,
-    centerId, t
+    centerId,
+    t
   );
 
   React.useEffect(() => {
@@ -258,7 +260,25 @@ export const Protected = ({ children }) => {
                       </ListItemButton>
                     </>
                   )}
-
+                  {studyCode && !centerUser && (
+                    <>
+                    <Divider />
+                    <ListItemButton
+                      selected={location.pathname === "/samples"}
+                      onClick={() => {
+                        navigate("/samples", {
+                          state: { studyCode, studyId, centerId },
+                        });
+                      }}
+                      sx={{ paddingLeft: 4 }}
+                    >
+                      <ListItemIcon>
+                        <SampleIcon />
+                      </ListItemIcon>
+                      <ListItemText primary={t("samples")} />
+                    </ListItemButton>
+                  </>
+                  )}
                   {adminUser && centerNumber && (
                     <>
                       <Divider />
@@ -345,7 +365,7 @@ export const Protected = ({ children }) => {
             </List>
           </div>
           <div>
-          <LanguageSwitcher />
+            <LanguageSwitcher />
             <Divider />
             <ListItemButton
               onClick={() => {
@@ -359,8 +379,8 @@ export const Protected = ({ children }) => {
                 <HelpIcon />
               </ListItemIcon>
               <Tooltip title={t("sendTicketToCustomerSupport")}>
-      <ListItemText primary={t("support")} />
-    </Tooltip>
+                <ListItemText primary={t("support")} />
+              </Tooltip>
             </ListItemButton>
           </div>
         </Drawer>

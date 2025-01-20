@@ -64,6 +64,7 @@ export const ScreenProductions = (props) => {
   const centerUser = useSelector(
     (state) => state.user.user.organization === "Center"
   );
+  const sponsorManager = useSelector(state => state.user.user.role === "manager");
   const centers = useSelector((state) => state.center.centers);
   const reduxCenterId = useSelector((state) => state.user.user.centerId);
   const studyId = location.state?.studyId;
@@ -290,7 +291,7 @@ export const ScreenProductions = (props) => {
             ),
           },
         ],
-        valueGetter: (params) => {
+        renderCell: (params) => {
           return t(params.value);
         },
       },
@@ -668,15 +669,8 @@ export const ScreenProductions = (props) => {
   React.useEffect(() => {
     if (productions) {
       // if not cdlUser, remove from productions all that have centerId null
-      let sorted;
-      if (!cdlUser) {
-        sorted = productions.filter(
-          (production) => production.centerId !== null
-        );
-      } else {
-        sorted = [...productions];
-      }
-
+      let sorted = [...productions];
+      
       const statusOrder = {
         "produced": 1,
         "at center": 2,
@@ -688,7 +682,7 @@ export const ScreenProductions = (props) => {
       sorted.sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
       setSortedProductions(sorted);
     }
-  }, [cdlUser, productions]);
+  }, [cdlUser, sponsorManager, productions]);
 
   React.useEffect(() => {
     if (

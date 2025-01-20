@@ -25,6 +25,8 @@ import { ScreenStudyInfo } from "./components/screens/protected/StudyInfo";
 import { ScreenProfile } from "./components/screens/protected/Profile";
 import LegalNotice from "./components/screens/LegalNotice";
 import { ScreenAudit } from "./components/screens/protected/Audit";
+import { ScreenSamples } from "./components/screens/protected/Samples";
+import { ScreenSampleShipmentForm } from "./components/screens/protected/SampleShipmentForm";
 
 const defaultTheme = createTheme({
   palette: {
@@ -132,6 +134,11 @@ export default function App() {
               <Route path="aor-form" element={<ScreenAorForm />} />
               <Route path="productions" element={<ScreenProductions />} />
               <Route path="materials" element={<ScreenMaterials />} />
+              <Route path="samples" element={<ScreenSamples />} />
+              <Route
+                path="samples/new"
+                element={<ScreenSampleShipmentForm />}
+              />
               <Route
                 path="centers"
                 element={
