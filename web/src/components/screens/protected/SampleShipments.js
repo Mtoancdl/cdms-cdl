@@ -11,15 +11,17 @@ import AddIcon from "@mui/icons-material/Add";
 
 const SPACING = 50;
 
-export const ScreenSamples = (props) => {
+export const ScreenSampleShipments = (props) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const studyId = location.state?.studyId;
   const studyCode = location.state?.studyCode;
   const centerId = location.state?.centerId;
+  const centerNumber = location.state?.centerNumber;
   const isLoading = useSelector((state) => state.center.isLoadingCenters);
-
+  console.log("centerId", centerId);
+  console.log("studyId", studyId);
   const samples = [
     {
       id: 1,
@@ -94,7 +96,7 @@ export const ScreenSamples = (props) => {
   const columns = [
     {
       field: "number",
-      headerName: t("Number"),
+      headerName: t("number"),
       minWidth: 100,
     },
     {
@@ -151,7 +153,7 @@ export const ScreenSamples = (props) => {
     },
     {
       field: "laboratory",
-      headerName: t("Laboratory"),
+      headerName: t("laboratory"),
       minWidth: 150,
     },
     {
@@ -171,7 +173,7 @@ export const ScreenSamples = (props) => {
     },
     {
       field: "conformity",
-      headerName: t("Conformity"),
+      headerName: t("conformity"),
       minWidth: 100,
     },
     {
@@ -215,7 +217,9 @@ export const ScreenSamples = (props) => {
           color="primary"
           aria-label="add"
           onClick={() => {
-            navigate("/samples/new", { state: { centerId } });
+            navigate("/sample-shipments/new", {
+              state: { centerId, studyId, centerNumber, studyCode },
+            });
           }}
           style={{ position: "absolute", right: SPACING, bottom: SPACING }}
         >

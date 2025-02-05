@@ -76,6 +76,12 @@ const renderTitle = (location, studyCode, centerNumber, centerUser, centerId, t)
     case "/order":
       title = [<ShoppingCartIcon key="icon" />, ` ${t("orderInfo")}`];
       break;
+    case "/sample-shipments":
+      title = t("sampleShipments");
+      break;
+    case "/sample-shipments/new":
+      title = t("createSampleShipment");
+      break;
     case "/profile":
       title = (
         <div style={{ display: "flex", alignItems: "center" }}>

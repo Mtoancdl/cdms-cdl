@@ -28,9 +28,17 @@ import {
 import CustomDatePicker from "../ui/utils/CustomDatePicker";
 import { useTranslation } from "react-i18next";
 
-export const ModalProduction = ({ visible, onClose, studyCode, studyId, productions }) => {
+export const ModalProduction = ({
+  visible,
+  onClose,
+  studyCode,
+  studyId,
+  productions,
+}) => {
   const { t } = useTranslation();
-  const isLoading = useSelector((state) => state.production.isLoadingProduction);
+  const isLoading = useSelector(
+    (state) => state.production.isLoadingProduction
+  );
   const materials = useSelector((state) => state.material.materials);
   const [selectedMaterial, setSelectedMaterial] = React.useState(null);
   const [quantity, setQuantity] = React.useState("");
@@ -42,6 +50,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId, producti
   const [sendingAuthorization, setSendingAuthorization] = React.useState(null);
   const [comment, setComment] = React.useState("");
   const [firstReference, setFirstReference] = React.useState("");
+  const [isKitDemo, setIsKitDemo] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState("");
   const refName = `${studyCode?.replace("-", "").slice(2)}NA`;
   const [dateError, setDateError] = React.useState({
@@ -80,15 +89,15 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId, producti
 
   // update references when quantity changes
   React.useEffect(() => {
-    const newReferences = generateReferences();  
+    const newReferences = generateReferences();
     if (selectedMaterial?.type !== "material") {
       setReferences(newReferences);
       setErrorMessage("");
       return;
     }
     if (newReferences.length > 0) {
-      const existingReferences = productions.map(prod => prod.reference);
-      const duplicateReferences = newReferences.filter(ref => {
+      const existingReferences = productions.map((prod) => prod.reference);
+      const duplicateReferences = newReferences.filter((ref) => {
         if (ref.includes("NA")) {
           return false;
         }
@@ -96,14 +105,15 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId, producti
       });
 
       if (duplicateReferences.length > 0) {
-        setErrorMessage(`The reference "${duplicateReferences[0]}" is already created. Please change the first reference.`);
+        setErrorMessage(
+          `The reference "${duplicateReferences[0]}" is already created. Please change the first reference.`
+        );
       } else {
         setReferences(newReferences);
         setErrorMessage("");
       }
     }
   }, [generateReferences, productions, selectedMaterial]);
-
 
   React.useEffect(() => {
     const validateDates = () => {
@@ -202,6 +212,15 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId, producti
   };
 
   React.useEffect(() => {
+    if (isKitDemo) {
+      setExpirationDate(dayjs("2999-01-01"));
+    } else {
+      setExpirationDate(dayjs());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isKitDemo]);
+
+  React.useEffect(() => {
     store.dispatch(getMaterials(studyId));
   }, [studyId]);
 
@@ -238,12 +257,12 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId, producti
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <Typography variant="h6" component="h2">
-            {t("createProduction")}
+              {t("createProduction")}
             </Typography>
           </Grid>
           <Grid item xs={12}>
             <Typography variant="body1" gutterBottom>
-            {t("pleaseIndicateFields")}
+              {t("pleaseIndicateFields")}
             </Typography>
           </Grid>
 
@@ -289,6 +308,19 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId, producti
                 label={t("batchNumber")}
               />
             </FormControl>
+            {selectedMaterial && selectedMaterial.type !== "material" && (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={batchNumber === refName}
+                    onChange={(event) => {
+                      setBatchNumber(event.target.checked ? refName : "");
+                    }}
+                  />
+                }
+                label={t("batchNa")}
+              />
+            )}
           </Grid>
           <Grid item xs={4}>
             <FormControl fullWidth>
@@ -368,8 +400,21 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId, producti
                 : ""
             }
           />
+          {selectedMaterial && selectedMaterial.type === "material" && (
+            <FormControlLabel
+            style={{ marginLeft: 10 }}
+              control={
+                <Checkbox
+                  checked={isKitDemo}
+                  onChange={(event) => setIsKitDemo(event.target.checked)}
+                />
+              }
+              label={t("Kit Demo")}
+            />
+          )}
           {selectedMaterial && selectedMaterial.type !== "material" && (
             <FormControlLabel
+            style={{ marginLeft: 10 }}
               control={
                 <Checkbox
                   checked={isExpirationDateNA}
@@ -398,6 +443,11 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId, producti
             }
           />
           <Grid item xs={12}>
+            {selectedMaterial?.type === "document" && (
+              <Typography variant="body2" color="textSecondary">
+                {t("specifyDocument")}
+              </Typography>
+            )}
             <FormControl fullWidth>
               <TextField
                 name="comment"
@@ -414,8 +464,7 @@ export const ModalProduction = ({ visible, onClose, studyCode, studyId, producti
           </Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <InputLabel id="study-label">{t("study")}
-              </InputLabel>
+              <InputLabel id="study-label">{t("study")}</InputLabel>
               <Select
                 labelId="study-label"
                 id="study-select"

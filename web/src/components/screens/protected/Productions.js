@@ -386,7 +386,7 @@ export const ScreenProductions = (props) => {
         field: "comment",
         headerName: t("comment"),
         flex: 1.3,
-        minWidth: 200,
+        minWidth: 350,
         editable: true,
       },
     ];

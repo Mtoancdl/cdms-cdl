@@ -1,10 +1,19 @@
-import React from 'react';
-import { LocalizationProvider, DatePicker } from '@mui/x-date-pickers';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import dayjs from 'dayjs';
-import { Grid, TextField } from '@mui/material';
+import React from "react";
+import { LocalizationProvider, DatePicker } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
+import { Grid, TextField } from "@mui/material";
 
-const CustomDatePicker = ({ label, name, value, onChange, maxDate, required, error, helperText }) => {
+const CustomDatePicker = ({
+  label,
+  name,
+  value,
+  onChange,
+  maxDate,
+  required,
+  error,
+  helperText,
+}) => {
   return (
     <Grid item xs={4}>
       <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">

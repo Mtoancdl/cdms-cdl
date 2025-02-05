@@ -264,10 +264,10 @@ export const Protected = ({ children }) => {
                     <>
                     <Divider />
                     <ListItemButton
-                      selected={location.pathname === "/samples"}
+                      selected={location.pathname === "/sample-shipments"}
                       onClick={() => {
-                        navigate("/samples", {
-                          state: { studyCode, studyId, centerId },
+                        navigate("/sample-shipments", {
+                          state: { centerNumber, studyCode, studyId, centerId },
                         });
                       }}
                       sx={{ paddingLeft: 4 }}

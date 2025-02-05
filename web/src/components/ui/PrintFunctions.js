@@ -1,4 +1,5 @@
 import jsPDF from "jspdf";
+import "jspdf-autotable";
 import logo from "./../../images/cdl-pharma.png";
 import { addLogoToPdf } from "./utils/PdfUtils";
 
@@ -113,46 +114,23 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
       item.shippingQuantity,
       item.selectedProductions,
     ]),
-    startY: 92,
+    startY: logoHeight + 35 + 7 * lineHeight,
     margin: { left: 10, right: 10 },
     columnStyles: {
       0: { cellWidth: 80, overflow: "linebreak" },
       1: { cellWidth: 18, overflow: "linebreak" },
       2: { cellWidth: 92, overflow: "linebreak" },
     },
-    didDrawCell: function (data) {
-      const cell = data.cell;
-      const pdf = data.doc;
-
-      // Draw vertical lines
-      if (data.section === "body" || data.section === "head") {
-        pdf.line(
-          cell.x + cell.width,
-          cell.y,
-          cell.x + cell.width,
-          cell.y + cell.height
-        );
-
-        // Draw left border for the first column
-        if (data.column.index === 0 || 1 || 2) {
-          pdf.line(cell.x, cell.y, cell.x, cell.y + cell.height);
-        }
-
-        // Draw bottom border for the last row
-        if (data.row.index === data.table.body.length - 1) {
-          pdf.line(
-            cell.x,
-            cell.y + cell.height,
-            cell.x + cell.width,
-            cell.y + cell.height
-          );
-        }
-      }
-    },
   });
 
   // Get the y-coordinate of the bottom of the table
   let currentY = pdf.autoTable.previous.finalY + 10;
+
+  // Check if there is enough space for the next section, if not, add a new page
+  if (currentY + 40 > pdf.internal.pageSize.getHeight()) {
+    pdf.addPage();
+    currentY = 10; // Reset Y position for the new page
+  }
 
   // PACKAGES
   const packageDetails = shipment.packageDetails.match(
@@ -186,7 +164,7 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
   pdf.autoTable({
     head: packageHeaders,
     body: packageRows,
-    startY: currentY - 3, // Start after the previous table
+    startY: currentY, // Start after the previous table
     margin: { left: 10, right: 10 },
     columnStyles: {
       0: { cellWidth: 50, overflow: "linebreak" },
@@ -194,6 +172,10 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
       2: { cellWidth: 30, overflow: "linebreak" },
       3: { cellWidth: 30, overflow: "linebreak" },
       4: { cellWidth: 50, overflow: "linebreak" },
+    },
+    didDrawPage: function (data) {
+      // Reset currentY to the top of the new page
+      currentY = data.settings.startY;
     },
   });
 
@@ -438,6 +420,15 @@ export const printPackingList = (shipment, study, order, centerNumber) => {
     },
   });
 
+  // Get the y-coordinate of the bottom of the table
+  let currentY = pdf.autoTable.previous.finalY + 10;
+
+  // Check if there is enough space for the next section, if not, add a new page
+  if (currentY + 40 > pdf.internal.pageSize.getHeight()) {
+    pdf.addPage();
+    currentY = 10; // Reset Y position for the new page
+  }
+
   pdf.save(`PackingList_${order.orderNumber}.pdf`);
 };
 
@@ -611,6 +602,7 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
   // Country row
   pdf.text(`Country:`, leftMargin, logoHeight + 35 + 6 * lineHeight);
   pdf.text(country, leftColumn, logoHeight + 35 + 6 * lineHeight);
+
   // Define the rectangle's position and dimensions
   const rectX = leftMargin;
   const rectY = logoHeight + 80;
@@ -737,10 +729,16 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
   });
 
   // Get the y-coordinate of the bottom of the table
-  const tableBottomY = pdf.autoTable.previous.finalY;
+  let currentY = pdf.autoTable.previous.finalY + 10;
+
+  // Check if there is enough space for the next section, if not, add a new page
+  if (currentY + 40 > pdf.internal.pageSize.getHeight()) {
+    pdf.addPage();
+    currentY = 10; // Reset Y position for the new page
+  }
 
   // Define the position and dimensions of the comment section
-  const commentTitleY = tableBottomY + 10;
+  const commentTitleY = currentY + 10;
   const commentSectionX = leftMargin;
   const commentSectionY = commentTitleY - 5; // Adjusted to include the title
   const commentSectionWidth = pdf.internal.pageSize.getWidth() - 2 * leftMargin;
@@ -790,5 +788,6 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
     commentSectionWidth,
     receptionBlockHeight + 4
   );
+
   pdf.save("AorForm.pdf");
 };
