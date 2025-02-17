@@ -258,6 +258,8 @@ export const ScreenCreateShippingForm = (props) => {
             (option) =>
               !selectedProductions.find((selected) => selected.id === option.id)
           );
+          const labelFormat = params.row.Material.type !== "material" ? "" : "default";
+
           if (options.length === 0) {
             return (
               <div
@@ -295,6 +297,7 @@ export const ScreenCreateShippingForm = (props) => {
         productionsSent={productionsSent}
         neededQuantity={neededQuantity}
         totalSent={totalSent}
+        labelFormat={labelFormat}
       />
             </div>
           );
@@ -312,9 +315,9 @@ export const ScreenCreateShippingForm = (props) => {
             productionsSent[params.row.Material.id] || []
           )
             .map(
-              (production) =>
-                `(${production.batchNumber}) ${production.reference}`
-            )
+              (production) => {
+                  return `(${production.batchNumber}) ${production.reference} - ${production.comment}`;
+              })
             .join(", ");
           return (
             <div

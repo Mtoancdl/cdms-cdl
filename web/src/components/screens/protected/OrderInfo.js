@@ -49,7 +49,6 @@ export const ScreenOrderInfo = (props) => {
   const centerId = location.state?.centerId || order.centerId;
   const [comment, setComment] = React.useState("");
   const fullAddress = AddressContactInfo({ order });
-  console.log("order", order);
 
   const cancelOrder = async () => {
     try {

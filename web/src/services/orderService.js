@@ -1,12 +1,20 @@
 import { instance } from "../axios";
 
 export const createOrder = async (orderData) => {
-  const response = await instance({
-    method: "POST",
-    url: "/order",
-    data: orderData,
-  });
-  return response.data;
+  try {
+    const response = await instance({
+      method: "POST",
+      url: "/order",
+      data: orderData,
+    });
+    return response.data;
+  } catch (error) {
+    if (error.response && error.response.status === 400) {
+      throw new Error(error.response.data.error || "Validation error, a field is missing or invalid");
+    } else {
+      throw new Error(error.message || "An error occurred while creating the order");
+    }
+  }
 };
 
 export const createSupply = async (supplyData) => {

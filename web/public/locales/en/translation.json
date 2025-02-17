@@ -158,7 +158,7 @@
   "expectedShippingDate": "Expected Shipping Date",
   "expirationDate": "Expiration Date",
   "expirationDateAfterProductionDate": "Expiration date must be after production date",
-  "expirationDateNA": "Expiration date is N/A",
+  "expirationDateNA": "Expiration date N/A",
   "expiring": "{{count}} expire dans les 30 prochains jours",
   "expiring_plural": "{{count}} expirent dans les 30 prochains jours",
   "expired": "{{count}} a expiré",

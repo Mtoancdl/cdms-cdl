@@ -60,3 +60,7 @@ export const updateShipmentReceived = async (shipmentId, userId, confirmedDate) 
     receivedById: userId,
   });
 };
+
+export const updateShipment = async (shipmentId, field) => {
+  await instance.put(`/shipment/${shipmentId}`, {field});
+};

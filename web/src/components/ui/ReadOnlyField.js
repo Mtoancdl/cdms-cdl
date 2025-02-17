@@ -1,7 +1,7 @@
 import React from 'react';
 import { TextField, Grid, InputAdornment } from '@mui/material';
 
-const ReadOnlyField = ({ label, type, name, value, adornment }) => {
+const ReadOnlyField = ({ label, type, name, value, adornment, onDoubleClick = () => {} }) => {
   return (
     <Grid item xs={4}>
       <TextField
@@ -17,6 +17,7 @@ const ReadOnlyField = ({ label, type, name, value, adornment }) => {
         }}
         fullWidth
         disabled
+        onDoubleClick={onDoubleClick}
       />
     </Grid>
   );

@@ -444,7 +444,7 @@ export const ModalProduction = ({
           />
           <Grid item xs={12}>
             {selectedMaterial?.type === "document" && (
-              <Typography variant="body2" color="textSecondary">
+              <Typography variant="body2" sx={{ mb: 1 }}>
                 {t("specifyDocument")}
               </Typography>
             )}

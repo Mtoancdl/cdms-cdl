@@ -11,9 +11,16 @@ const SelectOptionsDialog = ({
   setProductionsSent,
   productionsSent,
   neededQuantity,
-  totalSent
+  totalSent, labelFormat
 }) => {
   const { t } = useTranslation();
+  const getLabel = (option) => {
+    if (labelFormat !== 'default') {
+      return `(${option.batchNumber}) ${option.reference} - ${option.comment}`;
+    }
+    return `(${option.batchNumber}) ${option.reference}`;
+  };
+
 
   return (
     <Dialog
@@ -67,7 +74,7 @@ const SelectOptionsDialog = ({
                     disabled={totalSent >= neededQuantity}
                   />
                 }
-                label={`(${option.batchNumber}) ${option.reference}`}
+                label={getLabel(option)}
               />
             ))}
         </FormGroup>

@@ -24,7 +24,7 @@ module.exports = class RouteUser {
       UserId: Joi.number().integer().required(),
       confirmedById: Joi.number().integer().allow(null),
       contactName: Joi.string().required(),
-      contactEmail: Joi.string().email().required(),
+      contactEmail: Joi.string().email({ tlds: { allow: false } }).required(),
       hospital: Joi.string().required(),
       street: Joi.string().required(),
       zipcode: Joi.string().required(),

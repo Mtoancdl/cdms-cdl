@@ -20,6 +20,7 @@ import {
   updateShipmentComment,
   updateShipmentDelivery,
   updateShipmentStatus,
+  updateShipment,
 } from "../../../services/shipmentService";
 import { updateProductionStatus } from "../../../services/productionService";
 import { updateOrderStatus } from "../../../services/orderService";
@@ -39,6 +40,7 @@ import PackageDetails from "../../ui/PackageDetails";
 import ReadOnlyField from "../../ui/ReadOnlyField";
 import { useTranslation } from "react-i18next";
 import AddressContactInfo from "../../ui/AddressContactInfo";
+import EditFieldDialog from "../../ui/dialogs/EditFieldDialog";
 
 export const ScreenShippingInfo = (props) => {
   const { t } = useTranslation();
@@ -60,6 +62,10 @@ export const ScreenShippingInfo = (props) => {
   const [deliveryDate, setDeliveryDate] = React.useState(
     new Date().toISOString().split("T")[0]
   );
+  const [open, setOpen] = React.useState(false);
+  const [currentField, setCurrentField] = React.useState("");
+  const [currentValue, setCurrentValue] = React.useState("");
+  const [currentLabel, setCurrentLabel] = React.useState("");
   const study = useSelector((state) =>
     state.study.studies.find((study) => study.cdlStudyCode === studyCode)
   );
@@ -76,13 +82,25 @@ export const ScreenShippingInfo = (props) => {
   const [updateStatus, setUpdateStatus] = React.useState(false);
   const fullAddress = AddressContactInfo({ order });
 
-  const handleDoubleClick = () => {
+  const handleDoubleClickAddress = () => {
     setDialogOpen(true);
   };
   const handleClose = () => {
     setDialogOpen(false);
   };
-  const handleSave = async () => {
+
+  const handleDoubleClick = (field, label, value) => {
+    setCurrentField(field);
+    setCurrentLabel(label);
+    setCurrentValue(value);
+    setOpen(true);
+  };
+
+  const handleSave = (field, newValue) => {
+    updateShipment(field, newValue);
+  };
+
+  const handleSaveAddress = async () => {
     if (
       hospital.trim() === "" ||
       street.trim() === "" ||
@@ -425,7 +443,7 @@ export const ScreenShippingInfo = (props) => {
             value={fullAddress}
             multiline
             maxRows={4}
-            onDoubleClick={adminUser ? handleDoubleClick : null}
+            onDoubleClick={adminUser ? handleDoubleClickAddress : null}
           />
           <EditShippingAddressDialog
             open={dialogOpen}
@@ -445,7 +463,7 @@ export const ScreenShippingInfo = (props) => {
             shippingAddress={shippingAddress}
             setShippingAddress={setShippingAddress}
             errorMessage={errorMessage}
-            handleSave={handleSave}
+            handleSave={handleSaveAddress}
           />
           <Box sx={{ p: 2 }}>
             <div style={{ width: "100%" }}>
@@ -479,7 +497,6 @@ export const ScreenShippingInfo = (props) => {
               </div>
             </div>
           </Box>
-
           <Box sx={{ p: 2 }}>
             <TextField
               value={t("shippingInformation").toUpperCase()}
@@ -497,28 +514,63 @@ export const ScreenShippingInfo = (props) => {
                 type="date"
                 name="preparationDate"
                 value={shipment?.preparationDate?.split("T")[0] || ""}
+                onDoubleClick={() =>
+                  handleDoubleClick(
+                    "preparationDate",
+                    t("preparationDate"),
+                    shipment?.preparationDate?.split("T")[0] || ""
+                  )
+                }
               />
               <ReadOnlyField
                 label={t("sendingDate")}
                 type="date"
                 name="sendingDate"
                 value={shipment?.sendingDate?.split("T")[0] || ""}
+                onDoubleClick={() =>
+                  handleDoubleClick(
+                    "sendingDate",
+                    t("sendingDate"),
+                    shipment?.sendingDate?.split("T")[0] || ""
+                  )
+                }
               />
               <ReadOnlyField
                 label={t("carrierOrderDate")}
                 type="date"
                 name="carrierOrderDate"
                 value={shipment?.carrierOrderDate?.split("T")[0] || ""}
+                onDoubleClick={() =>
+                  handleDoubleClick(
+                    "carrierOrderDate",
+                    t("carrierOrderDate"),
+                    shipment?.carrierOrderDate?.split("T")[0] || ""
+                  )
+                }
               />
               <ReadOnlyField
                 label={t("carrier")}
                 name="carrier"
                 value={shipment?.carrier || ""}
+                onDoubleClick={() =>
+                  handleDoubleClick(
+                    "carrier",
+                    t("carrier"),
+                    shipment?.carrier || ""
+                  )
+                }
               />
               <ReadOnlyField
                 label={t("airwaybill")}
                 name="packingSlip"
                 value={shipment?.packingSlip || ""}
+                onDoubleClick={() =>
+                  handleDoubleClick(
+                    "packingSlip",
+                    t("airwaybill"),
+                    shipment?.packingSlip || ""
+                  )
+                }
               />
               <ReadOnlyField
                 label={t("numberOfPackages")}
@@ -713,6 +765,14 @@ export const ScreenShippingInfo = (props) => {
                   </Button>
                 </Grid>
               )}
+              <EditFieldDialog
+                open={open}
+                onClose={() => setOpen(false)}
+                field={currentField}
+                label={currentLabel}
+                value={currentValue}
+                onSave={handleSave}
+              />
             </Grid>
           </Box>
         </div>

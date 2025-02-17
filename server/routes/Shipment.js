@@ -39,7 +39,6 @@ module.exports = class RouteUser {
       })
     );
 
-
     // Get a shipment by id
     router.get(
       "/:id",
@@ -51,7 +50,7 @@ module.exports = class RouteUser {
             {
               model: this.models.User,
               as: "receivedBy",
-              attributes: ["name", "firstname", "email"], 
+              attributes: ["name", "firstname", "email"],
             },
             {
               model: this.models.User,
@@ -73,7 +72,18 @@ module.exports = class RouteUser {
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         const { id } = req.params;
-        const { deliveryDate, status, confirmedDeliveryDate, receivedById, comment } = req.body;
+        const {
+          deliveryDate,
+          status,
+          confirmedDeliveryDate,
+          receivedById,
+          comment,
+          preparationDate,
+          carrier,
+          carrierOrderDate,
+          sendingDate,
+          packingSlip,
+        } = req.body;
 
         // Find the shipment by id
         const shipment = await this.models.Shipment.findByPk(id);
@@ -84,22 +94,38 @@ module.exports = class RouteUser {
         // Update the shipment
         if (deliveryDate) {
           shipment.deliveryDate = deliveryDate;
-          shipment.status = 'delivered'; // update status when deliveryDate is present
-        }
-        if (status) {
-          shipment.status = status;
+          shipment.status = "delivered"; // update status when deliveryDate is present
         }
         if (confirmedDeliveryDate) {
           shipment.confirmedDeliveryDate = confirmedDeliveryDate;
-          shipment.status = 'received'; // update status when confirmedDeliveryDate is present
+          shipment.status = "received"; // update status when confirmedDeliveryDate is present
           if (!receivedById) {
-            return res.status(400).json({ error: "receivedById must not be null when confirmedDeliveryDate is present" });
+            return res.status(400).json({
+              error:
+                "receivedById must not be null when confirmedDeliveryDate is present",
+            });
           }
           shipment.receivedById = receivedById;
         }
-        if (comment) {
-          shipment.comment = comment;
-        }
+        const updateShipmentFields = (shipment, fields) => {
+          Object.keys(fields).forEach((key) => {
+            if (fields[key] !== undefined) {
+              shipment[key] = fields[key];
+            }
+          });
+        };
+
+        const fieldsToUpdate = {
+          status,
+          comment,
+          preparationDate,
+          carrier,
+          carrierOrderDate,
+          sendingDate,
+          packingSlip,
+        };
+
+        updateShipmentFields(shipment, fieldsToUpdate);
 
         await shipment.save();
         AuditLogger.logInstanceUpdate(shipment, req.user.id);
@@ -107,6 +133,7 @@ module.exports = class RouteUser {
         res.status(200).json(shipment);
       })
     );
+
     return router;
   }
 };
