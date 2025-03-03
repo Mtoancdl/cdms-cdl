@@ -7,6 +7,9 @@ import SponsorsIcon from "@mui/icons-material/Apartment";
 import UsersIcon from "@mui/icons-material/People";
 import ProductionsIcon from "@mui/icons-material/Biotech";
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import SendIcon from "@mui/icons-material/Send";
+import { faFlaskVial } from "@fortawesome/free-solid-svg-icons";
 
 const renderTitle = (location, studyCode, centerNumber, centerUser, centerId, t) => {
   let title;
@@ -14,13 +17,13 @@ const renderTitle = (location, studyCode, centerNumber, centerUser, centerId, t)
   switch (location.pathname) {
     case "/":
       title = centerUser ? 
-        <div style={{ display: "flex", alignItems: "center" }}><ProductionsIcon key="icon" /> {t("inventory")}</div> : <div style={{ display: "flex", alignItems: "center" }}><StudiesIcon key="icon" style={{ marginRight: '8px' }}/> {t("studies")}</div>;
+        <div style={{ display: "flex", alignItems: "center" }}><ProductionsIcon key="icon" style={{ marginRight: '4px' }}/> {t("inventory")}</div> : <div style={{ display: "flex", alignItems: "center" }}><StudiesIcon key="icon" style={{ marginRight: '8px' }}/> {t("studies")}</div>;
       break;
     case "/legal":
       title = t("legalNotices"); 
       break;
     case "/centers":
-      title = [<CentersIcon key="icon"/>, ` ${t("centers")}`];
+      title = [<CentersIcon key="icon" style={{ marginRight: '4px' }}/>, ` ${t("centers")}`];
       break;
     case "/users":
       title = <div style={{ display: "flex", alignItems: "center" }}><UsersIcon key="icon" style={{ marginRight: '8px' }}/> {t("users")}</div>;
@@ -32,7 +35,7 @@ const renderTitle = (location, studyCode, centerNumber, centerUser, centerId, t)
       title = <div style={{ display: "flex", alignItems: "center" }}><StudiesIcon key="icon" style={{ marginRight: '8px' }}/> {t("studyInfo")} </div>;
       break;
     case "/materials":
-      title = [<KitsIcon key="icon" style={{ marginRight: '4px' }}/>, ` ${t("materialList")}`];
+      title = [<KitsIcon key="icon"/>, ` ${t("materialList")}`];
       break;
     case "/orders":
       title = <div style={{ display: "flex", alignItems: "center" }}><ShoppingCartIcon key="icon" style={{ marginRight: '4px' }}/> {t("orders")}</div>;
@@ -47,7 +50,7 @@ const renderTitle = (location, studyCode, centerNumber, centerUser, centerId, t)
       title = [<ShoppingCartIcon key="icon" style={{ marginRight: '4px' }}/>, ` ${t("confirmOrder")}`];
       break;
     case "/shipping":
-      title = [<LocalShippingIcon key="icon" style={{ marginRight: '4px' }}/>, t("shippingInformation")];
+      title = [<LocalShippingIcon key="icon"style={{ marginRight: '4px' }}/>, t("shippingInformation")];
       break;
     case "/shipping/new":
       title = [<LocalShippingIcon key="icon" style={{ marginRight: '4px' }}/>, t("provideShippingInfo")];
@@ -63,7 +66,7 @@ const renderTitle = (location, studyCode, centerNumber, centerUser, centerId, t)
       break;
     case "/productions":
       title = [
-        <ProductionsIcon key="icon" />,
+        <ProductionsIcon key="icon" style={{ marginRight: '4px' }}/>,
         centerNumber || centerUser ? ` ${t("inventory")}` : ` ${t("productions")}`,
       ];
       break;
@@ -74,13 +77,16 @@ const renderTitle = (location, studyCode, centerNumber, centerUser, centerId, t)
       title = "";
       break;
     case "/order":
-      title = [<ShoppingCartIcon key="icon" />, ` ${t("orderInfo")}`];
-      break;
+      title = [<ShoppingCartIcon key="icon"/>, ` ${t("orderInfo")}`];
+      break;    
     case "/sample-shipments":
-      title = t("sampleShipments");
+      title = <div style={{ display: "flex", alignItems: "center" }}><SendIcon key="icon" style={{ marginRight: '4px' }}/> {t("sampleShipments")}</div>;
       break;
     case "/sample-shipments/new":
-      title = t("createSampleShipment");
+      title = <div style={{ display: "flex", alignItems: "center" }}><SendIcon key="icon" style={{ marginRight: '4px' }}/> {t("createSampleShipment")}</div>;
+      break;
+    case "/analysis":
+      title = [ <FontAwesomeIcon key="icon" icon={faFlaskVial} style={{ marginRight: '4px' }}/>, ` ${t("analyses")}`];
       break;
     case "/profile":
       title = (
@@ -99,11 +105,11 @@ const renderTitle = (location, studyCode, centerNumber, centerUser, centerId, t)
     title = (
       <div style={{ display: "flex", alignItems: "center" }}>
         {studyCode && <>
-          <StudiesIcon style={{ marginRight: '8px' }} />
-          <span style={{ marginRight: '20px' }}>{studyCode}</span>
+          <StudiesIcon key="studyIcon" style={{ marginRight: '8px' }} />
+          <span key="studyCode" style={{ marginRight: '20px' }}>{studyCode}</span>
         </>}
-        <CentersIcon style={{ marginRight: '4px' }}/>
-        <span style={{ marginRight: '20px' }}> {`${t("center")} ${centerNumber} `}</span>
+        <CentersIcon key="centerIcon" style={{ marginRight: '4px' }}/>
+        <span key="centerNumber" style={{ marginRight: '20px' }}> {`${t("center")} ${centerNumber} `}</span>
         {title}
       </div>
     );
@@ -112,8 +118,8 @@ const renderTitle = (location, studyCode, centerNumber, centerUser, centerId, t)
   else if (studyCode) {
     title = (
       <div style={{ display: "flex", alignItems: "center" }}>
-        <StudiesIcon style={{ marginRight: '8px' }}/>
-        <span style={{ marginRight: '20px' }}>{` ${studyCode} `}</span>
+        <StudiesIcon key="studyIcon" style={{ marginRight: '8px' }}/>
+        <span key="studyCode" style={{ marginRight: '20px' }}>{` ${studyCode} `}</span>
         {title}
       </div>
     );

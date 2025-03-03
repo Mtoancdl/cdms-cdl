@@ -278,7 +278,7 @@ export const ScreenConfirmOrderForm = (props) => {
                 />
                 <FormControlLabel
                   control={
-                    <Checkbox checked={orderData.isDemoKit} name="isDemoKit" />
+                    <Checkbox checked={orderData.isDemokit} name="isDemoKit" />
                   }
                   label={t("demoKit")}
                   disabled

@@ -10,7 +10,7 @@ import { store } from "../../../store";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
-import { createShipment } from "../../../services/shipmentService";
+import { createShipment, deleteShipment } from "../../../services/shipmentService";
 import UserInfo from "../../ui/UserInfo";
 import { fetchOrder, updateOrderStatus } from "../../../services/orderService";
 import { updateProductionStatus } from "../../../services/productionService";
@@ -50,9 +50,8 @@ export const ScreenConfirmShippingForm = (props) => {
       },
     });
   };
-
+  
   const handleCreateShipment = async () => {
-    // function to update the package details string
     try {
       let details = `${newShipment?.numPackages} nb of pkg, `;
       newShipment?.packages.forEach((pkg, index) => {
@@ -60,7 +59,7 @@ export const ScreenConfirmShippingForm = (props) => {
           pkg.width
         } w, ${pkg.volumetricWeight} vw; `;
       });
-
+  
       // Create the shipment
       const shipmentResponse = await createShipment(
         orderId,
@@ -68,12 +67,11 @@ export const ScreenConfirmShippingForm = (props) => {
         details,
         user
       );
-
+  
       // Get the created shipment's id
       const shipmentId = shipmentResponse.id;
-
+  
       // Associate the productions to the shipment
-      // Update the status and shipmentId of each item in productionsSent
       for (const key in newShipment.productionsSent) {
         const productionsArray = newShipment.productionsSent[key];
         for (const production of productionsArray) {
@@ -85,16 +83,16 @@ export const ScreenConfirmShippingForm = (props) => {
           );
         }
       }
-
+  
       // Fetch the order and its shipments
       const orderWithShipments = await fetchOrder(orderId);
-
+  
       // Calculate the total shipped quantity
       let totalShippedQuantity = 0;
       for (const shipment of orderWithShipments.shipments) {
         totalShippedQuantity += shipment.shippedQuantity;
       }
-
+  
       // Determine the new order status
       let newOrderStatus;
       if (totalShippedQuantity >= orderWithShipments.totalQuantity) {
@@ -102,10 +100,18 @@ export const ScreenConfirmShippingForm = (props) => {
       } else {
         newOrderStatus = "shipped 1/2";
       }
-
+  
       // Update the order status
       await updateOrderStatus(orderId, newOrderStatus);
-
+  
+      // Delete the draft shipment
+      const draftShipment = orderWithShipments.shipments.find(
+        (shipment) => shipment.status === "draft"
+      );
+      if (draftShipment) {
+        await deleteShipment(draftShipment.id);
+      }
+  
       showSuccessAlert("Your shipment was successfully created");
       navigate(`/order`, {
         state: {
@@ -181,14 +187,18 @@ export const ScreenConfirmShippingForm = (props) => {
         sortable: false,
         filterable: false,
         disableColumnMenu: true,
-        valueGetter: (params) => {
+        renderCell: (params) => {
           const productionsSent =
             newShipment?.productionsSent[params.row.Material.id] || [];
           const references = productionsSent.map(
             (production) =>
-              `(${production.batchNumber}) ${production.reference}`
+              `(${production.batchNumber}) ${production.reference} ${production.comment}`
           );
-          return references.join(", ");
+          return (
+            <div style={{ whiteSpace: "normal", wordWrap: "break-word" }}>
+              {references.join(", ")}
+            </div>
+          );
         },
       },
     ];

@@ -74,7 +74,7 @@ export const ScreenCreateOrderForm = (props) => {
       initialOrderData.name ||
         (center?.contactName ? center.contactName.replace(/,\s*/, " ") : "")
     );
-    setEmail(initialOrderData.email || center?.contactEmail || "");
+    setEmail(initialOrderData.email || center?.contactEmail.trim() || "");
     // eslint-disable-next-line
   }, [center]);
 
@@ -351,7 +351,7 @@ export const ScreenCreateOrderForm = (props) => {
               name="email"
               label={t("email")}
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => setEmail(e.target.value.trim())}
               error={!!fieldErrors.email}
               helperText={fieldErrors.email}
             />

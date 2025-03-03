@@ -16,7 +16,8 @@ module.exports = (sequelize, DataTypes) => {
             "delivered",
             "received",
             "lost",
-            "cancelled"
+            "cancelled",
+            "draft"
           ],
           allowNull: false,
           defaultValue: "shipped",
@@ -75,6 +76,14 @@ module.exports = (sequelize, DataTypes) => {
         },
         comment: {
           type: DataTypes.STRING,
+          defaultValue: "",
+        },
+        draftOrder: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+        draftData: {
+          type: DataTypes.TEXT,
           defaultValue: "",
         },
       },

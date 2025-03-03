@@ -27,6 +27,8 @@ import LegalNotice from "./components/screens/LegalNotice";
 import { ScreenAudit } from "./components/screens/protected/Audit";
 import { ScreenSampleShipments } from "./components/screens/protected/SampleShipments";
 import { ScreenSampleShipmentForm } from "./components/screens/protected/SampleShipmentForm";
+import ScreenSampleConfirmationForm from "./components/screens/protected/SampleConfirmationForm";
+import { ScreenAnalysis } from "./components/screens/protected/Analysis";
 
 const defaultTheme = createTheme({
   palette: {
@@ -139,6 +141,8 @@ export default function App() {
                 path="sample-shipments/new"
                 element={<ScreenSampleShipmentForm />}
               />
+              <Route path="sample-shipments/confirmation-form" element={<ScreenSampleConfirmationForm/>} />
+              <Route path="analysis" element={<ScreenAnalysis/>} />
               <Route
                 path="centers"
                 element={

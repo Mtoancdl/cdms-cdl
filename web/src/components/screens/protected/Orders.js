@@ -338,6 +338,26 @@ export const ScreenOrders = (props) => {
     });
   }
 
+  const statusOrder = [
+    "placed",
+    "confirmed",
+    "shipped",
+    "shipped 1/2",
+    "partially shipped",
+    "delivered",
+    "delivered 1/2",
+    "received",
+    "received 1/2",
+    "partially delivered",
+    "cancelled",
+    "lost",
+  ];
+
+  // Function to get the index of the status in the defined order
+  const getStatusIndex = (status) => {
+    return statusOrder.indexOf(status);
+  };
+
   React.useEffect(() => {
     if (centerId) {
       store.dispatch(getOrdersbyCenter(centerId));
@@ -404,7 +424,11 @@ export const ScreenOrders = (props) => {
             ];
           }
         });
-
+      if (cdlUser) {
+        ordersWithShipments.sort(
+          (a, b) => getStatusIndex(a.status) - getStatusIndex(b.status)
+        );
+      }
       setOrdersWithFormattedDates(ordersWithShipments);
     }
   }, [orders]);
@@ -472,7 +496,8 @@ export const ScreenOrders = (props) => {
                   const filteredOrder = {};
                   columns.forEach((column) => {
                     if (column.field === "processingTime") {
-                      filteredOrder[column.headerName] = calculateProcessingTime(order);
+                      filteredOrder[column.headerName] =
+                        calculateProcessingTime(order);
                     } else {
                       filteredOrder[column.headerName] = order[column.field];
                     }

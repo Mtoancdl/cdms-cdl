@@ -90,14 +90,12 @@ export const ScreenShippingInfo = (props) => {
   };
 
   const handleDoubleClick = (field, label, value) => {
+    if (adminUser) {
     setCurrentField(field);
     setCurrentLabel(label);
     setCurrentValue(value);
     setOpen(true);
-  };
-
-  const handleSave = (field, newValue) => {
-    updateShipment(field, newValue);
+    }
   };
 
   const handleSaveAddress = async () => {
@@ -127,38 +125,49 @@ export const ScreenShippingInfo = (props) => {
     showSuccessAlert(t("orderAddressUpdated"));
   };
 
-  React.useEffect(() => {
-    const fetchShipment = async () => {
-      if (order && order.shipments && order.shipments[shipmentIndex]) {
-        const fetchedShipment = await getShipmentById(
-          order.shipments[shipmentIndex].id
+    const handleSave = async (field, newValue) => {
+    if (shipment && shipment.id) {
+      await updateShipment(shipment.id, field, newValue);
+    }
+    setUpdateStatus((prevStatus) => !prevStatus);
+    showSuccessAlert(t("shipmentUpdated"));
+    
+    // Refetch the shipment data
+    fetchShipment();
+  };
+  
+  const fetchShipment = async () => {
+    if (order && order.shipments && order.shipments[shipmentIndex]) {
+      const fetchedShipment = await getShipmentById(
+        order.shipments[shipmentIndex].id
+      );
+      setShipment(fetchedShipment);
+  
+      if (fetchedShipment && fetchedShipment.packageDetails) {
+        // Extract the package details
+        const packageDetails = fetchedShipment.packageDetails.match(
+          /pkg \d+: \d+ l, \d+ h, \d+ w, \d+(\.\d+)? vw/g
         );
-        setShipment(fetchedShipment);
-
-        if (fetchedShipment && fetchedShipment.packageDetails) {
-          // Extract the package details
-          const packageDetails = fetchedShipment.packageDetails.match(
-            /pkg \d+: \d+ l, \d+ h, \d+ w, \d+(\.\d+)? vw/g
-          );
-          // Convert into an array of objects with length, height, width, and volumetric weight
-          const packages = packageDetails?.map((detail) => {
-            const parts = detail.split(" ");
-            return {
-              length: parseInt(parts[2]),
-              height: parseInt(parts[4]),
-              width: parseInt(parts[6]),
-              volumetricWeight: parseFloat(parts[8]),
-            };
-          });
-          setPackages(packages);
-        } else {
-          setPackages([]);
-        }
+        // Convert into an array of objects with length, height, width, and volumetric weight
+        const packages = packageDetails?.map((detail) => {
+          const parts = detail.split(" ");
+          return {
+            length: parseInt(parts[2]),
+            height: parseInt(parts[4]),
+            width: parseInt(parts[6]),
+            volumetricWeight: parseFloat(parts[8]),
+          };
+        });
+        setPackages(packages);
       } else {
-        console.error("Invalid order or shipment index");
+        setPackages([]);
       }
-    };
-
+    } else {
+      console.error("Invalid order or shipment index");
+    }
+  };
+  
+  React.useEffect(() => {
     fetchShipment();
     // eslint-disable-next-line
   }, [order?.shipments, shipmentIndex, updateStatus]);
@@ -322,10 +331,13 @@ export const ScreenShippingInfo = (props) => {
             shipment?.productions.filter(
               (production) => production.materialId === params.row.Material.id
             ) || [];
-          const references = productionsWithSameMaterial?.map(
-            (production) =>
-              `(${production.batchNumber}) ${production.reference}`
-          );
+          const references = productionsWithSameMaterial?.map((production) => {
+            if (params.row.Material.type !== "material") {
+              return `(${production.batchNumber}) ${production.reference} ${production.comment}`;
+            } else {
+              return `(${production.batchNumber}) ${production.reference}`;
+            }
+          });
           return references.join(", ");
         },
         renderCell: (params) => (

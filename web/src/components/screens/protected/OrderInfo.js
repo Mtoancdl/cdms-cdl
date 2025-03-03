@@ -23,6 +23,7 @@ import { useTranslation } from "react-i18next";
 import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
 import EditQuantityDialog from "../../ui/dialogs/EditQuantityDialog";
 import AddressContactInfo from "../../ui/AddressContactInfo";
+import { getDraftShipmentByOrderId } from "../../../services/shipmentService";
 
 export const ScreenOrderInfo = (props) => {
   const { t } = useTranslation();
@@ -39,6 +40,7 @@ export const ScreenOrderInfo = (props) => {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [selectedRow, setSelectedRow] = React.useState(null);
   const [quantity, setQuantity] = React.useState(0);
+  const [draftShipment, setDraftShipment] = React.useState(null);
   const centerNumber = order?.Center?.centerNumber;
   const studyCode = cdlUser
     ? order?.Center?.Study?.cdlStudyCode
@@ -49,6 +51,27 @@ export const ScreenOrderInfo = (props) => {
   const centerId = location.state?.centerId || order.centerId;
   const [comment, setComment] = React.useState("");
   const fullAddress = AddressContactInfo({ order });
+
+  React.useEffect(() => {
+    if (order) {
+      getDraftShipmentByOrderId(orderId)
+        .then((draftShipment) => {
+          if (draftShipment) {
+            console.log("Draft shipment found:", draftShipment);
+            draftShipment.productionsSent = JSON.parse(draftShipment.draftData);
+            setDraftShipment(draftShipment);
+          } else {
+            console.log("No draft shipment found.");
+          }
+        })
+        .catch((error) => {
+          console.error(
+            "An error occurred while fetching the draft shipment:",
+            error
+          );
+        });
+    }
+  }, [order, orderId]);
 
   const cancelOrder = async () => {
     try {
@@ -74,7 +97,7 @@ export const ScreenOrderInfo = (props) => {
 
         // Fetch the current order data
         const orderData = await fetchOrder(orderId);
-        const existingComment = orderData.comment || ""; 
+        const existingComment = orderData.comment || "";
         const newComment = existingComment + " " + comment;
 
         // Update the order
@@ -92,7 +115,15 @@ export const ScreenOrderInfo = (props) => {
 
   const handleShipment = () => {
     navigate("/shipping/new", {
-      state: { order, orderId, centerNumber, studyCode, studyId, centerId },
+      state: {
+        order,
+        orderId,
+        centerNumber,
+        studyCode,
+        studyId,
+        centerId,
+        newShipment: draftShipment,
+      },
     });
   };
 
@@ -332,24 +363,24 @@ export const ScreenOrderInfo = (props) => {
             </div>
           )}
 
-{centerUser &&
-        (statusMessage === t("statusMessages.shipped") ||
-          statusMessage === t("statusMessages.delivered")) && (
-          <Button
-            variant="contained"
-            color="primary"
-            style={{
-              padding: "16px 88px",
-              marginTop: "1rem",
-              display: "block",
-              marginLeft: "auto",
-              marginRight: "auto",
-            }}
-            onClick={handleAOR}
-          >
-            {t("confirmReception")}
-          </Button>
-        )}
+          {centerUser &&
+            (statusMessage === t("statusMessages.shipped") ||
+              statusMessage === t("statusMessages.delivered")) && (
+              <Button
+                variant="contained"
+                color="primary"
+                style={{
+                  padding: "16px 88px",
+                  marginTop: "1rem",
+                  display: "block",
+                  marginLeft: "auto",
+                  marginRight: "auto",
+                }}
+                onClick={handleAOR}
+              >
+                {t("confirmReception")}
+              </Button>
+            )}
 
           {order.status === "cancelled" && (
             <div
@@ -364,7 +395,7 @@ export const ScreenOrderInfo = (props) => {
                 textAlign: "center",
               }}
             >
-              {t("orderCancelled")}{" "}
+              {t("orderCancelled")}
             </div>
           )}
 
@@ -388,9 +419,7 @@ export const ScreenOrderInfo = (props) => {
                 }}
                 onClick={handleShipment}
               >
-                {order.status === "confirmed"
-                  ? t("addShippingInfo")
-                  : t("addNewShipment")}
+                {draftShipment ? t("draft") : t("addNewShipment")}
               </Button>
             )}
 

@@ -19,6 +19,12 @@ import HandlePackageDetails from "../../ui/HandlePackageDetails";
 import { useTranslation } from "react-i18next";
 import SelectOptionsDialog from "../../ui/dialogs/SelectOptionsDialog";
 import AddressContactInfo from "../../ui/AddressContactInfo";
+import {
+  createShipment,
+  getDraftShipmentByOrderId,
+  updateShipment,
+} from "../../../services/shipmentService";
+import { showErrorAlert, showSuccessAlert } from "../../ui/utils/AlertUtils";
 
 export const ScreenCreateShippingForm = (props) => {
   const { t } = useTranslation();
@@ -77,7 +83,6 @@ export const ScreenCreateShippingForm = (props) => {
   const [open, setOpen] = React.useState(false);
   const fullAddress = AddressContactInfo({ order });
 
-
   // for the select Shipped By
   const handleChange = (event) => {
     setSelectedUser(event.target.value);
@@ -120,6 +125,7 @@ export const ScreenCreateShippingForm = (props) => {
     }
     setShippedQuantity(total);
   }, [productionsSent]);
+
 
   const handleNumPackagesChange = (event) => {
     setNumPackages(event.target.value);
@@ -258,7 +264,8 @@ export const ScreenCreateShippingForm = (props) => {
             (option) =>
               !selectedProductions.find((selected) => selected.id === option.id)
           );
-          const labelFormat = params.row.Material.type !== "material" ? "" : "default";
+          const labelFormat =
+            params.row.Material.type !== "material" ? "" : "default";
 
           if (options.length === 0) {
             return (
@@ -288,17 +295,17 @@ export const ScreenCreateShippingForm = (props) => {
                 {t("selectOptions")}
               </Button>
               <SelectOptionsDialog
-        open={open}
-        handleClose={handleClose}
-        params={params}
-        options={options}
-        selectedProductions={selectedProductions}
-        setProductionsSent={setProductionsSent}
-        productionsSent={productionsSent}
-        neededQuantity={neededQuantity}
-        totalSent={totalSent}
-        labelFormat={labelFormat}
-      />
+                open={open}
+                handleClose={handleClose}
+                params={params}
+                options={options}
+                selectedProductions={selectedProductions}
+                setProductionsSent={setProductionsSent}
+                productionsSent={productionsSent}
+                neededQuantity={neededQuantity}
+                totalSent={totalSent}
+                labelFormat={labelFormat}
+              />
             </div>
           );
         },
@@ -314,10 +321,9 @@ export const ScreenCreateShippingForm = (props) => {
           const selectedProductions = (
             productionsSent[params.row.Material.id] || []
           )
-            .map(
-              (production) => {
-                  return `(${production.batchNumber}) ${production.reference} - ${production.comment}`;
-              })
+            .map((production) => {
+              return `(${production.batchNumber}) ${production.reference} - ${production.comment}`;
+            })
             .join(", ");
           return (
             <div
@@ -390,6 +396,45 @@ export const ScreenCreateShippingForm = (props) => {
     );
   };
 
+  const handleSaveDraft = async () => {
+    try {
+      let details = `${numPackages} nb of pkg, `;
+      packages.forEach((pkg, index) => {
+        details += `pkg ${index + 1}: ${pkg.length} l, ${pkg.height} h, ${
+          pkg.width
+        } w, ${pkg.volumetricWeight} vw; `;
+      });
+      const newShipment = {
+        draftData: productionsSent,
+        status: "draft",
+        sendingDate: sendingDate,
+        packingSlip: packingSlip,
+        carrier: carrier,
+        carrierOrderDate: carrierOrderDate,
+        preparationDate: preparationDate,
+        shippedQuantity: shippedQuantity,
+        comment: comment,
+        draftOrder: orderId,
+        shippedBy: selectedUser !== "" ? selectedUser : user,
+        packageDetails: details || "",
+      };
+      const draftShipment = await getDraftShipmentByOrderId(orderId);
+      if (draftShipment) {
+        for (const [field, value] of Object.entries(newShipment)) {
+          await updateShipment(draftShipment.id, field, value);
+        }
+      } else {
+        await createShipment(orderId, newShipment, details, user);
+      }
+      showSuccessAlert("Draft saved successfully");
+      navigate("/order", {
+        state: { order, orderId, centerNumber, studyCode, studyId, centerId },
+      });
+    } catch (error) {
+      showErrorAlert("An error occurred while creating the shipment");
+      console.log("Error creating shipment", error);
+    }
+  };
   // fetch order
   React.useEffect(() => {
     store.dispatch(getOrder(orderId)).then(() => setIsLoading(false));
@@ -570,7 +615,9 @@ export const ScreenCreateShippingForm = (props) => {
             <Grid item xs={4}>
               <Box sx={{ m: 2 }}>
                 <FormControl fullWidth>
-                  <InputLabel id="shipped-by-label">{t("shippedBy")}</InputLabel>
+                  <InputLabel id="shipped-by-label">
+                    {t("shippedBy")}
+                  </InputLabel>
                   <Select
                     labelId="shipped-by-label"
                     id="shipped-by"
@@ -597,6 +644,14 @@ export const ScreenCreateShippingForm = (props) => {
           <Button
             variant="contained"
             color="primary"
+            onClick={handleSaveDraft}
+            style={{ padding: "16px 88px", margin: "16px" }}
+          >
+            {t("saveDraft")}
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
             onClick={handleNewShipment}
             style={{ padding: "16px 88px", margin: "16px" }}
           >
@@ -615,7 +670,7 @@ export const ScreenCreateShippingForm = (props) => {
               textAlign: "center",
             }}
           >
-               {t("fillRequiredFields")}
+            {t("fillRequiredFields")}
           </p>
         )}
       </Paper>

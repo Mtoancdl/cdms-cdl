@@ -23,14 +23,17 @@ module.exports = class RouteUser {
         // Create the shipment
         let shipmentCreated = await this.models.Shipment.create(shipmentData);
 
-        // Find the order
-        const order = await this.models.Order.findByPk(orderId);
-        if (!order) {
-          return res.status(404).json({ error: "Order not found" });
-        }
+        // Check if the status is not "draft"
+        if (shipmentData.status !== "draft") {
+          // Find the order
+          const order = await this.models.Order.findByPk(orderId);
+          if (!order) {
+            return res.status(404).json({ error: "Order not found" });
+          }
 
-        // Associate shipment + order
-        await order.addShipment(shipmentCreated);
+          // Associate shipment + order
+          await order.addShipment(shipmentCreated);
+        }
 
         // Audit trail
         AuditLogger.logInstanceCreate(shipmentCreated, req.user.id);
@@ -66,6 +69,23 @@ module.exports = class RouteUser {
       })
     );
 
+    // get a draft shipment by order id
+    router.get(
+      "/draft/:orderId",
+      errorMiddleware(async (req, res) => {
+        const shipment = await this.models.Shipment.findOne({
+          where: {
+            draftOrder: req.params.orderId,
+            status: "draft",
+          },
+        });
+        if (!shipment) {
+          return res.status(200).json([]);
+        }
+        res.status(200).json(shipment);
+      })
+    );
+
     // update shipment
     router.put(
       "/:id",
@@ -83,12 +103,16 @@ module.exports = class RouteUser {
           carrierOrderDate,
           sendingDate,
           packingSlip,
+          draftData,
         } = req.body;
 
         // Find the shipment by id
         const shipment = await this.models.Shipment.findByPk(id);
         if (!shipment) {
           return res.status(404).json({ error: "Shipment not found" });
+        }
+        if (shipment.status === "draft" && draftData) {
+          shipment.draftData = draftData;
         }
 
         // Update the shipment
@@ -130,6 +154,19 @@ module.exports = class RouteUser {
         await shipment.save();
         AuditLogger.logInstanceUpdate(shipment, req.user.id);
 
+        res.status(200).json(shipment);
+      })
+    );
+
+    router.delete(
+      "/:id",
+      errorMiddleware(async (req, res) => {
+        const shipment = await this.models.Shipment.findByPk(req.params.id);
+        if (!shipment) {
+          return res.status(404).json({ error: "Shipment not found" });
+        }
+        await shipment.destroy();
+        AuditLogger.logInstanceDelete(shipment, req.user.id);
         res.status(200).json(shipment);
       })
     );

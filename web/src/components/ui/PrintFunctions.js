@@ -83,23 +83,27 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
   pdf.text(`Country:`, leftMargin, logoHeight + 35 + 6 * lineHeight);
   pdf.text(country, leftColumn, logoHeight + 35 + 6 * lineHeight);
 
-  const tableData = order?.Supplies?.map((supply) => {
+    const tableData = order?.Supplies?.map((supply) => {
     const materialName = supply.Material.name;
     const shippingQuantity =
       shipment?.productions?.filter(
         (production) => production.materialId === supply.Material.id
       ).length || 0;
-
+  
     const productionsWithSameMaterial =
       shipment?.productions?.filter(
         (production) => production.materialId === supply.Material.id
       ) || [];
     const selectedProductions = productionsWithSameMaterial
-      .map(
-        (production) => `(${production.batchNumber}) ${production.reference}`
-      )
+      .map((production) => {
+        if (supply.Material.type !== "material") {
+          return `(${production.batchNumber}) ${production.reference} ${production.comment}`;
+        } else {
+          return `(${production.batchNumber}) ${production.reference}`;
+        }
+      })
       .join(", ");
-
+  
     return {
       materialName,
       shippingQuantity,
@@ -537,13 +541,14 @@ export const printShippingLabel = (order, shipment) => {
   // Draw frame around the recipient block with the calculated height
   doc.rect(96, 30, 105, maxHeight); // x, y, width, height
 
-  doc.save("ShippingLabel.pdf"); // save the PDF
+  doc.save(`ShippingLabel_${order.orderNumber}.pdf`); // save the PDF
 };
 
 export const printAorForm = (order, shipment, centerNumber, study) => {
   const pdf = new jsPDF("p", "mm", "a4"); // A4 size page of PDF
   const logoHeight = addLogoToPdf(pdf);
   const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
 
   const pageCenter = pdf.internal.pageSize.getWidth() / 2;
   pdf.setFontSize(12);
@@ -732,7 +737,7 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
   let currentY = pdf.autoTable.previous.finalY + 10;
 
   // Check if there is enough space for the next section, if not, add a new page
-  if (currentY + 40 > pdf.internal.pageSize.getHeight()) {
+  if (currentY + 40 > pageHeight) {
     pdf.addPage();
     currentY = 10; // Reset Y position for the new page
   }
@@ -758,11 +763,22 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
     commentSectionHeight
   );
 
+  // Calculate the height of the "PERSON IN CHARGE OF RECEPTION" block
+  const receptionBlockHeight = 2 * 10 + 2 * 10 + 10; // Adjusted height to include the title and input fields
+
+  // Check if there is enough space for the "PERSON IN CHARGE OF RECEPTION" block, if not, add a new page
+  if (commentSectionY + commentSectionHeight + receptionBlockHeight + 20 > pageHeight) {
+    pdf.addPage();
+    currentY = 10; // Reset Y position for the new page
+  } else {
+    currentY = commentSectionY + commentSectionHeight + 10;
+  }
+
   // Add the "PERSON IN CHARGE OF RECEPTION" text
   const receptionText = "PERSON IN CHARGE OF RECEPTION:";
   const receptionTextWidth = pdf.getTextWidth(receptionText);
   const receptionTextX = pageCenter - receptionTextWidth / 2;
-  const receptionTextY = commentSectionY + commentSectionHeight + 10;
+  const receptionTextY = currentY;
   pdf.text(receptionText, receptionTextX, receptionTextY);
 
   // Define the position of the input fields
@@ -777,17 +793,13 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
 
   pdf.text("Phone:", 15, inputFieldY + 2 * interspace);
 
-  // Calculate the height of the "PERSON IN CHARGE OF RECEPTION" block
-  const receptionBlockHeight =
-    inputFieldY + 2 * interspace + 10 - receptionTextY;
-
   // Draw the rectangle around the "PERSON IN CHARGE OF RECEPTION" block
   pdf.rect(
-    commentSectionX,
+    leftMargin,
     receptionTextY - 5,
     commentSectionWidth,
     receptionBlockHeight + 4
   );
 
-  pdf.save("AorForm.pdf");
+  pdf.save(`AorForm_${order.orderNumber}.pdf`);
 };

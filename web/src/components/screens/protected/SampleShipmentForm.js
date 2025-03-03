@@ -1,7 +1,9 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { FormControl, InputLabel } from "@mui/material";
 import { Checkbox, ListItemText } from "@mui/material";
 import { FormControlLabel, Radio, RadioGroup } from "@mui/material";
+import { Typography } from "@mui/material";
 import { useLocation } from "react-router-dom";
 import { Box, Grid, Paper, TextField } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -14,9 +16,18 @@ import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { Button } from "@mui/material";
 import AddressForm from "../../ui/utils/AddressForm";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+} from "@mui/material";
 
 export const ScreenSampleShipmentForm = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const studyId = location.state?.studyId;
   const user = useSelector((state) => state.user.user);
@@ -40,7 +51,6 @@ export const ScreenSampleShipmentForm = () => {
   const [pickUpSampleEndTime, setPickUpSampleEndTime] = React.useState("");
   const [selectedVisits, setSelectedVisits] = React.useState([]);
   const [carrier, setCarrier] = React.useState("");
-  const [shippingTemperature, setShippingTemperature] = React.useState("");
   const scrollRef = React.useRef();
   const [fieldErrors, setFieldErrors] = React.useState({});
   const [patientSections, setPatientSections] = React.useState([]);
@@ -60,10 +70,18 @@ export const ScreenSampleShipmentForm = () => {
         (center?.contactName ? center.contactName.replace(/,\s*/, " ") : "")
     );
     setEmail(initialShipmentData.email || center?.contactEmail || "");
+    setSelectedVisits(initialShipmentData.selectedVisits || []);
+    setCarrier(initialShipmentData.carrier || "");
+    setExpectedShippingDate(
+      initialShipmentData.expectedShippingDate || new Date()
+    );
+    setPickUpSampleStartTime(initialShipmentData.pickUpSampleStartTime || "");
+    setPickUpSampleEndTime(initialShipmentData.pickUpSampleEndTime || "");
+    setPatientSections(initialShipmentData.patientSections || []);
+
     // eslint-disable-next-line
   }, [center]);
 
-  const patients = ["00029", "00035", "00042"];
   const visits = [
     "C1D1",
     "C1D3",
@@ -78,36 +96,54 @@ export const ScreenSampleShipmentForm = () => {
       id: 1,
       name: "PK for Irinotecan",
       visitIds: ["C1D1", "C1D3", "C1D15", "Additional C1D14"],
+      shippingTemperature: "Dry Ice",
+      description: "1 tube /visit",
+      destination: "TPL",
       primary: true,
     },
     {
       id: 2,
       name: "PK for Oxaliplatin",
       visitIds: ["C1D1", "C1D3", "C1D15", "Additional C1D14"],
+      shippingTemperature: "4°C",
+      description: "2 tubes per timepoint",
+      destination: "CDL",
       primary: false,
     },
     {
       id: 3,
       name: "Plasma",
       visitIds: ["C1D9", "C2D1", "C4D1"],
+      shippingTemperature: "Room Temperature",
+      description: "1 tube /visit",
+      destination: "TPL",
       primary: true,
     },
     {
       id: 4,
       name: "PBMC",
       visitIds: ["C1D9", "C2D1", "C4D1"],
+      shippingTemperature: "Dry Ice",
+      description: "2 tubes per timepoint",
+      destination: "CDL",
       primary: true,
     },
     {
       id: 5,
       name: "MRD",
       visitIds: ["C1D9", "C2D1", "C4D1"],
+      shippingTemperature: "4°C",
+      description: "1 tube /visit",
+      destination: "TPL",
       primary: true,
     },
     {
       id: 6,
       name: "BBMC",
       visitIds: ["C1D9", "C2D1", "C4D1"],
+      shippingTemperature: "Room Temperature",
+      description: "2 tubes per timepoint",
+      destination: "CDL",
       primary: true,
     },
   ];
@@ -124,6 +160,13 @@ export const ScreenSampleShipmentForm = () => {
     ]);
   };
 
+  const handleAnalysisChange = (patientIndex, analysisIndex, event) => {
+    const newPatientSections = [...patientSections];
+    newPatientSections[patientIndex].analyses[analysisIndex].selectedAnalysis =
+      event.target.value;
+    setPatientSections(newPatientSections);
+  };
+
   const handleRemovePatientClick = (index) => {
     const newPatientSections = [...patientSections];
     newPatientSections.splice(index, 1);
@@ -136,31 +179,70 @@ export const ScreenSampleShipmentForm = () => {
     setPatientSections(newPatientSections);
   };
 
-  const handleVisitChange = (index, event) => {
+  const handleVisitChange = (patientIndex, analysisIndex, event) => {
     const {
       target: { value },
     } = event;
     const newPatientSections = [...patientSections];
-    newPatientSections[index].selectedVisits =
+    newPatientSections[patientIndex].analyses[analysisIndex].selectedVisits =
       typeof value === "string" ? value.split(",") : value;
     setPatientSections(newPatientSections);
   };
 
-  const handleSampleChange = (index, analysisId, event) => {
+  const handleSampleChange = (patientIndex, analysisIndex, event) => {
     const newPatientSections = [...patientSections];
-    newPatientSections[index].totalSamples = {
-      ...newPatientSections[index].totalSamples,
-      [analysisId]: event.target.value,
-    };
+    newPatientSections[patientIndex].analyses[analysisIndex].totalSamples =
+      event.target.value;
     setPatientSections(newPatientSections);
   };
 
-  const handleAnalysisTypeChange = (index, analysisId, event) => {
-    const newPatientSections = [...patientSections];
-    newPatientSections[index].analysisType = {
-      ...newPatientSections[index].analysisType,
-      [analysisId]: event.target.value,
+  const handleSaveClick = () => {
+    console.log("Save clicked");
+    const shipmentData = {
+      hospital,
+      ward,
+      building,
+      street,
+      floor,
+      zipcode,
+      phone,
+      name,
+      email,
+      expectedShippingDate,
+      pickUpSampleStartTime,
+      pickUpSampleEndTime,
+      selectedVisits,
+      carrier,
     };
+    console.log("Patient Sections:", patientSections);
+    navigate("/sample-shipments/confirmation-form", {
+      state: { patientSections, shipmentData },
+    });
+  };
+
+  const handleAddAnalysisClick = (patientIndex) => {
+    const newPatientSections = [...patientSections];
+    newPatientSections[patientIndex].analyses =
+      newPatientSections[patientIndex].analyses || [];
+    newPatientSections[patientIndex].analyses.push({
+      selectedAnalysis: "",
+      selectedVisits: [],
+      totalSamples: "",
+      analysisType: "",
+    });
+    setPatientSections(newPatientSections);
+  };
+
+  const handleAnalysisTypeChange = (patientIndex, analysisIndex, event) => {
+    const newPatientSections = [...patientSections];
+    newPatientSections[patientIndex].analyses[analysisIndex].analysisType =
+      event.target.value;
+    setPatientSections(newPatientSections);
+  };
+
+  const handleRemoveAnalysisClick = (patientIndex, analysisIndex) => {
+    const newPatientSections = [...patientSections];
+    newPatientSections[patientIndex].analyses.splice(analysisIndex, 1);
     setPatientSections(newPatientSections);
   };
 
@@ -217,6 +299,32 @@ export const ScreenSampleShipmentForm = () => {
         <Box sx={{ p: 2 }}>
           <Grid container spacing={2}>
             <TextField
+              value={t("instructions").toUpperCase()}
+              InputProps={{
+                readOnly: true,
+              }}
+              inputProps={{
+                style: { textAlign: "center" },
+              }}
+              fullWidth
+              sx={{ mt: 1, ml: 2 }}
+            />
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                width: "100%",
+              }}
+            >
+              <Typography variant="body1" align="center">
+                {t("formCompletionNotice")}
+              </Typography>
+              <Typography variant="body1" align="center" sx={{ mb: 2 }}>
+                <strong>{t("requestEffectiveNotice")}</strong>
+              </Typography>
+            </Box>
+            <TextField
               value={t("samplesPickupAddress").toUpperCase()}
               InputProps={{
                 readOnly: true,
@@ -254,9 +362,9 @@ export const ScreenSampleShipmentForm = () => {
         </Box>
         <div>
           <section>
-            {patientSections.map((section, index) => (
+            {patientSections.map((section, patientIndex) => (
               <div
-                key={index}
+                key={patientIndex}
                 style={{
                   backgroundColor: "whitesmoke",
                   padding: "16px",
@@ -264,125 +372,229 @@ export const ScreenSampleShipmentForm = () => {
                   marginTop: "16px",
                 }}
               >
-                <FormControl fullWidth>
-                  <InputLabel htmlFor={`patientSelect-${index}`}>
-                    Select Patient
-                  </InputLabel>
-                  <Select
-                    label="Select Patient"
-                    id={`patientSelect-${index}`}
+                <FormControl>
+                  <TextField
+                    label="Patient ID"
+                    type="text"
                     value={section.selectedPatient}
-                    onChange={(event) => handlePatientChange(index, event)}
-                  >
-                    {patients
-                      .filter(
-                        (patient) =>
-                          !selectedPatients.includes(patient) ||
-                          patient === section.selectedPatient
-                      )
-                      .map((patient) => (
-                        <MenuItem key={patient} value={patient}>
-                          {patient}
-                        </MenuItem>
-                      ))}
-                  </Select>
+                    onChange={(event) =>
+                      handlePatientChange(patientIndex, event)
+                    }
+                  ></TextField>
                 </FormControl>
-                <FormControl fullWidth sx={{ mt: 2 }}>
-                  <InputLabel htmlFor={`visitSelect-${index}`}>
-                    Select Visits
-                  </InputLabel>
-                  <Select
-                    id={`visitSelect-${index}`}
-                    multiple
-                    label="Select Visits"
-                    value={section.selectedVisits}
-                    onChange={(event) => handleVisitChange(index, event)}
-                    renderValue={(selected) => selected.join(", ")}
-                  >
-                    {visits.map((visit) => (
-                      <MenuItem key={visit} value={visit}>
-                        <Checkbox
-                          checked={section.selectedVisits.indexOf(visit) > -1}
-                        />
-                        <ListItemText primary={visit} />
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-                {analyses
-                  .filter((analysis) =>
-                    section.selectedVisits.some((visit) =>
-                      analysis.visitIds.includes(visit)
-                    )
-                  )
-                  .map((analysis) => (
-                    <Grid
-                      container
-                      spacing={2}
-                      key={analysis.id}
-                      alignItems="center"
-                      style={{ marginTop: "16px" }}
-                    >
-                      <Grid item xs={12} sm={4}>
-                        <h3>{analysis.name}</h3>
-                      </Grid>
-                      <Grid item xs={12} sm={4}>
-                        <FormControl component="fieldset">
-                          <RadioGroup
-                            row
-                            aria-label="analysisType"
-                            name={`analysisType-${index}-${analysis.id}`}
-                            value={
-                              section.analysisType[analysis.id] ||
-                              (analysis.primary ? "Primary" : "Backup")
-                            }
-                            onChange={(event) =>
-                              handleAnalysisTypeChange(
-                                index,
-                                analysis.id,
-                                event
-                              )
-                            }
+                <TableContainer component={Paper}>
+                  <Table>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>Analysis</TableCell>
+                        <TableCell>Primary or Backup</TableCell>
+                        <TableCell>Visits</TableCell>
+                        <TableCell>Destination</TableCell>
+                        <TableCell>Shipping Temperature</TableCell>
+                        <TableCell>Total Number of Samples</TableCell>
+                        <TableCell>Actions</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {section.analyses &&
+                        section.analyses.map((analysis, analysisIndex) => (
+                          <TableRow key={analysisIndex}>
+                            <TableCell>
+                              <FormControl fullWidth>
+                                <InputLabel
+                                  htmlFor={`analysisSelect-${patientIndex}-${analysisIndex}`}
+                                >
+                                  Select Analysis
+                                </InputLabel>
+                                <Select
+                                  id={`analysisSelect-${patientIndex}-${analysisIndex}`}
+                                  label="Select Analysis"
+                                  value={analysis.selectedAnalysis || ""}
+                                  onChange={(event) =>
+                                    handleAnalysisChange(
+                                      patientIndex,
+                                      analysisIndex,
+                                      event
+                                    )
+                                  }
+                                >
+                                  {analyses.map((analysis) => (
+                                    <MenuItem
+                                      key={analysis.id}
+                                      value={analysis.id}
+                                    >
+                                      {analysis.name}
+                                    </MenuItem>
+                                  ))}
+                                </Select>
+                              </FormControl>
+                              {analysis.selectedAnalysis && (
+                                <p>
+                                  {
+                                    analyses.find(
+                                      (a) => a.id === analysis.selectedAnalysis
+                                    ).description
+                                  }
+                                </p>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {analysis.selectedAnalysis && (
+                                <FormControl component="fieldset" fullWidth>
+                                  <RadioGroup
+                                    row
+                                    aria-label="analysisType"
+                                    name={`analysisType-${patientIndex}-${analysisIndex}`}
+                                    value={analysis.analysisType || ""}
+                                    onChange={(event) =>
+                                      handleAnalysisTypeChange(
+                                        patientIndex,
+                                        analysisIndex,
+                                        event
+                                      )
+                                    }
+                                  >
+                                    <FormControlLabel
+                                      value="Primary"
+                                      control={<Radio />}
+                                      label="Primary"
+                                    />
+                                    <FormControlLabel
+                                      value="Backup"
+                                      control={<Radio />}
+                                      label="Backup"
+                                    />
+                                  </RadioGroup>
+                                </FormControl>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {analysis.selectedAnalysis && (
+                                <FormControl fullWidth>
+                                  <InputLabel
+                                    htmlFor={`visitSelect-${patientIndex}-${analysisIndex}`}
+                                  >
+                                    Select Visits
+                                  </InputLabel>
+                                  <Select
+                                    id={`visitSelect-${patientIndex}-${analysisIndex}`}
+                                    multiple
+                                    label="Select Visits"
+                                    value={analysis.selectedVisits || []}
+                                    onChange={(event) =>
+                                      handleVisitChange(
+                                        patientIndex,
+                                        analysisIndex,
+                                        event
+                                      )
+                                    }
+                                    renderValue={(selected) =>
+                                      selected.join(", ")
+                                    }
+                                  >
+                                    {analyses
+                                      .find(
+                                        (a) =>
+                                          a.id === analysis.selectedAnalysis
+                                      )
+                                      .visitIds.map((visit) => (
+                                        <MenuItem key={visit} value={visit}>
+                                          <Checkbox
+                                            checked={
+                                              analysis.selectedVisits.indexOf(
+                                                visit
+                                              ) > -1
+                                            }
+                                          />
+                                          <ListItemText primary={visit} />
+                                        </MenuItem>
+                                      ))}
+                                  </Select>
+                                </FormControl>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {analysis.selectedAnalysis && (
+                                <p>
+                                  {
+                                    analyses.find(
+                                      (a) => a.id === analysis.selectedAnalysis
+                                    ).destination
+                                  }
+                                </p>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {analysis.selectedAnalysis && (
+                                <p>
+                                  {
+                                    analyses.find(
+                                      (a) => a.id === analysis.selectedAnalysis
+                                    ).shippingTemperature
+                                  }
+                                </p>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {analysis.selectedAnalysis && (
+                                <TextField
+                                  label="Total Number of Samples"
+                                  type="number"
+                                  value={analysis.totalSamples || ""}
+                                  onChange={(event) =>
+                                    handleSampleChange(
+                                      patientIndex,
+                                      analysisIndex,
+                                      event
+                                    )
+                                  }
+                                  fullWidth
+                                />
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              <Button
+                                variant="contained"
+                                color="secondary"
+                                onClick={() =>
+                                  handleRemoveAnalysisClick(
+                                    patientIndex,
+                                    analysisIndex
+                                  )
+                                }
+                              >
+                                X
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      <TableRow>
+                        <TableCell colSpan={7} align="center">
+                          <Button
+                            variant="contained"
+                            color="primary"
+                            onClick={() => handleAddAnalysisClick(patientIndex)}
                           >
-                            <FormControlLabel
-                              value="Primary"
-                              control={<Radio />}
-                              label="Primary"
-                            />
-                            <FormControlLabel
-                              value="Backup"
-                              control={<Radio />}
-                              label="Backup"
-                            />
-                          </RadioGroup>
-                        </FormControl>
-                      </Grid>
-                      <Grid item xs={12} sm={4}>
-                        <TextField
-                          label="Total Number of Samples"
-                          type="number"
-                          value={section.totalSamples[analysis.id] || ""}
-                          onChange={(event) =>
-                            handleSampleChange(index, analysis.id, event)
-                          }
-                          fullWidth
-                        />
-                      </Grid>
-                    </Grid>
-                  ))}
+                            + Add an analysis
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    </TableBody>
+                  </Table>
+                </TableContainer>
                 <div
                   style={{
                     display: "flex",
-                    justifyContent: "center",
+                    justifyContent: "right",
                     marginTop: "16px",
                   }}
                 >
                   <Button
                     variant="contained"
                     color="secondary"
-                    onClick={() => handleRemovePatientClick(index)}
+                    onClick={() => handleRemovePatientClick(patientIndex)}
                   >
-                    Remove this patient
+                    Remove patient
                   </Button>
                 </div>
               </div>
@@ -439,21 +651,6 @@ export const ScreenSampleShipmentForm = () => {
                 </Select>
               </FormControl>
             </Grid>
-            <Grid item xs={4}>
-              <FormControl fullWidth>
-                <InputLabel>{t("shippingTemperature")}</InputLabel>
-                <Select
-                  label={t("shippingTemperature")}
-                  value={shippingTemperature}
-                  onChange={(e) => setShippingTemperature(e.target.value)}
-                  name="shippingTemperature"
-                >
-                  <MenuItem value="DryIce">Dry Ice</MenuItem>
-                  <MenuItem value="4c">+4°C</MenuItem>
-                  <MenuItem value="RT">Room Temperature</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <Grid
                 container
@@ -471,14 +668,13 @@ export const ScreenSampleShipmentForm = () => {
                     value={pickUpSampleStartTime}
                     ampm={false}
                     onChange={handleStartTimeChange}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        fullWidth
-                        error={!!timeError}
-                        helperText={timeError}
-                      />
-                    )}
+                    slotProps={{
+                      textField: {
+                        fullWidth: true,
+                        error: !!timeError,
+                        helperText: timeError,
+                      },
+                    }}
                     minutesStep={15}
                     shouldDisableTime={(timeValue, clockType) => {
                       if (clockType === "minutes") {
@@ -503,19 +699,26 @@ export const ScreenSampleShipmentForm = () => {
                         : null
                     }
                     minutesStep={15}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        fullWidth
-                        error={!!timeError}
-                        helperText={timeError}
-                      />
-                    )}
+                    slotProps={{
+                      textField: {
+                        fullWidth: true,
+                        error: !!timeError,
+                        helperText: timeError,
+                      },
+                    }}
                   />
                 </Grid>
               </Grid>
             </LocalizationProvider>
           </Grid>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleSaveClick}
+            style={{ marginTop: "16px" }}
+          >
+            Save
+          </Button>
 
           <UserInfo
             title={t("personRequestingShipment").toUpperCase()}

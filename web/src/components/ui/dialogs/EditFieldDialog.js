@@ -7,11 +7,12 @@ import {
   DialogTitle,
   Button,
   TextField,
+  Select,
+  MenuItem,
 } from "@mui/material";
-import { DatePicker } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
+import CustomDatePicker from "../utils/CustomDatePicker";
 
 const EditFieldDialog = ({ open, onClose, field, label, value, onSave }) => {
   const { t } = useTranslation();
@@ -28,37 +29,52 @@ const EditFieldDialog = ({ open, onClose, field, label, value, onSave }) => {
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
-      <Dialog open={open} onClose={onClose}>
+      <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
         <DialogTitle>Update {label}</DialogTitle>
-        <DialogContent>
+        <DialogContent sx={{ paddingTop: "16px" }}>
           {field.includes("Date") ? (
-            <DatePicker
-              label={label}
-              value={dayjs(newValue)}
-              onChange={(newDate) => setNewValue(newDate.format("YYYY-MM-DD"))}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  fullWidth
-                  InputLabelProps={{ style: { whiteSpace: 'nowrap' } }}
-                />
-              )}
+            <CustomDatePicker
+              value={newValue}
+              onChange={(newDate) => setNewValue(newDate)}
+              fullWidth
+              InputProps={{
+                startAdornment: null,
+                endAdornment: null,
+                style: { padding: 0 },
+              }}
+              InputLabelProps={{
+                shrink: false,
+              }}
             />
-          ) : (
-            <TextField
-              label={t("New Value")}
+          ) : field === "carrier" ? (
+            <Select
+              label={label}
               value={newValue}
               onChange={(e) => setNewValue(e.target.value)}
               fullWidth
               margin="dense"
-              InputLabelProps={{ style: { whiteSpace: 'nowrap' } }}
+            >
+              <MenuItem value="Area Time">Area Time</MenuItem>
+              <MenuItem value="GoPak">GoPak</MenuItem>
+              <MenuItem value="Marken">Marken</MenuItem>
+              <MenuItem value="QuickSTAT">QuickSTAT</MenuItem>
+              <MenuItem value="Transcourrier">Transcourrier</MenuItem>
+            </Select>
+          ) : (
+            <TextField
+              label={label}
+              value={newValue}
+              onChange={(e) => setNewValue(e.target.value)}
+              fullWidth
+              margin="dense"
+              InputLabelProps={{ style: { whiteSpace: "nowrap" } }}
             />
           )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={onClose}>{t("Cancel")}</Button>
-          <Button onClick={handleSave} color="primary">
-            {t("Save")}
+          <Button onClick={onClose}>{t("cancel")}</Button>
+          <Button onClick={handleSave} variant="contained" color="primary">
+            {t("save")}
           </Button>
         </DialogActions>
       </Dialog>

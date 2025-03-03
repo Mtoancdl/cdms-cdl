@@ -19,7 +19,10 @@ import StudiesIcon from "@mui/icons-material/QueryStats";
 import KitsIcon from "@mui/icons-material/Science";
 import CentersIcon from "@mui/icons-material/Store";
 import SponsorsIcon from "@mui/icons-material/Apartment";
-import SampleIcon from '@mui/icons-material/Send';
+import SampleIcon from "@mui/icons-material/Send";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faVial } from "@fortawesome/free-solid-svg-icons";
+import { faFlaskVial } from "@fortawesome/free-solid-svg-icons";
 import { Tooltip } from "@mui/material";
 import { Copyright } from "../Copyright";
 import { store } from "../../store";
@@ -260,25 +263,71 @@ export const Protected = ({ children }) => {
                       </ListItemButton>
                     </>
                   )}
-                  {studyCode && !centerUser && (
+                  {/* {!centerUser && (
                     <>
-                    <Divider />
-                    <ListItemButton
-                      selected={location.pathname === "/sample-shipments"}
-                      onClick={() => {
-                        navigate("/sample-shipments", {
-                          state: { centerNumber, studyCode, studyId, centerId },
-                        });
-                      }}
-                      sx={{ paddingLeft: 4 }}
-                    >
-                      <ListItemIcon>
-                        <SampleIcon />
-                      </ListItemIcon>
-                      <ListItemText primary={t("samples")} />
-                    </ListItemButton>
-                  </>
-                  )}
+                      <Divider />
+                      <ListItemButton
+                        selected={location.pathname === "/sample-shipments"}
+                        onClick={() => {
+                          navigate("/sample-shipments", {
+                            state: {
+                              centerNumber,
+                              studyCode,
+                              studyId,
+                              centerId,
+                            },
+                          });
+                        }}
+                        sx={{ paddingLeft: 4 }}
+                      >
+                        <ListItemIcon>
+                          <FontAwesomeIcon icon={faVial} />
+                        </ListItemIcon>
+                        <ListItemText primary={t("samples")} />
+                      </ListItemButton>
+                      <Divider />
+                      <ListItemButton
+                        selected={location.pathname === "/analysis"}
+                        onClick={() => {
+                          navigate("/analysis", {
+                            state: {
+                              centerNumber,
+                              studyCode,
+                              studyId,
+                              centerId,
+                            },
+                          });
+                        }}
+                        sx={{ paddingLeft: 6 }}
+                      >
+                        <ListItemIcon>
+                          <FontAwesomeIcon icon={faFlaskVial} />
+                        </ListItemIcon>
+                        <ListItemText primary={t("analysisList")} />
+                      </ListItemButton>
+                      <Divider />
+                      <ListItemButton
+                        selected={location.pathname === "/sample-shipments"}
+                        onClick={() => {
+                          navigate("/sample-shipments", {
+                            state: {
+                              centerNumber,
+                              studyCode,
+                              studyId,
+                              centerId,
+                            },
+                          });
+                        }}
+                        sx={{ paddingLeft: 6 }}
+                      >
+                        <ListItemIcon>
+                          <SampleIcon />
+                        </ListItemIcon>
+                        <ListItemText primary={t("shipments")} />
+                      </ListItemButton>
+                    </>
+                  )} */}
+
                   {adminUser && centerNumber && (
                     <>
                       <Divider />

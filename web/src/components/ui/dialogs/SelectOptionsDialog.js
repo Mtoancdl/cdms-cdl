@@ -16,7 +16,7 @@ const SelectOptionsDialog = ({
   const { t } = useTranslation();
   const getLabel = (option) => {
     if (labelFormat !== 'default') {
-      return `(${option.batchNumber}) ${option.reference} - ${option.comment}`;
+      return `(${option.batchNumber}) ${option.reference} ${option.comment}`;
     }
     return `(${option.batchNumber}) ${option.reference}`;
   };
