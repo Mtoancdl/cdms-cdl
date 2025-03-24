@@ -12,6 +12,33 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+const sendWelcomeEmail = async (user, password) => {
+  console.log("Sending welcome email to", user.email);
+  console.log("provenant de ", config.email);
+  const mailOptions = {
+    from: config.email,
+    to: user.email,
+    subject: "Welcome to CDL Portal",
+    html: `
+      <p>Dear ${user.firstname} ${user.name},</p>
+      <p>Your account has been created successfully. Here are your login details:</p>
+      <p><strong>Email:</strong> ${user.email}</p>
+      <p><strong>Password:</strong> ${password}</p>
+      <p>Please <a href="https://portal.cdlpharma.com/login" style="color: #1a73e8; text-decoration: none;">log in</a> to access your account and change your password.</p>
+      <p>This email was sent automatically by CDL Portal, do not reply.</p>
+      <p><strong>CDL Pharma</strong></p>
+    `,
+  };
+  console.log("mailOptions", mailOptions);
+
+  try {
+    await transporter.sendMail(mailOptions);
+    console.log("Welcome email sent successfully");
+  } catch (error) {
+    console.error("Error sending welcome email:", error);
+  }
+};
+
 const getCenterDetailsById = async (models, centerId) => {
   const center = await models.Center.findOne({ where: { id: centerId } });
   if (!center) {
@@ -69,7 +96,7 @@ const sendOrderNotification = async (models, order) => {
     .filter((part) => part && part.trim() !== "")
     .join(", ");
 
-    const orderDate = new Date(order.orderDate);
+  const orderDate = new Date(order.orderDate);
   const formattedDate = new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
     month: "long",
@@ -122,8 +149,8 @@ const sendOrderNotification = async (models, order) => {
         <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Order Number</th>
               <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">
           ${order.orderNumber}  
-          ${order.isFirstSupply ? '(First Supply)' : ''} 
-          ${order.isDemokit ? '(Demokit)' : ''}
+          ${order.isFirstSupply ? "(First Supply)" : ""} 
+          ${order.isDemokit ? "(Demokit)" : ""}
         </td>
       </tr>
           <tr>
@@ -134,9 +161,7 @@ const sendOrderNotification = async (models, order) => {
     </tr>
       <tr>
         <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Order Date</th>
-        <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${
-          formattedDate 
-        }</td>
+        <td style="border: 1px solid #dddddd; text-align: left; padding: 8px;">${formattedDate}</td>
       </tr>
       <tr>
         <th style="border: 1px solid #dddddd; text-align: left; padding: 8px;">Shipping Address</th>
@@ -179,4 +204,4 @@ const sendOrderNotification = async (models, order) => {
   }
 };
 
-module.exports = { sendOrderNotification };
+module.exports = { sendOrderNotification, sendWelcomeEmail };

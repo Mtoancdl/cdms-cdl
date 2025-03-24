@@ -131,6 +131,12 @@ function ensureDirectoryExistence(dir) {
   }
 }
 
+const uploadsDir = path.join(__dirname, "uploads");
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir);
+  console.log("Uploads directory created.");
+}
+
 async function backupDatabase() {
   const backupPath = path.resolve(config.backupPath); 
   ensureDirectoryExistence(backupPath); 

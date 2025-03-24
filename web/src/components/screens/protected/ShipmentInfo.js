@@ -91,10 +91,10 @@ export const ScreenShippingInfo = (props) => {
 
   const handleDoubleClick = (field, label, value) => {
     if (adminUser) {
-    setCurrentField(field);
-    setCurrentLabel(label);
-    setCurrentValue(value);
-    setOpen(true);
+      setCurrentField(field);
+      setCurrentLabel(label);
+      setCurrentValue(value);
+      setOpen(true);
     }
   };
 
@@ -125,24 +125,23 @@ export const ScreenShippingInfo = (props) => {
     showSuccessAlert(t("orderAddressUpdated"));
   };
 
-    const handleSave = async (field, newValue) => {
+  const handleSave = async (field, newValue) => {
     if (shipment && shipment.id) {
       await updateShipment(shipment.id, field, newValue);
     }
     setUpdateStatus((prevStatus) => !prevStatus);
     showSuccessAlert(t("shipmentUpdated"));
-    
-    // Refetch the shipment data
+
     fetchShipment();
   };
-  
+
   const fetchShipment = async () => {
     if (order && order.shipments && order.shipments[shipmentIndex]) {
       const fetchedShipment = await getShipmentById(
         order.shipments[shipmentIndex].id
       );
       setShipment(fetchedShipment);
-  
+
       if (fetchedShipment && fetchedShipment.packageDetails) {
         // Extract the package details
         const packageDetails = fetchedShipment.packageDetails.match(
@@ -166,7 +165,7 @@ export const ScreenShippingInfo = (props) => {
       console.error("Invalid order or shipment index");
     }
   };
-  
+
   React.useEffect(() => {
     fetchShipment();
     // eslint-disable-next-line
@@ -415,40 +414,37 @@ export const ScreenShippingInfo = (props) => {
             >
               {t("cdlTracking")}
             </Button>
-            {["shipped", "programmed"].includes(shipment?.status) && (
-              <>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={() => {
-                    printAorForm(order, shipment, centerNumber, study);
-                  }}
-                  style={{ padding: "16px 32px", margin: "16px" }}
-                >
-                  {t("aorForm")}
-                </Button>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={() => {
-                    printPackingList(shipment, study, order, centerNumber);
-                  }}
-                  style={{ padding: "16px 32px", margin: "16px" }}
-                >
-                  {t("packingList")}
-                </Button>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={() => {
-                    printShippingLabel(order, shipment);
-                  }}
-                  style={{ padding: "16px 32px", margin: "16px" }}
-                >
-                  {t("shippingLabel")}
-                </Button>
-              </>
-            )}
+
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={() => {
+                printAorForm(order, shipment, centerNumber, study);
+              }}
+              style={{ padding: "16px 32px", margin: "16px" }}
+            >
+              {t("aorForm")}
+            </Button>
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={() => {
+                printPackingList(shipment, study, order, centerNumber);
+              }}
+              style={{ padding: "16px 32px", margin: "16px" }}
+            >
+              {t("packingList")}
+            </Button>
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={() => {
+                printShippingLabel(order, shipment);
+              }}
+              style={{ padding: "16px 32px", margin: "16px" }}
+            >
+              {t("shippingLabel")}
+            </Button>
           </Grid>
           <ReadOnlyTextField
             title={t("shippingAddress").toUpperCase()}

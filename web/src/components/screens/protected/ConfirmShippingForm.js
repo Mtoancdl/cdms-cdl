@@ -308,7 +308,7 @@ export const ScreenConfirmShippingForm = (props) => {
                 label={t("preparationDate")}
                 type="date"
                 name="preparationDate"
-                value={newShipment?.preparationDate}
+                value={newShipment?.preparationDate.split("T")[0] }
                 InputLabelProps={{
                   shrink: true,
                 }}
@@ -321,7 +321,7 @@ export const ScreenConfirmShippingForm = (props) => {
                 label={t("sendingDate")}
                 type="date"
                 name="sendingDate"
-                value={newShipment?.sendingDate}
+                value={newShipment?.sendingDate.split("T")[0] }
                 InputLabelProps={{
                   shrink: true,
                 }}
@@ -334,7 +334,7 @@ export const ScreenConfirmShippingForm = (props) => {
                 label={t("carrierOrderDate")}
                 type="date"
                 name="carrierOrderDate"
-                value={newShipment?.carrierOrderDate}
+                value={newShipment?.carrierOrderDate.split("T")[0] }
                 InputLabelProps={{
                   shrink: true,
                 }}

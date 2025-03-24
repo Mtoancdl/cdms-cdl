@@ -2,6 +2,7 @@ const errorMiddleware = require("../lib/ErrorMiddleware.js");
 const express = require("express");
 const crypto = require("crypto");
 const isAdminMiddleware = require("../lib/isAdminMiddleware.js");
+const { sendWelcomeEmail } = require("../services/emailService");
 const { Sequelize } = require("sequelize");
 const AuditLogger = require("../lib/AuditLogger.js");
 
@@ -104,12 +105,12 @@ module.exports = class RouteUser {
           let hash = crypto.createHash("sha512");
           let data = hash.update(req.body.password, "utf-8");
           let gen_hash = data.digest("hex");
-
+    
           let newUser = await this.models.User.create({
             ...req.body,
             password: gen_hash,
           });
-
+    
           // If user is monitor, associate with centers
           if (
             req.body.role === "monitor" &&
@@ -122,7 +123,7 @@ module.exports = class RouteUser {
             });
             await newUser.setCenterMonitors(centers);
           }
-
+    
           // If organization is Sponsor or CDL, associate with studies
           if (
             (req.body.organization === "Sponsor" ||
@@ -140,9 +141,12 @@ module.exports = class RouteUser {
               await newUser.setEmployeeStudies(studies);
             }
           }
-
+    
+          // Send welcome email with the password
+          await sendWelcomeEmail(newUser, req.body.password);
+    
           AuditLogger.logInstanceCreate(newUser, req.user.id);
-
+    
           res.status(201).json(newUser);
         } catch (error) {
           console.error(error);

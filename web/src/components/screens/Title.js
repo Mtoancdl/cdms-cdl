@@ -85,6 +85,12 @@ const renderTitle = (location, studyCode, centerNumber, centerUser, centerId, t)
     case "/sample-shipments/new":
       title = <div style={{ display: "flex", alignItems: "center" }}><SendIcon key="icon" style={{ marginRight: '4px' }}/> {t("createSampleShipment")}</div>;
       break;
+    case "/sample-shipments/summary":
+      title = <div style={{ display: "flex", alignItems: "center" }}><SendIcon key="icon" style={{ marginRight: '4px' }}/> {t("sampleShipmentOrderSummary")}</div>;
+      break;
+    case "/sample-shipments/confirmation-form":
+      title = <div style={{ display: "flex", alignItems: "center" }}><SendIcon key="icon" style={{ marginRight: '4px' }}/> {t("sampleShipmentConfirmationForm")}</div>;
+      break;
     case "/analysis":
       title = [ <FontAwesomeIcon key="icon" icon={faFlaskVial} style={{ marginRight: '4px' }}/>, ` ${t("analyses")}`];
       break;

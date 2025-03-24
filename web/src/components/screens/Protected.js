@@ -263,7 +263,7 @@ export const Protected = ({ children }) => {
                       </ListItemButton>
                     </>
                   )}
-                  {/* {!centerUser && (
+                  {!centerUser && (
                     <>
                       <Divider />
                       <ListItemButton
@@ -326,7 +326,7 @@ export const Protected = ({ children }) => {
                         <ListItemText primary={t("shipments")} />
                       </ListItemButton>
                     </>
-                  )} */}
+                  )}
 
                   {adminUser && centerNumber && (
                     <>

@@ -7,19 +7,15 @@ import * as React from "react";
 import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-import { store } from "../../../store";
-import { useLocation, useNavigate } from "react-router-dom";
+// import { store } from "../../../store";
+import { useLocation } from "react-router-dom";
 import CSVDownloader from "../../ui/CSVDownloader";
 import { getToday } from "../../ui/utils/DateUtils";
 import { useTranslation } from "react-i18next";
 import { ModalAnalysis } from "../../modals/Analysis";
-import { getAnalyses } from "../../../redux/actions/analysis";
+// import { getAnalyses } from "../../../redux/actions/analysis";
 
 const SPACING = 50;
-
-const visits = ["C1D1", "C1D8", "C1D15", "C2D1", "C2D15", "EOT"];
-const destinations = ["CDL", "3rd Part Lab", "Internal Lab"];
-const shippingTemperatures = ["Room Temperature", "4°C", "Dry Ice"];
 
 const mockAnalyses = [
   {
@@ -51,7 +47,6 @@ const mockAnalyses = [
 export const ScreenAnalysis = (props) => {
   const { t } = useTranslation();
   const location = useLocation();
-  const navigate = useNavigate();
   const studyCode = location.state?.studyCode;
   const centerNumber = location.state?.centerNumber;
   const user = useSelector((state) => state.user.user);

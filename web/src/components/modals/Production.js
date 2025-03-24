@@ -308,7 +308,7 @@ export const ModalProduction = ({
                 label={t("batchNumber")}
               />
             </FormControl>
-            {selectedMaterial && selectedMaterial.type !== "material" && (
+            {selectedMaterial && selectedMaterial.type !== "material" && selectedMaterial.type !== "document" && (
               <FormControlLabel
                 control={
                   <Checkbox

@@ -20,7 +20,7 @@ export const ScreenSampleShipments = (props) => {
   const centerId = location.state?.centerId;
   const centerNumber = location.state?.centerNumber;
   const isLoading = useSelector((state) => state.center.isLoadingCenters);
-  console.log("centerId", centerId);
+  
   console.log("studyId", studyId);
   const samples = [
     {

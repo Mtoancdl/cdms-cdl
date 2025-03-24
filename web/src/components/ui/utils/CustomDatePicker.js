@@ -13,6 +13,7 @@ const CustomDatePicker = ({
   required,
   error,
   helperText,
+  minDate,
 }) => {
   return (
     <Grid item xs={4}>
@@ -24,6 +25,7 @@ const CustomDatePicker = ({
           onChange={(newValue) => {
             onChange(newValue.format("YYYY-MM-DD"));
           }}
+          minDate={minDate ? dayjs(minDate) : undefined}
           format="DD/MM/YYYY"
           maxDate={maxDate}
           sx={{ width: "100%" }}

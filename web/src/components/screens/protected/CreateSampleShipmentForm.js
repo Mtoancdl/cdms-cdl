@@ -11,6 +11,7 @@ import { useSelector } from "react-redux";
 import CustomDatePicker from "../../ui/utils/CustomDatePicker";
 import { MenuItem, Select } from "@mui/material";
 import UserInfo from "../../ui/UserInfo";
+import { store } from "../../../store";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -24,204 +25,264 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
+import dayjs from "dayjs";
+import { getCenterData } from "../../../redux/actions/center";
 
-export const ScreenSampleShipmentForm = () => {
+const analyses = [
+  {
+    id: 1,
+    name: "PK for Irinotecan",
+    visitIds: ["C1D1", "C1D3", "C1D15", "Additional C1D14"],
+    shippingTemperature: "Dry Ice",
+    description: "1 tube /visit",
+    destination: "TPL",
+    primary: true,
+  },
+  {
+    id: 2,
+    name: "PK for Oxaliplatin",
+    visitIds: ["C1D1", "C1D3", "C1D15", "Additional C1D14"],
+    shippingTemperature: "4°C",
+    description: "2 tubes per timepoint",
+    destination: "CDL",
+    primary: false,
+  },
+  {
+    id: 3,
+    name: "Plasma",
+    visitIds: ["C1D9", "C2D1", "C4D1"],
+    shippingTemperature: "Room Temperature",
+    description: "1 tube /visit",
+    destination: "TPL",
+    primary: true,
+  },
+  {
+    id: 4,
+    name: "PBMC",
+    visitIds: ["C1D9", "C2D1", "C4D1"],
+    shippingTemperature: "Dry Ice",
+    description: "2 tubes per timepoint",
+    destination: "CDL",
+    primary: true,
+  },
+  {
+    id: 5,
+    name: "MRD",
+    visitIds: ["C1D9", "C2D1", "C4D1"],
+    shippingTemperature: "4°C",
+    description: "1 tube /visit",
+    destination: "TPL",
+    primary: true,
+  },
+  {
+    id: 6,
+    name: "BBMC",
+    visitIds: ["C1D9", "C2D1", "C4D1"],
+    shippingTemperature: "Room Temperature",
+    description: "2 tubes per timepoint",
+    destination: "CDL",
+    primary: true,
+  },
+];
+
+export const ScreenCreateSampleShipmentForm = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const studyId = location.state?.studyId;
   const user = useSelector((state) => state.user.user);
-  const studyCode = location.state?.studyCode;
-  const centerId = location.state?.centerId;
   const centerNumber = location.state?.centerNumber;
+  const centerId = location.state?.centerId;
   const center = useSelector((state) => state.center.center);
   const [hospital, setHospital] = React.useState("");
   const [ward, setWard] = React.useState("");
   const [building, setBuilding] = React.useState("");
   const [street, setStreet] = React.useState("");
   const [floor, setFloor] = React.useState("");
-  const [zipcode, setZipcode] = React.useState("");
-  const [phone, setPhone] = React.useState("");
-  const [name, setName] = React.useState("");
-  const [email, setEmail] = React.useState("");
+  const [contactName, setContactName] = React.useState("");
+  const [contactPhone, setContactPhone] = React.useState("");
+  const [contactEmail, setContactEmail] = React.useState("");
   const [expectedShippingDate, setExpectedShippingDate] = React.useState(
     new Date()
   );
-  const [pickUpSampleStartTime, setPickUpSampleStartTime] = React.useState("");
-  const [pickUpSampleEndTime, setPickUpSampleEndTime] = React.useState("");
-  const [selectedVisits, setSelectedVisits] = React.useState([]);
+  const [pickUpSampleStartTime, setPickUpSampleStartTime] = React.useState(dayjs());
+  const [pickUpSampleEndTime, setPickUpSampleEndTime] = React.useState(dayjs().add(3, "hour"));
   const [carrier, setCarrier] = React.useState("");
+  const [city, setCity] = React.useState("");
+  const [zipcode, setZipcode] = React.useState("");
+  const [country, setCountry] = React.useState("");
   const scrollRef = React.useRef();
   const [fieldErrors, setFieldErrors] = React.useState({});
-  const [patientSections, setPatientSections] = React.useState([]);
-  const initialShipmentData = location.state?.shipmentData || {};
+  const [patients, setPatients] = React.useState([
+    {
+      selectedPatient: "",
+      analyses: [
+        {
+          selectedAnalysis: "",
+          selectedVisits: [],
+          totalSamples: "",
+          analysisType: "",
+        },
+      ],
+    },
+  ]);
+  
   const [timeError, setTimeError] = React.useState("");
+  const [errorMessage, setErrorMessage] = React.useState("");
+  const [shippingAddress, setShippingAddress] = React.useState("");
 
   React.useEffect(() => {
-    setHospital(initialShipmentData.hospital || center?.hospital || "");
-    setWard(initialShipmentData.ward || center?.ward || "");
-    setBuilding(initialShipmentData.building || center?.building || "");
-    setStreet(initialShipmentData.street || center?.street || "");
-    setFloor(initialShipmentData.floor || center?.floor || "");
-    setZipcode(initialShipmentData.zipcode || center?.zipcode || "");
-    setPhone(initialShipmentData.phone || center?.contactPhone || "");
-    setName(
-      initialShipmentData.name ||
-        (center?.contactName ? center.contactName.replace(/,\s*/, " ") : "")
+    setHospital(center?.hospital || "");
+    setWard(center?.ward || "");
+    setBuilding(center?.building || "");
+    setStreet(center?.street || "");
+    setCity(center?.city || "");
+    setZipcode(center?.zipcode || "");
+    setCountry(center?.country || "");
+    setContactPhone(center?.contactPhone || "");
+    setContactName(
+      center?.contactName ? center.contactName.replace(/,\s*/, " ") : ""
     );
-    setEmail(initialShipmentData.email || center?.contactEmail || "");
-    setSelectedVisits(initialShipmentData.selectedVisits || []);
-    setCarrier(initialShipmentData.carrier || "");
-    setExpectedShippingDate(
-      initialShipmentData.expectedShippingDate || new Date()
-    );
-    setPickUpSampleStartTime(initialShipmentData.pickUpSampleStartTime || "");
-    setPickUpSampleEndTime(initialShipmentData.pickUpSampleEndTime || "");
-    setPatientSections(initialShipmentData.patientSections || []);
-
-    // eslint-disable-next-line
+    setContactEmail(center?.contactEmail || "");
   }, [center]);
 
-  const visits = [
-    "C1D1",
-    "C1D3",
-    "C1D15",
-    "Additional C1D14",
-    "C1D9",
-    "C2D1",
-    "C4D1",
-  ];
-  const analyses = [
-    {
-      id: 1,
-      name: "PK for Irinotecan",
-      visitIds: ["C1D1", "C1D3", "C1D15", "Additional C1D14"],
-      shippingTemperature: "Dry Ice",
-      description: "1 tube /visit",
-      destination: "TPL",
-      primary: true,
-    },
-    {
-      id: 2,
-      name: "PK for Oxaliplatin",
-      visitIds: ["C1D1", "C1D3", "C1D15", "Additional C1D14"],
-      shippingTemperature: "4°C",
-      description: "2 tubes per timepoint",
-      destination: "CDL",
-      primary: false,
-    },
-    {
-      id: 3,
-      name: "Plasma",
-      visitIds: ["C1D9", "C2D1", "C4D1"],
-      shippingTemperature: "Room Temperature",
-      description: "1 tube /visit",
-      destination: "TPL",
-      primary: true,
-    },
-    {
-      id: 4,
-      name: "PBMC",
-      visitIds: ["C1D9", "C2D1", "C4D1"],
-      shippingTemperature: "Dry Ice",
-      description: "2 tubes per timepoint",
-      destination: "CDL",
-      primary: true,
-    },
-    {
-      id: 5,
-      name: "MRD",
-      visitIds: ["C1D9", "C2D1", "C4D1"],
-      shippingTemperature: "4°C",
-      description: "1 tube /visit",
-      destination: "TPL",
-      primary: true,
-    },
-    {
-      id: 6,
-      name: "BBMC",
-      visitIds: ["C1D9", "C2D1", "C4D1"],
-      shippingTemperature: "Room Temperature",
-      description: "2 tubes per timepoint",
-      destination: "CDL",
-      primary: true,
-    },
-  ];
+  React.useEffect(() => {
+    if (centerId) {
+      store.dispatch(getCenterData(centerId));
+    }
+  }, [centerId]);
+
+  const handleSaveClick = () => {
+    let isValid = true;
+    let errorMessage = "";
+
+    if (patients.length === 0) {
+      isValid = false;
+      errorMessage = "At least one patient is required.";
+    } else {
+      patients.forEach((section, patientIndex) => {
+        if (!section.analyses || section.analyses.length === 0) {
+          isValid = false;
+          errorMessage = `Patient ID ${
+            section.selectedPatient || "N/A"
+          } must have at least one analysis.`;
+        } else {
+          section.analyses.forEach((analysis, analysisIndex) => {
+            if (
+              !analysis.selectedVisits ||
+              analysis.selectedVisits.length === 0
+            ) {
+              isValid = false;
+              errorMessage = `Analysis ${analysisIndex + 1} for patient ID ${
+                section.selectedPatient || "N/A"
+              } must have selected visits.`;
+            }
+            if (!analysis.totalSamples || analysis.totalSamples === "") {
+              isValid = false;
+              errorMessage = `Analysis ${analysisIndex + 1} for patient ID ${
+                section.selectedPatient || "N/A"
+              } must have the total number of samples specified.`;
+            }
+          });
+        }
+      });
+    }
+    if (!isValid) {
+      setErrorMessage(errorMessage);
+      return;
+    }
+    setShippingAddress(`${city} ${country}`);
+    const shipmentData = {
+      // TODO : Add a number to create sample shipment number (gradual by study?)
+      shipmentNumber: "001",
+      patients,
+      expectedShippingDate,
+      pickUpSampleStartTime: dayjs(pickUpSampleStartTime).format("HH:mm"),
+      pickUpSampleEndTime: dayjs(pickUpSampleEndTime).format("HH:mm"),
+      centerNumber,
+      carrier,
+      user,
+      address: {
+        street,
+        city,
+        zipcode,
+        country,
+        hospital,
+        ward,
+        building,
+        floor,
+        shippingAddress,
+        contactName,
+        contactPhone,
+        contactEmail,
+      },
+    };
+    const savedData = shipmentData;
+
+    console.log("savedData", savedData);
+    navigate("/sample-shipments/summary", {
+      state: { savedData },
+    });
+  };
 
   const handleAddPatientClick = () => {
-    setPatientSections([
-      ...patientSections,
+    setPatients([
+      ...patients,
       {
         selectedPatient: "",
-        selectedVisits: [],
-        totalSamples: {},
-        analysisType: {},
+        analyses: [
+          {
+            selectedAnalysis: "",
+            selectedVisits: [],
+            totalSamples: "",
+            analysisType: "",
+          },
+        ],
       },
     ]);
   };
+  
 
   const handleAnalysisChange = (patientIndex, analysisIndex, event) => {
-    const newPatientSections = [...patientSections];
+    const newPatientSections = [...patients];
     newPatientSections[patientIndex].analyses[analysisIndex].selectedAnalysis =
       event.target.value;
-    setPatientSections(newPatientSections);
+    newPatientSections[patientIndex].analyses[analysisIndex].selectedVisits =
+      [];
+    setPatients(newPatientSections);
   };
 
   const handleRemovePatientClick = (index) => {
-    const newPatientSections = [...patientSections];
+    const newPatientSections = [...patients];
     newPatientSections.splice(index, 1);
-    setPatientSections(newPatientSections);
+    setPatients(newPatientSections);
   };
 
   const handlePatientChange = (index, event) => {
-    const newPatientSections = [...patientSections];
+    const newPatientSections = [...patients];
     newPatientSections[index].selectedPatient = event.target.value;
-    setPatientSections(newPatientSections);
+    setPatients(newPatientSections);
   };
 
   const handleVisitChange = (patientIndex, analysisIndex, event) => {
     const {
       target: { value },
     } = event;
-    const newPatientSections = [...patientSections];
+    const newPatientSections = [...patients];
     newPatientSections[patientIndex].analyses[analysisIndex].selectedVisits =
       typeof value === "string" ? value.split(",") : value;
-    setPatientSections(newPatientSections);
+    setPatients(newPatientSections);
   };
 
   const handleSampleChange = (patientIndex, analysisIndex, event) => {
-    const newPatientSections = [...patientSections];
+    const value = Math.max(0, event.target.value); // min value 0
+    const newPatientSections = [...patients];
     newPatientSections[patientIndex].analyses[analysisIndex].totalSamples =
-      event.target.value;
-    setPatientSections(newPatientSections);
-  };
-
-  const handleSaveClick = () => {
-    console.log("Save clicked");
-    const shipmentData = {
-      hospital,
-      ward,
-      building,
-      street,
-      floor,
-      zipcode,
-      phone,
-      name,
-      email,
-      expectedShippingDate,
-      pickUpSampleStartTime,
-      pickUpSampleEndTime,
-      selectedVisits,
-      carrier,
-    };
-    console.log("Patient Sections:", patientSections);
-    navigate("/sample-shipments/confirmation-form", {
-      state: { patientSections, shipmentData },
-    });
+      value;
+    setPatients(newPatientSections);
   };
 
   const handleAddAnalysisClick = (patientIndex) => {
-    const newPatientSections = [...patientSections];
+    const newPatientSections = [...patients];
     newPatientSections[patientIndex].analyses =
       newPatientSections[patientIndex].analyses || [];
     newPatientSections[patientIndex].analyses.push({
@@ -230,47 +291,36 @@ export const ScreenSampleShipmentForm = () => {
       totalSamples: "",
       analysisType: "",
     });
-    setPatientSections(newPatientSections);
+    setPatients(newPatientSections);
   };
 
   const handleAnalysisTypeChange = (patientIndex, analysisIndex, event) => {
-    const newPatientSections = [...patientSections];
+    const newPatientSections = [...patients];
     newPatientSections[patientIndex].analyses[analysisIndex].analysisType =
       event.target.value;
-    setPatientSections(newPatientSections);
+    setPatients(newPatientSections);
   };
 
   const handleRemoveAnalysisClick = (patientIndex, analysisIndex) => {
-    const newPatientSections = [...patientSections];
+    const newPatientSections = [...patients];
     newPatientSections[patientIndex].analyses.splice(analysisIndex, 1);
-    setPatientSections(newPatientSections);
+    setPatients(newPatientSections);
   };
+
 
   const handleStartTimeChange = (newValue) => {
     setPickUpSampleStartTime(newValue);
-    if (
-      pickUpSampleEndTime &&
-      newValue &&
-      newValue.isAfter(pickUpSampleEndTime.subtract(1, "hour"))
-    ) {
-      setPickUpSampleEndTime(newValue.add(1, "hour"));
-      setTimeError("");
-    } else if (
-      pickUpSampleEndTime &&
-      newValue &&
-      newValue.isAfter(pickUpSampleEndTime)
-    ) {
-      setTimeError(t("End time must be at least 1 hour after start time"));
-    } else {
-      setTimeError("");
+    if (newValue) {
+      setPickUpSampleEndTime(dayjs(newValue).add(3, "hour"));
     }
+    setTimeError("");
   };
 
   const handleEndTimeChange = (newValue) => {
     if (
       pickUpSampleStartTime &&
       newValue &&
-      newValue.isBefore(pickUpSampleStartTime.add(1, "hour"))
+      dayjs(newValue).isBefore(dayjs(pickUpSampleStartTime).add(1, "hour"))
     ) {
       setTimeError(t("End time must be at least 1 hour after start time"));
     } else {
@@ -278,14 +328,6 @@ export const ScreenSampleShipmentForm = () => {
       setTimeError("");
     }
   };
-
-  const filteredAnalyses = analyses.filter((analysis) =>
-    selectedVisits.some((visit) => analysis.visitIds.includes(visit))
-  );
-
-  const selectedPatients = patientSections.map(
-    (section) => section.selectedPatient
-  );
 
   return (
     <Grid item xs={12} ref={scrollRef}>
@@ -349,12 +391,12 @@ export const ScreenSampleShipmentForm = () => {
               setFloor={setFloor}
               zipcode={zipcode}
               setZipcode={setZipcode}
-              phone={phone}
-              setPhone={setPhone}
-              name={name}
-              setName={setName}
-              email={email}
-              setEmail={setEmail}
+              phone={contactPhone}
+              setPhone={setContactPhone}
+              name={contactName}
+              setName={setContactName}
+              email={contactEmail}
+              setEmail={setContactEmail}
               fieldErrors={fieldErrors}
               center={center}
             />
@@ -362,7 +404,7 @@ export const ScreenSampleShipmentForm = () => {
         </Box>
         <div>
           <section>
-            {patientSections.map((section, patientIndex) => (
+            {patients.map((section, patientIndex) => (
               <div
                 key={patientIndex}
                 style={{
@@ -380,7 +422,11 @@ export const ScreenSampleShipmentForm = () => {
                     onChange={(event) =>
                       handlePatientChange(patientIndex, event)
                     }
-                  ></TextField>
+                    variant="outlined"
+                    margin="normal"
+                    fullWidth
+                    sx={{ backgroundColor: "white" }}
+                  />
                 </FormControl>
                 <TableContainer component={Paper}>
                   <Table>
@@ -417,6 +463,7 @@ export const ScreenSampleShipmentForm = () => {
                                       event
                                     )
                                   }
+                                  sx={{ minWidth: 200 }}
                                 >
                                   {analyses.map((analysis) => (
                                     <MenuItem
@@ -491,6 +538,7 @@ export const ScreenSampleShipmentForm = () => {
                                     renderValue={(selected) =>
                                       selected.join(", ")
                                     }
+                                    sx={{ minWidth: 200 }}
                                   >
                                     {analyses
                                       .find(
@@ -538,7 +586,7 @@ export const ScreenSampleShipmentForm = () => {
                             <TableCell>
                               {analysis.selectedAnalysis && (
                                 <TextField
-                                  label="Total Number of Samples"
+                                  label="Total Number"
                                   type="number"
                                   value={analysis.totalSamples || ""}
                                   onChange={(event) =>
@@ -575,7 +623,7 @@ export const ScreenSampleShipmentForm = () => {
                             color="primary"
                             onClick={() => handleAddAnalysisClick(patientIndex)}
                           >
-                            + Add an analysis
+                            Add an analysis +
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -594,7 +642,7 @@ export const ScreenSampleShipmentForm = () => {
                     color="secondary"
                     onClick={() => handleRemovePatientClick(patientIndex)}
                   >
-                    Remove patient
+                    Remove Patient
                   </Button>
                 </div>
               </div>
@@ -612,7 +660,7 @@ export const ScreenSampleShipmentForm = () => {
                 onClick={handleAddPatientClick}
                 style={{ padding: "16px 38px" }}
               >
-                + Add a patient
+                Add a patient +
               </Button>
             </div>
           </section>
@@ -629,13 +677,21 @@ export const ScreenSampleShipmentForm = () => {
             sx={{ mt: 1 }}
           />
 
-          <Grid container spacing={2} style={{ marginTop: "12px" }}>
+          <Grid
+            container
+            justifyContent="center"
+            alignItems="center"
+            spacing={2}
+            style={{ marginTop: "12px" }}
+          >
             <CustomDatePicker
               label={t("expectedShippingDate")}
               name="expectedShippingDate"
               value={expectedShippingDate}
               onChange={setExpectedShippingDate}
+              minDate={new Date()}
             />
+
             <Grid item xs={4}>
               <FormControl fullWidth>
                 <InputLabel>{t("carrier")}</InputLabel>
@@ -656,6 +712,7 @@ export const ScreenSampleShipmentForm = () => {
                 container
                 direction="row"
                 alignItems="center"
+                justifyContent="center"
                 spacing={2}
                 sx={{ p: 2 }}
               >
@@ -668,21 +725,13 @@ export const ScreenSampleShipmentForm = () => {
                     value={pickUpSampleStartTime}
                     ampm={false}
                     onChange={handleStartTimeChange}
-                    slotProps={{
-                      textField: {
-                        fullWidth: true,
-                        error: !!timeError,
-                        helperText: timeError,
-                      },
-                    }}
-                    minutesStep={15}
-                    shouldDisableTime={(timeValue, clockType) => {
-                      if (clockType === "minutes") {
-                        return timeValue % 15 !== 0;
-                      }
-                      return false;
-                    }}
-                  />
+                  >
+                    <TextField
+                      fullWidth
+                      error={!!timeError}
+                      helperText={timeError}
+                    />
+                  </TimePicker>
                 </Grid>
                 <Grid item>
                   <p>and</p>
@@ -698,27 +747,33 @@ export const ScreenSampleShipmentForm = () => {
                         ? pickUpSampleStartTime.add(1, "hour")
                         : null
                     }
-                    minutesStep={15}
-                    slotProps={{
-                      textField: {
-                        fullWidth: true,
-                        error: !!timeError,
-                        helperText: timeError,
-                      },
-                    }}
-                  />
+                  >
+                    <TextField
+                      fullWidth
+                      error={!!timeError}
+                      helperText={timeError}
+                    />
+                  </TimePicker>
                 </Grid>
               </Grid>
             </LocalizationProvider>
+            <Grid container justifyContent="center" alignItems="center">
+              {errorMessage && (
+                <Typography color="error" variant="body1">
+                  {errorMessage}
+                </Typography>
+              )}
+
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={handleSaveClick}
+                style={{ padding: "16px 38px" }}
+              >
+                Save
+              </Button>
+            </Grid>
           </Grid>
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleSaveClick}
-            style={{ marginTop: "16px" }}
-          >
-            Save
-          </Button>
 
           <UserInfo
             title={t("personRequestingShipment").toUpperCase()}

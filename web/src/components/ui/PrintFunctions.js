@@ -83,13 +83,13 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
   pdf.text(`Country:`, leftMargin, logoHeight + 35 + 6 * lineHeight);
   pdf.text(country, leftColumn, logoHeight + 35 + 6 * lineHeight);
 
-    const tableData = order?.Supplies?.map((supply) => {
+  const tableData = order?.Supplies?.map((supply) => {
     const materialName = supply.Material.name;
     const shippingQuantity =
       shipment?.productions?.filter(
         (production) => production.materialId === supply.Material.id
       ).length || 0;
-  
+
     const productionsWithSameMaterial =
       shipment?.productions?.filter(
         (production) => production.materialId === supply.Material.id
@@ -103,7 +103,7 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
         }
       })
       .join(", ");
-  
+
     return {
       materialName,
       shippingQuantity,
@@ -767,7 +767,10 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
   const receptionBlockHeight = 2 * 10 + 2 * 10 + 10; // Adjusted height to include the title and input fields
 
   // Check if there is enough space for the "PERSON IN CHARGE OF RECEPTION" block, if not, add a new page
-  if (commentSectionY + commentSectionHeight + receptionBlockHeight + 20 > pageHeight) {
+  if (
+    commentSectionY + commentSectionHeight + receptionBlockHeight + 20 >
+    pageHeight
+  ) {
     pdf.addPage();
     currentY = 10; // Reset Y position for the new page
   } else {

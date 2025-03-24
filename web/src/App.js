@@ -26,9 +26,10 @@ import { ScreenProfile } from "./components/screens/protected/Profile";
 import LegalNotice from "./components/screens/LegalNotice";
 import { ScreenAudit } from "./components/screens/protected/Audit";
 import { ScreenSampleShipments } from "./components/screens/protected/SampleShipments";
-import { ScreenSampleShipmentForm } from "./components/screens/protected/SampleShipmentForm";
+import { ScreenCreateSampleShipmentForm } from "./components/screens/protected/CreateSampleShipmentForm";
 import ScreenSampleConfirmationForm from "./components/screens/protected/SampleConfirmationForm";
 import { ScreenAnalysis } from "./components/screens/protected/Analysis";
+import { ScreenSampleShipmentSummary } from "./components/screens/protected/SampleShipmentSummary";
 
 const defaultTheme = createTheme({
   palette: {
@@ -139,7 +140,11 @@ export default function App() {
               <Route path="sample-shipments" element={<ScreenSampleShipments />} />
               <Route
                 path="sample-shipments/new"
-                element={<ScreenSampleShipmentForm />}
+                element={<ScreenCreateSampleShipmentForm />}
+              />
+              <Route 
+                path="sample-shipments/summary" 
+                element={<ScreenSampleShipmentSummary/>}
               />
               <Route path="sample-shipments/confirmation-form" element={<ScreenSampleConfirmationForm/>} />
               <Route path="analysis" element={<ScreenAnalysis/>} />
