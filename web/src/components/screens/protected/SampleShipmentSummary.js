@@ -3,6 +3,7 @@ import { Grid, Paper, TextField } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import UserInfo from "../../ui/UserInfo";
+import { FormControl, InputLabel, MenuItem, Select } from "@mui/material";
 import {
   Table,
   TableBody,
@@ -23,9 +24,7 @@ import CustomDatePicker from "../../ui/utils/CustomDatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
-import {
-printSampleShipmentOrder
-} from "../../ui/SamplePdfGenerator";
+import { printSampleShipmentOrder } from "../../ui/SamplePdfGenerator";
 
 const analyses = [
   {
@@ -95,10 +94,15 @@ export const ScreenSampleShipmentSummary = (props) => {
   const [status, setStatus] = React.useState("Pending CDL Approval");
   const [airwaybill, setAirwaybill] = React.useState("");
   const [selectedFile, setSelectedFile] = React.useState("");
-  const [dateOfShipment, setDateOfShipment] = React.useState(savedData.expectedShippingDate);
+  const [dateOfShipment, setDateOfShipment] = React.useState(
+    savedData.expectedShippingDate
+  );
   const [startTimeOfShipment, setStartTimeOfShipment] = React.useState(dayjs());
-  const [endTimeOfShipment, setEndTimeOfShipment] = React.useState(dayjs().add(3, 'hour'));
+  const [endTimeOfShipment, setEndTimeOfShipment] = React.useState(
+    dayjs().add(3, "hour")
+  );
   const [timeError, setTimeError] = React.useState("");
+  const [carrier, setCarrier] = React.useState("");
 
   const formatDate = (dateString) => {
     const options = { year: "numeric", month: "long", day: "numeric" };
@@ -106,16 +110,16 @@ export const ScreenSampleShipmentSummary = (props) => {
   };
 
   const handleConfirmClick = () => {
-    console.log("Confirm clicked");
     setStatus("Sample Shipment Order Confirmed");
 
     const shipmentData = {
       savedData,
       file: selectedFile,
       airwaybill,
+      carrier,
       dateOfShipment,
-      startTimeOfShipment : dayjs(startTimeOfShipment).format("HH:mm"),
-      endTimeOfShipment : dayjs(endTimeOfShipment).format("HH:mm"),
+      startTimeOfShipment: dayjs(startTimeOfShipment).format("HH:mm"),
+      endTimeOfShipment: dayjs(endTimeOfShipment).format("HH:mm"),
       status,
     };
 
@@ -165,15 +169,20 @@ export const ScreenSampleShipmentSummary = (props) => {
             </Grid>
           </Grid>
           <Button
-              variant="contained"
-              color="primary"
-              onClick={() => {
-                printSampleShipmentOrder({data: savedData, address: fullAddress} );
-              }}
-              style={{ padding: "16px 32px", margin: "16px" }}
-            >
-              {t("sampleShipmentOrder")}
-            </Button>
+            variant="contained"
+            color="primary"
+            onClick={() => {
+              const data = {
+                ...savedData,
+                address: fullAddress,
+                status,
+              };
+              printSampleShipmentOrder(data);
+            }}
+            style={{ padding: "16px 32px", margin: "16px" }}
+          >
+            {t("sampleShipmentOrder")}
+          </Button>
         </Box>
         <ReadOnlyTextField
           title={t("shippingAddress").toUpperCase()}
@@ -265,18 +274,13 @@ export const ScreenSampleShipmentSummary = (props) => {
             fullWidth
             sx={{ mt: 2 }}
           />
-          <Grid container spacing={2} sx={{ mb: 2 }}>
-            <Grid item xs={6}>
+          <Grid container spacing={2} sx={{ mb: 2, ml: 2 }}>
+            <Grid item xs={12}>
               <p>
                 <strong>Expected Shipping Date:</strong>{" "}
                 {formatDate(savedData.expectedShippingDate)} between{" "}
                 {savedData.pickUpSampleStartTime} and{" "}
                 {savedData.pickUpSampleEndTime}
-              </p>
-            </Grid>
-            <Grid item xs={6}>
-              <p>
-                <strong>Carrier:</strong> {savedData.carrier}
               </p>
             </Grid>
           </Grid>
@@ -285,18 +289,37 @@ export const ScreenSampleShipmentSummary = (props) => {
             <Grid
               container
               spacing={2}
-              sx={{ mb: 2, border: "2px solid #c9c9c9", alignItems: "center" }}
+              sx={{
+                border: "2px solid #c9c9c9",
+                alignItems: "flex-start",
+                maxWidth: "95%",
+                margin: "0 auto",
+              }}
             >
-              <Grid item xs={4} sx={{ display: "flex", alignItems: "center" }}>
+              <Grid item xs={4}>
+                <FormControl fullWidth>
+                  <InputLabel>{t("carrier")}</InputLabel>
+                  <Select
+                    label={t("carrier")}
+                    value={carrier}
+                    onChange={(e) => setCarrier(e.target.value)}
+                    name="carrier"
+                  >
+                    <MenuItem value="GoPak">GoPak</MenuItem>
+                    <MenuItem value="QuickSTAT">QuickSTAT</MenuItem>
+                    <MenuItem value="Transcourrier">Transcourrier</MenuItem>
+                  </Select>
+                </FormControl>
+              </Grid>
+              <Grid item xs={2}>
                 <TextField
                   label={t("airwaybillNumber")}
                   value={airwaybill}
                   onChange={(e) => setAirwaybill(e.target.value)}
                   variant="outlined"
-                  margin="normal"
                 />
               </Grid>
-              <Grid item xs={8} sx={{ display: "flex", alignItems: "center" }}>
+              <Grid item xs={6}>
                 <Button
                   variant="contained"
                   color="primary"
@@ -312,7 +335,11 @@ export const ScreenSampleShipmentSummary = (props) => {
                   />
                 </Button>
                 {!selectedFile && (
-                  <Typography variant="body2" color="textSecondary">
+                  <Typography
+                    variant="body2"
+                    color="textSecondary"
+                    sx={{ marginTop: "8px" }}
+                  >
                     (Accepted formats: .pdf, .jpeg, .jpg, .png)
                   </Typography>
                 )}
@@ -331,11 +358,11 @@ export const ScreenSampleShipmentSummary = (props) => {
                     minDate={new Date()}
                     onChange={(date) => setDateOfShipment(date)}
                   />
-
                   <Grid item xs={3}>
                     <TimePicker
                       label={t("startTime")}
                       value={startTimeOfShipment}
+                      ampm={false}
                       onChange={(time) => setStartTimeOfShipment(time)}
                       slotProps={{
                         textField: {
@@ -350,6 +377,7 @@ export const ScreenSampleShipmentSummary = (props) => {
                     <TimePicker
                       label={t("endTime")}
                       value={endTimeOfShipment}
+                      ampm={false}
                       onChange={(time) => setEndTimeOfShipment(time)}
                       slotProps={{
                         textField: {

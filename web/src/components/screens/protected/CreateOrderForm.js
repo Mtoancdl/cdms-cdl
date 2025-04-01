@@ -72,9 +72,9 @@ export const ScreenCreateOrderForm = (props) => {
     setPhone(initialOrderData.phone || center?.contactPhone || "");
     setName(
       initialOrderData.name ||
-        (center?.contactName ? center.contactName.replace(/,\s*/, " ") : "")
+        (center?.contactName ? center.contactName?.replace(/,\s*/, " ") : "")
     );
-    setEmail(initialOrderData.email || center?.contactEmail.trim() || "");
+    setEmail(initialOrderData.email || center?.contactEmail?.trim() || "");
     // eslint-disable-next-line
   }, [center]);
 

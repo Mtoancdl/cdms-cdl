@@ -372,7 +372,6 @@ export const ScreenOrders = (props) => {
   React.useEffect(() => {
     if (orders.length > 0) {
       const ordersWithShipments = orders
-        .filter((order) => order.Center.Study.cdlStudyCode !== "2021-07")
         .flatMap((order) => {
           if (order.shipments.length > 0) {
             return order.shipments.map((shipment, index) => {
