@@ -20,6 +20,7 @@ import KitsIcon from "@mui/icons-material/Science";
 import CentersIcon from "@mui/icons-material/Store";
 import SponsorsIcon from "@mui/icons-material/Apartment";
 import SampleIcon from "@mui/icons-material/Send";
+import DownloadIcon from "@mui/icons-material/Download";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faVial } from "@fortawesome/free-solid-svg-icons";
 import { faFlaskVial } from "@fortawesome/free-solid-svg-icons";
@@ -115,26 +116,28 @@ export const Protected = ({ children }) => {
             <List>
               {/* LIST OF STUDIES */}
               {(cdlUser || sponsorUser) && (
-                <ListItemButton
-                  selected={location.pathname === "/studies"}
-                  onClick={() => {
-                    setKitsExpanded(false);
-                    setSamplesExpanded(false);
-                    navigate("/studies");
-                    setStudySelected(!!studyCode);
-                  }}
-                  sx={{ paddingLeft: 4 }}
-                >
-                  <ListItemIcon>
-                    <StudiesIcon />
-                  </ListItemIcon>
-                  <ListItemText primary={t("studies")} />
-                </ListItemButton>
+                <>
+                  <ListItemButton
+                    selected={location.pathname === "/studies"}
+                    onClick={() => {
+                      setKitsExpanded(false);
+                      setSamplesExpanded(false);
+                      navigate("/studies");
+                      setStudySelected(!!studyCode);
+                    }}
+                    sx={{ paddingLeft: 4 }}
+                  >
+                    <ListItemIcon>
+                      <StudiesIcon />
+                    </ListItemIcon>
+                    <ListItemText primary={t("studies")} />
+                  </ListItemButton>
+                  <Divider />
+                </>
               )}
               {/* STUDY SELECTED */}
               {studyCode && !centerUser && (
                 <>
-                  <Divider />
                   <ListItemButton
                     onClick={() => {
                       setKitsExpanded(false);
@@ -310,7 +313,7 @@ export const Protected = ({ children }) => {
                   </ListItemButton>
                 </>
               )}
-              {studyCode &&
+              {/* {studyCode &&
                 !kitsExpanded &&
                 !samplesExpanded &&
                 !centerId &&
@@ -340,7 +343,7 @@ export const Protected = ({ children }) => {
                       <ListItemText primary={t("samples")} />
                     </ListItemButton>
                   </>
-                )}
+                )} */}
               {samplesExpanded && !centerId && (
                 <>
                   <ListItemButton
@@ -364,7 +367,7 @@ export const Protected = ({ children }) => {
                   </ListItemButton>
                 </>
               )}
-              {(samplesExpanded || centerId) &&
+              {/* {(samplesExpanded || centerId) &&
                 !technicianUser &&
                 !employeeUser && (
                   <>
@@ -389,7 +392,7 @@ export const Protected = ({ children }) => {
                       <ListItemText primary={t("shipmentOrders")} />
                     </ListItemButton>
                   </>
-                )}
+                )} */}
               {adminUser && studyCode && !centerNumber && (
                 <>
                   <Divider />
@@ -406,6 +409,25 @@ export const Protected = ({ children }) => {
                       <StudiesIcon />
                     </ListItemIcon>
                     <ListItemText primary={t("studyInfo")} />
+                  </ListItemButton>
+                  <Divider />
+                </>
+              )}
+               {adminUser && studyCode && !centerNumber && (
+                <>
+                  <ListItemButton
+                    selected={location.pathname === "/exports"}
+                    onClick={() => {
+                      navigate("/exports", {
+                        state: { studyCode, studyId },
+                      });
+                    }}
+                    sx={{ paddingLeft: 4 }}
+                  >
+                    <ListItemIcon>
+                      <DownloadIcon />
+                    </ListItemIcon>
+                    <ListItemText primary={t("exports")} />
                   </ListItemButton>
                   <Divider />
                 </>
@@ -469,6 +491,7 @@ export const Protected = ({ children }) => {
                 </>
               )}
               {(adminUser || technicianUser) && !studyCode && (
+                <>
                 <ListItemButton
                   selected={location.pathname === "/orders"}
                   onClick={() => {
@@ -481,25 +504,25 @@ export const Protected = ({ children }) => {
                   </ListItemIcon>
                   <ListItemText primary={t("kitOrders")} />
                 </ListItemButton>
+                 <Divider /></>
               )}
-              {adminUser && !studyCode && (
+              {/* {adminUser && !studyCode && (
                 <>
-                  <Divider />
                   <ListItemButton
-                    selected={location.pathname === "/orders"}
+                  selected={location.pathname === ""}
                     onClick={() => {
-                      navigate("/orders");
+                      navigate("/sample-shipments");
                     }}
                     sx={{ paddingLeft: 4 }}
                   >
                     <ListItemIcon>
-                      <ShoppingCartIcon />
+                    <SampleIcon />
                     </ListItemIcon>
                     <ListItemText primary={t("shipmentOrders")} />
                   </ListItemButton>
                   <Divider />
                 </>
-              )}
+              )} */}
             </List>
           </div>
           <div>

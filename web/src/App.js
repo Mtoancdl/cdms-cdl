@@ -30,6 +30,7 @@ import { ScreenCreateSampleShipmentForm } from "./components/screens/protected/C
 import ScreenSampleConfirmationForm from "./components/screens/protected/SampleConfirmationForm";
 import { ScreenAnalysis } from "./components/screens/protected/Analysis";
 import { ScreenSampleShipmentSummary } from "./components/screens/protected/SampleShipmentSummary";
+import { ScreenExports } from "./components/screens/protected/Exports";
 
 const defaultTheme = createTheme({
   palette: {
@@ -59,6 +60,7 @@ export default function App() {
   const [isAdmin, setIsAdmin] = React.useState(false);
   const [centerUser, setCenterUser] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
+  console.log("tokenAccess", tokenAccess);
 
   React.useEffect(() => {
     if (user && tokenAccess) {
@@ -137,17 +139,23 @@ export default function App() {
               <Route path="aor-form" element={<ScreenAorForm />} />
               <Route path="productions" element={<ScreenProductions />} />
               <Route path="materials" element={<ScreenMaterials />} />
-              <Route path="sample-shipments" element={<ScreenSampleShipments />} />
+              <Route
+                path="sample-shipments"
+                element={<ScreenSampleShipments />}
+              />
               <Route
                 path="sample-shipments/new"
                 element={<ScreenCreateSampleShipmentForm />}
               />
-              <Route 
-                path="sample-shipments/summary" 
-                element={<ScreenSampleShipmentSummary/>}
+              <Route
+                path="sample-shipments/summary"
+                element={<ScreenSampleShipmentSummary />}
               />
-              <Route path="sample-shipments/confirmation-form" element={<ScreenSampleConfirmationForm/>} />
-              <Route path="analysis" element={<ScreenAnalysis/>} />
+              <Route
+                path="sample-shipments/confirmation-form"
+                element={<ScreenSampleConfirmationForm />}
+              />
+              <Route path="analysis" element={<ScreenAnalysis />} />
               <Route
                 path="centers"
                 element={
@@ -184,6 +192,7 @@ export default function App() {
                 element={<ScreenConfirmOrderForm />}
               />
               <Route path="profile" element={<ScreenProfile />} />
+              <Route path="exports" element={<ScreenExports />} />
               <Route path="/*" element={<Navigate to="/" />} />
               <Route
                 path="/audit"

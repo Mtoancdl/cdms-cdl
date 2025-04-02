@@ -175,6 +175,7 @@
   "expiring_plural": "{{count}} expirent dans les 30 prochains jours",
   "expired": "{{count}} a expiré",
   "expired_plural": "{{count}} ont expiré",
+  "exports": "Exports",
   "failedToAddCenter": "Échec de l'ajout du centre au protocole",
   "fieldRequired": "Ce champ est requis",
   "fillRequiredFields": "Veuillez remplir tous les champs obligatoires",

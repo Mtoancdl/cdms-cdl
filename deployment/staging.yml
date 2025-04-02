@@ -127,6 +127,7 @@
             user: root
             volumes:
               - "{{ sources_path }}/server:/sources"
+              - "/mnt/ennov-cdl:/mnt/"
             ports:
               - "{{ api_port }}:{{ api_port }}"
             networks:

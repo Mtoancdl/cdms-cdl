@@ -94,6 +94,9 @@ const renderTitle = (location, studyCode, centerNumber, centerUser, centerId, t)
     case "/analysis":
       title = [ <FontAwesomeIcon key="icon" icon={faFlaskVial} style={{ marginRight: '4px' }}/>, ` ${t("analyses")}`];
       break;
+    case "/exports":
+      title = [<FontAwesomeIcon key="icon" icon={faFlaskVial} style={{ marginRight: '4px' }}/>, ` ${t("exports")}`];
+      break;
     case "/profile":
       title = (
         <div style={{ display: "flex", alignItems: "center" }}>
