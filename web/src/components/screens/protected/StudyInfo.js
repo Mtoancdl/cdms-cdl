@@ -2,10 +2,12 @@ import { Grid, Paper, Box } from "@mui/material";
 import * as React from "react";
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { getStudyInfo } from "../../../redux/actions/study";
+import { getStudyInfo, updateStudyExports } from "../../../redux/actions/study";
 import { store } from "../../../store";
 import { DataGrid } from "@mui/x-data-grid";
 import { LinearProgress } from "@mui/material";
+import { FormControlLabel } from "@mui/material";
+import { Checkbox } from "@mui/material";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { Button } from "@mui/material";
 import { TextField } from "@mui/material";
@@ -27,14 +29,13 @@ import { useTranslation } from "react-i18next";
 import NewProtocolDialog from "../../ui/dialogs/NewProtocolDialog";
 import EditStartDateDialog from "../../ui/dialogs/EditStartDateProtocol";
 import CentersForProtocolDialog from "../../ui/dialogs/CentersForProtocolDialog";
-import DeleteIcon from '@mui/icons-material/Delete';
-import Tooltip from '@mui/material/Tooltip';
-
+import DeleteIcon from "@mui/icons-material/Delete";
+import Tooltip from "@mui/material/Tooltip";
 
 export const ScreenStudyInfo = (props) => {
   const { t } = useTranslation();
   const location = useLocation();
-  const studyId = location.state.studyId;
+  const studyId = location.state?.studyId;
   const study = useSelector((state) => state.study.study);
   const isLoading = useSelector((state) => state.study.isLoading);
   const sponsorManagers = study?.sponsors?.filter(
@@ -42,6 +43,10 @@ export const ScreenStudyInfo = (props) => {
   );
   const protocols = study?.protocols;
   const centers = useSelector((state) => state.center.centers);
+  const [hasExports, setHasExports] = React.useState(
+    study?.hasExports || false
+  );
+  const [exportPath, setExportPath] = React.useState(study?.exportPath || "");
   const [centersDialogOpen, setCentersDialogOpen] = React.useState(false);
   const [dialog, setDialog] = React.useState({
     open: false,
@@ -81,7 +86,26 @@ export const ScreenStudyInfo = (props) => {
         return newAcc;
       }, [])
     : [];
+    console.log("studyId", studyId);
 
+    const handleConfirmExports = async () => {
+    try {
+      if (hasExports && !exportPath.trim()) {
+        showErrorAlert(t("errorExportPath")); 
+        return; 
+      }
+  
+      const body = {
+        hasExports,
+        exportPath,
+      };
+      store.dispatch(updateStudyExports(studyId, body));
+      showSuccessAlert(t("exportsUpdated"));
+    } catch (error) {
+      console.error("Failed to update exports:", error);
+      showErrorAlert(t("failedToUpdateExports"));
+    }
+  };
   const handleConfirmDate = async () => {
     try {
       await updateProtocolStartDate(dialog.protocolId, dialog.date);
@@ -139,7 +163,7 @@ export const ScreenStudyInfo = (props) => {
       }
     }
   };
-  
+
   const handleConfirm = async () => {
     if (selectedCenters.length === 0 && removedCenters.length === 0) {
       handleCentersDialogClose();
@@ -176,13 +200,13 @@ export const ScreenStudyInfo = (props) => {
     }
     handleCentersDialogClose();
   };
-  
+
   // Update the protocol start date
   const handleCellEditCommit = async (params) => {
     if (params.field === "startDate") {
       const newDate = params.value;
       const protocolId = params.id;
-  
+
       try {
         await updateProtocolStartDate(protocolId, newDate);
         showSuccessAlert(t("protocolStartDateUpdatedSuccess"));
@@ -295,21 +319,28 @@ export const ScreenStudyInfo = (props) => {
 
         return (
           <Tooltip title={t("delete")}>
-      <Button onClick={onClick} color="secondary" >
-        <DeleteIcon />
-      </Button>
-    </Tooltip>
+            <Button onClick={onClick} color="secondary">
+              <DeleteIcon />
+            </Button>
+          </Tooltip>
         );
       },
     },
   ];
 
-  React.useEffect(() => {
+   React.useEffect(() => {
     if (protocolChanged) {
       setProtocolChanged(false);
     }
-    store.dispatch(getStudyInfo(studyId));
+    store.dispatch(getStudyInfo(studyId)); 
   }, [studyId, protocolChanged]);
+  
+  React.useEffect(() => {
+    if (study) {
+      setExportPath(study.exportPath || "");
+      setHasExports(study.hasExports || false);
+    }
+  }, [study]);
 
   return (
     <Grid item xs={12}>
@@ -426,6 +457,51 @@ export const ScreenStudyInfo = (props) => {
                 {t("noMonitors")}
               </div>
             )}
+          </Box>
+          <Box m={4}>
+            <TextField
+              value={t("ennovExports").toUpperCase()}
+              InputProps={{
+                readOnly: true,
+              }}
+              inputProps={{
+                style: { textAlign: "center" },
+              }}
+              fullWidth
+            />
+            <Box display="flex" alignItems="center" mt={2}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={hasExports}
+                    onChange={(e) => setHasExports(e.target.checked)}
+                    color="primary"
+                  />
+                }
+                label={t("hasExports")}
+                sx={{
+                  width: "20%",
+                  marginRight: "16px",
+                }}
+              />
+              <TextField
+                label={t("exportPath")}
+                value={exportPath}
+                onChange={(e) => setExportPath(e.target.value)}
+                fullWidth
+                disabled={!hasExports}
+              />
+            </Box>
+            <Box display="flex" justifyContent="flex-end" mt={2}>
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={handleConfirmExports}
+                disabled={isLoading}
+              >
+                {t("confirm")}
+              </Button>
+            </Box>
           </Box>
 
           <Box m={4}>

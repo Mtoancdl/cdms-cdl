@@ -35,6 +35,9 @@ export const ScreenOrders = (props) => {
   const cdlUser = useSelector(
     (state) => state.user.user.organization === "CDL"
   );
+  const adminUser = useSelector((state) => state.user.user.role === "admin");
+  console.log("CDL User:", cdlUser);
+  console.log("Admin User:", adminUser);
   const centerUser = useSelector(
     (state) => state.user.user.organization === "Center"
   );
@@ -338,24 +341,40 @@ export const ScreenOrders = (props) => {
     });
   }
 
-  const statusOrder = [
-    "placed",
-    "confirmed",
-    "shipped",
-    "shipped 1/2",
-    "partially shipped",
-    "delivered",
-    "delivered 1/2",
-    "received",
-    "received 1/2",
-    "partially delivered",
-    "cancelled",
-    "lost",
-  ];
-
   // Function to get the index of the status in the defined order
   const getStatusIndex = (status) => {
-    return statusOrder.indexOf(status);
+    // Adjust the order dynamically based on user type
+    const dynamicStatusOrder = adminUser
+      ? [
+          "placed",
+          "confirmed",
+          "shipped",
+          "shipped 1/2",
+          "partially shipped",
+          "delivered",
+          "delivered 1/2",
+          "received",
+          "received 1/2",
+          "partially delivered",
+          "cancelled",
+          "lost",
+        ]
+      : [
+          "confirmed",
+          "placed",
+          "shipped",
+          "shipped 1/2",
+          "partially shipped",
+          "delivered",
+          "delivered 1/2",
+          "received",
+          "received 1/2",
+          "partially delivered",
+          "cancelled",
+          "lost",
+        ];
+
+    return dynamicStatusOrder.indexOf(status);
   };
 
   React.useEffect(() => {
@@ -371,59 +390,61 @@ export const ScreenOrders = (props) => {
   // Map over the orders and format the dates
   React.useEffect(() => {
     if (orders.length > 0) {
-      const ordersWithShipments = orders
-        .flatMap((order) => {
-          if (order.shipments.length > 0) {
-            return order.shipments.map((shipment, index) => {
-              return {
-                key: `${order.id}-${index}`,
-                studyCode: order.Center?.Study?.cdlStudyCode,
-                sponsorCode: order.Center?.Study?.sponsorStudyCode,
-                id: order.id,
-                studyId: order.Center?.Study?.id,
-                centerId: order.centerId,
-                orderNumber: order.orderNumber,
-                status: shipment.status,
-                isFirstSupply: order.isFirstSupply,
-                orderDate: new Date(order.orderDate),
-                centerNumber: order.Center.centerNumber,
-                sendingDate: shipment ? new Date(shipment.sendingDate) : null,
-                deliveryDate: shipment?.deliveryDate
-                  ? new Date(shipment.deliveryDate)
-                  : null,
-                centerValidatedDate: shipment?.confirmedDeliveryDate
-                  ? new Date(shipment.confirmedDeliveryDate)
-                  : null,
-                carrier: shipment?.carrier || null,
-                packingSlip: shipment?.packingSlip || null,
-                comment: order.comment,
-              };
-            });
-          } else {
-            return [
-              {
-                key: `${order.id}-0`,
-                studyCode: order.Center?.Study?.cdlStudyCode,
-                sponsorCode: order.Center?.Study?.sponsorStudyCode,
-                id: order.id,
-                studyId: order.Center?.Study?.id,
-                centerId: order.centerId,
-                orderNumber: order.orderNumber,
-                status: order.status,
-                isFirstSupply: order.isFirstSupply,
-                orderDate: new Date(order.orderDate),
-                centerNumber: order.Center.centerNumber,
-                sendingDate: null,
-                deliveryDate: null,
-                centerValidatedDate: null,
-                carrier: null,
-                packingSlip: null,
-                comment: order.comment,
-              },
-            ];
-          }
-        });
-      if (cdlUser) {
+      const ordersWithShipments = orders.flatMap((order) => {
+        if (order.shipments.length > 0) {
+          
+          return order.shipments.map((shipment, index) => {
+            return {
+              key: `${order.id}-${index}`,
+              studyCode: order.Center?.Study?.cdlStudyCode,
+              sponsorCode: order.Center?.Study?.sponsorStudyCode,
+              id: order.id,
+              studyId: order.Center?.Study?.id,
+              centerId: order.centerId,
+              orderNumber: order.orderNumber,
+              status: shipment.status,
+              totalQuantity: order.totalQuantity,
+              isFirstSupply: order.isFirstSupply,
+              orderDate: new Date(order.orderDate),
+              centerNumber: order.Center.centerNumber,
+              sendingDate: shipment ? new Date(shipment.sendingDate) : null,
+              deliveryDate: shipment?.deliveryDate
+                ? new Date(shipment.deliveryDate)
+                : null,
+              centerValidatedDate: shipment?.confirmedDeliveryDate
+                ? new Date(shipment.confirmedDeliveryDate)
+                : null,
+              carrier: shipment?.carrier || null,
+              packingSlip: shipment?.packingSlip || null,
+              comment: order.comment,
+            };
+          });
+        } else {
+          return [
+            {
+              key: `${order.id}-0`,
+              studyCode: order.Center?.Study?.cdlStudyCode,
+              sponsorCode: order.Center?.Study?.sponsorStudyCode,
+              id: order.id,
+              studyId: order.Center?.Study?.id,
+              centerId: order.centerId,
+              orderNumber: order.orderNumber,
+              status: order.status,
+              isFirstSupply: order.isFirstSupply,
+              orderDate: new Date(order.orderDate),
+              centerNumber: order.Center.centerNumber,
+              sendingDate: null,
+              deliveryDate: null,
+              centerValidatedDate: null,
+              carrier: null,
+              packingSlip: null,
+              comment: order.comment,
+            },
+          ];
+        }
+      });
+      // Sorting logic
+      if (cdlUser || adminUser) {
         ordersWithShipments.sort(
           (a, b) => getStatusIndex(a.status) - getStatusIndex(b.status)
         );

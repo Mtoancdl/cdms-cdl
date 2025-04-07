@@ -141,6 +141,28 @@ let updateStudy = (id, body) => {
   };
 }
 
+let updateStudyExports = (studyId, body) => {
+  return async (dispatch) => {
+    dispatch({
+      type: STUDY.STUDY_UPDATE,
+    });
+
+    try {
+      const results = await instance.put(`/study/configure-exports/${studyId}`, body);
+      dispatch({
+        type: STUDY.STUDY_UPDATE_SUCCESS,
+        payload: results.data,
+      });
+    } catch (error) {
+      dispatch({
+        type: STUDY.STUDY_UPDATE_FAILURE,
+        payload: error,
+      });
+    }
+  };
+};
+
+
 const getStudyInfo = (studyId) => {
   return (dispatch) => {
     dispatch({
@@ -171,4 +193,4 @@ const resetStudy = () => {
   };
 };
 
-export { createStudy, getStudies, getStudiesBySponsor, getStudiesBySponsorUser, getStudiesByEmployee, updateStudy, resetStudy, getStudyInfo };
+export { createStudy, getStudies, getStudiesBySponsor, getStudiesBySponsorUser, getStudiesByEmployee, updateStudy, resetStudy, getStudyInfo, updateStudyExports };

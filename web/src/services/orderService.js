@@ -58,10 +58,14 @@ export const updateOrderStatus = async (orderId, newStatus, confirmedById = null
   });
 };
 
-export const updateOrderComment = async (orderId, comment) => {
+export const updateOrderField = async (orderId, fieldKey, fieldValue) => {
+  if (!["comment", "cdlComment"].includes(fieldKey)) {
+    throw new Error("Invalid field key. Only 'comment' or 'cdlComment' are allowed.");
+  }
+
   await instance({
     method: "PUT",
     url: `/order/${orderId}`,
-    data: { comment },
+    data: { [fieldKey]: fieldValue },
   });
-}
+};

@@ -614,7 +614,7 @@ export const ScreenShippingInfo = (props) => {
               <TextField
                 id="comment"
                 name="comment"
-                label={t("comment")}
+                label={t("shipmentComment")}
                 multiline
                 rows={4}
                 sx={{ m: 1, width: "70%" }}

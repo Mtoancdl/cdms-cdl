@@ -8,7 +8,7 @@ const LanguageSwitcher = () => {
 
   const changeLanguage = (lng) => {
     i18n.changeLanguage(lng).then(() => {
-      window.location.reload();
+      console.log(`Language changed to: ${lng}`);
     });
   };
 

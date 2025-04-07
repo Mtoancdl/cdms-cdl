@@ -16,7 +16,7 @@ module.exports = class RouteFile {
   private() {
     let router = express.Router();
 
-    const upload = multer({ dest: "uploads/" }); 
+    const upload = multer({ dest: "uploads/" });
 
     // Create file
     router.post(
@@ -50,47 +50,64 @@ module.exports = class RouteFile {
       })
     );
 
-    // get files of ennov export
-    router.get("/:study/ennov", async (req, res) => {
-      const { study } = req.params;
-    
-      try {
-        const files = await listFiles(study);
-        res.status(200).json({ files });
-      } catch (error) {
-        res.status(500).json({ error: error.message });
-      }
-    });
+    // List of export files for a study
+    router.get(
+      "/list-files/:studyId",
+      global.jsonParser, // Parse JSON request body
+      errorMiddleware(async (req, res) => {
+        const { studyId } = req.params;
 
-    router.get("/test-files", async (req, res) => {
-      try {
-        const files = await listFiles();
-        res.status(200).json({ files });
-      } catch (error) {
-        res.status(500).json({ error: error.message });
-      }
-    });
+        try {
+          // Fetch the study from the database
+          const study = await this.models.Study.findByPk(studyId);
 
-    // Download file
-    router.get("/:fileName", async (req, res) => {
-      const { fileName } = req.params;
-    
-      try {
-        // Get the full file path from the service
-        const filePath = await getFilePath(fileName);
-    
-        // Send the file to the client
-        res.download(filePath, fileName, (err) => {
-          if (err) {
-            console.error(`Error downloading file: ${err.message}`);
-            res.status(500).json({ error: "Failed to download file" });
+          if (!study) {
+            return res.status(404).json({ error: "Study not found" });
           }
-        });
-      } catch (error) {
-        console.error(`Error in download route: ${error}`);
-        res.status(404).json({ error: error });
-      }
-    });
+
+          if (!study.hasExports) {
+            return res
+              .status(400)
+              .json({ error: "This study does not have exports enabled." });
+          }
+
+          if (!study.exportPath) {
+            return res
+              .status(400)
+              .json({ error: "Export path is not configured for this study." });
+          }
+
+          // List files from the export path
+          const files = await listFiles(study.exportPath);
+          res.status(200).json({ files });
+        } catch (error) {
+          console.error(`Error listing files: ${error.message}`);
+          res.status(500).json({ error: error.message });
+        }
+      })
+    );
+
+    // Download file from exports
+    router.get(
+      "/:fileName",
+      global.jsonParser, // Parse JSON request body
+      errorMiddleware(async (req, res) => {
+        const { fileName } = req.params;
+
+        try {
+          const filePath = await getFilePath(fileName);
+          res.download(filePath, fileName, (err) => {
+            if (err) {
+              console.error(`Error downloading file: ${err.message}`);
+              res.status(500).json({ error: "Failed to download file" });
+            }
+          });
+        } catch (error) {
+          console.error(`Error in download route: ${error}`);
+          res.status(404).json({ error: error.message });
+        }
+      })
+    );
     return router;
   }
 };

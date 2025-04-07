@@ -29,6 +29,15 @@ module.exports = (sequelize, DataTypes) => {
             key: "id",
           },
         },
+        hasExports: {
+          type: DataTypes.BOOLEAN,
+          defaultValue: false,
+          allowNull: false,
+        },
+        exportPath: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
       },
       {
         tableName: "studies",

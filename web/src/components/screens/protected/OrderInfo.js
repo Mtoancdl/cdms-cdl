@@ -13,11 +13,7 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import Checkbox from "@mui/material/Checkbox";
 import ReadOnlyTextField from "../../ui/ReadOnlyTextField";
 import UserInfo from "../../ui/UserInfo";
-import {
-  fetchOrder,
-  updateOrderComment,
-  updateOrderStatus,
-} from "../../../services/orderService";
+import { fetchOrder, updateOrderField, updateOrderStatus } from "../../../services/orderService";
 import { showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
 import { useTranslation } from "react-i18next";
 import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
@@ -50,6 +46,7 @@ export const ScreenOrderInfo = (props) => {
   // eslint-disable-next-line
   const centerId = location.state?.centerId || order.centerId;
   const [comment, setComment] = React.useState("");
+  const [cdlComment, setCdlComment] = React.useState("");
   const fullAddress = AddressContactInfo({ order });
 
   React.useEffect(() => {
@@ -314,8 +311,14 @@ export const ScreenOrderInfo = (props) => {
     // Initialize the comment state when the component mounts
     if (order && order.comment) {
       setComment(order.comment);
+
     } else {
       setComment("");
+    }
+    if (order && order.cdlComment) {
+      setCdlComment(order.cdlComment);
+    } else {
+      setCdlComment("");
     }
   }, [order]);
 
@@ -487,7 +490,7 @@ export const ScreenOrderInfo = (props) => {
               <TextField
                 id="comment"
                 name="comment"
-                label={t("comment")}
+                label={t("siteComment")}
                 multiline
                 rows={3}
                 sx={{ mr: 2, width: "70%" }}
@@ -503,15 +506,46 @@ export const ScreenOrderInfo = (props) => {
                   sx={{
                     height: "fit-content",
                     width: "30%",
-                    padding: "16px",
+                    padding: "16px 4px",
                   }}
                   onClick={async () => {
-                    await updateOrderComment(orderId, comment);
+                    await updateOrderField(orderId, "comment", comment);
                     showSuccessAlert("The comment was successfully updated");
                   }}
                 >
                   {t("updateComment")}
                 </Button>
+              )}
+              {cdlUser && (
+                <>
+                  <TextField
+                    id="cdlComment"
+                    name="comment"
+                    label={t("cdlComment")}
+                    multiline
+                    rows={3}
+                    sx={{ m: 2, width: "70%" }}
+                    value={cdlComment}
+                    onChange={(event) => {
+                      setCdlComment(event.target.value);
+                    }}
+                  />
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    sx={{
+                      height: "fit-content",
+                      width: "30%",
+                      padding: "16px 4px",
+                    }}
+                    onClick={async () => {
+                      await updateOrderField(orderId, "cdlComment", cdlComment);
+                      showSuccessAlert("The comment was successfully updated");
+                    }}
+                  >
+                    {t("updateComment")}
+                  </Button>
+                </>
               )}
             </Box>
           )}

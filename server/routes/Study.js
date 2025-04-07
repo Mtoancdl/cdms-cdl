@@ -167,7 +167,14 @@ module.exports = class RouteUser {
                   attributes: [], // Exclude all attributes from the join table
                 },
                 required: false,
-                attributes: ["id", "name", "firstname", "email", "phoneNumber", "role"], // Only include these fields
+                attributes: [
+                  "id",
+                  "name",
+                  "firstname",
+                  "email",
+                  "phoneNumber",
+                  "role",
+                ], // Only include these fields
               },
               {
                 model: this.models.Sponsor,
@@ -267,6 +274,37 @@ module.exports = class RouteUser {
         });
 
         res.status(200).json(studyDeleted);
+      })
+    );
+
+    router.put(
+      "/configure-exports/:studyId",
+      global.jsonParser, 
+      isAdminMiddleware, 
+      errorMiddleware(async (req, res) => {
+        const { studyId } = req.params;
+        const { hasExports, exportPath } = req.body;
+
+        try {
+          const study = await this.models.Study.findByPk(studyId);
+
+          if (!study) {
+            return res.status(404).json({ error: "Study not found" });
+          }
+
+          study.hasExports = hasExports;
+          study.exportPath = exportPath;
+          await study.save();
+
+          res
+            .status(200)
+            .json({
+              message: "Study export configuration updated successfully.",
+            });
+        } catch (error) {
+          console.error(`Error updating study: ${error.message}`);
+          res.status(500).json({ error: error.message });
+        }
       })
     );
 

@@ -123,6 +123,10 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.BOOLEAN,
           defaultValue: false,
         },
+        cdlComment: {
+          type: DataTypes.STRING,
+          defaultValue: "",
+        },
       },
       {
         tableName: "orders",

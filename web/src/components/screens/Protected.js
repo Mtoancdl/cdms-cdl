@@ -418,7 +418,7 @@ export const Protected = ({ children }) => {
                   <ListItemButton
                     selected={location.pathname === "/exports"}
                     onClick={() => {
-                      navigate("/exports", {
+                      navigate("/exports", { 
                         state: { studyCode, studyId },
                       });
                     }}

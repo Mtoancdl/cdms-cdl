@@ -1,25 +1,53 @@
 const fs = require("fs");
 const path = require("path");
 
-const sharedFolderPath = "/mnt/DB100030/EXECUTION_EXPORT/Labmatrix/archive";
+// deployment path
+const sharedFolderPath = "/mnt"
 
-const listFiles = () => {
+const listFiles = (exportPath) => {
   return new Promise((resolve, reject) => {
-    console.log(`Attempting to read files from: ${sharedFolderPath}`); 
+    const fullExportPath = path.join(sharedFolderPath, exportPath);
+    console.log(`Attempting to read files from: ${fullExportPath}`);
 
-    fs.readdir(sharedFolderPath, (err, files) => {
+    fs.readdir(fullExportPath, (err, files) => {
       if (err) {
-        console.error(`Error reading directory: ${err.message}`); 
+        console.error(`Error reading directory: ${err.message}`);
         return reject(`Unable to read directory: ${err.message}`);
       }
 
-      // Filter files to only supported types (e.g., PDF, Excel, Word)
+      // Filter files to only supported types (PDF, Excel, Word)
       const supportedExtensions = [".pdf", ".xlsx", ".xls", ".docx", ".doc"];
       const filteredFiles = files.filter((file) =>
         supportedExtensions.includes(path.extname(file).toLowerCase())
       );
 
-      resolve(filteredFiles);
+      const fileDetailsPromises = filteredFiles.map((file) => {
+        const filePath = path.join(fullExportPath, file);
+
+        return new Promise((resolveFile, rejectFile) => {
+          fs.stat(filePath, (err, stats) => {
+            if (err) {
+              console.error(
+                `Error accessing file: ${filePath} - ${err.message}`
+              );
+              return resolveFile(null);
+            }
+
+            resolveFile({
+              name: file,
+              lastModified: stats.mtime, // Last modified time
+            });
+          });
+        });
+      });
+
+      Promise.all(fileDetailsPromises)
+        .then((fileDetails) => {
+          resolve(fileDetails.filter((file) => file !== null));
+        })
+        .catch((error) => {
+          reject(`Error processing files: ${error.message}`);
+        });
     });
   });
 };

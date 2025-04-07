@@ -279,6 +279,19 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
   pdf.text("Yes", leftColumn + 5, currentY);
 
   currentY += lineHeight;
+
+  // Row 8: Comments
+  if (order.comment && order.comment.trim() !== "") {
+    pdf.text("Comment:", 10, currentY);
+
+    const commentWidth = 130;
+    const wrappedComment = pdf.splitTextToSize(order.comment, commentWidth);
+    pdf.text(wrappedComment, leftColumn, currentY);
+    currentY += wrappedComment.length * lineHeight;
+  } else {
+    currentY += lineHeight;
+  }
+
   pdf.save(`cdltracking_${order.orderNumber}.pdf`);
 };
 
@@ -741,13 +754,19 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
     pdf.addPage();
     currentY = 10; // Reset Y position for the new page
   }
+  // Add the order.comment as a note
+  pdf.text("Note:", leftMargin, currentY);
+  const commentWidth = 130;
+  const wrappedComment = pdf.splitTextToSize(order.comment, commentWidth);
+  pdf.text(wrappedComment, leftColumn, currentY);
+  currentY += 5; 
 
   // Define the position and dimensions of the comment section
   const commentTitleY = currentY + 10;
   const commentSectionX = leftMargin;
-  const commentSectionY = commentTitleY - 5; // Adjusted to include the title
+  const commentSectionY = commentTitleY - 5; 
   const commentSectionWidth = pdf.internal.pageSize.getWidth() - 2 * leftMargin;
-  const commentSectionHeight = 30; // Adjusted height to include the title
+  const commentSectionHeight = 30; 
 
   // Add the title
   const commentTitle = "COMMENTS:";
