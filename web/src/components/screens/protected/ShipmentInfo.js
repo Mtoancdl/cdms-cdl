@@ -9,9 +9,6 @@ import { store } from "../../../store";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { getOrder, updateOrder } from "../../../redux/actions/order";
 import OrderTable from "../../ui/OrderTable";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
 import UserInfo from "../../ui/UserInfo";
 import "jspdf-autotable";
@@ -41,6 +38,7 @@ import ReadOnlyField from "../../ui/ReadOnlyField";
 import { useTranslation } from "react-i18next";
 import AddressContactInfo from "../../ui/AddressContactInfo";
 import EditFieldDialog from "../../ui/dialogs/EditFieldDialog";
+import CustomDatePicker from "../../ui/utils/CustomDatePicker";
 
 export const ScreenShippingInfo = (props) => {
   const { t } = useTranslation();
@@ -697,22 +695,15 @@ export const ScreenShippingInfo = (props) => {
                     </Button>
                   </Grid>
                   <Grid item xs={4} container justifyContent="right">
-                    <LocalizationProvider
-                      dateAdapter={AdapterDayjs}
-                      adapterLocale="en-gb"
-                    >
-                      <DatePicker
+                      <CustomDatePicker
                         label={t("deliveryDate")}
-                        type="date"
                         name="deliveryDate"
-                        value={dayjs(deliveryDate)}
+                        value={deliveryDate}
                         onChange={setDeliveryDate}
-                        format="DD/MM/YYYY"
-                        maxDate={dayjs()} // restricts user from selecting a date after today
-                        sx={{ width: "350px" }} // max width to prevent DatePicker from becoming too wide
-                        variant="filled"
+                        maxDate={dayjs()}
+                        gridSize={12}
+                        gridSx={{ width: "350px" }}
                       />
-                    </LocalizationProvider>
                   </Grid>
                   <Grid item xs={12} container justifyContent="right">
                     <Button
@@ -730,7 +721,7 @@ export const ScreenShippingInfo = (props) => {
                   </Grid>
                 </>
               )}
-              {shipment?.deliveryDate && (
+                          {shipment?.deliveryDate && (
                 <Grid item xs={4}>
                   <TextField
                     label={t("deliveryDate")}
@@ -738,6 +729,13 @@ export const ScreenShippingInfo = (props) => {
                     name="deliveryDate"
                     value={dayjs(shipment?.deliveryDate).format("DD/MM/YYYY")}
                     disabled
+                    onDoubleClick={() =>
+                      handleDoubleClick(
+                        "deliveryDate",
+                        t("deliveryDate"),
+                        shipment?.deliveryDate.split("T")[0] // Pass the date in YYYY-MM-DD format
+                      )
+                    }
                   />
                 </Grid>
               )}

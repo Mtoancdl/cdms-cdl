@@ -40,7 +40,7 @@ export const ScreenAorForm = (props) => {
   const studyId = location.state.studyId;
   const centerId = location.state.centerId;
   const user = useSelector((state) => state.user.user);
-  const adminUser = user.role === "admin";
+  const cdlUser = user.organization === "CDL";
   const order = useSelector((state) => state.order.order);
   const [isLoading, setIsLoading] = React.useState(true);
   const [shipment, setShipment] = React.useState(null);
@@ -433,7 +433,7 @@ export const ScreenAorForm = (props) => {
               setRows={setMaterialsTypeDocuments}
               headerName={t("document")}
             />
-            {adminUser && (
+            {cdlUser && (
               <Box
                 sx={{
                   display: "flex",

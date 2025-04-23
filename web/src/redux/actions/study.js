@@ -47,7 +47,7 @@ let getStudiesBySponsor = (sponsorId) => {
         });
       });
   };
-}
+};
 
 let getStudiesBySponsorUser = (userId) => {
   return (dispatch) => {
@@ -95,7 +95,7 @@ let getStudiesByEmployee = (userId) => {
         });
       });
   };
-}
+};
 
 let createStudy = (body) => {
   return (dispatch) => {
@@ -139,7 +139,7 @@ let updateStudy = (id, body) => {
         });
       });
   };
-}
+};
 
 let updateStudyExports = (studyId, body) => {
   return async (dispatch) => {
@@ -148,7 +148,10 @@ let updateStudyExports = (studyId, body) => {
     });
 
     try {
-      const results = await instance.put(`/study/configure-exports/${studyId}`, body);
+      const results = await instance.put(
+        `/study/configure-exports/${studyId}`,
+        body
+      );
       dispatch({
         type: STUDY.STUDY_UPDATE_SUCCESS,
         payload: results.data,
@@ -162,6 +165,34 @@ let updateStudyExports = (studyId, body) => {
   };
 };
 
+const checkStudyExports = (studyId) => {
+  return async (dispatch) => {
+    dispatch({
+      type: STUDY.STUDY_GET_ONE, 
+    });
+    try {
+      const response = await instance({
+        method: "GET",
+        url: `/study/${studyId}/has-exports`, 
+      });
+      const hasExports = response.data.hasExports; 
+      dispatch({
+        type: STUDY.STUDY_GET_ONE_SUCCESS, 
+        payload: hasExports,
+      });
+      return hasExports; 
+    } catch (error) {
+      console.error("Error checking study exports:", error);
+
+      dispatch({
+        type: STUDY.STUDY_GET_ONE_FAILURE, 
+        payload: error,
+      });
+
+      return false; 
+    }
+  };
+};
 
 const getStudyInfo = (studyId) => {
   return (dispatch) => {
@@ -184,8 +215,8 @@ const getStudyInfo = (studyId) => {
           payload: error,
         });
       });
-  }
-}
+  };
+};
 
 const resetStudy = () => {
   return {
@@ -193,4 +224,15 @@ const resetStudy = () => {
   };
 };
 
-export { createStudy, getStudies, getStudiesBySponsor, getStudiesBySponsorUser, getStudiesByEmployee, updateStudy, resetStudy, getStudyInfo, updateStudyExports };
+export {
+  createStudy,
+  getStudies,
+  getStudiesBySponsor,
+  getStudiesBySponsorUser,
+  getStudiesByEmployee,
+  updateStudy,
+  resetStudy,
+  getStudyInfo,
+  updateStudyExports,
+  checkStudyExports,
+};

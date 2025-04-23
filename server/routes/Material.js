@@ -241,7 +241,7 @@ module.exports = class RouteUser {
     );
 
     // Get all Materials by center for an order
-    router.get(
+      router.get(
       "/center/:centerId/order",
       global.jsonParser,
       errorMiddleware(async (req, res, next) => {
@@ -252,7 +252,7 @@ module.exports = class RouteUser {
             return res.status(404).json({ error: "Center not found" });
           }
           let studyId = center.studyId;
-
+    
           let materials = await this.models.Material.findAll({
             where: { studyId: studyId },
             include: [
@@ -284,7 +284,15 @@ module.exports = class RouteUser {
               },
             ],
           });
-
+    
+          // sorting logic
+          const naturalSort = (a, b) => {
+            const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+            return collator.compare(a.name, b.name);
+          };
+    
+          materials = materials.sort(naturalSort);
+    
           res.status(200).json(materials);
         } catch (error) {
           console.log(error);

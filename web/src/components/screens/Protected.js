@@ -40,6 +40,7 @@ import HelpIcon from "@mui/icons-material/Help";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "../LanguageSwitcher";
 import KeyboardReturnIcon from "@mui/icons-material/KeyboardReturn";
+import { checkStudyExports } from "../../redux/actions/study";
 
 export const Protected = ({ children }) => {
   const { t } = useTranslation();
@@ -55,6 +56,7 @@ export const Protected = ({ children }) => {
   const monitorUser = user.role === "monitor";
   const center = useSelector((state) => state.center.center);
   const [open, setOpen] = React.useState(true);
+  const [hasExports, setHasExports] = React.useState(false); 
   const [kitsExpanded, setKitsExpanded] = React.useState(false);
   const [samplesExpanded, setSamplesExpanded] = React.useState(false);
   const location = useLocation();
@@ -75,6 +77,28 @@ export const Protected = ({ children }) => {
     centerId,
     t
   );
+
+   const hasStudyExports = async (studyId) => {
+    try {
+      const result = await store.dispatch(checkStudyExports(studyId));
+      return result;
+    } catch (error) {
+      console.error("Error checking study exports:", error);
+      return false; 
+    }
+  };
+
+  React.useEffect(() => {
+    const checkStudyExports = async () => {
+      if (studyId && !centerId) {
+        const result = await hasStudyExports(studyId);
+        setHasExports(result); 
+      }
+    };
+
+    checkStudyExports();
+  }, [studyId, centerId]);
+
 
   React.useEffect(() => {
     if (centerUser) {
@@ -413,7 +437,7 @@ export const Protected = ({ children }) => {
                   <Divider />
                 </>
               )}
-               {adminUser && studyCode && !centerNumber && (
+               {adminUser && studyCode && !centerNumber && hasExports && (
                 <>
                   <ListItemButton
                     selected={location.pathname === "/exports"}

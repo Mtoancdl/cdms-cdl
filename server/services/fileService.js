@@ -52,10 +52,9 @@ const listFiles = (exportPath) => {
   });
 };
 
-// file download
-const getFilePath = (fileName) => {
+const getFilePath = (exportPath, fileName) => {
   return new Promise((resolve, reject) => {
-    const filePath = path.join(sharedFolderPath, fileName);
+    const filePath = path.join(sharedFolderPath, exportPath, fileName); // Include exportPath in the file path
 
     // Check if file exists
     fs.access(filePath, fs.constants.F_OK, (err) => {

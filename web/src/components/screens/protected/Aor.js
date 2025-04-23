@@ -7,6 +7,8 @@ import Grid from "@mui/material/Grid";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
 import LinearProgress from "@mui/material/LinearProgress";
+import EditFieldDialog from "../../ui/dialogs/EditFieldDialog";
+import { updateAor } from "../../../services/aorService";
 import { store } from "../../../store";
 import { getOrder } from "../../../redux/actions/order";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
@@ -17,6 +19,14 @@ import dayjs from "dayjs";
 import { getShipmentById } from "../../../services/shipmentService";
 import { getAORsByShipmentId } from "../../../services/aorService";
 import { useTranslation } from "react-i18next";
+import { updateShipment } from "../../../services/shipmentService";
+import {
+  closeLoadingAlert,
+  showErrorAlert,
+  showLoadingAlert,
+  showSuccessAlert,
+} from "../../ui/utils/AlertUtils";
+import EditAorDialog from "../../ui/dialogs/EditAorDialog";
 
 export const ScreenAor = (props) => {
   const { t } = useTranslation();
@@ -27,11 +37,20 @@ export const ScreenAor = (props) => {
   const centerId = location.state.centerId;
   const centerNumber = location.state.centerNumber;
   const studyCode = location.state.studyCode;
+  const user = useSelector((state) => state.user.user);
+  const adminUser = user.role === "admin";
   const order = useSelector((state) => state.order.order);
   const [isLoading, setIsLoading] = React.useState(true);
   const [shipment, setShipment] = React.useState(null);
   const [AORs, setAORs] = React.useState([]);
-
+  const [editedDate, setEditedDate] = React.useState("");
+  const [editDateDialogOpen, setEditDateDialogOpen] = React.useState(false);
+  const [editDialogOpen, setEditDialogOpen] = React.useState(false);
+  const [selectedAor, setSelectedAor] = React.useState(null);
+  const [editedQuantityReceived, setEditedQuantityReceived] = React.useState(0);
+  const [editedMaterialConform, setEditedMaterialConform] =
+    React.useState(false);
+  const [editedComment, setEditedComment] = React.useState("");
   const shipmentIndex = location.state.shipmentIndex;
 
   const [materialsTypeMaterial, setMaterialsTypeMaterial] = React.useState(
@@ -47,23 +66,35 @@ export const ScreenAor = (props) => {
     order?.Supplies.filter((supply) => supply.Material.type === "documents")
   );
 
-  React.useEffect(() => {
-    if (order?.shipments && order.shipments[shipmentIndex]) {
-      getShipmentById(order.shipments[shipmentIndex].id).then((shipment) => {
-        setShipment(shipment);
-      });
+  const handleSaveAor = async () => {
+    if (!editedMaterialConform && !editedComment.trim()) {
+      showErrorAlert(t("commentMandatory"));
+      return;
     }
-  }, [order?.shipments, shipmentIndex]);
+    const updatedComment = editedMaterialConform ? "" : editedComment;
 
-  React.useEffect(() => {
-    if (shipment) {
-      getAORsByShipmentId(shipment.id).then((aors) => {
-        if (aors) {
-          setAORs(aors);
-        }
+    try {
+      showLoadingAlert(t("savingChanges"));
+
+      await updateAor(selectedAor.id, {
+        quantityReceived: editedQuantityReceived,
+        materialConform: editedMaterialConform,
+        comment: updatedComment,
       });
+
+      setEditDialogOpen(false);
+
+      const updatedAors = await getAORsByShipmentId(shipment.id);
+      setAORs(updatedAors);
+
+      closeLoadingAlert();
+      showSuccessAlert(t("changesSaved"));
+    } catch (error) {
+      closeLoadingAlert();
+      showErrorAlert(t("errorSavingChanges"));
+      console.error("Error saving AOR:", error);
     }
-  }, [shipment]);
+  };
 
   const CustomDataGrid = ({ rows, headerName }) => {
     const columns = [
@@ -88,7 +119,7 @@ export const ScreenAor = (props) => {
             shipment?.productions?.filter(
               (production) => production.materialId === params.row.Material.id
             ) || [];
-          return <div>{productionsWithSameMaterial.length}</div>;
+          return <div>{productionsWithSameMaterial?.length}</div>;
         },
         renderHeader: (params) => {
           return (
@@ -157,7 +188,6 @@ export const ScreenAor = (props) => {
           );
         },
       },
-      // Add a comment section for non-conform material
       {
         field: "comment",
         headerName: t("describeError"),
@@ -186,6 +216,21 @@ export const ScreenAor = (props) => {
         }}
         rows={rows}
         columns={columns}
+        onRowDoubleClick={(params) => {
+          if (!adminUser) {
+            return;
+          }
+          const matchingAor = AORs.find(
+            (aor) => aor.materialId === params.row.Material.id
+          );
+          if (matchingAor) {
+            setSelectedAor(matchingAor);
+            setEditedQuantityReceived(matchingAor.quantityReceived || 0);
+            setEditedMaterialConform(matchingAor.materialConform || false);
+            setEditedComment(matchingAor.comment || "");
+            setEditDialogOpen(true);
+          }
+        }}
         initialState={{
           pagination: {
             paginationModel: { page: 0, pageSize: 30 },
@@ -200,6 +245,24 @@ export const ScreenAor = (props) => {
       />
     );
   };
+
+  React.useEffect(() => {
+    if (order?.shipments && order.shipments[shipmentIndex]) {
+      getShipmentById(order.shipments[shipmentIndex].id).then((shipment) => {
+        setShipment(shipment);
+      });
+    }
+  }, [order?.shipments, shipmentIndex]);
+
+  React.useEffect(() => {
+    if (shipment) {
+      getAORsByShipmentId(shipment.id).then((aors) => {
+        if (aors) {
+          setAORs(aors);
+        }
+      });
+    }
+  }, [shipment]);
 
   // fetch order
   React.useEffect(() => {
@@ -266,14 +329,28 @@ export const ScreenAor = (props) => {
             title={t("personInChargeOfReception").toUpperCase()}
             user={shipment?.receivedBy}
             date={dayjs(shipment?.confirmedDeliveryDate).format("DD/MM/YYYY")}
+            onDoubleClick={() => {
+              if (adminUser) {
+                setEditedDate(
+                  shipment?.confirmedDeliveryDate?.split("T")[0] || ""
+                );
+                setEditDateDialogOpen(true);
+              }
+            }}
           />
-
           <Button
             variant="contained"
             color="secondary"
             onClick={() => {
               navigate("/order", {
-                state: { orderId, order, centerNumber, studyCode, studyId, centerId },
+                state: {
+                  orderId,
+                  order,
+                  centerNumber,
+                  studyCode,
+                  studyId,
+                  centerId,
+                },
               });
             }}
             style={{ padding: "16px 88px", margin: "16px" }}
@@ -281,6 +358,36 @@ export const ScreenAor = (props) => {
             {t("backToOrder")}
           </Button>
         </Box>
+        <EditAorDialog
+          open={editDialogOpen}
+          onClose={() => setEditDialogOpen(false)}
+          quantityReceived={editedQuantityReceived}
+          setQuantityReceived={setEditedQuantityReceived}
+          materialConform={editedMaterialConform}
+          setMaterialConform={setEditedMaterialConform}
+          comment={editedComment}
+          setComment={setEditedComment}
+          onSave={handleSaveAor}
+        />
+        <EditFieldDialog
+          open={editDateDialogOpen}
+          onClose={() => setEditDateDialogOpen(false)}
+          field="confirmedDeliveryDate"
+          label={t("confirmedDeliveryDate")}
+          value={editedDate}
+          onSave={async (field, newValue) => {
+            if (shipment && shipment.id) {
+              await updateShipment(shipment.id, field, newValue);
+              setEditedDate(newValue);
+              showSuccessAlert(t("shipmentUpdated"));
+
+              // Re-fetch the updated shipment
+              const updatedShipment = await getShipmentById(shipment.id);
+              setShipment(updatedShipment);
+            }
+            setEditDateDialogOpen(false);
+          }}
+        />
       </Paper>
     </Grid>
   );

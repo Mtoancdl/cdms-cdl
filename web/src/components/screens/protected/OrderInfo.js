@@ -8,12 +8,17 @@ import { store } from "../../../store";
 import { getOrder, editOrder } from "../../../redux/actions/order";
 import { useLocation, useNavigate } from "react-router-dom";
 import OrderTable from "../../ui/OrderTable";
+import EditDateDialog from "../../ui/dialogs/EditDateDialog";
 import Swal from "sweetalert2";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Checkbox from "@mui/material/Checkbox";
 import ReadOnlyTextField from "../../ui/ReadOnlyTextField";
 import UserInfo from "../../ui/UserInfo";
-import { fetchOrder, updateOrderField, updateOrderStatus } from "../../../services/orderService";
+import {
+  fetchOrder,
+  updateOrderField,
+  updateOrderStatus,
+} from "../../../services/orderService";
 import { showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
 import { useTranslation } from "react-i18next";
 import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
@@ -37,6 +42,12 @@ export const ScreenOrderInfo = (props) => {
   const [selectedRow, setSelectedRow] = React.useState(null);
   const [quantity, setQuantity] = React.useState(0);
   const [draftShipment, setDraftShipment] = React.useState(null);
+  const [confirmationDateDialogOpen, setConfirmationDateDialogOpen] =
+    React.useState(false);
+  const [newConfirmationDate, setNewConfirmationDate] = React.useState(
+    order?.confirmationDate || null
+  );
+  const [fieldToUpdate, setFieldToUpdate] = React.useState(null);
   const centerNumber = order?.Center?.centerNumber;
   const studyCode = cdlUser
     ? order?.Center?.Study?.cdlStudyCode
@@ -49,26 +60,17 @@ export const ScreenOrderInfo = (props) => {
   const [cdlComment, setCdlComment] = React.useState("");
   const fullAddress = AddressContactInfo({ order });
 
-  React.useEffect(() => {
-    if (order) {
-      getDraftShipmentByOrderId(orderId)
-        .then((draftShipment) => {
-          if (draftShipment) {
-            console.log("Draft shipment found:", draftShipment);
-            draftShipment.productionsSent = JSON.parse(draftShipment.draftData);
-            setDraftShipment(draftShipment);
-          } else {
-            console.log("No draft shipment found.");
-          }
-        })
-        .catch((error) => {
-          console.error(
-            "An error occurred while fetching the draft shipment:",
-            error
-          );
-        });
+  const handleSaveDate = async () => {
+    if (!fieldToUpdate) {
+      console.error("No field specified for update.");
+      return;
     }
-  }, [order, orderId]);
+
+    await updateOrderField(orderId, fieldToUpdate, newConfirmationDate);
+    showSuccessAlert(t("dateUpdated"));
+    setConfirmationDateDialogOpen(false);
+    store.dispatch(getOrder(orderId));
+  };
 
   const cancelOrder = async () => {
     try {
@@ -304,6 +306,24 @@ export const ScreenOrderInfo = (props) => {
   };
 
   React.useEffect(() => {
+    if (order) {
+      getDraftShipmentByOrderId(orderId)
+        .then((draftShipment) => {
+          if (draftShipment) {
+            draftShipment.productionsSent = JSON.parse(draftShipment.draftData);
+            setDraftShipment(draftShipment);
+          }
+        })
+        .catch((error) => {
+          console.error(
+            "An error occurred while fetching the draft shipment:",
+            error
+          );
+        });
+    }
+  }, [order, orderId]);
+
+  React.useEffect(() => {
     store.dispatch(getOrder(orderId)).then(() => setIsLoading(false));
   }, [orderId]);
 
@@ -311,7 +331,6 @@ export const ScreenOrderInfo = (props) => {
     // Initialize the comment state when the component mounts
     if (order && order.comment) {
       setComment(order.comment);
-
     } else {
       setComment("");
     }
@@ -561,6 +580,11 @@ export const ScreenOrderInfo = (props) => {
               title={t("personWhoPlacedOrder").toUpperCase()}
               user={order?.placedBy}
               date={formatDate(order?.orderDate)}
+              onDoubleClick={() => {
+                setNewConfirmationDate(order?.orderDate || null);
+                setFieldToUpdate("orderDate");
+                setConfirmationDateDialogOpen(true);
+              }}
             />
             {order?.confirmedBy && (
               <UserInfo
@@ -571,6 +595,11 @@ export const ScreenOrderInfo = (props) => {
                     ? formatDate(order?.confirmationDate)
                     : null
                 }
+                onDoubleClick={() => {
+                  setNewConfirmationDate(order?.confirmationDate || null);
+                  setFieldToUpdate("confirmationDate");
+                  setConfirmationDateDialogOpen(true);
+                }}
               />
             )}
             {order.shipments &&
@@ -618,6 +647,14 @@ export const ScreenOrderInfo = (props) => {
             )}
           </Box>
         </div>
+        <EditDateDialog
+          open={confirmationDateDialogOpen}
+          onClose={() => setConfirmationDateDialogOpen(false)}
+          dateValue={newConfirmationDate}
+          onDateChange={(newValue) => setNewConfirmationDate(newValue)}
+          onSave={handleSaveDate}
+          title={t("editDate")}
+        />
       </Paper>
     </Grid>
   );

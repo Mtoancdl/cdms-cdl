@@ -575,6 +575,9 @@ export const ScreenProductions = (props) => {
       if (expirationDate) body.expirationDate = expirationDate;
       if (sendingAuthorization)
         body.sendingAuthorization = sendingAuthorization;
+      if (patientNumber) body.patientNumber = patientNumber;
+      if (attributionDate) body.attributionDate = attributionDate;
+      if (destructionDate) body.destructionDate = destructionDate;
       await store.dispatch(updateProduction(productionId, body));
       showSuccessAlert("Production reference updated successfully");
       setCommentUpdated(true);
@@ -592,6 +595,9 @@ export const ScreenProductions = (props) => {
     setProductionDate("");
     setExpirationDate("");
     setSendingAuthorization("");
+    setDestructionDate("");
+    setPatientNumber("");
+    setAttributionDate("");
   };
 
   const handleDeleteProduction = async () => {
@@ -755,6 +761,9 @@ export const ScreenProductions = (props) => {
           setProductionDate={setProductionDate}
           setExpirationDate={setExpirationDate}
           setSendingAuthorization={setSendingAuthorization}
+          setPatientNumber={setPatientNumber}
+          setAttributionDate={setAttributionDate}
+          setDestructionDate={setDestructionDate}
           handleDeleteProduction={handleDeleteProduction}
           handleUpdateReference={handleUpdateReference}
         />

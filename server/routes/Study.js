@@ -308,6 +308,27 @@ module.exports = class RouteUser {
       })
     );
 
+        router.get(
+      "/:studyId/has-exports",
+      global.jsonParser, 
+      errorMiddleware(async (req, res) => {
+        const { studyId } = req.params;
+    
+        try {
+          const study = await this.models.Study.findByPk(studyId);
+    
+          if (!study) {
+            return res.status(404).json({ error: "Study not found" });
+          }
+    
+          res.status(200).json({ hasExports: study.hasExports });
+        } catch (error) {
+          console.error("Error checking study exports:", error);
+          res.status(500).json({ error: "Internal server error" });
+        }
+      })
+    );
+
     return router;
   }
 };

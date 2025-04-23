@@ -2,7 +2,7 @@ import { Grid, Paper, Box } from "@mui/material";
 import * as React from "react";
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { getStudyInfo, updateStudyExports } from "../../../redux/actions/study";
+import { getStudyInfo, resetStudy, updateStudyExports } from "../../../redux/actions/study";
 import { store } from "../../../store";
 import { DataGrid } from "@mui/x-data-grid";
 import { LinearProgress } from "@mui/material";
@@ -61,6 +61,7 @@ export const ScreenStudyInfo = (props) => {
   const [selectedProtocol, setSelectedProtocol] = React.useState(null);
   const [, setAddedCenters] = React.useState([]);
   const [open, setOpen] = React.useState(false);
+    const updated = useSelector((state) => state.study.updatedStudy);
   const [protocolChanged, setProtocolChanged] = React.useState(false);
   const monitors = study?.Centers
     ? study.Centers.reduce((acc, center) => {
@@ -86,7 +87,6 @@ export const ScreenStudyInfo = (props) => {
         return newAcc;
       }, [])
     : [];
-    console.log("studyId", studyId);
 
     const handleConfirmExports = async () => {
     try {
@@ -106,6 +106,7 @@ export const ScreenStudyInfo = (props) => {
       showErrorAlert(t("failedToUpdateExports"));
     }
   };
+
   const handleConfirmDate = async () => {
     try {
       await updateProtocolStartDate(dialog.protocolId, dialog.date);
@@ -332,8 +333,11 @@ export const ScreenStudyInfo = (props) => {
     if (protocolChanged) {
       setProtocolChanged(false);
     }
+    if (updated) {
+      store.dispatch(resetStudy());
+      }
     store.dispatch(getStudyInfo(studyId)); 
-  }, [studyId, protocolChanged]);
+  }, [studyId, protocolChanged, updated]);
   
   React.useEffect(() => {
     if (study) {
@@ -341,6 +345,8 @@ export const ScreenStudyInfo = (props) => {
       setHasExports(study.hasExports || false);
     }
   }, [study]);
+
+
 
   return (
     <Grid item xs={12}>
@@ -460,7 +466,7 @@ export const ScreenStudyInfo = (props) => {
           </Box>
           <Box m={4}>
             <TextField
-              value={t("ennovExports").toUpperCase()}
+              value={t("exports").toUpperCase()}
               InputProps={{
                 readOnly: true,
               }}

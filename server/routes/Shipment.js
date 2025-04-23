@@ -31,6 +31,20 @@ module.exports = class RouteUser {
             return res.status(404).json({ error: "Order not found" });
           }
 
+          // Check for existing draft shipment for the same order
+          const existingDraftShipment = await this.models.Shipment.findOne({
+            where: {
+              draftOrder: orderId,
+              status: "draft",
+            },
+          });
+
+          // If a draft shipment exists, delete it
+          if (existingDraftShipment) {
+            await existingDraftShipment.destroy();
+            AuditLogger.logInstanceDelete(existingDraftShipment, req.user.id);
+          }
+
           // Associate shipment + order
           await order.addShipment(shipmentCreated);
         }
@@ -111,6 +125,7 @@ module.exports = class RouteUser {
         if (!shipment) {
           return res.status(404).json({ error: "Shipment not found" });
         }
+
         if (shipment.status === "draft" && draftData) {
           shipment.draftData = draftData;
         }
@@ -120,17 +135,22 @@ module.exports = class RouteUser {
           shipment.deliveryDate = deliveryDate;
           shipment.status = "delivered"; // update status when deliveryDate is present
         }
+
         if (confirmedDeliveryDate) {
           shipment.confirmedDeliveryDate = confirmedDeliveryDate;
           shipment.status = "received"; // update status when confirmedDeliveryDate is present
-          if (!receivedById) {
+
+          // Use the existing receivedById if not provided in the request
+          if (!receivedById && !shipment.receivedById) {
             return res.status(400).json({
               error:
                 "receivedById must not be null when confirmedDeliveryDate is present",
             });
           }
-          shipment.receivedById = receivedById;
+
+          shipment.receivedById = receivedById || shipment.receivedById;
         }
+
         const updateShipmentFields = (shipment, fields) => {
           Object.keys(fields).forEach((key) => {
             if (fields[key] !== undefined) {

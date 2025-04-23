@@ -1,5 +1,4 @@
 import React from "react";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import {
   Dialog,
   DialogActions,
@@ -10,7 +9,6 @@ import {
   Select,
   MenuItem,
 } from "@mui/material";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { useTranslation } from "react-i18next";
 import CustomDatePicker from "../utils/CustomDatePicker";
 
@@ -28,23 +26,15 @@ const EditFieldDialog = ({ open, onClose, field, label, value, onSave }) => {
   };
 
   return (
-    <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
       <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-        <DialogTitle>Update {label}</DialogTitle>
+        <DialogTitle> {t('update') + ": " + label}</DialogTitle>
         <DialogContent sx={{ paddingTop: "16px" }}>
           {field.includes("Date") ? (
             <CustomDatePicker
               value={newValue}
               onChange={(newDate) => setNewValue(newDate)}
-              fullWidth
-              InputProps={{
-                startAdornment: null,
-                endAdornment: null,
-                style: { padding: 0 },
-              }}
-              InputLabelProps={{
-                shrink: false,
-              }}
+              gridSize={12} 
+              gridSx={{ width: "350px" }}
             />
           ) : field === "carrier" ? (
             <Select
@@ -72,13 +62,12 @@ const EditFieldDialog = ({ open, onClose, field, label, value, onSave }) => {
           )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={onClose}>{t("cancel")}</Button>
+          <Button onClick={onClose} variant="outlined" color="secondary">{t("cancel")}</Button>
           <Button onClick={handleSave} variant="contained" color="primary">
             {t("save")}
           </Button>
         </DialogActions>
       </Dialog>
-    </LocalizationProvider>
   );
 };
 

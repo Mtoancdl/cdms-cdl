@@ -87,15 +87,36 @@ module.exports = class RouteFile {
       })
     );
 
-    // Download file from exports
+       // Download file from exports
     router.get(
-      "/:fileName",
+      "/:studyId/:fileName",
       global.jsonParser, // Parse JSON request body
       errorMiddleware(async (req, res) => {
-        const { fileName } = req.params;
-
+        const { studyId, fileName } = req.params;
+    
         try {
-          const filePath = await getFilePath(fileName);
+          // Fetch the study from the database
+          const study = await this.models.Study.findByPk(studyId);
+    
+          if (!study) {
+            return res.status(404).json({ error: "Study not found" });
+          }
+    
+          if (!study.hasExports) {
+            return res
+              .status(400)
+              .json({ error: "This study does not have exports enabled." });
+          }
+    
+          if (!study.exportPath) {
+            return res
+              .status(400)
+              .json({ error: "Export path is not configured for this study." });
+          }
+    
+          const filePath = await getFilePath(study.exportPath, fileName);
+    
+          // Download the file
           res.download(filePath, fileName, (err) => {
             if (err) {
               console.error(`Error downloading file: ${err.message}`);

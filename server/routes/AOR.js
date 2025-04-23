@@ -38,6 +38,21 @@ module.exports = class RouteUser {
       })
     );
 
+    //update aor
+    router.put(
+      "/:id",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        let aor = await this.models.AOR.findByPk(req.params.id);
+        if (!aor) {
+          return res.status(404).json({ message: "AOR not found" });
+        }
+        await aor.update(req.body);
+        AuditLogger.logInstanceUpdate(aor, req.user.id); 
+        res.status(200).json(aor);
+      })
+    );
+
     return router;
   }
 };

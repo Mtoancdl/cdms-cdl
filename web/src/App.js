@@ -60,7 +60,6 @@ export default function App() {
   const [isAdmin, setIsAdmin] = React.useState(false);
   const [centerUser, setCenterUser] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
-  console.log("tokenAccess", tokenAccess);
 
   React.useEffect(() => {
     if (user && tokenAccess) {

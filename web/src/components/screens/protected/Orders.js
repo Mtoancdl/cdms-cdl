@@ -36,8 +36,6 @@ export const ScreenOrders = (props) => {
     (state) => state.user.user.organization === "CDL"
   );
   const adminUser = useSelector((state) => state.user.user.role === "admin");
-  console.log("CDL User:", cdlUser);
-  console.log("Admin User:", adminUser);
   const centerUser = useSelector(
     (state) => state.user.user.organization === "Center"
   );
@@ -134,7 +132,7 @@ export const ScreenOrders = (props) => {
       field: "status",
       headerName: t("status"),
       flex: 2,
-      minWidth: 150,
+      minWidth:180,
       filterable: true,
       renderCell: (params) => t(`statusValues.${params.value}`),
       filterOperators: [
@@ -348,6 +346,9 @@ export const ScreenOrders = (props) => {
       ? [
           "placed",
           "confirmed",
+          "shipped (⚠️)",
+          "delivered (⚠️)",
+          "received (⚠️)",
           "shipped",
           "shipped 1/2",
           "partially shipped",
@@ -392,6 +393,18 @@ export const ScreenOrders = (props) => {
     if (orders.length > 0) {
       const ordersWithShipments = orders.flatMap((order) => {
         if (order.shipments.length > 0) {
+
+          // If there are shipments, check the quantity of the shipments and check if total is equal to the order quantity
+          const totalQuantity = order.shipments.reduce(
+            (acc, shipment) => acc + shipment.shippedQuantity,
+            0
+          );
+
+          // if totalQuantity less than order quantity, then set the status of the last order's shipment to 'current status + ⚠️ back order'
+          if (totalQuantity < order.totalQuantity && cdlUser) {
+            const lastShipment = order.shipments[order.shipments.length - 1];
+            lastShipment.status = `${lastShipment.status} (⚠️)`;
+          }
           
           return order.shipments.map((shipment, index) => {
             return {
@@ -460,6 +473,9 @@ export const ScreenOrders = (props) => {
         confirmed: t("statusValues.confirmed"),
         delivered: t("statusValues.delivered"),
         lost: t("statusValues.lost"),
+        "shipped (⚠️)": t("statusValues.shipped (⚠️)"),
+        "delivered (⚠️)": t("statusValues.delivered (⚠️)"),
+        "received (⚠️)": t("statusValues.received (⚠️)"),
         "partially delivered": t("statusValues.partially delivered"),
         "partially shipped": t("statusValues.partially shipped"),
         placed: t("statusValues.placed"),
@@ -502,12 +518,12 @@ export const ScreenOrders = (props) => {
             loading={isLoading}
             initialState={{
               pagination: {
-                paginationModel: { page: 0, pageSize: 20 },
+                paginationModel: { page: 0, pageSize: 50 },
               },
             }}
             getRowId={(row) => row.key}
             rowHeight={40}
-            pageSizeOptions={[20, 50]}
+            pageSizeOptions={[20, 50, 100]}
             checkboxSelection
             onRowSelectionModelChange={(newSelection) => {
               const selectedOrders = ordersWithFormattedDates

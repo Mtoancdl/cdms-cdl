@@ -54,7 +54,7 @@ export const ScreenStudies = (props) => {
         const newStatus = changes[id];
         await store.dispatch(updateStudy(id, { status: newStatus }));
       }
-      setChanges({}); // Clear the changes after they are saved
+      setChanges({}); 
     }
   };
 
@@ -64,21 +64,18 @@ export const ScreenStudies = (props) => {
 
   React.useEffect(() => {
     if (updated) {
-      showSuccessAlert(t("The study was successfully updated"));
+      showSuccessAlert(t("studyUpdated"));
       store.dispatch(resetStudy());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [updated]);
 
   React.useEffect(() => {
-    // if sponsor , get the studies the sponsor user is associated with
     if (sponsorUser) {
       store.dispatch(getStudiesBySponsorUser(user.id));
     } else if (employeeUser) {
-      // if employee, get the studies the employee is associated with
       store.dispatch(getStudiesByEmployee(user.id));
     } else {
-      // else, get all studies
       store.dispatch(getStudies());
     }
   }, [sponsorUser, user, employeeUser, updated]);
@@ -86,7 +83,6 @@ export const ScreenStudies = (props) => {
   React.useEffect(() => {
     if (studies) {
       setStudiesWithSponsorName(
-        // todo : remove the filter when study is validated
         studies
           .map((study) => ({
             ...study,

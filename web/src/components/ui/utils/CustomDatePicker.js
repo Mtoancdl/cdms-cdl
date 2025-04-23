@@ -14,9 +14,11 @@ const CustomDatePicker = ({
   error,
   helperText,
   minDate,
+  gridSize = 4,
+  gridSx,
 }) => {
   return (
-    <Grid item xs={4}>
+    <Grid item xs={gridSize} sx={gridSx}>
       <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
         <DatePicker
           label={label}

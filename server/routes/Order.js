@@ -58,6 +58,7 @@ module.exports = class RouteUser {
                 "packingSlip",
                 "confirmedDeliveryDate",
                 "status",
+                "shippedQuantity",
               ],
             },
             {
@@ -98,6 +99,7 @@ module.exports = class RouteUser {
                   "packingSlip",
                   "confirmedDeliveryDate",
                   "status",
+                  "shippedQuantity",
                 ],
               },
               {
@@ -151,6 +153,7 @@ module.exports = class RouteUser {
                 "packingSlip",
                 "confirmedDeliveryDate",
                 "status",
+                "shippedQuantity",
               ],
             },
           ],
@@ -286,19 +289,32 @@ module.exports = class RouteUser {
     );
 
     // Update an order
-    router.put(
+       router.put(
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        let updateCount = await this.models.Order.update(req.body, {
+        // Fetch the current order to get the existing confirmedById
+        const order = await this.models.Order.findByPk(req.params.id);
+    
+        if (!order) {
+          return res.status(404).json({ message: "Order not found" });
+        }
+    
+        // Include the existing confirmedById in the update payload if not provided
+        const updateData = {
+          ...req.body,
+          confirmedById: req.body.confirmedById || order.confirmedById,
+        };
+    
+        let updateCount = await this.models.Order.update(updateData, {
           where: { id: req.params.id },
         });
-
+    
         if (updateCount[0] === 1) {
           // Get the updated order
           let orderUpdated = await this.models.Order.findByPk(req.params.id);
           AuditLogger.logInstanceUpdate(orderUpdated, req.user.id);
-
+    
           res.status(200).json(orderUpdated);
         } else {
           res.status(404).json({ message: "Order not found" });

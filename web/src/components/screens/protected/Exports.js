@@ -58,7 +58,7 @@ export const ScreenExports = () => {
 
   const handleDownload = async (fileName) => {
     try {
-      await downloadFile(fileName);
+      await downloadFile(studyId, fileName);
     } catch (error) {
       console.error("Error downloading file:", error);
     }
