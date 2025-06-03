@@ -36,7 +36,11 @@ module.exports = (sequelize, DataTypes) => {
           allowNull: true,
           validate: {
             isAfterProductionDate(value) {
-              if (value && this.productionDate && value <= this.productionDate) {
+              if (
+                value &&
+                this.productionDate &&
+                value <= this.productionDate
+              ) {
                 throw new Error(
                   "Expiration date must be after production date"
                 );

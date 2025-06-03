@@ -45,9 +45,8 @@ const TransferProductionDialog = ({
           value={selectedCenterId || 'At CDL'}
           onChange={(e) => setSelectedCenterId(e.target.value)}
         >
-          {selectedProduction?.centerId === null && (
+   
             <MenuItem value="At CDL">{t("atCDL")}</MenuItem>
-          )}
           {centers.map((center) => (
             <MenuItem key={center.id} value={center.id}>
               {center.centerNumber}

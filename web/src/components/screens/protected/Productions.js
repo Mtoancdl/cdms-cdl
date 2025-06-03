@@ -64,7 +64,9 @@ export const ScreenProductions = (props) => {
   const centerUser = useSelector(
     (state) => state.user.user.organization === "Center"
   );
-  const sponsorManager = useSelector(state => state.user.user.role === "manager");
+  const sponsorManager = useSelector(
+    (state) => state.user.user.role === "manager"
+  );
   const centers = useSelector((state) => state.center.centers);
   const reduxCenterId = useSelector((state) => state.user.user.centerId);
   const studyId = location.state?.studyId;
@@ -105,22 +107,29 @@ export const ScreenProductions = (props) => {
   const [statusOptions, setStatusOptions] = React.useState([]);
 
   const statusTranslations = {
-    "produced": t("produced"),
+    produced: t("produced"),
     "at center": t("atCenter"),
     "attributed to patient": t("attributedToPatient"),
     "in transit": t("inTransit"),
-    "lost": t("lost"),
-    "destroyed": t("destroyed"),
+    lost: t("lost"),
+    destroyed: t("destroyed"),
   };
 
   React.useEffect(() => {
     if (sortedProductions) {
       setCenterOptions(
-        getUniqueOptions(sortedProductions, "Center.centerNumber", { "At CDL": t("atCDL") }, "At CDL")
+        getUniqueOptions(
+          sortedProductions,
+          "Center.centerNumber",
+          { "At CDL": t("atCDL") },
+          "At CDL"
+        )
       );
       setMaterialOptions(getUniqueOptions(sortedProductions, "Material.name"));
       setBatchOptions(getUniqueOptions(sortedProductions, "batchNumber"));
-      setStatusOptions(getUniqueOptions(sortedProductions, "status", statusTranslations));
+      setStatusOptions(
+        getUniqueOptions(sortedProductions, "status", statusTranslations)
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sortedProductions]);
@@ -134,7 +143,9 @@ export const ScreenProductions = (props) => {
           return params.row.Center ? params.row.Center.centerNumber : "At CDL";
         },
         renderCell: (params) => {
-          return params.row.Center ? params.row.Center.centerNumber : t("atCDL");
+          return params.row.Center
+            ? params.row.Center.centerNumber
+            : t("atCDL");
         },
         filterable: true,
         filterOperators: [
@@ -148,7 +159,11 @@ export const ScreenProductions = (props) => {
               return ({ value }) => value === filterItem.value;
             },
             InputComponent: (props) => (
-              <CustomFilter label={t("center")} options={centerOptions} {...props} />
+              <CustomFilter
+                label={t("center")}
+                options={centerOptions}
+                {...props}
+              />
             ),
           },
         ],
@@ -169,7 +184,11 @@ export const ScreenProductions = (props) => {
               return ({ value }) => value === filterItem.value;
             },
             InputComponent: (props) => (
-              <CustomFilter label={t("batch")} options={batchOptions} {...props} />
+              <CustomFilter
+                label={t("batch")}
+                options={batchOptions}
+                {...props}
+              />
             ),
           },
         ],
@@ -212,7 +231,7 @@ export const ScreenProductions = (props) => {
         headerAlign: "left",
         renderHeader: () => (
           <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          {t("productionDate")} <br />
+            {t("productionDate")} <br />
             <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
           </div>
         ),
@@ -287,7 +306,11 @@ export const ScreenProductions = (props) => {
               return ({ value }) => value === filterItem.value;
             },
             InputComponent: (props) => (
-              <CustomFilter label={t("Status")} options={statusOptions} {...props} />
+              <CustomFilter
+                label={t("Status")}
+                options={statusOptions}
+                {...props}
+              />
             ),
           },
         ],
@@ -302,7 +325,7 @@ export const ScreenProductions = (props) => {
         headerAlign: "left",
         renderHeader: () => (
           <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-           {t("sendingAuthorization")}
+            {t("sendingAuthorization")}
             <br />
             <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
           </div>
@@ -360,13 +383,13 @@ export const ScreenProductions = (props) => {
       },
       {
         field: "destructionDate",
-        headerName: t("destructionDate") ,
+        headerName: t("destructionDate"),
         headerAlign: "left",
         type: "date",
         minWidth: 150,
         renderHeader: () => (
           <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          {t("destructionDate")}  <br />
+            {t("destructionDate")} <br />
             <span style={{ fontSize: "x-small" }}> (DD/MM/YYYY)</span>
           </div>
         ),
@@ -436,7 +459,9 @@ export const ScreenProductions = (props) => {
     // After date selection, display the confirmation dialog
     Swal.fire({
       title: t("destroyProductionsTitle"),
-      text: t("destroyProductionsText", { date: dayjs(destructionDate).format("YYYY-MM-DD") }),
+      text: t("destroyProductionsText", {
+        date: dayjs(destructionDate).format("YYYY-MM-DD"),
+      }),
       showCancelButton: true,
       confirmButtonColor: "#1e3179",
       confirmButtonText: t("confirmDestroy"),
@@ -506,7 +531,7 @@ export const ScreenProductions = (props) => {
     const updatedComment = params.comment;
     const productionId = params.id;
 
-    // Get the original comment from the productions state variable
+    // get the original comment
     const originalProduction = productions.find(
       (production) => production.id === productionId
     );
@@ -519,10 +544,8 @@ export const ScreenProductions = (props) => {
       updateProductionComment(productionId, updatedComment)
         .then((data) => {
           if (data) {
-            setCommentUpdated(true); //trigger the useEffect hook
+            setCommentUpdated(true);
             setShowSuccessMessage(true);
-
-            // Hide the success message after 3 seconds
             setTimeout(() => {
               setShowSuccessMessage(false);
             }, 3000);
@@ -548,11 +571,23 @@ export const ScreenProductions = (props) => {
     }
   };
 
-  const handleTransferProduction = async () => {
+   const handleTransferProduction = async () => {
     setCenterDialogOpen(false);
     const productionId = selectedProduction.id;
-    const centerId = selectedCenterId;
-    const status = "at center";
+    let centerId = selectedCenterId;
+    let status = "at center";
+  
+    // Log initial values
+    console.log("SelectedCenterId:", selectedCenterId, "Type:", typeof selectedCenterId);
+  
+    if (centerId === "At CDL" || centerId === null) {
+      centerId = null;
+      status = "produced";
+      console.log("Transferring to CDL: status =", status, "centerId =", centerId);
+    } else {
+      console.log("Transferring to center: status =", status, "centerId =", centerId);
+    }
+  
     try {
       await updateProductionStatus(productionId, status, centerId);
       showSuccessAlert("Production transfered to center successfully");
@@ -604,9 +639,7 @@ export const ScreenProductions = (props) => {
     setReferenceDialogOpen(false);
     const productionId = selectedProduction.id;
     try {
-      const result = await showWarningAlert(
-        t("deleteProductionWarning")
-      );
+      const result = await showWarningAlert(t("deleteProductionWarning"));
       if (result.isConfirmed) {
         await store.dispatch(deleteProduction(productionId));
         showSuccessAlert(t("deleteProductionSuccess"));
@@ -631,9 +664,7 @@ export const ScreenProductions = (props) => {
       handleCloseStatusDialog();
       setShowAlert(false);
 
-      const result = await showWarningAlert(
-         t("attributeProductionWarning")
-      );
+      const result = await showWarningAlert(t("attributeProductionWarning"));
       if (result.isConfirmed) {
         try {
           await attributeProduction(
@@ -676,13 +707,13 @@ export const ScreenProductions = (props) => {
     if (productions) {
       // if not cdlUser, remove from productions all that have centerId null
       let sorted = [...productions];
-      
+
       const statusOrder = {
-        "produced": 1,
+        produced: 1,
         "at center": 2,
         "attributed to patient": 3,
         "in transit": 4,
-        "destroyed": 5,
+        destroyed: 5,
       };
 
       sorted.sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);

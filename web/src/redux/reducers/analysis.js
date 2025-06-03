@@ -15,8 +15,8 @@ const analysisReducer = (state = initialState, action = {}) => {
         case ANALYSIS.ANALYSIS_GET_ALL:
             return {
                 ...state,
-                analyses: [],
                 isLoadingAnalyses: true,
+                error: null,
             };
         case ANALYSIS.ANALYSIS_GET_ALL_FAILURE:
             return {

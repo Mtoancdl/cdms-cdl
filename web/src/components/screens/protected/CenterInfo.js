@@ -9,6 +9,7 @@ import {
   updateCenter,
   deleteCenter,
 } from "../../../redux/actions/center";
+import { Checkbox, FormControlLabel } from "@mui/material";
 import { store } from "../../../store";
 import { useLocation, useNavigate } from "react-router-dom";
 import { TextField, Button } from "@mui/material";
@@ -60,6 +61,12 @@ export const ScreenCenterInfo = (props) => {
   const [floor, setFloor] = React.useState("");
   const [city, setCity] = React.useState("");
   const [country, setCountry] = React.useState("");
+  const [sampleHospital, setSampleHospital] = React.useState("");
+  const [sampleWard, setSampleWard] = React.useState("");
+  const [sampleBuilding, setSampleBuilding] = React.useState("");
+  const [sampleStreet, setSampleStreet] = React.useState("");
+  const [sampleFloor, setSampleFloor] = React.useState("");
+  const [sameAsKitAddress, setSameAsKitAddress] = React.useState(false);
 
   const columns = [
     { field: "name", headerName: t("name"), flex: 1 },
@@ -77,6 +84,10 @@ export const ScreenCenterInfo = (props) => {
     setZipcode(center?.zipcode || "");
     setCity(center?.city || "");
     setCountry(center?.country || "");
+    setSampleHospital(center?.sampleHospital || "");
+    setSampleWard(center?.sampleWard || "");
+    setSampleBuilding(center?.sampleBuilding || "");
+    setSampleStreet(center?.sampleStreet || "");
   }, [center]);
 
   const handleClickOpen = () => {
@@ -97,6 +108,11 @@ export const ScreenCenterInfo = (props) => {
       zipcode: zipcode,
       city: city,
       country: country,
+      sampleHospital: sampleHospital,
+      sampleWard: sampleWard,
+      sampleBuilding: sampleBuilding,
+      sampleStreet: sampleStreet,
+      sampleFloor: sampleFloor,
     };
     await store.dispatch(updateCenter(centerId, updatedCenter));
 
@@ -223,7 +239,6 @@ export const ScreenCenterInfo = (props) => {
                   fullWidth
                 />
               </Grid>
-
               <Grid item xs={4}>
                 <FormControl fullWidth>
                   <InputLabel id="status-label">{t("status")}</InputLabel>
@@ -276,7 +291,7 @@ export const ScreenCenterInfo = (props) => {
           )}
           <Box m={4}>
             <TextField
-              label={t("address")}
+              label={t("kitOrderAddress")}
               value={formatAddress(center)}
               onDoubleClick={handleClickOpen}
               InputProps={{
@@ -372,6 +387,100 @@ export const ScreenCenterInfo = (props) => {
               </Grid>
             </Grid>
           </Box>
+
+          <Box m={4}>
+            <FormControl>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={sameAsKitAddress}
+                    onChange={async (e) => {
+                      const isChecked = e.target.checked;
+                      setSameAsKitAddress(isChecked);
+
+                      if (isChecked) {
+                        // Copy kit order address to sample address
+                        setSampleHospital(hospital);
+                        setSampleWard(ward);
+                        setSampleBuilding(building);
+                        setSampleStreet(street);
+                        setSampleFloor(floor);
+
+                        // Trigger backend update
+                        const updatedCenter = {
+                          ...center,
+                          sampleHospital: hospital,
+                          sampleWard: ward,
+                          sampleBuilding: building,
+                          sampleStreet: street,
+                          sampleFloor: floor,
+                        };
+
+                        try {
+                          await store.dispatch(
+                            updateCenter(centerId, updatedCenter)
+                          );
+                          showSuccessAlert(t("changesSaved"));
+                        } catch (error) {
+                          console.error(error);
+                          showErrorAlert(t("failedToUpdateSampleAddress"));
+                        }
+                      } else {
+                      }
+                    }}
+                  />
+                }
+                label={t("sameAsKitOrderAddress")}
+              />
+            </FormControl>
+            <TextField
+              label={t("sampleAddress")}
+              value={formatAddress({
+                hospital: sampleHospital,
+                ward: sampleWard,
+                building: sampleBuilding,
+                street: sampleStreet,
+                floor: sampleFloor,
+                zipcode: zipcode,
+                city: city,
+                country: country,
+              })}
+              onDoubleClick={() => {
+                if (!sameAsKitAddress) {
+                  handleClickOpen();
+                }
+              }}
+              InputProps={{
+                readOnly: true,
+              }}
+              inputProps={{
+                style: { textAlign: "center" },
+              }}
+              fullWidth
+            />
+            <UpdateCenterAddressDialog
+              open={open}
+              handleClose={handleClose}
+              hospital={sameAsKitAddress ? hospital : sampleHospital}
+              setHospital={setSampleHospital}
+              ward={sameAsKitAddress ? ward : sampleWard}
+              setWard={setSampleWard}
+              building={sameAsKitAddress ? building : sampleBuilding}
+              setBuilding={setSampleBuilding}
+              street={sameAsKitAddress ? street : sampleStreet}
+              setStreet={setSampleStreet}
+              floor={sameAsKitAddress ? floor : sampleFloor}
+              setFloor={setSampleFloor}
+              zipcode={zipcode}
+              setZipcode={setZipcode}
+              city={city}
+              setCity={setCity}
+              country={country}
+              setCountry={setCountry}
+              handleSaveAddress={handleSaveAddress}
+            />
+          </Box>
+
           {changesMade && (
             <Box m={4}>
               <div style={{ display: "flex", justifyContent: "space-around" }}>

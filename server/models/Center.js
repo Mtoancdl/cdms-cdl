@@ -30,6 +30,21 @@ module.exports = (sequelize, DataTypes) => {
         floor: {
           type: DataTypes.STRING,
         },
+        sampleHospital: {
+          type: DataTypes.STRING,
+        },
+        sampleWard: {
+          type: DataTypes.STRING,
+        },
+        sampleBuilding: {
+          type: DataTypes.STRING,
+        },
+        sampleStreet: {
+          type: DataTypes.STRING,
+        },
+        sampleFloor: {
+          type: DataTypes.STRING,
+        },
         zipcode: {
           type: DataTypes.STRING,
         },
@@ -106,6 +121,11 @@ module.exports = (sequelize, DataTypes) => {
         through: "center_protocols",
         foreignKey: "center_id",
         otherKey: "protocol_id",
+      });
+      // One center can have many sample shipments
+      models.Center.hasMany(models.SampleShipment, {
+        foreignKey: "centerId",
+        sourceKey: "id",
       });
     },
   };

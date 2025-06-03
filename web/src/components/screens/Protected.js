@@ -95,10 +95,8 @@ export const Protected = ({ children }) => {
         setHasExports(result); 
       }
     };
-
     checkStudyExports();
   }, [studyId, centerId]);
-
 
   React.useEffect(() => {
     if (centerUser) {
@@ -337,7 +335,7 @@ export const Protected = ({ children }) => {
                   </ListItemButton>
                 </>
               )}
-              {/* {studyCode &&
+              {studyCode &&
                 !kitsExpanded &&
                 !samplesExpanded &&
                 !centerId &&
@@ -367,7 +365,7 @@ export const Protected = ({ children }) => {
                       <ListItemText primary={t("samples")} />
                     </ListItemButton>
                   </>
-                )} */}
+                )}
               {samplesExpanded && !centerId && (
                 <>
                   <ListItemButton
@@ -391,7 +389,7 @@ export const Protected = ({ children }) => {
                   </ListItemButton>
                 </>
               )}
-              {/* {(samplesExpanded || centerId) &&
+              {(samplesExpanded || centerId) &&
                 !technicianUser &&
                 !employeeUser && (
                   <>
@@ -416,7 +414,7 @@ export const Protected = ({ children }) => {
                       <ListItemText primary={t("shipmentOrders")} />
                     </ListItemButton>
                   </>
-                )} */}
+                )}
               {adminUser && studyCode && !centerNumber && (
                 <>
                   <Divider />
@@ -437,7 +435,7 @@ export const Protected = ({ children }) => {
                   <Divider />
                 </>
               )}
-               {adminUser && studyCode && !centerNumber && hasExports && (
+               { studyCode && !centerNumber && hasExports && (
                 <>
                   <ListItemButton
                     selected={location.pathname === "/exports"}
@@ -530,7 +528,7 @@ export const Protected = ({ children }) => {
                 </ListItemButton>
                  <Divider /></>
               )}
-              {/* {adminUser && !studyCode && (
+              {adminUser && !studyCode && (
                 <>
                   <ListItemButton
                   selected={location.pathname === ""}
@@ -546,7 +544,7 @@ export const Protected = ({ children }) => {
                   </ListItemButton>
                   <Divider />
                 </>
-              )} */}
+              )}
             </List>
           </div>
           <div>

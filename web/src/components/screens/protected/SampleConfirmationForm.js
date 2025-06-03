@@ -12,73 +12,27 @@ import {
   Box,
   TextField,
 } from "@mui/material";
+import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import CustomDatePicker from "../../ui/utils/CustomDatePicker";
-
-const analyses = [
-  {
-    id: 1,
-    name: "PK for Irinotecan",
-    visitIds: ["C1D1", "C1D3", "C1D15", "Additional C1D14"],
-    shippingTemperature: "Dry Ice",
-    description: "1 tube /visit",
-    destination: "TPL",
-    primary: true,
-  },
-  {
-    id: 2,
-    name: "PK for Oxaliplatin",
-    visitIds: ["C1D1", "C1D3", "C1D15", "Additional C1D14"],
-    shippingTemperature: "4°C",
-    description: "2 tubes per timepoint",
-    destination: "CDL",
-    primary: false,
-  },
-  {
-    id: 3,
-    name: "Plasma",
-    visitIds: ["C1D9", "C2D1", "C4D1"],
-    shippingTemperature: "Room Temperature",
-    description: "1 tube /visit",
-    destination: "TPL",
-    primary: true,
-  },
-  {
-    id: 4,
-    name: "PBMC",
-    visitIds: ["C1D9", "C2D1", "C4D1"],
-    shippingTemperature: "Dry Ice",
-    description: "2 tubes per timepoint",
-    destination: "CDL",
-    primary: true,
-  },
-  {
-    id: 5,
-    name: "MRD",
-    visitIds: ["C1D9", "C2D1", "C4D1"],
-    shippingTemperature: "4°C",
-    description: "1 tube /visit",
-    destination: "TPL",
-    primary: true,
-  },
-  {
-    id: 6,
-    name: "BBMC",
-    visitIds: ["C1D9", "C2D1", "C4D1"],
-    shippingTemperature: "Room Temperature",
-    description: "2 tubes per timepoint",
-    destination: "CDL",
-    primary: true,
-  },
-];
+import { store } from "../../../store";
+import { getSampleShipment } from "../../../redux/actions/sampleShipment";
+import {
+  printSampleShipmentOrder,
+  printSampleShipmentConfirmation,
+} from "../../ui/SamplePdfGenerator";
+import DownloadIcon from "@mui/icons-material/Download";
 
 const ScreenSampleConfirmationForm = (props) => {
   const { t } = useTranslation();
   const location = useLocation();
-  const [shipmentData, setShipmentData] = React.useState(
-    location.state?.shipmentData || {}
+  const sampleShipment = useSelector(
+    (state) => state.sampleShipment.sampleShipment || {}
   );
+  const study = useSelector((state) => state.study.study || {});
+  const shipmentOrder = sampleShipment.sampleShipmentOrders[0] || [];
+  const sampleShipmentId = location.state?.sampleShipmentId;
   const [status, setStatus] = React.useState("Waiting for pickup by carrier");
   const [biobankingDate, setBiobankingDate] = React.useState(null);
   const [initials, setInitials] = React.useState("");
@@ -95,14 +49,11 @@ const ScreenSampleConfirmationForm = (props) => {
       "Room Temperature": 0,
     };
 
-    shipmentData.savedData?.patients?.forEach((patient) => {
-      patient.analyses.forEach((analysis) => {
-        const shippingTemp = analyses.find(
-          (a) => a.id === analysis.selectedAnalysis
-        )?.shippingTemperature;
-
-        if (shippingTemp && totals[shippingTemp] !== undefined) {
-          totals[shippingTemp] += analysis.totalSamples || 0;
+    sampleShipment.patients?.forEach((patient) => {
+      patient.samples?.forEach((sample) => {
+        const temp = sample.analysis?.temperature?.name;
+        if (temp && totals[temp] !== undefined) {
+          totals[temp] += sample.quantitySent || 0;
         }
       });
     });
@@ -112,6 +63,12 @@ const ScreenSampleConfirmationForm = (props) => {
       total: value,
     }));
   };
+
+  React.useEffect(() => {
+    if (sampleShipmentId) {
+      store.dispatch(getSampleShipment(sampleShipmentId));
+    }
+  }, [sampleShipmentId]);
 
   const shippingTemperatureSummary = calculateShippingTemperatureTotals();
 
@@ -141,15 +98,12 @@ const ScreenSampleConfirmationForm = (props) => {
 
   const handleTotalReceivedChange = (event, patientIndex, analysisIndex) => {
     const newTotalReceived = event.target.value;
-    const updatedPatients = [...shipmentData.savedData.patients];
+    const updatedPatients = [...sampleShipment.savedData.patients];
     updatedPatients[patientIndex].analyses[analysisIndex].totalReceived =
       newTotalReceived;
-    setShipmentData({
-      ...shipmentData,
-      savedData: {
-        ...shipmentData.savedData,
-        patients: updatedPatients,
-      },
+    sampleShipment({
+      ...sampleShipment,
+      patients: updatedPatients,
     });
   };
 
@@ -179,7 +133,7 @@ const ScreenSampleConfirmationForm = (props) => {
             <Grid item xs={6}>
               <TextField
                 label={t("shipmentNumber")}
-                value={shipmentData.savedData.shipmentNumber}
+                value={sampleShipment.reference}
                 InputProps={{
                   readOnly: true,
                 }}
@@ -209,18 +163,17 @@ const ScreenSampleConfirmationForm = (props) => {
             <Grid item xs={6}>
               <TextField
                 label={t("centerId")}
-                value={shipmentData.savedData.centerNumber || "N/A"}
+                value={sampleShipment.address.centerNumber}
                 InputProps={{
                   readOnly: true,
                 }}
                 fullWidth
               />
             </Grid>
-
             <Grid item xs={6}>
               <TextField
                 label={t("deliveryPlace")}
-                value={shipmentData.laboratory || "VelaDx USA"}
+                value={shipmentOrder.deliveryPlace || "VelaDx USA"}
                 InputProps={{
                   readOnly: true,
                 }}
@@ -229,21 +182,52 @@ const ScreenSampleConfirmationForm = (props) => {
             </Grid>
             <Grid item xs={6}>
               <TextField
-                label={t("pickupExpectedDate")}
+                label={t("pickupDate")}
                 value={`${new Date(
-                  shipmentData.dateOfShipment
+                  shipmentOrder.confirmedShippingDate
                 ).toLocaleDateString(undefined, {
                   year: "numeric",
                   month: "long",
                   day: "numeric",
-                })} between ${shipmentData.startTimeOfShipment} and ${
-                  shipmentData.endTimeOfShipment
+                })} between ${shipmentOrder.confirmedPickupStart} and ${
+                  shipmentOrder.confirmedPickupEnd
                 }`}
                 InputProps={{
                   readOnly: true,
                 }}
                 fullWidth
               />
+            </Grid>
+            <Grid item xs={6}>
+              <TextField
+                label={t("carrier")}
+                value={shipmentOrder.carrier || "N/A"}
+                InputProps={{
+                  readOnly: true,
+                }}
+                fullWidth
+              />
+            </Grid>
+            <Grid item xs={6}>
+              <Grid container spacing={1}>
+                <Grid item xs={6}>
+                  <TextField
+                    label={t("airwaybill")}
+                    value={shipmentOrder.airwaybill}
+                    variant="outlined"
+                    fullWidth
+                  />
+                </Grid>
+                <Grid item xs={6} display="flex" alignItems="center">
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    style={{ width: "100%", padding: "16px 0", margin: "0" }}
+                  >
+                    {t("viewAirwaybill")}
+                  </Button>
+                </Grid>
+              </Grid>
             </Grid>
             <Grid item xs={6}>
               <TableContainer component={Paper}>
@@ -266,41 +250,46 @@ const ScreenSampleConfirmationForm = (props) => {
               </TableContainer>
             </Grid>
             <Grid item xs={6}>
-              <TextField
-                label={t("carrier")}
-                value={shipmentData.savedData.carrier || "N/A"}
-                InputProps={{
-                  readOnly: true,
-                }}
-                fullWidth
-                sx={{ mb: 2 }}
-              />
-              <TextField
-                label={t("airwaybill")}
-                value={shipmentData.airwaybill}
-                variant="outlined"
-                fullWidth
-              />
-                           <Grid item xs={12} container justifyContent={"space-around"}>
+              <Box
+                display="flex"
+                flexDirection="column"
+                alignItems="center"
+                gap={2}
+                width="75%"
+              >
                 <Button
                   variant="contained"
                   color="primary"
-                  style={{ padding: "16px 40px", margin: "8px 0px" }}
+                  onClick={() => {
+                    printSampleShipmentOrder(sampleShipment, study);
+                  }}
+                  style={{ padding: "16px" }}
+                  startIcon={<DownloadIcon />}
+                  fullWidth
                 >
-                  {t("viewAirwaybill")}
+                  {t("shipmentOrderForm")}
                 </Button>
                 <Button
                   variant="contained"
                   color="primary"
-                  style={{ padding: "16px 40px", margin: "8px 0px" }}
+                  onClick={() => {
+                    printSampleShipmentConfirmation(
+                      sampleShipment,
+                      shipmentOrder,
+                      study
+                    );
+                  }}
+                  style={{ padding: "16px" }}
+                  startIcon={<DownloadIcon />}
+                  fullWidth
                 >
-                  {t("downloadConfirmationForm")}
+                  {t("shipmentConfirmationForm")}
                 </Button>
-              </Grid>
+              </Box>
             </Grid>
           </Grid>
-          {shipmentData.savedData.patients &&
-            shipmentData.savedData.patients.map((patient, patientIndex) => (
+          {sampleShipment.patients &&
+            sampleShipment.patients.map((patient, patientIndex) => (
               <section
                 key={patientIndex}
                 style={{
@@ -309,7 +298,7 @@ const ScreenSampleConfirmationForm = (props) => {
                   padding: "10px",
                 }}
               >
-                <h3>Patient ID {patient.selectedPatient}</h3>
+                <h3>Patient ID {patient.number}</h3>
                 <TableContainer component={Paper}>
                   <Table>
                     <TableHead>
@@ -317,54 +306,40 @@ const ScreenSampleConfirmationForm = (props) => {
                         <TableCell>Analysis</TableCell>
                         <TableCell>Primary or Backup</TableCell>
                         <TableCell>Visits</TableCell>
-                        <TableCell>Destination</TableCell>
                         <TableCell>Shipping Temperature</TableCell>
                         <TableCell>Total Number of Samples Sent</TableCell>
                         <TableCell>Total Received</TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>
-                      {patient.analyses &&
-                        patient.analyses.map((analysis, analysisIndex) => (
-                          <TableRow key={analysisIndex}>
+                      {patient.samples &&
+                        patient.samples.map((sample, sampleIndex) => (
+                          <TableRow key={sampleIndex}>
+                            <TableCell>{sample.analysis.name}</TableCell>
                             <TableCell>
-                              {
-                                analyses.find(
-                                  (a) => a.id === analysis.selectedAnalysis
-                                )?.name
-                              }
-                            </TableCell>
-                            <TableCell>{analysis.analysisType}</TableCell>
-                            <TableCell>
-                              {analysis.selectedVisits.join(", ")}
+                              {sample.primary ? "Primary" : "Back up"}
                             </TableCell>
                             <TableCell>
-                              {
-                                analyses.find(
-                                  (a) => a.id === analysis.selectedAnalysis
-                                )?.destination
-                              }
+                              {sample.visits && sample.visits.length > 0
+                                ? sample.visits.map((v) => v.name).join(", ")
+                                : ""}
                             </TableCell>
                             <TableCell>
-                              {
-                                analyses.find(
-                                  (a) => a.id === analysis.selectedAnalysis
-                                )?.shippingTemperature
-                              }
+                              {sample.analysis.temperature.name}
                             </TableCell>
-                            <TableCell>{analysis.totalSamples}</TableCell>
+                            <TableCell>{sample.quantitySent}</TableCell>
                             <TableCell>
                               {status === "received" ? (
-                                analysis.totalReceived
+                                sample.totalReceived
                               ) : (
                                 <TextField
-                                  value={analysis.totalReceived}
+                                  value={sample.totalReceived}
                                   type="number"
                                   onChange={(e) =>
                                     handleTotalReceivedChange(
                                       e,
                                       patientIndex,
-                                      analysisIndex
+                                      sampleIndex
                                     )
                                   }
                                   fullWidth

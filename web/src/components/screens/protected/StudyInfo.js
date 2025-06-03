@@ -2,7 +2,14 @@ import { Grid, Paper, Box } from "@mui/material";
 import * as React from "react";
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { getStudyInfo, resetStudy, updateStudyExports } from "../../../redux/actions/study";
+import { IconButton } from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
+import AddIcon from "@mui/icons-material/Add";
+import {
+  getStudyInfo,
+  resetStudy,
+  updateStudyExports,
+} from "../../../redux/actions/study";
 import { store } from "../../../store";
 import { DataGrid } from "@mui/x-data-grid";
 import { LinearProgress } from "@mui/material";
@@ -31,6 +38,12 @@ import EditStartDateDialog from "../../ui/dialogs/EditStartDateProtocol";
 import CentersForProtocolDialog from "../../ui/dialogs/CentersForProtocolDialog";
 import DeleteIcon from "@mui/icons-material/Delete";
 import Tooltip from "@mui/material/Tooltip";
+import {
+  createVisit,
+  deleteVisit,
+  getVisitsByStudy,
+  updateVisit,
+} from "../../../redux/actions/visit";
 
 export const ScreenStudyInfo = (props) => {
   const { t } = useTranslation();
@@ -38,6 +51,8 @@ export const ScreenStudyInfo = (props) => {
   const studyId = location.state?.studyId;
   const study = useSelector((state) => state.study.study);
   const isLoading = useSelector((state) => state.study.isLoading);
+  const visits = useSelector((state) => state.visit.visits);
+  console.log("visits", visits);
   const sponsorManagers = study?.sponsors?.filter(
     (user) => user.role !== "monitor"
   );
@@ -61,7 +76,7 @@ export const ScreenStudyInfo = (props) => {
   const [selectedProtocol, setSelectedProtocol] = React.useState(null);
   const [, setAddedCenters] = React.useState([]);
   const [open, setOpen] = React.useState(false);
-    const updated = useSelector((state) => state.study.updatedStudy);
+  const updated = useSelector((state) => state.study.updatedStudy);
   const [protocolChanged, setProtocolChanged] = React.useState(false);
   const monitors = study?.Centers
     ? study.Centers.reduce((acc, center) => {
@@ -88,13 +103,13 @@ export const ScreenStudyInfo = (props) => {
       }, [])
     : [];
 
-    const handleConfirmExports = async () => {
+  const handleConfirmExports = async () => {
     try {
       if (hasExports && !exportPath.trim()) {
-        showErrorAlert(t("errorExportPath")); 
-        return; 
+        showErrorAlert(t("errorExportPath"));
+        return;
       }
-  
+
       const body = {
         hasExports,
         exportPath,
@@ -104,6 +119,96 @@ export const ScreenStudyInfo = (props) => {
     } catch (error) {
       console.error("Failed to update exports:", error);
       showErrorAlert(t("failedToUpdateExports"));
+    }
+  };
+
+   const handleEditVisit = async (visitId) => {
+    const visitToEdit = visits.find((visit) => visit.id === visitId);
+  
+    if (!visitToEdit) {
+      showErrorAlert(t("visitNotFound"));
+      return;
+    }
+  
+    const { value: newName } = await Swal.fire({
+      title: t("editVisit"),
+      input: "text",
+      inputLabel: t("visitName"),
+      inputValue: visitToEdit.name,
+      inputPlaceholder: t("enterVisitName"),
+      showCancelButton: true,
+      confirmButtonText: t("save"),
+      cancelButtonText: t("cancel"),
+    });
+  
+    if (newName && newName !== visitToEdit.name) {
+      try {
+        console.log("Updating visit:", visitId, "with new name:", newName);
+        await store.dispatch(updateVisit({ id: visitId, name: newName }));
+        showSuccessAlert(t("visitUpdatedSuccess"));
+      } catch (error) {
+        console.error("Failed to update visit:", error);
+        showErrorAlert(t("visitUpdateFailed"));
+      }
+    } else if (!newName) {
+      console.warn("Visit name update was canceled or no new name was provided.");
+    }
+  };
+
+  const handleDeleteVisit = (visitId) => {
+    Swal.fire({
+      title: t("deleteVisit"),
+      text: t("deleteVisitConfirmation"),
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: t("delete"),
+      cancelButtonText: t("cancel"),
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await store.dispatch(deleteVisit(visitId));
+          showSuccessAlert(t("visitDeletedSuccess"));
+          console.log("Deleted visit:", visitId);
+        } catch (error) {
+          console.error("Failed to delete visit:", error);
+          showErrorAlert(t("visitDeleteFailed"));
+        }
+      }
+    });
+  };
+
+  const handleCreateVisit = async () => {
+    const { value: visitName } = await Swal.fire({
+      title: t("createNewVisit"),
+      input: "text",
+      inputLabel: t("visitName"),
+      inputPlaceholder: t("visitName"),
+      showCancelButton: true,
+      confirmButtonText: t("create"),
+      cancelButtonText: t("cancel"),
+    });
+
+    if (visitName) {
+      try {
+        console.log(
+          "Creating visit with name:",
+          visitName,
+          "and studyId:",
+          studyId
+        );
+        const newVisit = await store.dispatch(
+          createVisit({ name: visitName, studyId })
+        );
+        showSuccessAlert(t("visitCreatedSuccess"));
+        console.log("Created visit:", newVisit);
+      } catch (error) {
+        console.error("Failed to create visit:", error);
+        showErrorAlert(t("visitCreateFailed"));
+      }
+    } else {
+      console.warn("Visit name is required but was not provided.");
     }
   };
 
@@ -329,24 +434,23 @@ export const ScreenStudyInfo = (props) => {
     },
   ];
 
-   React.useEffect(() => {
+  React.useEffect(() => {
     if (protocolChanged) {
       setProtocolChanged(false);
     }
     if (updated) {
       store.dispatch(resetStudy());
-      }
-    store.dispatch(getStudyInfo(studyId)); 
+    }
+    store.dispatch(getStudyInfo(studyId));
+    store.dispatch(getVisitsByStudy(studyId));
   }, [studyId, protocolChanged, updated]);
-  
+
   React.useEffect(() => {
     if (study) {
       setExportPath(study.exportPath || "");
       setHasExports(study.hasExports || false);
     }
   }, [study]);
-
-
 
   return (
     <Grid item xs={12}>
@@ -576,6 +680,84 @@ export const ScreenStudyInfo = (props) => {
               handleCheckboxChange={handleCheckboxChange}
               handleConfirm={handleConfirm}
             />
+
+            <Box mt={4}>
+              <TextField
+                value={t("visits").toUpperCase()}
+                InputProps={{
+                  readOnly: true,
+                }}
+                inputProps={{
+                  style: { textAlign: "center" },
+                }}
+                fullWidth
+              />
+              <Grid container spacing={2} mt={2}>
+                {visits
+                  .slice()
+                  .sort((a, b) => {
+                    const extractParts = (name) => {
+                      const match = name.match(
+                        /([A-Za-z]+)(\d+)([A-Za-z]+)?(\d+)?/
+                      );
+                      if (match) {
+                        return [
+                          match[1],
+                          parseInt(match[2], 10),
+                          match[3] || "",
+                          parseInt(match[4], 10) || 0,
+                        ];
+                      }
+                      return [name];
+                    };
+
+                    const partsA = extractParts(a.name);
+                    const partsB = extractParts(b.name);
+
+                    for (let i = 0; i < partsA.length; i++) {
+                      if (partsA[i] < partsB[i]) return -1;
+                      if (partsA[i] > partsB[i]) return 1;
+                    }
+                    return 0;
+                  })
+                  .map((visit) => (
+                    <Grid item xs={3} key={visit.id}>
+                      <Paper
+                        elevation={2}
+                        style={{ padding: "16px", textAlign: "center" }}
+                      >
+                        <div>{visit.name}</div>
+                        <Box display="flex" justifyContent="center" mt={1}>
+                          <IconButton
+                            edge="end"
+                            onClick={() => handleEditVisit(visit.id)}
+                            title={t("edit")}
+                          >
+                            <EditIcon color="primary" />
+                          </IconButton>
+                          <IconButton
+                            edge="end"
+                            onClick={() => handleDeleteVisit(visit.id)}
+                            title={t("delete")}
+                          >
+                            <DeleteIcon color="secondary" />
+                          </IconButton>
+                        </Box>
+                      </Paper>
+                    </Grid>
+                  ))}
+              </Grid>
+              <Box display="flex" justifyContent="center" mt={2}>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  startIcon={<AddIcon />}
+                  onClick={handleCreateVisit}
+                >
+                  {t("createNewVisit")}
+                </Button>
+              </Box>
+            </Box>
           </Box>
         </div>
       </Paper>

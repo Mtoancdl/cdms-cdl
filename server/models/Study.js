@@ -82,6 +82,12 @@ module.exports = (sequelize, DataTypes) => {
         sourceKey: "id",
         as: "protocols",
       });
+      // One study has many analyses
+      models.Study.hasMany(models.Analysis, {
+        foreignKey: "studyId",
+        sourceKey: "id",
+        as: "analyses",
+      });
     },
   };
 

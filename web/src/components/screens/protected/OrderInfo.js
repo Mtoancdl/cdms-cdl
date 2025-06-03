@@ -97,10 +97,10 @@ export const ScreenOrderInfo = (props) => {
         // Fetch the current order data
         const orderData = await fetchOrder(orderId);
         const existingComment = orderData.comment || "";
-        const newComment = existingComment + " " + comment;
+        const newComment = existingComment + " / cancelled: " + comment;
 
         // Update the order
-        await updateOrderStatus(orderId, "cancelled", newComment);
+        await updateOrderStatus(orderId, "cancelled", null, null, newComment);
         showSuccessAlert(t("orderCancelledSuccess")).then(() => {
           window.location.reload();
         });

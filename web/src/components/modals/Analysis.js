@@ -15,42 +15,82 @@ import OutlinedInput from "@mui/material/OutlinedInput";
 import Checkbox from "@mui/material/Checkbox";
 import ListItemText from "@mui/material/ListItemText";
 import { useTranslation } from "react-i18next";
+import { getTemperatures } from "../../services/temperatureService";
+import { getVisitsByStudy } from "../../redux/actions/visit";
+import { createAnalysis } from "../../redux/actions/analysis";
+import { store } from "../../store";
+import { showSuccessAlert } from "../ui/utils/AlertUtils";
 
-const visits = ["C1D1", "C1D8", "C1D15", "C2D1", "C2D15", "EOT"];
 const destinations = ["CDL", "3rd Part Lab", "Internal Lab"];
-const shippingTemperatures = ["Room Temperature", "4°C", "Dry Ice"];
 
 export const ModalAnalysis = ({ visible, onClose, studyId, studyCode }) => {
   const { t } = useTranslation();
   const [name, setName] = React.useState("");
   const [description, setDescription] = React.useState("");
   const [selectedVisits, setSelectedVisits] = React.useState([]);
-  const [destination, setDestination] = React.useState("");
+  const [visits, setVisits] = React.useState([]);
   const [shippingTemperature, setShippingTemperature] = React.useState("");
+  const [shippingTemperatures, setShippingTemperatures] = React.useState([]);
   const [isLoading, setIsLoading] = React.useState(false);
   const [created, setCreated] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState("");
+  const [isPrimary, setIsPrimary] = React.useState(true); // Default to "Primary"
 
-  const handleSubmit = (event) => {
+  React.useEffect(() => {
+    const fetchTemperatures = async () => {
+      try {
+        const temperatures = await getTemperatures();
+        setShippingTemperatures(temperatures);
+      } catch (error) {
+        console.error("Failed to fetch temperatures:", error);
+      }
+    };
+
+    const fetchVisits = async () => {
+      try {
+        const visitsData = await store.dispatch(getVisitsByStudy(studyId));
+        setVisits(visitsData);
+      } catch (error) {
+        console.error("Failed to fetch visits:", error);
+      }
+    };
+
+    fetchTemperatures();
+    fetchVisits();
+  }, [studyId]);
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    if (
-      name &&
-      description &&
-      selectedVisits.length > 0 &&
-      destination &&
-      shippingTemperature
-    ) {
+    if (name && selectedVisits.length > 0 && shippingTemperature) {
       setIsLoading(true);
-      setTimeout(() => {
+      try {
+        const body = {
+          name,
+          description,
+          isPrimary,
+          visits: selectedVisits.map(
+            (visitName) => visits.find((visit) => visit.name === visitName)?.id
+          ),
+          temperatureId: shippingTemperatures.find(
+            (temp) => temp.name === shippingTemperature
+          )?.id,
+          studyId,
+        };
+        await store.dispatch(createAnalysis(body));
+        showSuccessAlert(t("analysisCreatedSuccess"));
         setName("");
         setDescription("");
         setSelectedVisits([]);
-        setDestination("");
         setShippingTemperature("");
+        setIsPrimary(true);
         setCreated(true);
         setIsLoading(false);
         onClose(true);
-      }, 1000); // Simulate a network request
+      } catch (error) {
+        console.error("Failed to create analysis:", error);
+        setErrorMessage(t("failedToCreateAnalysis"));
+        setIsLoading(false);
+      }
     } else {
       setErrorMessage(t("pleaseFillAllRequiredFields"));
     }
@@ -59,7 +99,6 @@ export const ModalAnalysis = ({ visible, onClose, studyId, studyCode }) => {
   React.useEffect(() => {
     if (created) {
       setCreated(false);
-      alert(t("analysisCreatedSuccess"));
     }
   }, [created, t]);
 
@@ -121,7 +160,6 @@ export const ModalAnalysis = ({ visible, onClose, studyId, studyCode }) => {
           <Grid item xs={12}>
             <FormControl fullWidth>
               <TextField
-                required
                 name="description"
                 value={description}
                 onChange={(event) => {
@@ -130,6 +168,24 @@ export const ModalAnalysis = ({ visible, onClose, studyId, studyCode }) => {
                 id="input-description"
                 label={t("description")}
               />
+            </FormControl>
+          </Grid>
+          <Grid item xs={12}>
+            <FormControl fullWidth>
+              <InputLabel id="primary-type-label">{t("type")}</InputLabel>
+              <Select
+                labelId="primary-type-label"
+                label={t("type")}
+                id="primary-type"
+                value={isPrimary}
+                onChange={(event) =>
+                  setIsPrimary(event.target.value === "true")
+                }
+                required
+              >
+                <MenuItem value="true">{t("primary")}</MenuItem>
+                <MenuItem value="false">{t("primaryAndBackup")}</MenuItem>
+              </Select>
             </FormControl>
           </Grid>
           <Grid item xs={12}>
@@ -144,30 +200,12 @@ export const ModalAnalysis = ({ visible, onClose, studyId, studyCode }) => {
                 input={<OutlinedInput label={t("visits")} />}
                 renderValue={(selected) => selected.join(", ")}
               >
-                {visits.map((visit) => (
-                  <MenuItem key={visit} value={visit}>
-                    <Checkbox checked={selectedVisits.indexOf(visit) > -1} />
-                    <ListItemText primary={visit} />
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
-          <Grid item xs={12}>
-            <FormControl fullWidth>
-              <InputLabel id="destination-label">{t("destination")}</InputLabel>
-              <Select
-                labelId="destination-label"
-                label={t("destination")}
-                id="destination"
-                name="destination"
-                value={destination}
-                onChange={(event) => setDestination(event.target.value)}
-                required
-              >
-                {destinations.map((dest) => (
-                  <MenuItem key={dest} value={dest}>
-                    {dest}
+                {visits?.map((visit) => (
+                  <MenuItem key={visit.id} value={visit.name}>
+                    <Checkbox
+                      checked={selectedVisits.indexOf(visit.name) > -1}
+                    />
+                    <ListItemText primary={visit.name} />
                   </MenuItem>
                 ))}
               </Select>
@@ -188,8 +226,8 @@ export const ModalAnalysis = ({ visible, onClose, studyId, studyCode }) => {
                 required
               >
                 {shippingTemperatures.map((temp) => (
-                  <MenuItem key={temp} value={temp}>
-                    {temp}
+                  <MenuItem key={temp.id} value={temp.name}>
+                    {temp.name}
                   </MenuItem>
                 ))}
               </Select>
@@ -209,7 +247,6 @@ export const ModalAnalysis = ({ visible, onClose, studyId, studyCode }) => {
               </Select>
             </FormControl>
           </Grid>
-
           <Grid item xs={12}>
             <Button
               type="submit"

@@ -266,6 +266,11 @@ export const ScreenMaterials = (props) => {
               }
             },
           },
+             {
+          field: "status",
+          headerName: t("status"),
+          width: 100,
+        },
         ];
       } else {
         return [{ field: "name", headerName: t("material"), width: 500 }];

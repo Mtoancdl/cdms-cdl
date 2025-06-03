@@ -8,6 +8,10 @@ import materialReducer from "./redux/reducers/material";
 import userReducer from "./redux/reducers/user";
 import centerReducer from "./redux/reducers/center";
 import sponsorReducer from "./redux/reducers/sponsor";
+import analysisReducer from "./redux/reducers/analysis";
+import sampleReducer from "./redux/reducers/sample";
+import sampleShipmentReducer from "./redux/reducers/sampleShipment";
+import visitReducer from "./redux/reducers/visit";
 import { persistStore, persistReducer } from "redux-persist";
 import thunk from "redux-thunk";
 
@@ -33,6 +37,10 @@ let combinedReducers = combineReducers({
   user: userReducer,
   center: centerReducer,
   sponsor: sponsorReducer,
+  analysis: analysisReducer,
+  visit: visitReducer,
+  sample: sampleReducer,
+  sampleShipment: sampleShipmentReducer,
 });
 
 const logger = (store) => (next) => (action) => {

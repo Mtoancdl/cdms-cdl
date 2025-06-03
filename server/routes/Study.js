@@ -88,28 +88,7 @@ module.exports = class RouteUser {
       })
     );
 
-    // Get all studies of a sponsor manager
-    router.get(
-      "/sponsor-user/:userId",
-      global.jsonParser,
-      errorMiddleware(async (req, res, next) => {
-        try {
-          let userId = req.params.userId;
-          let userWithStudies = await this.models.User.findOne({
-            where: { id: userId },
-            include: [{ model: this.models.Study, as: "sponsorStudies" }],
-          });
-          if (userWithStudies) {
-            res.status(200).json(userWithStudies.sponsorStudies);
-          } else {
-            res.status(404).json({ message: "User not found" });
-          }
-        } catch (error) {
-          console.log(error);
-          next(error);
-        }
-      })
-    );
+
 
     // Create a study
     router.post(
@@ -146,6 +125,29 @@ module.exports = class RouteUser {
           include: this.includes.study,
         });
         res.status(200).json(study);
+      })
+    );
+
+        // Get all studies of a sponsor manager
+    router.get(
+      "/sponsor-user/:userId",
+      global.jsonParser,
+      errorMiddleware(async (req, res, next) => {
+        try {
+          let userId = req.params.userId;
+          let userWithStudies = await this.models.User.findOne({
+            where: { id: userId },
+            include: [{ model: this.models.Study, as: "sponsorStudies" }],
+          });
+          if (userWithStudies) {
+            res.status(200).json(userWithStudies.sponsorStudies);
+          } else {
+            res.status(404).json({ message: "User not found" });
+          }
+        } catch (error) {
+          console.log(error);
+          next(error);
+        }
       })
     );
 

@@ -31,6 +31,7 @@ import ScreenSampleConfirmationForm from "./components/screens/protected/SampleC
 import { ScreenAnalysis } from "./components/screens/protected/Analysis";
 import { ScreenSampleShipmentSummary } from "./components/screens/protected/SampleShipmentSummary";
 import { ScreenExports } from "./components/screens/protected/Exports";
+import { ScreenConfirmSampleShipmentForm } from "./components/screens/protected/ConfirmSampleShipmentForm";
 
 const defaultTheme = createTheme({
   palette: {
@@ -60,6 +61,7 @@ export default function App() {
   const [isAdmin, setIsAdmin] = React.useState(false);
   const [centerUser, setCenterUser] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
+  console.log("tokenAccess", tokenAccess);
 
   React.useEffect(() => {
     if (user && tokenAccess) {
@@ -145,6 +147,10 @@ export default function App() {
               <Route
                 path="sample-shipments/new"
                 element={<ScreenCreateSampleShipmentForm />}
+              />
+              <Route
+                path="sample-shipments/confirm"
+                element={<ScreenConfirmSampleShipmentForm />}
               />
               <Route
                 path="sample-shipments/summary"

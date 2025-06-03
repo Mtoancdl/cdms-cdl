@@ -185,6 +185,11 @@ module.exports = class RouteUser {
             contactEmail: req.body.contactEmail,
             studyId: req.body.studyId,
             officePhone: req.body.officePhone,
+            sampleWard: req.body.sampleWard,
+            sampleBuilding: req.body.sampleBuilding,
+            sampleStreet: req.body.sampleStreet,
+            sampleFloor: req.body.sampleFloor,
+            sampleHospital: req.body.sampleHospital,
           },
           { where: { id: req.params.id } }
         );

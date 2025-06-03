@@ -254,7 +254,7 @@ module.exports = class RouteUser {
           let studyId = center.studyId;
     
           let materials = await this.models.Material.findAll({
-            where: { studyId: studyId },
+            where: { studyId: studyId, status: "active" },
             include: [
               {
                 model: this.models.Production,

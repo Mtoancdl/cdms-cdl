@@ -8,6 +8,13 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
 import { Fab } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
+import { store } from "../../../store";
+import {
+  getSampleShipmentsByCenter,
+  getSampleShipmentsByStudy,
+  getSampleShipments,
+} from "../../../redux/actions/sampleShipment";
+import dayjs from "dayjs";
 
 const SPACING = 50;
 
@@ -20,131 +27,204 @@ export const ScreenSampleShipments = (props) => {
   const centerId = location.state?.centerId;
   const centerNumber = location.state?.centerNumber;
   const isLoading = useSelector((state) => state.center.isLoadingCenters);
-  
-  console.log("studyId", studyId);
-  const samples = [
-    {
-      id: 1,
-      number: "0033",
-      centerNumber: "0022",
-      city: "SAN FRANCISCO",
-      patientCode: "0102, 0116",
-      sendingDate: "08/01/2024",
-      carrier: "Quickstat",
-      airwaybill: "204590164W",
-      shippingTemperature: "Dry Ice",
-      deliveryDate: "12/01/2024",
-      laboratory: "Quality Assistance",
-      status: "Sent to 3rd lab",
-      timePickupToDelivery: "4",
-      conformity: "YES",
-      comment: "",
-    },
-    {
-      id: 2,
-      number: "0034",
-      centerNumber: "0018",
-      city: "SIOUX FALLS",
-      patientCode: "0110",
-      sendingDate: "15/01/2024",
-      carrier: "Quickstat",
-      airwaybill: "204590144W",
-      shippingTemperature: "Dry Ice",
-      deliveryDate: "22/01/2024",
-      laboratory: "Quality Assistance",
-      status: "Sent to 3rd lab",
-      timePickupToDelivery: "7",
-      conformity: "YES",
-      comment: "",
-    },
-    {
-      id: 3,
-      number: "0035",
-      centerNumber: "0001",
-      city: "CHICAGO",
-      patientCode: "00925, 0109",
-      sendingDate: "23/01/2024",
-      carrier: "Quickstat",
-      airwaybill: "204730376W",
-      shippingTemperature: "Dry Ice",
-      deliveryDate: "26/01/2024",
-      laboratory: "Quality Assistance",
-      status: "Sent to 3rd lab",
-      timePickupToDelivery: "3",
-      conformity: "YES",
-      comment: "",
-    },
-    {
-      id: 4,
-      number: "0036",
-      centerNumber: "0002",
-      city: "CHAPEL HILL",
-      patientCode: "0103, 0112, 0113, 0115",
-      sendingDate: "05/02/2024",
-      carrier: "Quickstat",
-      airwaybill: "204850614W",
-      shippingTemperature: "Dry Ice",
-      deliveryDate: "09/02/2024",
-      laboratory: "Quality Assistance",
-      status: "Sent to 3rd lab",
-      timePickupToDelivery: "4",
-      conformity: "YES",
-      comment: "",
-    },
-  ];
+  const sampleShipments = useSelector(
+    (state) => state.sampleShipment.sampleShipments
+  );
+
+  function handleShipmentClick(shipment, navigate) {
+    const shipmentId =
+      typeof shipment.id === "string" ? shipment.id.split("-")[0] : shipment.id;
+
+    const sampleIds = (shipment.samples || []).map((s) => s.id);
+    const orderSampleIds = (shipment.sampleShipmentOrders || []).flatMap(
+      (order) => (order.samples || []).map((s) => s.id)
+    );
+
+    const allSamplesLinked =
+      sampleIds.length > 0 &&
+      sampleIds.every((id) => orderSampleIds.includes(id));
+
+    if (!allSamplesLinked) {
+      navigate("/sample-shipments/summary", {
+        state: {
+          sampleShipmentId: shipmentId,
+          studyCode,
+          centerNumber,
+          studyId,
+          centerId,
+        },
+      });
+    } else {
+      navigate("/sample-shipments/confirmation-form", {
+        state: {
+          sampleShipmentId: shipmentId,
+          sampleShipmentOrder: shipment.sampleShipmentOrders?.[0],
+          studyCode,
+          centerNumber,
+          studyId,
+          centerId,
+        },
+      });
+    }
+  }
+
+  const transformDataByTemperature = (sampleShipments) => {
+    const transformedData = [];
+
+    sampleShipments.forEach((shipment) => {
+      const samples = shipment.samples || [];
+      const uniqueTemperatures = [
+        ...new Set(
+          samples
+            .map((sample) => sample.analysis?.Temperature?.name)
+            .filter(Boolean)
+        ),
+      ];
+
+      uniqueTemperatures.forEach((temperature) => {
+        const samplesForTemperature = samples.filter(
+          (sample) => sample.analysis?.Temperature?.name === temperature
+        );
+        transformedData.push({
+          ...shipment,
+          samples: samplesForTemperature,
+          temperature,
+          id: `${shipment.id}-${temperature}`,
+        });
+      });
+    });
+
+    return transformedData;
+  };
+
+  const transformedSampleShipments =
+    transformDataByTemperature(sampleShipments);
 
   const columns = [
     {
-      field: "number",
+      field: "reference",
       headerName: t("number"),
       minWidth: 100,
+      renderCell: (params) => (
+        <span
+          style={{ cursor: "pointer" }}
+          onClick={() => handleShipmentClick(params.row, navigate)}
+        >
+          {params.value}
+        </span>
+      ),
     },
     {
       field: "centerNumber",
       headerName: t("center"),
       minWidth: 100,
+      renderCell: (params) => {
+        try {
+          const address = JSON.parse(params.row.address);
+          return address.centerNumber || "";
+        } catch (error) {
+          console.error("Error parsing address:", error);
+          return "";
+        }
+      },
+    },
+    {
+      field: "status",
+      headerName: t("status"),
+      minWidth: 150,
     },
     {
       field: "city",
       headerName: t("city"),
-      minWidth: 150,
-      renderCell: (params) =>
-        params.value
-          .split(" ")
-          .map(
-            (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-          )
-          .join(" "),
+      minWidth: 130,
+      renderCell: (params) => {
+        try {
+          const address = JSON.parse(params.row.address);
+          return address.city || "";
+        } catch (error) {
+          console.error("Error parsing address:", error);
+          return "";
+        }
+      },
     },
     {
-      field: "patientCode",
+      field: "patient",
       headerName: t("patientCode"),
-      minWidth: 200,
+      minWidth: 150,
+      renderCell: (params) => {
+        try {
+          const samples = params.row.samples || [];
+          const patientNumbers = [
+            ...new Set(
+              samples.map((sample) => sample.patient?.number).filter(Boolean)
+            ),
+          ];
+
+          return patientNumbers.join(", ");
+        } catch (error) {
+          console.error("Error processing patient numbers:", error);
+          return "";
+        }
+      },
+    },
+    {
+      field: "shippingTemperature",
+      headerName: t("shippingTemperature"),
+      minWidth: 160,
+      renderCell: (params) => {
+        try {
+          const samples = params.row.samples || [];
+          const temperatures = [
+            ...new Set(
+              samples.map((sample) => sample.analysis?.Temperature?.name)
+            ),
+          ];
+
+          return temperatures.join(", ");
+        } catch (error) {
+          console.error("Error processing shipping temperatures:", error);
+          return ""; 
+        }
+      },
+      renderHeader: () => (
+        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+          {t("temperature")}
+        </div>
+      ),
     },
     {
       field: "sendingDate",
       headerName: t("sendingDate"),
       minWidth: 130,
+      renderCell: (params) => {
+        const date = params.value;
+        return date ? dayjs(date).format("DD/MM/YYYY") : "";
+      },
+      renderHeader: () => (
+        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
+          {t("orderDate")}
+          <br />
+          <span style={{ fontSize: "x-small" }}>(DD/MM/YYYY)</span>
+        </div>
+      ),
     },
     {
       field: "carrier",
       headerName: t("carrier"),
       minWidth: 130,
+      renderCell: (params) => {
+        const order = params.row.sampleShipmentOrders?.[0];
+        return order?.carrier || "";
+      },
     },
     {
       field: "airwaybill",
       headerName: t("airwaybill"),
       minWidth: 130,
-    },
-    {
-      field: "shippingTemperature",
-      headerName: t("shippingTemperature"),
-      minWidth: 130,
-      renderHeader: () => (
-        <div style={{ whiteSpace: "normal", lineHeight: "normal" }}>
-          {t("shippingTemperature")}
-        </div>
-      ),
+      renderCell: (params) => {
+        const order = params.row.sampleShipmentOrders?.[0];
+        return order?.airwaybill || "";
+      },
     },
     {
       field: "deliveryDate",
@@ -156,11 +236,7 @@ export const ScreenSampleShipments = (props) => {
       headerName: t("laboratory"),
       minWidth: 150,
     },
-    {
-      field: "status",
-      headerName: t("status"),
-      minWidth: 150,
-    },
+
     {
       field: "timePickupToDelivery",
       headerName: t("timePickupToDelivery"),
@@ -175,13 +251,33 @@ export const ScreenSampleShipments = (props) => {
       field: "conformity",
       headerName: t("conformity"),
       minWidth: 100,
+      renderCell: (params) => {
+        const order = params.row.sampleShipmentOrders?.[0];
+        if (order?.conformity === true) return t("Conform");
+        if (order?.conformity === false) return t("Not conform");
+        return "";
+      },
     },
     {
       field: "comment",
       headerName: t("comment"),
       minWidth: 150,
+      renderCell: (params) => {
+        const order = params.row.sampleShipmentOrders?.[0];
+        return order?.comment || "";
+      },
     },
   ];
+
+  React.useEffect(() => {
+    if (centerId) {
+      store.dispatch(getSampleShipmentsByCenter(centerId));
+    } else if (studyId) {
+      store.dispatch(getSampleShipmentsByStudy(studyId));
+    } else {
+      store.dispatch(getSampleShipments());
+    }
+  }, [centerId, studyId]);
 
   return (
     <Grid item xs={12}>
@@ -198,7 +294,7 @@ export const ScreenSampleShipments = (props) => {
               noRowsOverlay: NoRowOverlay,
               loadingOverlay: LinearProgress,
             }}
-            rows={samples}
+            rows={transformedSampleShipments}
             columns={columns}
             loading={isLoading}
             initialState={{

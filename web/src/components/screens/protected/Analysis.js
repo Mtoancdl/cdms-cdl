@@ -7,45 +7,19 @@ import * as React from "react";
 import { useSelector } from "react-redux";
 import LinearProgress from "@mui/material/LinearProgress";
 import { NoRowOverlay } from "../../table/NoRowOverlay";
-// import { store } from "../../../store";
-import { useLocation } from "react-router-dom";
+import { store } from "../../../store";
+import { useLocation, useNavigate } from "react-router-dom";
 import CSVDownloader from "../../ui/CSVDownloader";
 import { getToday } from "../../ui/utils/DateUtils";
 import { useTranslation } from "react-i18next";
 import { ModalAnalysis } from "../../modals/Analysis";
-// import { getAnalyses } from "../../../redux/actions/analysis";
+import { getAnalysesByStudy } from "../../../redux/actions/analysis";
 
 const SPACING = 50;
 
-const mockAnalyses = [
-  {
-    id: 1,
-    name: "BMC",
-    description: "20 slides per visit",
-    visits: ["C1D1", "C1D8"],
-    destination: "CDL",
-    shippingTemperature: "Room Temperature",
-  },
-  {
-    id: 2,
-    name: "PK",
-    description: "2 cryovials per timepoint",
-    visits: ["C1D8", "C1D15"],
-    destination: "3rd Part Lab",
-    shippingTemperature: "4°C",
-  },
-  {
-    id: 3,
-    name: "MTAP",
-    description: "1 FFPE Block per visit",
-    visits: ["C2D1", "C2D15"],
-    destination: "Internal Lab",
-    shippingTemperature: "Dry Ice",
-  },
-];
-
 export const ScreenAnalysis = (props) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const location = useLocation();
   const studyCode = location.state?.studyCode;
   const centerNumber = location.state?.centerNumber;
@@ -55,17 +29,49 @@ export const ScreenAnalysis = (props) => {
   const studyId = location.state?.studyId;
   const centerId = location.state?.centerId;
   const [visibleCreateEdit, setVisibleCreateEdit] = React.useState(false);
-  const analyses = mockAnalyses;
+  const analyses = useSelector((state) => state.analysis.analyses);
 
   const columns = React.useMemo(() => {
     return [
       { field: "name", headerName: t("name"), width: 200 },
-      { field: "description", headerName: t("description"), width: 300 },
-      { field: "visits", headerName: t("visits"), width: 200, renderCell: (params) => params.value.join(", ") },
-      { field: "destination", headerName: t("destination"), width: 200 },
-      { field: "shippingTemperature", headerName: t("shippingTemperature"), width: 200 },
+      { field: "description", headerName: t("description"), width: 200 },
+      {
+        field: "visits",
+        headerName: t("visits"),
+        width: 300,
+        renderCell: (params) =>
+          params.value && Array.isArray(params.value)
+            ? params.value.map((visit) => visit.name).join(", ")
+            : t("noVisits"), 
+      },
+      {
+        field: "Temperature",
+        headerName: t("shippingTemperature"),
+        width: 200,
+        renderCell: (params) =>
+          params.row.Temperature?.name || t("noTemperature"),
+      },
+      {
+        field: "isPrimary",
+        headerName: t("primary"),
+        width: 180,
+        renderCell: (params) =>
+          params.value ? t("primary") : t("primaryAndBackup"),
+      },
     ];
   }, [t]);
+
+  React.useEffect(() => {
+    const fetchData = async () => {
+      if (studyId) {
+        await store.dispatch(getAnalysesByStudy(studyId));
+      } else {
+        navigate("/studies");
+      }
+    };
+    fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [studyId]);
 
   return (
     <Grid item xs={12}>
@@ -127,7 +133,7 @@ export const ScreenAnalysis = (props) => {
             onClose={(refresh) => {
               setVisibleCreateEdit(false);
               if (refresh) {
-                console.log("Refresh data");
+                store.dispatch(getAnalysesByStudy(studyId));
               }
             }}
           ></ModalAnalysis>

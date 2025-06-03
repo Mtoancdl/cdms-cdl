@@ -12,6 +12,8 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
+import { createSampleShipmentOrder } from "../../../services/sampleShipmentOrderService";
+import { ListItemText } from "@mui/material";
 import { Typography } from "@mui/material";
 import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
@@ -25,119 +27,202 @@ import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import { printSampleShipmentOrder } from "../../ui/SamplePdfGenerator";
-
-const analyses = [
-  {
-    id: 1,
-    name: "PK for Irinotecan",
-    visitIds: ["C1D1", "C1D3", "C1D15", "Additional C1D14"],
-    shippingTemperature: "Dry Ice",
-    description: "1 tube /visit",
-    destination: "TPL",
-    primary: true,
-  },
-  {
-    id: 2,
-    name: "PK for Oxaliplatin",
-    visitIds: ["C1D1", "C1D3", "C1D15", "Additional C1D14"],
-    shippingTemperature: "4°C",
-    description: "2 tubes per timepoint",
-    destination: "CDL",
-    primary: false,
-  },
-  {
-    id: 3,
-    name: "Plasma",
-    visitIds: ["C1D9", "C2D1", "C4D1"],
-    shippingTemperature: "Room Temperature",
-    description: "1 tube /visit",
-    destination: "TPL",
-    primary: true,
-  },
-  {
-    id: 4,
-    name: "PBMC",
-    visitIds: ["C1D9", "C2D1", "C4D1"],
-    shippingTemperature: "Dry Ice",
-    description: "2 tubes per timepoint",
-    destination: "CDL",
-    primary: true,
-  },
-  {
-    id: 5,
-    name: "MRD",
-    visitIds: ["C1D9", "C2D1", "C4D1"],
-    shippingTemperature: "4°C",
-    description: "1 tube /visit",
-    destination: "TPL",
-    primary: true,
-  },
-  {
-    id: 6,
-    name: "BBMC",
-    visitIds: ["C1D9", "C2D1", "C4D1"],
-    shippingTemperature: "Room Temperature",
-    description: "2 tubes per timepoint",
-    destination: "CDL",
-    primary: true,
-  },
-];
+import { store } from "../../../store";
+import { getSampleShipment } from "../../../redux/actions/sampleShipment";
+import DownloadIcon from "@mui/icons-material/Download";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import { showSuccessAlert } from "../../ui/utils/AlertUtils";
 
 export const ScreenSampleShipmentSummary = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const studyId = location.state?.studyId;
+  const studyCode = location.state?.studyCode;
+  const centerId = location.state?.centerId;
+  const centerNumber = location.state?.centerNumber;
   const { t } = useTranslation();
+  const sampleShipment = useSelector(
+    (state) => state.sampleShipment.sampleShipment || {}
+  );
+  const sampleShipmentId = location.state?.sampleShipmentId;
   const user = useSelector((state) => state.user.user);
   const adminUser = user.role === "admin";
-  const savedData = location.state.savedData;
-  const fullAddress = AddressContactInfo({ order: savedData.address });
-  const [status, setStatus] = React.useState("Pending CDL Approval");
-  const [airwaybill, setAirwaybill] = React.useState("");
-  const [selectedFile, setSelectedFile] = React.useState("");
-  const [dateOfShipment, setDateOfShipment] = React.useState(
-    savedData.expectedShippingDate
+  const addressObj = sampleShipment.address
+    ? {
+        ...sampleShipment.address,
+        shippingAddress: `${sampleShipment.address.city || ""}${
+          sampleShipment.address.city && sampleShipment.address.country
+            ? ", "
+            : ""
+        }${sampleShipment.address.country || ""}`,
+      }
+    : {};
+
+  const fullAddress = AddressContactInfo({ order: addressObj });
+  const [sameDestination, setSameDestination] = React.useState(true);
+  const [shipmentDataFrames, setShipmentDataFrames] = React.useState([
+    {
+      carrier: "",
+      airwaybill: "",
+      dateOfShipment: sampleShipment.expectedShippingDate,
+      startTimeOfShipment: dayjs(sampleShipment.pickupStart, "HH:mm:ss"),
+      endTimeOfShipment: dayjs(sampleShipment.pickupEnd, "HH:mm:ss"),
+      selectedFile: null,
+      sampleIds: [],
+    },
+  ]);
+  const allSamples = React.useMemo(() => {
+    if (!sampleShipment.patients) return [];
+    return sampleShipment.patients.flatMap((patient) =>
+      (patient.samples || []).map((sample) => ({
+        ...sample,
+        id: sample.id,
+      }))
+    );
+  }, [sampleShipment.patients]);
+
+  React.useEffect(() => {
+    if (
+      shipmentDataFrames.length === 1 &&
+      allSamples.length > 0 &&
+      shipmentDataFrames[0].sampleIds.length !== allSamples.length
+    ) {
+      setShipmentDataFrames([
+        {
+          ...shipmentDataFrames[0],
+          sampleIds: allSamples.map((sample) => sample.id),
+        },
+      ]);
+    }
+    // eslint-disable-next-line
+  }, [allSamples, shipmentDataFrames.length]);
+
+  const handleAddFrame = () => {
+    setShipmentDataFrames([
+      ...shipmentDataFrames,
+      {
+        carrier: "",
+        airwaybill: "",
+        dateOfShipment: sampleShipment.expectedShippingDate,
+        startTimeOfShipment: dayjs(sampleShipment.pickupStart, "HH:mm:ss"),
+        endTimeOfShipment: dayjs(sampleShipment.pickupEnd, "HH:mm:ss"),
+        selectedFile: null,
+        sampleIds: [],
+      },
+    ]);
+  };
+
+  const handleRemoveFrame = (index) => {
+    const updatedFrames = shipmentDataFrames.filter((_, i) => i !== index);
+    setShipmentDataFrames(updatedFrames);
+  };
+
+  const handleFrameChange = (index, field, value) => {
+    const updatedFrames = [...shipmentDataFrames];
+    if (field === "startTimeOfShipment" || field === "endTimeOfShipment") {
+      const timeStr = dayjs.isDayjs(value) ? value.format("HH:mm") : "";
+      if (field === "endTimeOfShipment") {
+        const start = updatedFrames[index].startTimeOfShipment;
+        if (
+          start &&
+          timeStr &&
+          dayjs(timeStr, "HH:mm").isBefore(dayjs(start, "HH:mm"))
+        ) {
+          alert("End time cannot be before start time.");
+          return;
+        }
+        updatedFrames[index][field] = timeStr;
+      } else if (field === "startTimeOfShipment") {
+        updatedFrames[index][field] = timeStr;
+        const end = updatedFrames[index].endTimeOfShipment;
+        if (
+          !end ||
+          end === "" ||
+          dayjs(end, "HH:mm").isBefore(dayjs(timeStr, "HH:mm"))
+        ) {
+          const plus2 = dayjs.isDayjs(value)
+            ? value.add(2, "hour").format("HH:mm")
+            : "";
+          updatedFrames[index].endTimeOfShipment = plus2;
+        }
+      }
+    } else if (field === "dateOfShipment") {
+      updatedFrames[index][field] = dayjs.isDayjs(value)
+        ? value.format("YYYY-MM-DD")
+        : "";
+    } else {
+      updatedFrames[index][field] = value;
+    }
+    setShipmentDataFrames(updatedFrames);
+  };
+
+  const handleSampleAssign = (frameIndex, sampleIds) => {
+    const updatedFrames = [...shipmentDataFrames];
+    updatedFrames[frameIndex].sampleIds = sampleIds;
+    setShipmentDataFrames(updatedFrames);
+  };
+
+  const assignedSampleIdsPerFrame = shipmentDataFrames.map((_, index) =>
+    shipmentDataFrames.filter((_, i) => i !== index).flatMap((f) => f.sampleIds)
   );
-  const [startTimeOfShipment, setStartTimeOfShipment] = React.useState(dayjs());
-  const [endTimeOfShipment, setEndTimeOfShipment] = React.useState(
-    dayjs().add(3, "hour")
-  );
-  const [timeError, setTimeError] = React.useState("");
-  const [carrier, setCarrier] = React.useState("");
 
   const formatDate = (dateString) => {
     const options = { year: "numeric", month: "long", day: "numeric" };
     return new Date(dateString).toLocaleDateString(undefined, options);
   };
 
-  const handleConfirmClick = () => {
-    setStatus("Sample Shipment Order Confirmed");
+  const handleConfirmClick = async () => {
+    const orders = shipmentDataFrames.map((frame) => ({
+      sampleShipmentId: sampleShipment.id,
+      carrier: frame.carrier,
+      airwaybill: frame.airwaybill,
+      confirmedShippingDate: dayjs.isDayjs(frame.dateOfShipment) || null,
+      confirmedPickupStart: dayjs.isDayjs(frame.startTimeOfShipment)
+        ? frame.startTimeOfShipment.format("HH:mm")
+        : frame.startTimeOfShipment || null,
+      confirmedPickupEnd: dayjs.isDayjs(frame.endTimeOfShipment)
+        ? frame.endTimeOfShipment.format("HH:mm")
+        : frame.endTimeOfShipment || null,
+      sampleIds: frame.sampleIds,
+      status: "waiting for pickup",
+      conformity: true,
+      confirmedById: user.id,
+      deliveryPlace: "VELA Dx", // TO CHANGE LATER
+      confirmationDate: new Date().toISOString(),
+    }));
 
-    const shipmentData = {
-      savedData,
-      file: selectedFile,
-      airwaybill,
-      carrier,
-      dateOfShipment,
-      startTimeOfShipment: dayjs(startTimeOfShipment).format("HH:mm"),
-      endTimeOfShipment: dayjs(endTimeOfShipment).format("HH:mm"),
-      status,
-    };
-
-    navigate("/sample-shipments/confirmation-form", {
-      state: { shipmentData },
-    });
-  };
-
-  const handleImportClick = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      setSelectedFile(file.name);
-      console.log("File selected:", file);
-      //  save file logic
+    try {
+      for (const order of orders) {
+        await createSampleShipmentOrder(order);
+      }
+      showSuccessAlert(t("sampleShipmentOrderCreated"));
+      navigate("/sample-shipments/confirmation-form", {
+        state: {
+          sampleShipmentId: sampleShipment.id,
+        },
+      });
+    } catch (error) {
+      console.error("Error creating orders:", error);
+      alert("Error creating orders. Please try again.");
     }
   };
 
-  console.log(savedData);
+  const handleImportClick = (event, index) => {
+    const file = event.target.files[0];
+    if (file) {
+      const updatedFrames = [...shipmentDataFrames];
+      updatedFrames[index].selectedFile = file.name;
+      setShipmentDataFrames(updatedFrames);
+      console.log(`File selected for shipment ${index}:`, file);
+    }
+  };
+
+  React.useEffect(() => {
+    if (sampleShipmentId) {
+      store.dispatch(getSampleShipment(sampleShipmentId));
+    }
+  }, [sampleShipmentId]);
 
   return (
     <Grid container justifyContent="center">
@@ -147,42 +232,40 @@ export const ScreenSampleShipmentSummary = (props) => {
       >
         <Box sx={{ p: 2 }}>
           <Grid container spacing={2} alignItems="center">
-            <Grid item xs={6}>
+            <Grid item xs={4}>
               <TextField
                 label={t("shipmentNumber")}
-                value={savedData.shipmentNumber}
+                value={sampleShipment.reference}
                 InputProps={{
                   readOnly: true,
                 }}
                 fullWidth
               />
             </Grid>
-            <Grid item xs={6}>
+            <Grid item xs={4}>
               <TextField
                 label={t("status")}
-                value={status}
+                value={sampleShipment.status}
                 InputProps={{
                   readOnly: true,
                 }}
                 fullWidth
               />
             </Grid>
+            <Grid item xs={4}>
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={() => {
+                  printSampleShipmentOrder(sampleShipment);
+                }}
+                style={{ padding: "16px", width: "100%" }}
+                startIcon={<DownloadIcon />}
+              >
+                {t("shipmentOrderForm")}
+              </Button>
+            </Grid>
           </Grid>
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={() => {
-              const data = {
-                ...savedData,
-                address: fullAddress,
-                status,
-              };
-              printSampleShipmentOrder(data);
-            }}
-            style={{ padding: "16px 32px", margin: "16px" }}
-          >
-            {t("sampleShipmentOrder")}
-          </Button>
         </Box>
         <ReadOnlyTextField
           title={t("shippingAddress").toUpperCase()}
@@ -202,8 +285,8 @@ export const ScreenSampleShipmentSummary = (props) => {
             fullWidth
             sx={{ mt: 1, mb: 1 }}
           />
-          {savedData.patients &&
-            savedData.patients.map((patient, patientIndex) => (
+          {sampleShipment.patients &&
+            sampleShipment.patients.map((patient, patientIndex) => (
               <section
                 key={patientIndex}
                 style={{
@@ -213,7 +296,7 @@ export const ScreenSampleShipmentSummary = (props) => {
                 }}
                 id="patient-section"
               >
-                <h3>Patient ID {patient.selectedPatient}</h3>
+                <h3>Patient ID {patient.number}</h3>
                 <TableContainer component={Paper}>
                   <Table>
                     <TableHead>
@@ -221,41 +304,27 @@ export const ScreenSampleShipmentSummary = (props) => {
                         <TableCell>Analysis</TableCell>
                         <TableCell>Primary or Backup</TableCell>
                         <TableCell>Visits</TableCell>
-                        <TableCell>Destination</TableCell>
                         <TableCell>Shipping Temperature</TableCell>
                         <TableCell>Total Number of Samples</TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>
-                      {patient.analyses &&
-                        patient.analyses.map((analysis, analysisIndex) => (
-                          <TableRow key={analysisIndex}>
+                      {patient.samples &&
+                        patient.samples.map((sample, sampleIndex) => (
+                          <TableRow key={sampleIndex}>
+                            <TableCell>{sample.analysis.name}</TableCell>
                             <TableCell>
-                              {
-                                analyses.find(
-                                  (a) => a.id === analysis.selectedAnalysis
-                                )?.name
-                              }
-                            </TableCell>
-                            <TableCell>{analysis.analysisType}</TableCell>
-                            <TableCell>
-                              {analysis.selectedVisits.join(", ")}
+                              {sample.primary ? "Primary" : "Back Up"}
                             </TableCell>
                             <TableCell>
-                              {
-                                analyses.find(
-                                  (a) => a.id === analysis.selectedAnalysis
-                                )?.destination
-                              }
+                              {sample.visits
+                                ?.map((visit) => visit.name)
+                                .join(", ")}
                             </TableCell>
                             <TableCell>
-                              {
-                                analyses.find(
-                                  (a) => a.id === analysis.selectedAnalysis
-                                )?.shippingTemperature
-                              }
+                              {sample.analysis?.temperature.name}
                             </TableCell>
-                            <TableCell>{analysis.totalSamples}</TableCell>
+                            <TableCell>{sample.quantitySent}</TableCell>
                           </TableRow>
                         ))}
                     </TableBody>
@@ -278,13 +347,11 @@ export const ScreenSampleShipmentSummary = (props) => {
             <Grid item xs={12}>
               <p>
                 <strong>Expected Shipping Date:</strong>{" "}
-                {formatDate(savedData.expectedShippingDate)} between{" "}
-                {savedData.pickUpSampleStartTime} and{" "}
-                {savedData.pickUpSampleEndTime}
+                {formatDate(sampleShipment.expectedShippingDate)} between{" "}
+                {sampleShipment.pickupStart} and {sampleShipment.pickupEnd}
               </p>
             </Grid>
           </Grid>
-
           {adminUser && (
             <Grid
               container
@@ -292,105 +359,357 @@ export const ScreenSampleShipmentSummary = (props) => {
               sx={{
                 border: "2px solid #c9c9c9",
                 alignItems: "flex-start",
-                maxWidth: "95%",
+
                 margin: "0 auto",
               }}
             >
-              <Grid item xs={4}>
-                <FormControl fullWidth>
-                  <InputLabel>{t("carrier")}</InputLabel>
-                  <Select
-                    label={t("carrier")}
-                    value={carrier}
-                    onChange={(e) => setCarrier(e.target.value)}
-                    name="carrier"
-                  >
-                    <MenuItem value="GoPak">GoPak</MenuItem>
-                    <MenuItem value="QuickSTAT">QuickSTAT</MenuItem>
-                    <MenuItem value="Transcourrier">Transcourrier</MenuItem>
-                  </Select>
-                </FormControl>
-              </Grid>
-              <Grid item xs={2}>
-                <TextField
-                  label={t("airwaybillNumber")}
-                  value={airwaybill}
-                  onChange={(e) => setAirwaybill(e.target.value)}
-                  variant="outlined"
+              <Grid item xs={12}>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={sameDestination}
+                      onChange={(e) => {
+                        setSameDestination(e.target.checked);
+                        if (e.target.checked) {
+                          setShipmentDataFrames([
+                            {
+                              carrier: "",
+                              airwaybill: "",
+                              dateOfShipment:
+                                sampleShipment.expectedShippingDate,
+                              startTimeOfShipment: dayjs(
+                                sampleShipment.pickupStart,
+                                "HH:mm:ss"
+                              ),
+                              endTimeOfShipment: dayjs(
+                                sampleShipment.pickupEnd,
+                                "HH:mm:ss"
+                              ),
+                              selectedFile: null,
+                              sampleIds: allSamples.map((sample) => sample.id),
+                            },
+                          ]);
+                        }
+                      }}
+                      color="primary"
+                    />
+                  }
+                  label={t("sameShipmentForAll")}
                 />
               </Grid>
-              <Grid item xs={6}>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  component="label"
-                  style={{ padding: "16px" }}
-                >
-                  {selectedFile ? selectedFile : t("importAirwaybill")}
-                  <input
-                    type="file"
-                    accept=".pdf,.jpeg,.jpg,.png"
-                    hidden
-                    onChange={handleImportClick}
-                  />
-                </Button>
-                {!selectedFile && (
-                  <Typography
-                    variant="body2"
-                    color="textSecondary"
-                    sx={{ marginTop: "8px" }}
-                  >
-                    (Accepted formats: .pdf, .jpeg, .jpg, .png)
-                  </Typography>
-                )}
-              </Grid>
 
-              <Grid item xs={12}>
-                <Typography variant="body1" gutterBottom>
-                  Pick up date and time:
-                </Typography>
-              </Grid>
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <Grid container spacing={1} sx={{ ml: 1 }}>
-                  <CustomDatePicker
-                    label={t("dateOfShipment")}
-                    value={dateOfShipment}
-                    minDate={new Date()}
-                    onChange={(date) => setDateOfShipment(date)}
-                  />
-                  <Grid item xs={3}>
-                    <TimePicker
-                      label={t("startTime")}
-                      value={startTimeOfShipment}
-                      ampm={false}
-                      onChange={(time) => setStartTimeOfShipment(time)}
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          error: !!timeError,
-                          helperText: timeError,
-                        },
-                      }}
+              {sameDestination ? (
+                <Grid container spacing={2} sx={{ mb: 2, ml: 2 }}>
+                  <Grid item xs={4}>
+                    <FormControl fullWidth>
+                      <InputLabel>{t("carrier")}</InputLabel>
+                      <Select
+                        label={t("carrier")}
+                        value={shipmentDataFrames[0].carrier}
+                        onChange={(e) =>
+                          handleFrameChange(0, "carrier", e.target.value)
+                        }
+                      >
+                        <MenuItem value="GoPak">GoPak</MenuItem>
+                        <MenuItem value="QuickSTAT">QuickSTAT</MenuItem>
+                        <MenuItem value="Transcourrier">Transcourrier</MenuItem>
+                      </Select>
+                    </FormControl>
+                  </Grid>
+                  <Grid item xs={2}>
+                    <TextField
+                      label={t("airwaybillNumber")}
+                      value={shipmentDataFrames[0].airwaybill}
+                      onChange={(e) =>
+                        handleFrameChange(0, "airwaybill", e.target.value)
+                      }
+                      variant="outlined"
                     />
                   </Grid>
-                  <Grid item xs={3}>
-                    <TimePicker
-                      label={t("endTime")}
-                      value={endTimeOfShipment}
-                      ampm={false}
-                      onChange={(time) => setEndTimeOfShipment(time)}
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          error: !!timeError,
-                          helperText: timeError,
-                        },
-                      }}
+                  <Grid item xs={6}>
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      component="label"
+                      style={{ padding: "16px" }}
+                    >
+                      {shipmentDataFrames[0].selectedFile
+                        ? shipmentDataFrames[0].selectedFile
+                        : t("importAirwaybill")}
+                      <input
+                        type="file"
+                        accept=".pdf,.jpeg,.jpg,.png"
+                        hidden
+                        onChange={(event) => handleImportClick(event, 0)}
+                      />
+                    </Button>
+                    {!shipmentDataFrames[0].selectedFile && (
+                      <Typography
+                        variant="body2"
+                        color="textSecondary"
+                        sx={{ marginTop: "8px" }}
+                      >
+                        (Accepted formats: .pdf, .jpeg, .jpg, .png)
+                      </Typography>
+                    )}
+                  </Grid>
+                  <Grid item xs={12}>
+                    <Typography variant="body1" gutterBottom>
+                      Pick up date and time:
+                    </Typography>
+                  </Grid>
+
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <CustomDatePicker
+                      label={t("dateOfShipment")}
+                      value={shipmentDataFrames[0].dateOfShipment}
+                      minDate={new Date()}
+                      onChange={(date) =>
+                        handleFrameChange(0, "dateOfShipment", date)
+                      }
                     />
+                  </LocalizationProvider>
+                  <Grid item xs={3}>
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                      <TimePicker
+                        label={t("startTime")}
+                        value={shipmentDataFrames[0].startTimeOfShipment}
+                        ampm={false}
+                        onChange={(time) =>
+                          handleFrameChange(0, "startTimeOfShipment", time)
+                        }
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                          },
+                        }}
+                      />
+                    </LocalizationProvider>
+                  </Grid>
+                  <Grid item xs={3}>
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                      <TimePicker
+                        label={t("endTime")}
+                        value={shipmentDataFrames[0].endTimeOfShipment}
+                        ampm={false}
+                        onChange={(time) =>
+                          handleFrameChange(0, "endTimeOfShipment", time)
+                        }
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                          },
+                        }}
+                      />
+                    </LocalizationProvider>
                   </Grid>
                 </Grid>
-              </LocalizationProvider>
+              ) : (
+                shipmentDataFrames.map((frame, index) => (
+                  <Grid
+                    container
+                    spacing={2}
+                    sx={{
+                      m: 2,
+                      backgroundColor: "#f5f5f5",
+                      padding: "16px",
+                      borderRadius: "8px",
+                    }}
+                    key={index}
+                  >
+                    <Grid item xs={4}>
+                      <FormControl fullWidth>
+                        <InputLabel>{t("carrier")}</InputLabel>
+                        <Select
+                          label={t("carrier")}
+                          value={frame.carrier}
+                          onChange={(e) =>
+                            handleFrameChange(index, "carrier", e.target.value)
+                          }
+                        >
+                          <MenuItem value="GoPak">GoPak</MenuItem>
+                          <MenuItem value="QuickSTAT">QuickSTAT</MenuItem>
+                          <MenuItem value="Transcourrier">
+                            Transcourrier
+                          </MenuItem>
+                        </Select>
+                      </FormControl>
+                    </Grid>
+                    <Grid item xs={2}>
+                      <TextField
+                        label={t("airwaybillNumber")}
+                        value={frame.airwaybill}
+                        onChange={(e) =>
+                          handleFrameChange(index, "airwaybill", e.target.value)
+                        }
+                        variant="outlined"
+                      />
+                    </Grid>
+                    <Grid item xs={6}>
+                      <Button
+                        variant="contained"
+                        color="primary"
+                        component="label"
+                        style={{ padding: "16px" }}
+                      >
+                        {frame.selectedFile
+                          ? frame.selectedFile
+                          : t("importAirwaybill")}
+                        <input
+                          type="file"
+                          accept=".pdf,.jpeg,.jpg,.png"
+                          hidden
+                          onChange={(event) => handleImportClick(event, index)}
+                        />
+                      </Button>
+                      {!frame.selectedFile && (
+                        <Typography
+                          variant="body2"
+                          color="textSecondary"
+                          sx={{ marginTop: "8px" }}
+                        >
+                          (Accepted formats: .pdf, .jpeg, .jpg, .png)
+                        </Typography>
+                      )}
+                    </Grid>
+                    <Grid item xs={12}>
+                      <Typography variant="body1" gutterBottom>
+                        Pick up date and time:
+                      </Typography>
+                    </Grid>
+                    <Grid item xs={6}>
+                      <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        <CustomDatePicker
+                          label={t("dateOfShipment")}
+                          value={frame.dateOfShipment}
+                          minDate={new Date()}
+                          onChange={(date) =>
+                            handleFrameChange(index, "dateOfShipment", date)
+                          }
+                        />
+                      </LocalizationProvider>
+                    </Grid>
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                      <Grid item xs={3}>
+                        <TimePicker
+                          label={t("startTime")}
+                          value={
+                            frame.startTimeOfShipment
+                              ? dayjs(frame.startTimeOfShipment, "HH:mm")
+                              : null
+                          }
+                          ampm={false}
+                          onChange={(time) =>
+                            handleFrameChange(
+                              index,
+                              "startTimeOfShipment",
+                              time
+                            )
+                          }
+                          slotProps={{
+                            textField: {
+                              fullWidth: true,
+                            },
+                          }}
+                        />
+                      </Grid>
+                      <Grid item xs={3}>
+                        <TimePicker
+                          label={t("endTime")}
+                          value={
+                            frame.endTimeOfShipment
+                              ? dayjs(frame.endTimeOfShipment, "HH:mm")
+                              : null
+                          }
+                          ampm={false}
+                          onChange={(time) =>
+                            handleFrameChange(index, "endTimeOfShipment", time)
+                          }
+                          slotProps={{
+                            textField: {
+                              fullWidth: true,
+                            },
+                          }}
+                        />
+                      </Grid>
+                    </LocalizationProvider>
+                    <FormControl fullWidth sx={{ mt: 2 }}>
+                      <InputLabel>{t("assignSamples")}</InputLabel>
+                      <Select
+                        multiple
+                        label={t("assignSamples")}
+                        value={frame.sampleIds}
+                        onChange={(e) =>
+                          handleSampleAssign(index, e.target.value)
+                        }
+                        renderValue={(selected) =>
+                          selected
+                            .map((id) => {
+                              const sample = allSamples.find(
+                                (sample) => sample.id === id
+                              );
+                              const analysis =
+                                sample?.analysis?.name || `Sample ${id}`;
+                              const temp = sample?.analysis?.temperature?.name
+                                ? ` (${sample.analysis.temperature.name})`
+                                : "";
+                              return `${analysis}${temp}`;
+                            })
+                            .join(", ")
+                        }
+                      >
+                        {allSamples
+                          .filter(
+                            (sample) =>
+                              !assignedSampleIdsPerFrame[index].includes(
+                                sample.id
+                              ) || frame.sampleIds.includes(sample.id)
+                          )
+                          .map((sample) => (
+                            <MenuItem key={sample.id} value={sample.id}>
+                              <Checkbox
+                                checked={frame.sampleIds.includes(sample.id)}
+                              />
+                              <ListItemText
+                                primary={
+                                  `${
+                                    sample.analysis?.name ||
+                                    `Sample ${sample.id}`
+                                  }` +
+                                  (sample.analysis?.temperature?.name
+                                    ? ` (${sample.analysis.temperature.name})`
+                                    : "")
+                                }
+                              />
+                            </MenuItem>
+                          ))}
+                      </Select>
+                    </FormControl>
 
+                    <Grid item xs={12} sx={{ textAlign: "right" }}>
+                      <Button
+                        variant="outlined"
+                        color="secondary"
+                        onClick={() => handleRemoveFrame(index)}
+                      >
+                        {t("removeShipment")}
+                      </Button>
+                    </Grid>
+                  </Grid>
+                ))
+              )}
+              {!sameDestination && (
+                <Box sx={{ textAlign: "center", mt: 2, ml: 2 }}>
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={handleAddFrame}
+                  >
+                    {t("addNewShipment")}
+                  </Button>
+                </Box>
+              )}
+              <Grid item xs={4}></Grid>
               <Grid
                 item
                 xs={12}
@@ -409,8 +728,12 @@ export const ScreenSampleShipmentSummary = (props) => {
           )}
           <UserInfo
             title={t("personRequestingShipment").toUpperCase()}
-            user={savedData.user}
-            date={new Date().toLocaleDateString()}
+            user={sampleShipment.user}
+            date={
+              sampleShipment.sendingDate
+                ? dayjs(sampleShipment.sendingDate).format("DD MMM YYYY")
+                : ""
+            }
           />
         </Box>
       </Paper>

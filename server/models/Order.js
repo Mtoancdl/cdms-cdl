@@ -158,7 +158,6 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "UserId",
         as: "placedBy",
       });
-
       // One order is confirmed by one user
       models.Order.belongsTo(models.User, {
         foreignKey: "confirmedById",

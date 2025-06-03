@@ -3,23 +3,23 @@ import { instance } from "../axios";
 export const updateProductionStatus = async (
   productionId,
   status,
-  centerId = null,
-  shipmentId = null,
-  comment = null
+  centerId = undefined,
+  shipmentId = undefined,
+  comment = undefined
 ) => {
   const data = {
     status: status,
   };
 
-  if (centerId) {
+  if (centerId !== undefined) {
     data.centerId = centerId;
   }
 
-  if (shipmentId) {
+  if (shipmentId !== undefined) {
     data.shipmentId = shipmentId;
   }
 
-  if (comment) {
+  if (comment !== undefined) {
     data.comment = comment;
   }
 

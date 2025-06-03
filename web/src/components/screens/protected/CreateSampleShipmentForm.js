@@ -10,7 +10,6 @@ import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import CustomDatePicker from "../../ui/utils/CustomDatePicker";
 import { MenuItem, Select } from "@mui/material";
-import UserInfo from "../../ui/UserInfo";
 import { store } from "../../../store";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
@@ -27,63 +26,12 @@ import {
 } from "@mui/material";
 import dayjs from "dayjs";
 import { getCenterData } from "../../../redux/actions/center";
+import { getAnalysesByStudy } from "../../../redux/actions/analysis";
+import {
+  getPatientByCenter,
+  createPatient,
+} from "../../../services/patientService";
 
-const analyses = [
-  {
-    id: 1,
-    name: "PK for Irinotecan",
-    visitIds: ["C1D1", "C1D3", "C1D15", "Additional C1D14"],
-    shippingTemperature: "Dry Ice",
-    description: "1 tube /visit",
-    destination: "TPL",
-    primary: true,
-  },
-  {
-    id: 2,
-    name: "PK for Oxaliplatin",
-    visitIds: ["C1D1", "C1D3", "C1D15", "Additional C1D14"],
-    shippingTemperature: "4°C",
-    description: "2 tubes per timepoint",
-    destination: "CDL",
-    primary: false,
-  },
-  {
-    id: 3,
-    name: "Plasma",
-    visitIds: ["C1D9", "C2D1", "C4D1"],
-    shippingTemperature: "Room Temperature",
-    description: "1 tube /visit",
-    destination: "TPL",
-    primary: true,
-  },
-  {
-    id: 4,
-    name: "PBMC",
-    visitIds: ["C1D9", "C2D1", "C4D1"],
-    shippingTemperature: "Dry Ice",
-    description: "2 tubes per timepoint",
-    destination: "CDL",
-    primary: true,
-  },
-  {
-    id: 5,
-    name: "MRD",
-    visitIds: ["C1D9", "C2D1", "C4D1"],
-    shippingTemperature: "4°C",
-    description: "1 tube /visit",
-    destination: "TPL",
-    primary: true,
-  },
-  {
-    id: 6,
-    name: "BBMC",
-    visitIds: ["C1D9", "C2D1", "C4D1"],
-    shippingTemperature: "Room Temperature",
-    description: "2 tubes per timepoint",
-    destination: "CDL",
-    primary: true,
-  },
-];
 const roundToNearest30Minutes = (time) => {
   const minutes = time.minute();
   const roundedMinutes = Math.round(minutes / 30) * 30;
@@ -97,7 +45,12 @@ export const ScreenCreateSampleShipmentForm = () => {
   const user = useSelector((state) => state.user.user);
   const centerNumber = location.state?.centerNumber;
   const centerId = location.state?.centerId;
+  const initialShipment = location.state?.initialShipment;
+  console.log("initialShipment", initialShipment);
   const center = useSelector((state) => state.center.center);
+  const studyId = location.state?.studyId;
+  const analyses = useSelector((state) => state.analysis.analyses);
+  const [patientsFromCenter, setPatientsFromCenter] = React.useState([]);
   const [hospital, setHospital] = React.useState("");
   const [ward, setWard] = React.useState("");
   const [building, setBuilding] = React.useState("");
@@ -107,7 +60,7 @@ export const ScreenCreateSampleShipmentForm = () => {
   const [contactPhone, setContactPhone] = React.useState("");
   const [contactEmail, setContactEmail] = React.useState("");
   const [expectedShippingDate, setExpectedShippingDate] = React.useState(
-    new Date()
+    new Date(new Date().setDate(new Date().getDate() + 3))
   );
   const [pickUpSampleStartTime, setPickUpSampleStartTime] = React.useState(
     roundToNearest30Minutes(dayjs())
@@ -123,12 +76,12 @@ export const ScreenCreateSampleShipmentForm = () => {
   const [patients, setPatients] = React.useState([
     {
       selectedPatient: "",
-      analyses: [
+      samples: [
         {
           selectedAnalysis: "",
           selectedVisits: [],
           totalSamples: "",
-          analysisType: "",
+          sampleType: "",
         },
       ],
     },
@@ -138,12 +91,37 @@ export const ScreenCreateSampleShipmentForm = () => {
   const [errorMessage, setErrorMessage] = React.useState("");
   const [shippingAddress, setShippingAddress] = React.useState("");
 
-  React.useEffect(() => {
-    setHospital(center?.hospital || "");
-    setWard(center?.ward || "");
-    setBuilding(center?.building || "");
-    setStreet(center?.street || "");
+React.useEffect(() => {
+  if (initialShipment) {
+    // Set patients
+    setPatients(initialShipment.patients || []);
+
+    // Set address details from initialShipment
+    const address = initialShipment.address || {};
+    setHospital(address.hospital || "");
+    setWard(address.ward || "");
+    setBuilding(address.building || "");
+    setStreet(address.street || "");
+    setFloor(address.floor || "");
+    setCity(address.city || "");
+    setZipcode(address.zipcode || "");
+    setCountry(address.country || "");
+    setContactName(address.contactName || "");
+    setContactPhone(address.contactPhone || "");
+    setContactEmail(address.contactEmail || "");
+
+    // Set shipment details
+    setExpectedShippingDate(new Date(initialShipment.expectedShippingDate));
+    setPickUpSampleStartTime(dayjs(initialShipment.pickUpSampleStartTime, "HH:mm"));
+    setPickUpSampleEndTime(dayjs(initialShipment.pickUpSampleEndTime, "HH:mm"));
+  } else if (center) {
+    // Fallback to center data if initialShipment is not available
+    setHospital(center?.sampleHospital || "");
+    setWard(center?.sampleWard || "");
+    setBuilding(center?.sampleBuilding || "");
+    setStreet(center?.sampleStreet || "");
     setCity(center?.city || "");
+    setFloor(center?.sampleFloor || "");
     setZipcode(center?.zipcode || "");
     setCountry(center?.country || "");
     setContactPhone(center?.contactPhone || "");
@@ -151,15 +129,26 @@ export const ScreenCreateSampleShipmentForm = () => {
       center?.contactName ? center.contactName.replace(/,\s*/, " ") : ""
     );
     setContactEmail(center?.contactEmail || "");
-  }, [center]);
+  }
+}, [initialShipment, center]);
 
   React.useEffect(() => {
     if (centerId) {
       store.dispatch(getCenterData(centerId));
+      store.dispatch(getAnalysesByStudy(studyId));
+      const fetchPatients = async () => {
+        try {
+          const patients = await getPatientByCenter(centerId);
+          setPatientsFromCenter(patients);
+        } catch (error) {
+          console.error("Error fetching patients from center:", error);
+        }
+      };
+      fetchPatients();
     }
   }, [centerId]);
 
-  const handleSaveClick = () => {
+  const handleSaveClick = async () => {
     let isValid = true;
     let errorMessage = "";
 
@@ -167,69 +156,91 @@ export const ScreenCreateSampleShipmentForm = () => {
       isValid = false;
       errorMessage = "At least one patient is required.";
     } else {
-      patients.forEach((section, patientIndex) => {
+      for (const section of patients) {
         if (!section.selectedPatient || section.selectedPatient.trim() === "") {
           isValid = false;
-          errorMessage = `Patient ${patientIndex + 1} must have an ID.`;
-        } else if (!section.analyses || section.analyses.length === 0) {
+          errorMessage = "Each patient must have a valid ID.";
+          break;
+        }
+
+        if (!section.samples || section.samples.length === 0) {
           isValid = false;
           errorMessage = `Patient ID ${
             section.selectedPatient || "N/A"
-          } must have at least one analysis.`;
-        } else {
-          section.analyses.forEach((analysis, analysisIndex) => {
-            if (
-              !analysis.selectedVisits ||
-              analysis.selectedVisits.length === 0
-            ) {
-              isValid = false;
-              errorMessage = `Analysis for patient ID ${
-                section.selectedPatient || "N/A"
-              } must have visits selected.`;
-            }
-            if (!analysis.totalSamples || analysis.totalSamples === "") {
-              isValid = false;
-              errorMessage = `All analysis for patient ID ${
-                section.selectedPatient || "N/A"
-              } must have the total number of samples specified.`;
-            }
-          });
+          } must have at least one sample.`;
+          break;
         }
-      });
+
+        for (const sample of section.samples) {
+          if (!sample.selectedVisits || sample.selectedVisits.length === 0) {
+            isValid = false;
+            errorMessage = `Sample for patient ID ${
+              section.selectedPatient || "N/A"
+            } must have visits selected.`;
+            break;
+          }
+          if (!sample.totalSamples || sample.totalSamples === "") {
+            isValid = false;
+            errorMessage = `All samples for patient ID ${
+              section.selectedPatient || "N/A"
+            } must have the total number of samples specified.`;
+            break;
+          }
+        }
+      }
     }
+
     if (!isValid) {
       setErrorMessage(errorMessage);
       return;
     }
-    setShippingAddress(`${city} ${country}`);
+
+    const updatedPatients = [...patients];
+    for (const section of updatedPatients) {
+      if (section.isNew) {
+        try {
+          const newPatient = await createPatient({
+            number: section.selectedPatient,
+            centerId,
+          });
+          section.patientId = newPatient.id;
+          section.isNew = false;
+        } catch (error) {
+          console.error("Error creating new patient:", error);
+          setErrorMessage("Failed to create new patient. Please try again.");
+          return;
+        }
+      }
+    }
+
+    // Prepare shipment data
     const shipmentData = {
-      shipmentNumber: "001", // ADD SHIPMENT NUMBER IN THE BACKEND
-      patients,
+      shipmentNumber: "001", // ADD SHIPMENT NUMBER GENERATION IN THE BACKEND LATER
+      patients: updatedPatients,
       expectedShippingDate,
       pickUpSampleStartTime: dayjs(pickUpSampleStartTime).format("HH:mm"),
       pickUpSampleEndTime: dayjs(pickUpSampleEndTime).format("HH:mm"),
       centerNumber,
       user,
       address: {
+        centerNumber,
         street,
-        city,
-        zipcode,
-        country,
         hospital,
         ward,
         building,
         floor,
-        shippingAddress,
+        city,
+        zipcode,
+        country,
         contactName,
         contactPhone,
         contactEmail,
       },
     };
-    const savedData = shipmentData;
+    console.log("shipmentData", shipmentData);
 
-    console.log("savedData", savedData);
-    navigate("/sample-shipments/summary", {
-      state: { savedData },
+    navigate("/sample-shipments/confirm", {
+      state: { shipmentData, centerId, centerNumber, studyId },
     });
   };
 
@@ -238,24 +249,23 @@ export const ScreenCreateSampleShipmentForm = () => {
       ...patients,
       {
         selectedPatient: "",
-        analyses: [
+        samples: [
           {
             selectedAnalysis: "",
             selectedVisits: [],
             totalSamples: "",
-            analysisType: "",
+            sampleType: "",
           },
         ],
       },
     ]);
   };
 
-  const handleAnalysisChange = (patientIndex, analysisIndex, event) => {
+  const handleAnalysisChange = (patientIndex, sampleIndex, event) => {
     const newPatientSections = [...patients];
-    newPatientSections[patientIndex].analyses[analysisIndex].selectedAnalysis =
+    newPatientSections[patientIndex].samples[sampleIndex].selectedAnalysis =
       event.target.value;
-    newPatientSections[patientIndex].analyses[analysisIndex].selectedVisits =
-      [];
+    newPatientSections[patientIndex].samples[sampleIndex].selectedVisits = [];
     setPatients(newPatientSections);
   };
 
@@ -267,44 +277,58 @@ export const ScreenCreateSampleShipmentForm = () => {
 
   const handlePatientChange = (index, event) => {
     const newPatientSections = [...patients];
-    newPatientSections[index].selectedPatient = event.target.value;
+    const enteredPatientNumber = event.target.value.trim();
+
+    const existingPatient = patientsFromCenter.find(
+      (patient) => patient.number === enteredPatientNumber
+    );
+
+    if (existingPatient) {
+      newPatientSections[index].selectedPatient = existingPatient.number;
+      newPatientSections[index].patientId = existingPatient.id;
+      newPatientSections[index].isNew = false;
+    } else {
+      newPatientSections[index].selectedPatient = enteredPatientNumber;
+      newPatientSections[index].patientId = null;
+      newPatientSections[index].isNew = true;
+    }
+
     setPatients(newPatientSections);
   };
 
-  const handleVisitChange = (patientIndex, analysisIndex, event) => {
+  const handleVisitChange = (patientIndex, sampleIndex, event) => {
     const {
       target: { value },
     } = event;
 
     const newPatientSections = [...patients];
-    const selectedVisits = typeof value === "string" ? value.split(",") : value;
+    const selectedVisitIds =
+      typeof value === "string" ? value.split(",") : value;
 
-    const currentAnalysis =
-      newPatientSections[patientIndex].analyses[analysisIndex];
+    const currentSample = newPatientSections[patientIndex].samples[sampleIndex];
 
-    // Get visits already selected for the same analysis and the same radio choice
-    const sameChoiceVisits = newPatientSections[patientIndex].analyses
+    // Get visits already selected for the same sample and the same radio choice
+    const sameChoiceVisitIds = newPatientSections[patientIndex].samples
       .filter(
-        (analysis, index) =>
-          index !== analysisIndex &&
-          analysis.selectedAnalysis === currentAnalysis.selectedAnalysis &&
-          analysis.analysisType === currentAnalysis.analysisType
+        (sample, index) =>
+          index !== sampleIndex &&
+          sample.selectedAnalysis === currentSample.selectedAnalysis &&
+          sample.sampleType === currentSample.sampleType
       )
-      .flatMap((analysis) => analysis.selectedVisits);
+      .flatMap((sample) => sample.selectedVisits);
 
-    // Filter out visits already selected for the same analysis and the same radio choice
-    currentAnalysis.selectedVisits = selectedVisits.filter(
-      (visit) => !sameChoiceVisits.includes(visit)
+    // Filter out visits already selected for the same sample and the same radio choice
+    currentSample.selectedVisits = selectedVisitIds.filter(
+      (visitId) => !sameChoiceVisitIds.includes(visitId)
     );
 
     setPatients(newPatientSections);
   };
 
-  const handleSampleChange = (patientIndex, analysisIndex, event) => {
+  const handleSampleChange = (patientIndex, sampleIndex, event) => {
     const value = Math.max(0, event.target.value); // min value 0
     const newPatientSections = [...patients];
-    newPatientSections[patientIndex].analyses[analysisIndex].totalSamples =
-      value;
+    newPatientSections[patientIndex].samples[sampleIndex].totalSamples = value;
     setPatients(newPatientSections);
   };
 
@@ -314,17 +338,17 @@ export const ScreenCreateSampleShipmentForm = () => {
     patients.forEach((patient, patientIndex) => {
       const visitMap = {};
 
-      patient.analyses.forEach((analysis, analysisIndex) => {
-        if (analysis.selectedAnalysis && analysis.selectedVisits.length > 0) {
-          analysis.selectedVisits.forEach((visit) => {
-            const key = `${analysis.selectedAnalysis}-${visit}`;
+      patient.samples.forEach((sample, sampleIndex) => {
+        if (sample.selectedAnalysis && sample.selectedVisits.length > 0) {
+          sample.selectedVisits.forEach((visit) => {
+            const key = `${sample.selectedAnalysis}-${visit}`;
             if (!visitMap[key]) {
               visitMap[key] = [];
             }
             visitMap[key].push({
-              type: analysis.analysisType,
+              type: sample.sampleType,
               patientIndex,
-              analysisIndex,
+              sampleIndex,
             });
           });
         }
@@ -339,7 +363,7 @@ export const ScreenCreateSampleShipmentForm = () => {
             analysis: key.split("-")[0],
             visit: key.split("-")[1],
             patientIndex: entries[0].patientIndex,
-            analysisIndex: entries[0].analysisIndex,
+            sampleIndex: entries[0].sampleIndex,
           });
         }
       });
@@ -350,27 +374,27 @@ export const ScreenCreateSampleShipmentForm = () => {
 
   const handleAddAnalysisClick = (patientIndex) => {
     const newPatientSections = [...patients];
-    newPatientSections[patientIndex].analyses =
-      newPatientSections[patientIndex].analyses || [];
-    newPatientSections[patientIndex].analyses.push({
+    newPatientSections[patientIndex].samples =
+      newPatientSections[patientIndex].samples || [];
+    newPatientSections[patientIndex].samples.push({
       selectedAnalysis: "",
       selectedVisits: [],
       totalSamples: "",
-      analysisType: "",
+      sampleType: "",
     });
     setPatients(newPatientSections);
   };
 
-  const handleAnalysisTypeChange = (patientIndex, analysisIndex, event) => {
+  const handleSampleTypeChange = (patientIndex, sampleIndex, event) => {
     const newPatientSections = [...patients];
-    newPatientSections[patientIndex].analyses[analysisIndex].analysisType =
+    newPatientSections[patientIndex].samples[sampleIndex].sampleType =
       event.target.value;
     setPatients(newPatientSections);
   };
 
-  const handleRemoveAnalysisClick = (patientIndex, analysisIndex) => {
+  const handleRemoveAnalysisClick = (patientIndex, sampleIndex) => {
     const newPatientSections = [...patients];
-    newPatientSections[patientIndex].analyses.splice(analysisIndex, 1);
+    newPatientSections[patientIndex].samples.splice(sampleIndex, 1);
     setPatients(newPatientSections);
   };
 
@@ -388,7 +412,7 @@ export const ScreenCreateSampleShipmentForm = () => {
       newValue &&
       dayjs(newValue).isBefore(dayjs(pickUpSampleStartTime).add(1, "hour"))
     ) {
-      setTimeError(t("End time must be at least 1 hour after start time"));
+      setTimeError(t("endTimeAfterStart"));
     } else {
       setPickUpSampleEndTime(newValue);
       setTimeError("");
@@ -482,60 +506,97 @@ export const ScreenCreateSampleShipmentForm = () => {
                   marginTop: "16px",
                 }}
               >
-                <FormControl>
-                  <TextField
-                    label="Patient ID"
-                    type="text"
-                    value={section.selectedPatient}
-                    onChange={(event) =>
-                      handlePatientChange(patientIndex, event)
-                    }
-                    variant="outlined"
-                    margin="normal"
-                    fullWidth
-                    sx={{ backgroundColor: "white" }}
-                  />
+                <FormControl fullWidth>
+                  <Grid container alignItems="center" spacing={2}>
+                    {/* Patient ID Input */}
+                    <Grid item xs={6}>
+                      <TextField
+                        label="Patient ID"
+                        type="text"
+                        value={section.selectedPatient}
+                        onChange={(event) =>
+                          handlePatientChange(patientIndex, event)
+                        }
+                        variant="outlined"
+                        margin="normal"
+                        fullWidth
+                        sx={{ backgroundColor: "white" }}
+                      />
+                    </Grid>
+
+                    {/* Note (New or Existing Patient) */}
+                    <Grid item xs={6}>
+                      {section.selectedPatient && (
+                        <div
+                          style={{
+                            padding: "8px",
+                            borderRadius: "4px",
+                            backgroundColor: section.isNew
+                              ? "#d1ecf1"
+                              : "#cce5ff",
+                            color: section.isNew ? "#0c5460" : "#004085",
+                            border: section.isNew
+                              ? "1px solid #bee5eb"
+                              : "1px solid #b8daff",
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                        >
+                          <span
+                            style={{
+                              marginRight: "8px",
+                              fontSize: "16px",
+                              fontWeight: "bold",
+                            }}
+                          >
+                            ℹ️
+                          </span>
+                          {section.isNew ? "New patient" : "Existing patient"}
+                        </div>
+                      )}
+                    </Grid>
+                  </Grid>
                 </FormControl>
                 <TableContainer component={Paper}>
                   <Table>
                     <TableHead>
                       <TableRow>
                         <TableCell>Analysis</TableCell>
-                        <TableCell>Primary or Backup</TableCell>
+                        <TableCell>Type</TableCell>
                         <TableCell>Visits</TableCell>
-                        <TableCell>Destination</TableCell>
                         <TableCell>Shipping Temperature</TableCell>
                         <TableCell>Total Number of Samples</TableCell>
                         <TableCell>Actions</TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>
-                      {section.analyses &&
-                        section.analyses.map((analysis, analysisIndex) => {
+                      {section.samples &&
+                        section.samples.map((sample, sampleIndex) => {
                           const conflict = conflicts.find(
                             (c) =>
                               c.patientIndex === patientIndex &&
-                              c.analysisIndex === analysisIndex
+                              c.sampleIndex === sampleIndex
                           );
 
                           return (
-                            <React.Fragment key={analysisIndex}>
+                            <React.Fragment key={sampleIndex}>
                               <TableRow>
                                 <TableCell>
                                   <FormControl fullWidth>
                                     <InputLabel
-                                      htmlFor={`analysisSelect-${patientIndex}-${analysisIndex}`}
+                                      // analysis or sample
+                                      htmlFor={`analysisSelect-${patientIndex}-${sampleIndex}`}
                                     >
                                       Select Analysis
                                     </InputLabel>
                                     <Select
-                                      id={`analysisSelect-${patientIndex}-${analysisIndex}`}
+                                      id={`analysisSelect-${patientIndex}-${sampleIndex}`}
                                       label="Select Analysis"
-                                      value={analysis.selectedAnalysis || ""}
+                                      value={sample.selectedAnalysis || ""}
                                       onChange={(event) =>
                                         handleAnalysisChange(
                                           patientIndex,
-                                          analysisIndex,
+                                          sampleIndex,
                                           event
                                         )
                                       }
@@ -551,149 +612,228 @@ export const ScreenCreateSampleShipmentForm = () => {
                                       ))}
                                     </Select>
                                   </FormControl>
-                                  {analysis.selectedAnalysis && (
+                                  {sample.selectedAnalysis && (
                                     <p>
                                       {
                                         analyses.find(
                                           (a) =>
-                                            a.id === analysis.selectedAnalysis
+                                            a.id === sample.selectedAnalysis
                                         ).description
                                       }
                                     </p>
                                   )}
                                 </TableCell>
                                 <TableCell>
-                                  {analysis.selectedAnalysis && (
+                                  {sample.selectedAnalysis && (
                                     <FormControl component="fieldset" fullWidth>
                                       <RadioGroup
                                         row
                                         aria-label="analysisType"
-                                        name={`analysisType-${patientIndex}-${analysisIndex}`}
-                                        value={analysis.analysisType || ""}
+                                        name={`analysisType-${patientIndex}-${sampleIndex}`}
+                                        value={sample.sampleType || ""}
                                         onChange={(event) =>
-                                          handleAnalysisTypeChange(
+                                          handleSampleTypeChange(
                                             patientIndex,
-                                            analysisIndex,
+                                            sampleIndex,
                                             event
                                           )
                                         }
                                       >
-                                        <FormControlLabel
-                                          value="Primary"
-                                          control={<Radio />}
-                                          label="Primary"
-                                        />
-                                        <FormControlLabel
-                                          value="Backup"
-                                          control={<Radio />}
-                                          label="Backup"
-                                        />
+                                        {/* Check if the selected analysis is_primary */}
+                                        {analyses.find(
+                                          (a) =>
+                                            a.id === sample.selectedAnalysis
+                                        )?.isPrimary ? (
+                                          // If is_primary is true, only show "Primary" option and preselect it
+                                          <FormControlLabel
+                                            value="Primary"
+                                            control={<Radio />}
+                                            label="Primary"
+                                            checked={
+                                              sample.sampleType === "Primary"
+                                            }
+                                            onChange={() =>
+                                              handleSampleTypeChange(
+                                                patientIndex,
+                                                sampleIndex,
+                                                {
+                                                  target: { value: "Primary" },
+                                                }
+                                              )
+                                            }
+                                          />
+                                        ) : (
+                                          // If is_primary is false, show both "Primary" and "Backup" options
+                                          <>
+                                            <FormControlLabel
+                                              value="Primary"
+                                              control={<Radio />}
+                                              label="Primary"
+                                              checked={
+                                                sample.sampleType === "Primary"
+                                              }
+                                              onChange={() =>
+                                                handleSampleTypeChange(
+                                                  patientIndex,
+                                                  sampleIndex,
+                                                  {
+                                                    target: {
+                                                      value: "Primary",
+                                                    },
+                                                  }
+                                                )
+                                              }
+                                            />
+                                            <FormControlLabel
+                                              value="Backup"
+                                              control={<Radio />}
+                                              label="Backup"
+                                              checked={
+                                                sample.sampleType === "Backup"
+                                              }
+                                              onChange={() =>
+                                                handleSampleTypeChange(
+                                                  patientIndex,
+                                                  sampleIndex,
+                                                  {
+                                                    target: { value: "Backup" },
+                                                  }
+                                                )
+                                              }
+                                            />
+                                          </>
+                                        )}
                                       </RadioGroup>
                                     </FormControl>
                                   )}
                                 </TableCell>
                                 <TableCell>
-                                  {analysis.selectedAnalysis && (
+                                  {sample.selectedAnalysis && (
                                     <FormControl fullWidth>
                                       <InputLabel
-                                        htmlFor={`visitSelect-${patientIndex}-${analysisIndex}`}
+                                        htmlFor={`visitSelect-${patientIndex}-${sampleIndex}`}
                                       >
                                         Select Visits
                                       </InputLabel>
                                       <Select
-                                        id={`visitSelect-${patientIndex}-${analysisIndex}`}
+                                        id={`visitSelect-${patientIndex}-${sampleIndex}`}
                                         multiple
                                         label="Select Visits"
-                                        value={analysis.selectedVisits || []}
+                                        value={sample.selectedVisits || []}
                                         onChange={(event) =>
                                           handleVisitChange(
                                             patientIndex,
-                                            analysisIndex,
+                                            sampleIndex,
                                             event
                                           )
                                         }
                                         renderValue={(selected) =>
-                                          selected.join(", ")
+                                          selected
+                                            .map(
+                                              (visitId) =>
+                                                analyses
+                                                  .find(
+                                                    (a) =>
+                                                      a.id ===
+                                                      sample.selectedAnalysis
+                                                  )
+                                                  ?.visits.find(
+                                                    (visit) =>
+                                                      visit.id === visitId
+                                                  )?.name
+                                            )
+                                            .join(", ")
                                         }
                                         sx={{ minWidth: 200 }}
                                       >
                                         {analyses
                                           .find(
                                             (a) =>
-                                              a.id === analysis.selectedAnalysis
+                                              a.id === sample.selectedAnalysis
                                           )
-                                          .visitIds.filter((visit) => {
-                                            const sameChoiceVisits = patients[
+                                          ?.visits?.filter((visit) => {
+                                            const sameChoiceVisitIds = patients[
                                               patientIndex
-                                            ].analyses
+                                            ].samples
                                               .filter(
-                                                (otherAnalysis, otherIndex) =>
-                                                  otherIndex !==
-                                                    analysisIndex &&
-                                                  otherAnalysis.selectedAnalysis ===
-                                                    analysis.selectedAnalysis &&
-                                                  otherAnalysis.analysisType ===
-                                                    analysis.analysisType
+                                                (otherSample, otherIndex) =>
+                                                  otherIndex !== sampleIndex &&
+                                                  otherSample.selectedAnalysis ===
+                                                    sample.selectedAnalysis &&
+                                                  otherSample.sampleType ===
+                                                    sample.sampleType
                                               )
                                               .flatMap(
-                                                (otherAnalysis) =>
-                                                  otherAnalysis.selectedVisits
+                                                (otherSample) =>
+                                                  otherSample.selectedVisits
                                               );
-                                            return !sameChoiceVisits.includes(
-                                              visit
+                                            return !sameChoiceVisitIds.includes(
+                                              visit.id
                                             );
                                           })
-                                          .map((visit) => (
-                                            <MenuItem key={visit} value={visit}>
-                                              <Checkbox
-                                                checked={
-                                                  analysis.selectedVisits.indexOf(
-                                                    visit
-                                                  ) > -1
-                                                }
-                                              />
-                                              <ListItemText primary={visit} />
-                                            </MenuItem>
-                                          ))}
+                                          .map(
+                                            (visit, index, filteredVisits) => {
+                                              if (
+                                                filteredVisits.length === 1 &&
+                                                sample.selectedVisits.length ===
+                                                  0
+                                              ) {
+                                                handleVisitChange(
+                                                  patientIndex,
+                                                  sampleIndex,
+                                                  {
+                                                    target: {
+                                                      value: [visit.id],
+                                                    },
+                                                  }
+                                                );
+                                              }
+                                              return (
+                                                <MenuItem
+                                                  key={visit.id}
+                                                  value={visit.id}
+                                                >
+                                                  <Checkbox
+                                                    checked={
+                                                      sample.selectedVisits.indexOf(
+                                                        visit.id
+                                                      ) > -1
+                                                    }
+                                                  />
+                                                  <ListItemText
+                                                    primary={visit.name}
+                                                  />
+                                                </MenuItem>
+                                              );
+                                            }
+                                          )}
                                       </Select>
                                     </FormControl>
                                   )}
                                 </TableCell>
                                 <TableCell>
-                                  {analysis.selectedAnalysis && (
+                                  {sample.selectedAnalysis && (
                                     <p>
                                       {
                                         analyses.find(
                                           (a) =>
-                                            a.id === analysis.selectedAnalysis
-                                        ).destination
+                                            a.id === sample.selectedAnalysis
+                                        )?.Temperature?.name
                                       }
                                     </p>
                                   )}
                                 </TableCell>
                                 <TableCell>
-                                  {analysis.selectedAnalysis && (
-                                    <p>
-                                      {
-                                        analyses.find(
-                                          (a) =>
-                                            a.id === analysis.selectedAnalysis
-                                        ).shippingTemperature
-                                      }
-                                    </p>
-                                  )}
-                                </TableCell>
-                                <TableCell>
-                                  {analysis.selectedAnalysis && (
+                                  {sample.selectedAnalysis && (
                                     <TextField
                                       label="Total Number"
                                       type="number"
-                                      value={analysis.totalSamples || ""}
+                                      value={sample.totalSamples || ""}
                                       onChange={(event) =>
                                         checkForConflicts() &&
                                         handleSampleChange(
                                           patientIndex,
-                                          analysisIndex,
+                                          sampleIndex,
                                           event
                                         )
                                       }
@@ -708,7 +848,7 @@ export const ScreenCreateSampleShipmentForm = () => {
                                     onClick={() =>
                                       handleRemoveAnalysisClick(
                                         patientIndex,
-                                        analysisIndex
+                                        sampleIndex
                                       )
                                     }
                                   >
@@ -822,7 +962,7 @@ export const ScreenCreateSampleShipmentForm = () => {
                 />
                 <Grid item xs={2}>
                   <Typography align="center" sx={{ fontWeight: "bold" }}>
-                    {t("Pick up sample time: between")}
+                    {t("pickUpSampleTimeBetween")}
                   </Typography>
                 </Grid>
                 <Grid item xs={2}>
@@ -885,11 +1025,6 @@ export const ScreenCreateSampleShipmentForm = () => {
               </Button>
             </Grid>
           </Grid>
-          <UserInfo
-            title={t("personRequestingShipment").toUpperCase()}
-            user={user}
-            date={new Date().toLocaleDateString()}
-          />
         </div>
       </Paper>
     </Grid>

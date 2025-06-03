@@ -1,14 +1,15 @@
 import { ANALYSIS } from "../constants";
 import { instance } from "../../axios";
 
-let getAnalyses = () => {
+// get analysis by study id
+let getAnalysesByStudy = (studyId) => {
   return (dispatch) => {
     dispatch({
       type: ANALYSIS.ANALYSIS_GET_ALL,
     });
     instance({
       method: "GET",
-      url: "/analysis",
+      url: `/analysis/study/${studyId}`,
     })
       .then((results) => {
         dispatch({
@@ -123,7 +124,7 @@ let deleteAnalysis = (id) => {
 
 export {
   getAnalysis,
-  getAnalyses,
+  getAnalysesByStudy,
   updateAnalysis,
   createAnalysis,
   deleteAnalysis,

@@ -112,6 +112,21 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "receivedById",
         as: "receivedShipments",
       });
+      // a user can create many sample shipments
+      models.User.hasMany(models.SampleShipment, {
+        foreignKey: "userId",
+        as: "createdSampleShipments",
+      });
+      // a user can confirm many sample shipments
+      models.User.hasMany(models.SampleShipmentOrder, {
+        foreignKey: "confirmedById",
+        as: "confirmedSampleShipments",
+      });
+      // a user can receive many sample shipments
+      models.User.hasMany(models.SampleShipmentOrder, {
+        foreignKey: "receivedById",
+        as: "receivedSampleShipments",
+      });
       // A sponsor user can be associated with many studies
       models.User.belongsToMany(models.Study, {
         through: "sponsor_studies",

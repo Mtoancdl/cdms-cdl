@@ -293,6 +293,7 @@ module.exports = class RouteUser {
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
+        console.log("Updating Production:", req.params.id, req.body);
         await this.models.Production.update(req.body, {
           where: { id: req.params.id },
         });

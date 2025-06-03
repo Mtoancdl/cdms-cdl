@@ -2,6 +2,7 @@ import React from "react";
 import { saveAs } from "file-saver";
 import { utils, write } from "xlsx";
 import { Button, Grid } from "@mui/material";
+import { Download } from "@mui/icons-material"; 
 import { useTranslation } from "react-i18next";
 
 const CSVDownloader = ({ data, filename, name }) => {
@@ -48,6 +49,7 @@ const CSVDownloader = ({ data, filename, name }) => {
         color="primary"
         style={{ padding: "16px 8px", margin: "16px" }}
         fullWidth
+        startIcon={<Download />} // Add the download icon here
       >
         {t("download")} {name}
       </Button>
