@@ -18,6 +18,8 @@ import { useTranslation } from "react-i18next";
 import CustomDatePicker from "../../ui/utils/CustomDatePicker";
 import { store } from "../../../store";
 import { getSampleShipment } from "../../../redux/actions/sampleShipment";
+import { getCenter } from "../../../redux/actions/center";
+import { getStudyInfo } from "../../../redux/actions/study";
 import {
   printSampleShipmentOrder,
   printSampleShipmentConfirmation,
@@ -28,14 +30,16 @@ const ScreenSampleConfirmationForm = (props) => {
   const { t } = useTranslation();
   const location = useLocation();
   const sampleShipment = useSelector(
-    (state) => state.sampleShipment.sampleShipment || {}
+    (state) => state.sampleShipment.sampleShipment
   );
-  const study = useSelector((state) => state.study.study || {});
+  const center = useSelector((state) => state.center.center);
+  const study = useSelector((state) => state.study.study);
   const shipmentOrder = sampleShipment.sampleShipmentOrders[0] || [];
   const sampleShipmentId = location.state?.sampleShipmentId;
   const [status, setStatus] = React.useState("Waiting for pickup by carrier");
   const [biobankingDate, setBiobankingDate] = React.useState(null);
   const [initials, setInitials] = React.useState("");
+  const [editablePatients, setEditablePatients] = React.useState([]);
   const [primarySamplesStorageLocation, setPrimarySamplesStorageLocation] =
     React.useState("");
   const [backupSamplesStorageLocation, setBackupSamplesStorageLocation] =
@@ -64,11 +68,26 @@ const ScreenSampleConfirmationForm = (props) => {
     }));
   };
 
+  // 1. Get sampleShipment
   React.useEffect(() => {
     if (sampleShipmentId) {
       store.dispatch(getSampleShipment(sampleShipmentId));
     }
   }, [sampleShipmentId]);
+
+  // 2. Get center
+  React.useEffect(() => {
+    if (sampleShipment && sampleShipment.centerId) {
+      store.dispatch(getCenter(sampleShipment.centerId));
+    }
+  }, [sampleShipment]);
+
+  // 3. Get study
+  React.useEffect(() => {
+    if (center && center.studyId) {
+      store.dispatch(getStudyInfo(center.studyId));
+    }
+  }, [center]);
 
   const shippingTemperatureSummary = calculateShippingTemperatureTotals();
 
@@ -96,16 +115,26 @@ const ScreenSampleConfirmationForm = (props) => {
     setComments(event.target.value);
   };
 
-  const handleTotalReceivedChange = (event, patientIndex, analysisIndex) => {
-    const newTotalReceived = event.target.value;
-    const updatedPatients = [...sampleShipment.savedData.patients];
-    updatedPatients[patientIndex].analyses[analysisIndex].totalReceived =
-      newTotalReceived;
-    sampleShipment({
-      ...sampleShipment,
-      patients: updatedPatients,
-    });
+  const handleTotalReceivedChange = (event, patientIndex, sampleIndex) => {
+    let newTotalReceived = event.target.value;
+
+    // Only allow positive integers (including empty string for clearing)
+    if (/^\d*$/.test(newTotalReceived)) {
+      setEditablePatients((prev) => {
+        const updated = [...prev];
+        updated[patientIndex].samples[sampleIndex].totalReceived =
+          newTotalReceived;
+        return updated;
+      });
+    }
   };
+
+  React.useEffect(() => {
+    if (sampleShipment && sampleShipment.patients) {
+      // Deep copy to avoid mutating Redux state
+      setEditablePatients(JSON.parse(JSON.stringify(sampleShipment.patients)));
+    }
+  }, [sampleShipment]);
 
   return (
     <Grid item xs={12}>

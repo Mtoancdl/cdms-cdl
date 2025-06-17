@@ -141,6 +141,7 @@
   "deleteConfirmButton": "Oui, supprimez-le!",
   "deleteMaterial": "Supprimer le matériel",
   "deleteMaterialConfirmation": "Êtes-vous sûr de vouloir supprimer ce matériel?",
+  "deleteOrder": "Supprimer la commande",
   "deleteProduction": "Supprimer la production",
   "deleteProductionFailed": "Échec de la suppression de la production",
   "deleteProductionSuccess": "Production supprimée avec succès",

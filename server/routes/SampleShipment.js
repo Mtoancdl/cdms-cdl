@@ -276,6 +276,7 @@ module.exports = class RouteUser {
 
           const transformedSampleShipment = {
             id: sampleShipment.id,
+            centerId: sampleShipment.centerId,
             reference: sampleShipment.reference,
             status: sampleShipment.status,
             sendingDate: sampleShipment.sendingDate,

@@ -32,19 +32,19 @@ import { getSampleShipment } from "../../../redux/actions/sampleShipment";
 import DownloadIcon from "@mui/icons-material/Download";
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
-import { showSuccessAlert } from "../../ui/utils/AlertUtils";
+import { showErrorAlert, showSuccessAlert } from "../../ui/utils/AlertUtils";
+import { getCenter } from "../../../redux/actions/center";
+import { getStudyInfo } from "../../../redux/actions/study";
 
 export const ScreenSampleShipmentSummary = (props) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const studyId = location.state?.studyId;
-  const studyCode = location.state?.studyCode;
-  const centerId = location.state?.centerId;
-  const centerNumber = location.state?.centerNumber;
   const { t } = useTranslation();
   const sampleShipment = useSelector(
     (state) => state.sampleShipment.sampleShipment || {}
   );
+  const center = useSelector((state) => state.center.center);
+  const study = useSelector((state) => state.study.study);
   const sampleShipmentId = location.state?.sampleShipmentId;
   const user = useSelector((state) => state.user.user);
   const adminUser = user.role === "admin";
@@ -121,25 +121,26 @@ export const ScreenSampleShipmentSummary = (props) => {
   const handleFrameChange = (index, field, value) => {
     const updatedFrames = [...shipmentDataFrames];
     if (field === "startTimeOfShipment" || field === "endTimeOfShipment") {
-      const timeStr = dayjs.isDayjs(value) ? value.format("HH:mm") : "";
+      let timeEnd = dayjs.isDayjs(value) ? value.format("HH:mm") : "";
       if (field === "endTimeOfShipment") {
         const start = updatedFrames[index].startTimeOfShipment;
         if (
           start &&
-          timeStr &&
-          dayjs(timeStr, "HH:mm").isBefore(dayjs(start, "HH:mm"))
+          timeEnd &&
+          dayjs(timeEnd, "HH:mm").isBefore(dayjs(start, "HH:mm"))
         ) {
-          alert("End time cannot be before start time.");
+          showErrorAlert("End time cannot be before start time.");
+          timeEnd = start + 2
           return;
         }
-        updatedFrames[index][field] = timeStr;
+        updatedFrames[index][field] = timeEnd;
       } else if (field === "startTimeOfShipment") {
-        updatedFrames[index][field] = timeStr;
+        updatedFrames[index][field] = timeEnd;
         const end = updatedFrames[index].endTimeOfShipment;
         if (
           !end ||
           end === "" ||
-          dayjs(end, "HH:mm").isBefore(dayjs(timeStr, "HH:mm"))
+          dayjs(end, "HH:mm").isBefore(dayjs(timeEnd, "HH:mm"))
         ) {
           const plus2 = dayjs.isDayjs(value)
             ? value.add(2, "hour").format("HH:mm")
@@ -218,11 +219,26 @@ export const ScreenSampleShipmentSummary = (props) => {
     }
   };
 
+  // 1. Get sample shipment
   React.useEffect(() => {
     if (sampleShipmentId) {
       store.dispatch(getSampleShipment(sampleShipmentId));
     }
   }, [sampleShipmentId]);
+
+  // 2. Get center
+  React.useEffect(() => {
+    if (sampleShipment && sampleShipment.centerId) {
+      store.dispatch(getCenter(sampleShipment.centerId));
+    }
+  }, [sampleShipment]);
+
+  // 3. Get study
+  React.useEffect(() => {
+    if (center && center.studyId) {
+      store.dispatch(getStudyInfo(center.studyId));
+    }
+  }, [center]);
 
   return (
     <Grid container justifyContent="center">
@@ -257,7 +273,7 @@ export const ScreenSampleShipmentSummary = (props) => {
                 variant="contained"
                 color="primary"
                 onClick={() => {
-                  printSampleShipmentOrder(sampleShipment);
+                  printSampleShipmentOrder(sampleShipment, study);
                 }}
                 style={{ padding: "16px", width: "100%" }}
                 startIcon={<DownloadIcon />}
@@ -649,7 +665,7 @@ export const ScreenSampleShipmentSummary = (props) => {
                                 (sample) => sample.id === id
                               );
                               const analysis =
-                                sample?.analysis?.name || `Sample ${id}`;
+                                sample?.analysis?.name;
                               const temp = sample?.analysis?.temperature?.name
                                 ? ` (${sample.analysis.temperature.name})`
                                 : "";
@@ -673,8 +689,7 @@ export const ScreenSampleShipmentSummary = (props) => {
                               <ListItemText
                                 primary={
                                   `${
-                                    sample.analysis?.name ||
-                                    `Sample ${sample.id}`
+                                    sample?.analysis?.name 
                                   }` +
                                   (sample.analysis?.temperature?.name
                                     ? ` (${sample.analysis.temperature.name})`

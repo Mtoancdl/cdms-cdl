@@ -5,7 +5,7 @@ import Button from "@mui/material/Button";
 import * as React from "react";
 import { useSelector } from "react-redux";
 import { store } from "../../../store";
-import { getOrder, editOrder } from "../../../redux/actions/order";
+import { getOrder, editOrder, deleteOrder } from "../../../redux/actions/order";
 import { useLocation, useNavigate } from "react-router-dom";
 import OrderTable from "../../ui/OrderTable";
 import EditDateDialog from "../../ui/dialogs/EditDateDialog";
@@ -19,7 +19,11 @@ import {
   updateOrderField,
   updateOrderStatus,
 } from "../../../services/orderService";
-import { showSuccessAlert, showWarningAlert } from "../../ui/utils/AlertUtils";
+import {
+  showErrorAlert,
+  showSuccessAlert,
+  showWarningAlert,
+} from "../../ui/utils/AlertUtils";
 import { useTranslation } from "react-i18next";
 import LocalizedDataGrid from "../../ui/datagrid/LocalizedDataGrid";
 import EditQuantityDialog from "../../ui/dialogs/EditQuantityDialog";
@@ -109,6 +113,29 @@ export const ScreenOrderInfo = (props) => {
       }
     } catch (error) {
       console.error("An error occurred while updating the order:", error);
+    }
+  };
+
+  const handleDeleteOrder = async () => {
+    try {
+      const result = await Swal.fire({
+        title: t("deleteOrderTitle"),
+        text: t("deleteOrderText"),
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: t("confirmDeleteOrder"),
+        confirmButtonColor: "#d33",
+        cancelButtonText: t("keepOrder"),
+      });
+      if (result.isConfirmed) {
+        await store.dispatch(deleteOrder(orderId));
+        showSuccessAlert(t("orderDeletedSuccess")).then(() => {
+          navigate("/orders");
+        });
+      }
+    } catch (error) {
+      console.error("An error occurred while deleting the order:", error);
+      showErrorAlert(t("orderDeleteError"));
     }
   };
 
@@ -619,6 +646,19 @@ export const ScreenOrderInfo = (props) => {
                 justifyContent={"space-between"}
                 sx={{ mt: 2, mb: 2 }}
               >
+                 <Button
+                  variant="contained"
+                  color="secondary"
+                  style={{
+                    padding: "16px",
+                    marginBottom: "4px",
+                    width: "350px",
+                  }}
+                  onClick={handleDeleteOrder}
+                >
+                  {t("deleteOrder")}
+                </Button>
+                
                 <Button
                   variant="contained"
                   color="secondary"
@@ -642,6 +682,41 @@ export const ScreenOrderInfo = (props) => {
                   onClick={confirmOrder}
                 >
                   {t("confirmOrder")}
+                </Button>
+                 
+              </Grid>
+            )}
+            {adminUser && order.status === "confirmed" && (
+              <Grid
+                container
+                item
+                xs={12}
+                justifyContent={"space-between"}
+                sx={{ mt: 2, mb: 2 }}
+              >
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  style={{
+                    padding: "16px",
+                    marginBottom: "4px",
+                    width: "350px",
+                  }}
+                  onClick={cancelOrder}
+                >
+                  {t("cancelOrder")}
+                </Button>
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  style={{
+                    padding: "16px",
+                    marginBottom: "4px",
+                    width: "350px",
+                  }}
+                  onClick={handleDeleteOrder}
+                >
+                  {t("deleteOrder")}
                 </Button>
               </Grid>
             )}

@@ -141,6 +141,7 @@
   "deleteConfirmButton": "Yes, delete it!",
   "deleteMaterial": "Delete Material",
   "deleteMaterialConfirmation": "Are you sure you want to delete this material?",
+  "deleteOrder": "Delete Order",
   "deleteProduction": "Delete production",
   "deleteProductionFailed": "Failed to delete production",
   "deleteProductionSuccess": "Production deleted successfully",

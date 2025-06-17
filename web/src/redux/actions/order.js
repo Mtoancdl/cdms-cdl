@@ -166,5 +166,27 @@ let editOrder = (supplyId, body) => {
   };
 }
 
+let deleteOrder = (orderId) => {
+  return (dispatch) => {
+    dispatch({
+      type: ORDER.ORDER_DELETE,
+    });
+    instance
+      .delete(`/order/${orderId}`)
+      .then((results) => {
+        dispatch({
+          type: ORDER.ORDER_DELETE_SUCCESS,
+          payload: results.data,
+        });
+      })
+      .catch((error) => {
+        dispatch({
+          type: ORDER.ORDER_DELETE_FAILURE,
+          payload: error,
+        });
+      });
+  };
+};
 
-export { createOrder, editOrder, getOrder, getOrders, getOrdersbyCenter, getOrdersbyStudy, updateOrder };
+
+export { createOrder, editOrder, getOrder, getOrders, getOrdersbyCenter, getOrdersbyStudy, updateOrder, deleteOrder };

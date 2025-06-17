@@ -30,6 +30,7 @@ export const ScreenSampleShipments = (props) => {
   const sampleShipments = useSelector(
     (state) => state.sampleShipment.sampleShipments
   );
+  console.log("Sample Shipments:", sampleShipments);
 
   function handleShipmentClick(shipment, navigate) {
     const shipmentId =
@@ -271,10 +272,13 @@ export const ScreenSampleShipments = (props) => {
 
   React.useEffect(() => {
     if (centerId) {
+      console.log("Fetching sample shipments by center:", centerId);
       store.dispatch(getSampleShipmentsByCenter(centerId));
     } else if (studyId) {
+      console.log("Fetching sample shipments by study:", studyId);
       store.dispatch(getSampleShipmentsByStudy(studyId));
     } else {
+      console.log("Fetching all sample shipments");
       store.dispatch(getSampleShipments());
     }
   }, [centerId, studyId]);

@@ -14,7 +14,7 @@ export const printSampleShipmentOrder = (sampleShipment, study ) => {
   const text = "Sample Shipment Order Form";
   const textHeight = 12;
   let y = logoHeight + 30;
-  let leftMargin = 10;
+  let leftMargin = 15;
   const rectWidth = pageWidth - leftMargin * 2;
 
   pdf.setFillColor(173, 216, 230);
@@ -26,9 +26,9 @@ export const printSampleShipmentOrder = (sampleShipment, study ) => {
   y += 10;
   // Sponsor Study Code  + Sponsor name in parentheses
   pdf.setFontSize(10);
-  pdf.text(`Study Code: ${sampleShipment.studyCode}`, leftMargin, y);
+  pdf.text(`Study Code: ${study.sponsorStudyCode}`, leftMargin, y);
   pdf.text(
-    `Sponsor: ${study.sponsorName} (${study.sponsorCode})`,
+    `Sponsor: ${study.sponsor.name}`,
     leftMargin + 100,
     y
   );
@@ -36,6 +36,7 @@ export const printSampleShipmentOrder = (sampleShipment, study ) => {
   // CDL study code 
   pdf.text(`CDL Study Code: ${study.cdlStudyCode}`, leftMargin, y);
 
+  y += 6;
   // Center and underline "Samples Pick Up Address"
   pdf.setFontSize(12);
   pdf.text("Samples Pick Up Address", pageCenter, y, { align: "center" });
@@ -48,7 +49,7 @@ export const printSampleShipmentOrder = (sampleShipment, study ) => {
   ); // Underline
   y += 10;
 
-  leftMargin = 15;
+
   pdf.setFontSize(10);
   let columnY = y;
   // Column 1
@@ -253,7 +254,7 @@ export const printSampleShipmentConfirmation = (
     // Study info
     pdf.setFontSize(10);
     pdf.text(`Study Code: ${study.sponsorStudyCode}`, leftMargin, y);
-    pdf.text(`Sponsor: (${study.sponsorName})`, leftMargin + 100, y);
+    pdf.text(`Sponsor: ${study.sponsor.name}`, leftMargin + 100, y);
     y += 6;
     pdf.text(`CDL Study Code: ${study.cdlStudyCode}`, leftMargin, y);
     y += 6;
@@ -410,7 +411,7 @@ export const printSampleShipmentConfirmation = (
       [
         "Biobanking Date:",
         shipmentOrder.biobankingDate
-          ? dayjs(shipmentOrder.biobankingDate).format("DD MMM YYYY")
+          ? dayjs(shipmentOrder.biobankingDate).format("DD MMM YYYY") 
           : "",
       ],
       [
