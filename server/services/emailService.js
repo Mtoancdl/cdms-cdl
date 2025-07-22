@@ -8,8 +8,9 @@ const transporter = nodemailer.createTransport({
   port: config.smtpPort,
   secure: false,
   tls: {
-    ciphers: "SSLv3",
+    rejectUnauthorized: false,
   },
+  name: "ablsa.com",
 });
 
 const sendWelcomeEmail = async (user, password) => {

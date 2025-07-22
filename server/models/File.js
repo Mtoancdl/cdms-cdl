@@ -33,8 +33,8 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.DATE,
           allowNull: false,
         },
-        airwaybill: {
-          type: DataTypes.STRING,
+        data: {
+          type: DataTypes.JSON,
           allowNull: true, 
         },
       },

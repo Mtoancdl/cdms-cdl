@@ -72,6 +72,10 @@ module.exports = (sequelize, DataTypes) => {
           type: DataTypes.STRING,
           defaultValue: "",
         },
+        cdlComment: {
+          type: DataTypes.TEXT,
+          defaultValue: "",
+        },
         materialId: {
           type: DataTypes.INTEGER,
           allowNull: false,
@@ -116,6 +120,12 @@ module.exports = (sequelize, DataTypes) => {
       models.Production.belongsTo(models.Shipment, {
         foreignKey: "shipmentId",
         targetKey: "id",
+      });
+      // One production belongs to one or many protocols
+      models.Production.belongsToMany(models.Protocol, {
+        through: "ProductionProtocols",
+        foreignKey: "productionId",
+        otherKey: "protocolId",
       });
     },
   };

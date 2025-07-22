@@ -38,6 +38,11 @@ module.exports = class RouteUser {
               model: this.models.Shipment,
               attributes: ["packingSlip"], // get the 'packingSlip'
             },
+            {
+              model: this.models.Protocol,
+              attributes: ["id", "reference"], // get the 'id' and 'reference' of protocol
+              through: { attributes: [] },
+            },
             ...this.includes.production,
           ],
           order: [["id", "ASC"]],
@@ -124,27 +129,49 @@ module.exports = class RouteUser {
 
     // Get productions status "produced" to assign to an order from material_id
     router.get(
-      "/produced/material/:materialId",
+      "/produced/material/:materialId/center/:centerId",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
+        // 1. Get center's protocol IDs
+        const centerProtocols = await this.models.Protocol.findAll({
+          include: [
+            {
+              model: this.models.Center,
+              where: { id: req.params.centerId },
+              attributes: [],
+              through: { attributes: [] },
+            },
+          ],
+          attributes: ["id"],
+        });
+        const centerProtocolIds = centerProtocols.map((p) => p.id);
+
+        // 2. Get productions with their protocols
         let listProductions = await this.models.Production.findAll({
           where: {
             status: "produced",
             materialId: req.params.materialId,
           },
           include: [
+            { model: this.models.Material, attributes: ["name"] },
+            { model: this.models.Center, attributes: ["centerNumber"] },
             {
-              model: this.models.Material,
-              attributes: ["name"],
-            },
-            {
-              model: this.models.Center,
-              attributes: ["centerNumber"],
+              model: this.models.Protocol,
+              attributes: ["id", "reference"],
+              through: { attributes: [] },
             },
           ],
           order: [["id", "DESC"]],
         });
-        res.status(200).json(listProductions);
+
+        // 3. Filter productions
+        const filteredProductions = listProductions.filter((prod) => {
+          const prodProtocols = prod.Protocols || [];
+          if (prodProtocols.length === 0) return true;
+          return prodProtocols.some((pp) => centerProtocolIds.includes(pp.id));
+        });
+
+        res.status(200).json(filteredProductions);
       })
     );
 
@@ -225,6 +252,7 @@ module.exports = class RouteUser {
       global.jsonParser,
       errorMiddleware(async (req, res) => {
         try {
+          // 1. Create the production
           let productionCreated = await this.models.Production.create({
             reference: req.body.reference,
             status: req.body.status,
@@ -235,12 +263,23 @@ module.exports = class RouteUser {
             sendingAuthorization: req.body.sendingAuthorization,
             sendingDate: req.body.sendingDate,
             comment: req.body.comment,
+            cdlComment: req.body.cdlComment,
             materialId: req.body.materialId,
             centerId: req.body.centerId,
           });
 
+          // 2. Associate protocols if provided
+          if (req.body.protocolIds && req.body.protocolIds.length > 0) {
+            await productionCreated.setProtocols(req.body.protocolIds);
+          }
+
           // Audit trail
           AuditLogger.logInstanceCreate(productionCreated, req.user.id);
+
+          // include protocols in the response
+          await productionCreated.reload({
+            include: [{ model: this.models.Protocol }],
+          });
 
           res.status(200).json(productionCreated);
         } catch (err) {
@@ -293,7 +332,6 @@ module.exports = class RouteUser {
       "/:id",
       global.jsonParser,
       errorMiddleware(async (req, res) => {
-        console.log("Updating Production:", req.params.id, req.body);
         await this.models.Production.update(req.body, {
           where: { id: req.params.id },
         });
@@ -304,7 +342,25 @@ module.exports = class RouteUser {
           console.log("No Production instance found with id:", req.params.id);
           return res.status(404).json({ error: "Not Found" });
         }
+
+        // Handle protocol changes
+        if (req.body.protocols) {
+          await productionUpdated.setProtocols(req.body.protocols);
+        }
+
         AuditLogger.logInstanceUpdate(productionUpdated, req.user.id);
+
+        // Optionally reload with protocols included
+        await productionUpdated.reload({
+          include: [
+            {
+              model: this.models.Protocol,
+              attributes: ["id", "reference"],
+              through: { attributes: [] },
+            },
+          ],
+        });
+
         res.status(200).json(productionUpdated);
       })
     );

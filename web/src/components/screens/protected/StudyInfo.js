@@ -52,7 +52,6 @@ export const ScreenStudyInfo = (props) => {
   const study = useSelector((state) => state.study.study);
   const isLoading = useSelector((state) => state.study.isLoading);
   const visits = useSelector((state) => state.visit.visits);
-  console.log("visits", visits);
   const sponsorManagers = study?.sponsors?.filter(
     (user) => user.role !== "monitor"
   );

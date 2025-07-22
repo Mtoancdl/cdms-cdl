@@ -343,7 +343,7 @@ export const Protected = ({ children }) => {
                 !technicianUser &&
                 !monitorUser && (
                   <>
-                    <Divider />
+                    {/* <Divider />
                     <ListItemButton
                       selected={location.pathname === "/sample-shipments"}
                       onClick={() => {
@@ -363,7 +363,7 @@ export const Protected = ({ children }) => {
                         <FontAwesomeIcon icon={faVial} />
                       </ListItemIcon>
                       <ListItemText primary={t("samples")} />
-                    </ListItemButton>
+                    </ListItemButton> */}
                   </>
                 )}
               {samplesExpanded && !centerId && (
@@ -393,7 +393,7 @@ export const Protected = ({ children }) => {
                 !technicianUser &&
                 !employeeUser && (
                   <>
-                    <Divider />
+                    {/* <Divider />
                     <ListItemButton
                       selected={location.pathname === "/sample-shipments"}
                       onClick={() => {
@@ -412,7 +412,7 @@ export const Protected = ({ children }) => {
                         <SampleIcon />
                       </ListItemIcon>
                       <ListItemText primary={t("shipmentOrders")} />
-                    </ListItemButton>
+                    </ListItemButton> */}
                   </>
                 )}
               {adminUser && studyCode && !centerNumber && (
@@ -530,7 +530,7 @@ export const Protected = ({ children }) => {
               )}
               {adminUser && !studyCode && (
                 <>
-                  <ListItemButton
+                  {/* <ListItemButton
                   selected={location.pathname === ""}
                     onClick={() => {
                       navigate("/sample-shipments");
@@ -542,7 +542,7 @@ export const Protected = ({ children }) => {
                     </ListItemIcon>
                     <ListItemText primary={t("shipmentOrders")} />
                   </ListItemButton>
-                  <Divider />
+                  <Divider /> */}
                 </>
               )}
             </List>

@@ -91,6 +91,7 @@
     community.docker.docker_compose_v2:
       project_name: cdms-cdl
       state: present
+      recreate: always
       definition:
         version: "3"
         services:

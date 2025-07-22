@@ -39,15 +39,21 @@ module.exports = (sequelize, DataTypes) => {
       });
       // A protocol can be applicable to many materials
       models.Protocol.belongsToMany(models.Material, {
-        through: 'material_protocols',
-        foreignKey: 'protocol_id',
-        otherKey: 'material_id'
+        through: "material_protocols",
+        foreignKey: "protocol_id",
+        otherKey: "material_id",
       });
       // Many-to-many relationship with Center
       models.Protocol.belongsToMany(models.Center, {
-        through: 'center_protocols',
-        foreignKey: 'protocol_id',
-        otherKey: 'center_id'
+        through: "center_protocols",
+        foreignKey: "protocol_id",
+        otherKey: "center_id",
+      });
+      // One protocol can have many productions
+      models.Protocol.belongsToMany(models.Production, {
+        through: "ProductionProtocols",
+        foreignKey: "protocolId",
+        otherKey: "productionId",
       });
     },
   };

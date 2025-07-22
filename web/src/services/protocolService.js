@@ -55,3 +55,8 @@ export const getCenterProtocols = async (centerId) => {
   const response = await instance.get(`protocol/center/${centerId}`);
   return response.data;
 }
+
+export const getMaterialProtocols = async (materialId) => {
+  const response = await instance.get(`/protocol/material/${materialId}`);
+  return response.data;
+}

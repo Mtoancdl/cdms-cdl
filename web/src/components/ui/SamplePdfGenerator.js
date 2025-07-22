@@ -5,7 +5,6 @@ import dayjs from "dayjs";
 
 export const printSampleShipmentOrder = (sampleShipment, study ) => {
   const pdf = new jsPDF("p", "mm", "a4"); // A4 size page of PDF
-  console.log("study", study);
   const logoHeight = addLogoToPdf(pdf);
   const pageWidth = pdf.internal.pageSize.getWidth();
 
@@ -147,11 +146,11 @@ export const printSampleShipmentOrder = (sampleShipment, study ) => {
         fontStyle: "normal",
       },
       columnStyles: {
-        0: { cellWidth: 35 }, // Analysis
+        0: { cellWidth: 45 }, // Analysis
         1: { cellWidth: 35 }, // Primary/Backup
         2: { cellWidth: 40 }, // Visits
         3: { cellWidth: 30 }, // Shipping Temp
-        4: { cellWidth: 25 }, // Total Samples
+        4: { cellWidth: 30 }, // Total Samples
       },
     });
 

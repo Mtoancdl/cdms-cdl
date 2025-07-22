@@ -63,7 +63,17 @@ module.exports = class RouteUser {
         const shipment = await this.models.Shipment.findByPk(req.params.id, {
           include: [
             ...this.includes.shipment,
-            { model: this.models.Production, as: "productions" },
+            {
+              model: this.models.Production,
+              as: "productions",
+              include: [
+                {
+                  model: this.models.Protocol,
+                  attributes: ["id", "reference"],
+                  through: { attributes: [] },
+                },
+              ],
+            },
             {
               model: this.models.User,
               as: "receivedBy",

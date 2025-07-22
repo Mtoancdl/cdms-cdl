@@ -11,14 +11,18 @@ const SelectOptionsDialog = ({
   setProductionsSent,
   productionsSent,
   neededQuantity,
-  totalSent, labelFormat
+  totalSent,
 }) => {
   const { t } = useTranslation();
   const getLabel = (option) => {
-    if (labelFormat !== 'default') {
-      return `(${option.batchNumber}) ${option.reference} ${option.comment}`;
+    const parts = [`(${option.batchNumber}) ${option.reference}`];
+    if (option.Protocols && option.Protocols.length > 0) {
+      const protocolRefs = option.Protocols.map(p => p.reference).join(", ");
+      parts.push(`[${protocolRefs}]`);
     }
-    return `(${option.batchNumber}) ${option.reference}`;
+    if (option.cdlComment) parts.push(option.cdlComment);
+    if (option.comment) parts.push(option.comment);
+    return parts.join(" - ");
   };
 
 

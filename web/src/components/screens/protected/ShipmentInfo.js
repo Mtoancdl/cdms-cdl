@@ -49,7 +49,7 @@ export const ScreenShippingInfo = (props) => {
   const centerId = location.state?.centerId;
   const [isLoading, setIsLoading] = React.useState(true);
   const user = useSelector((state) => state.user.user);
-  const adminUser = user.role === "admin";
+  const cdlUser = user.organization === "CDL";
   const centerNumber = location.state?.centerNumber;
   const studyCode = location.state?.studyCode;
   const shipmentIndex = location.state.shipmentIndex;
@@ -88,7 +88,7 @@ export const ScreenShippingInfo = (props) => {
   };
 
   const handleDoubleClick = (field, label, value) => {
-    if (adminUser) {
+    if (cdlUser) {
       setCurrentField(field);
       setCurrentLabel(label);
       setCurrentValue(value);
@@ -329,11 +329,12 @@ export const ScreenShippingInfo = (props) => {
               (production) => production.materialId === params.row.Material.id
             ) || [];
           const references = productionsWithSameMaterial?.map((production) => {
-            if (params.row.Material.type !== "material") {
-              return `(${production.batchNumber}) ${production.reference} ${production.comment}`;
-            } else {
-              return `(${production.batchNumber}) ${production.reference}`;
-            }
+            console.log("production", production);
+            return `(${production.batchNumber}) ${production.reference} ${
+          production.Protocols && production.Protocols.length > 0
+            ? `[${production.Protocols.map(p => p.reference).join(", ")} ${production.cdlComment ? " - " + production.cdlComment : ""}]`
+            : production.cdlComment ? `[${production.cdlComment}]` : ""
+        } `;
           });
           return references.join(", ");
         },
@@ -449,7 +450,7 @@ export const ScreenShippingInfo = (props) => {
             value={fullAddress}
             multiline
             maxRows={4}
-            onDoubleClick={adminUser ? handleDoubleClickAddress : null}
+            onDoubleClick={cdlUser ? handleDoubleClickAddress : null}
           />
           <EditShippingAddressDialog
             open={dialogOpen}
@@ -695,15 +696,15 @@ export const ScreenShippingInfo = (props) => {
                     </Button>
                   </Grid>
                   <Grid item xs={4} container justifyContent="right">
-                      <CustomDatePicker
-                        label={t("deliveryDate")}
-                        name="deliveryDate"
-                        value={deliveryDate}
-                        onChange={setDeliveryDate}
-                        maxDate={dayjs()}
-                        gridSize={12}
-                        gridSx={{ width: "350px" }}
-                      />
+                    <CustomDatePicker
+                      label={t("deliveryDate")}
+                      name="deliveryDate"
+                      value={deliveryDate}
+                      onChange={setDeliveryDate}
+                      maxDate={dayjs()}
+                      gridSize={12}
+                      gridSx={{ width: "350px" }}
+                    />
                   </Grid>
                   <Grid item xs={12} container justifyContent="right">
                     <Button
@@ -721,7 +722,7 @@ export const ScreenShippingInfo = (props) => {
                   </Grid>
                 </>
               )}
-                          {shipment?.deliveryDate && (
+              {shipment?.deliveryDate && (
                 <Grid item xs={4}>
                   <TextField
                     label={t("deliveryDate")}

@@ -39,9 +39,10 @@ export const destroyProductions = async (selectedRows, destructionDate = new Dat
   return response.data;
 };
 
-export const updateProductionComment = async (productionId, comment) => {
+export const updateProductionComment = async (productionId, comment, cdlComment) => {
   const response = await instance.put(`/production/${productionId}`, {
     comment: comment,
+    cdlComment: cdlComment
   });
 
   if (response.status === 200) {

@@ -1,4 +1,5 @@
 import React from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -7,12 +8,21 @@ import {
   TextField,
   Button,
 } from "@mui/material";
+import {
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Checkbox,
+  OutlinedInput,
+} from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import "dayjs/locale/en-gb";
+import { getMaterialProtocols } from "../../../services/protocolService";
 
 dayjs.locale("en-gb");
 
@@ -20,6 +30,7 @@ const EditProductionDialog = ({
   open,
   onClose,
   selectedProduction,
+  setProtocols,
   setBatch,
   setReference,
   setProductionDate,
@@ -32,6 +43,33 @@ const EditProductionDialog = ({
   handleUpdateReference,
 }) => {
   const { t } = useTranslation();
+  const [materialProtocols, setMaterialProtocols] = useState([]);
+  const [selectedProtocolIds, setSelectedProtocolIds] = useState([]);
+
+  useEffect(() => {
+    const fetchProtocols = async () => {
+      if (open && selectedProduction?.materialId) {
+        try {
+          const protocols = await getMaterialProtocols(
+            selectedProduction.materialId
+          );
+          setMaterialProtocols(protocols);
+        } catch (err) {
+          // Optionally handle error
+        }
+      }
+    };
+    setSelectedProtocolIds(
+      selectedProduction?.Protocols?.map((p) => p.id) || []
+    );
+    fetchProtocols();
+  }, [selectedProduction, open]);
+
+  const handleProtocolsChange = (event) => {
+    const value = event.target.value;
+    setSelectedProtocolIds(value);
+    setProtocols(value);
+  };
 
   const formatDate = (dateString) => {
     const options = { year: "numeric", month: "short", day: "numeric" };
@@ -86,6 +124,43 @@ const EditProductionDialog = ({
               />
             )}
           </div>
+
+          {materialProtocols.length > 0 && (
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <FormControl fullWidth sx={{ margin: 2 }}>
+                <InputLabel id="protocols-label">{t("protocols")}</InputLabel>
+                <Select
+                  labelId="protocols-label"
+                  id="protocols-select"
+                  multiple
+                  value={selectedProtocolIds}
+                  onChange={handleProtocolsChange}
+                  input={<OutlinedInput label={t("protocols")} />}
+                  renderValue={(selected) =>
+                    materialProtocols
+                      .filter((p) => selected.includes(p.id))
+                      .map((p) => p.reference)
+                      .join(", ")
+                  }
+                >
+                  {materialProtocols.map((protocol) => (
+                    <MenuItem key={protocol.id} value={protocol.id}>
+                      <Checkbox
+                        checked={selectedProtocolIds.indexOf(protocol.id) > -1}
+                      />
+                      <span>{protocol.reference}</span>
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </div>
+          )}
 
           <div
             style={{

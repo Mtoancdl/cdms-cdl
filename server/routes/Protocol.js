@@ -175,6 +175,21 @@ module.exports = class RouteUser {
       })
     );
 
+    // Get all protocols for a material
+    router.get(
+      "/material/:materialId",
+      global.jsonParser,
+      errorMiddleware(async (req, res) => {
+        const material = await this.models.Material.findByPk(req.params.materialId);
+        if (!material) {
+          return res.status(404).json({ error: "Material not found" });
+        }
+
+        const protocols = await material.getProtocols();
+        res.status(200).json(protocols);
+      })
+    );
+
 
     return router;
   }

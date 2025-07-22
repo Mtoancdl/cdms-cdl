@@ -131,7 +131,6 @@ const ScreenSampleConfirmationForm = (props) => {
 
   React.useEffect(() => {
     if (sampleShipment && sampleShipment.patients) {
-      // Deep copy to avoid mutating Redux state
       setEditablePatients(JSON.parse(JSON.stringify(sampleShipment.patients)));
     }
   }, [sampleShipment]);
@@ -192,7 +191,7 @@ const ScreenSampleConfirmationForm = (props) => {
             <Grid item xs={6}>
               <TextField
                 label={t("centerId")}
-                value={sampleShipment.address.centerNumber}
+                value={sampleShipment.address?.centerNumber}
                 InputProps={{
                   readOnly: true,
                 }}

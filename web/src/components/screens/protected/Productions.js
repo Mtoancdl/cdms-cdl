@@ -101,6 +101,7 @@ export const ScreenProductions = (props) => {
   const [attributionDate, setAttributionDate] = React.useState(
     dayjs().format("YYYY-MM-DD")
   );
+  const [protocols, setProtocols] = React.useState([]);
   const [centerOptions, setCenterOptions] = React.useState([]);
   const [materialOptions, setMaterialOptions] = React.useState([]);
   const [batchOptions, setBatchOptions] = React.useState([]);
@@ -341,7 +342,7 @@ export const ScreenProductions = (props) => {
         field: "Shipment.packingSlip",
         headerName: t("airwaybill"),
         flex: 1,
-        minWidth: 150,
+        minWidth: 100,
         valueGetter: (params) =>
           params.row.Shipment ? params.row.Shipment.packingSlip : "",
       },
@@ -405,9 +406,33 @@ export const ScreenProductions = (props) => {
           return <div>{destructionDate.format("DD/MM/YYYY")}</div>;
         },
       },
+      ...(cdlUser
+        ? [
+            {
+              field: "protocols",
+              headerName: t("protocols"),
+              flex: 1.2,
+              minWidth: 130,
+              valueGetter: (params) => {
+                const protocols = params.row.Protocols;
+                if (!protocols || protocols.length === 0) {
+                  return t("all");
+                }
+                return protocols.map((p) => p.reference).join(", ");
+              },
+            },
+            {
+              field: "cdlComment",
+              headerName: t("cdlComment"),
+              flex: 1.3,
+              minWidth: 350,
+              editable: true,
+            },
+          ]
+        : []),
       {
         field: "comment",
-        headerName: t("comment"),
+        headerName: t("siteComment"),
         flex: 1.3,
         minWidth: 350,
         editable: true,
@@ -529,6 +554,7 @@ export const ScreenProductions = (props) => {
 
   const handleRowUpdate = (params) => {
     const updatedComment = params.comment;
+    const updatedCdlComment = params.cdlComment;
     const productionId = params.id;
 
     // get the original comment
@@ -538,10 +564,16 @@ export const ScreenProductions = (props) => {
     const originalComment = originalProduction
       ? originalProduction.comment
       : null;
+    const originalCdlComment = originalProduction
+      ? originalProduction.cdlComment
+      : null;
 
     // Only call updateProductionComment if the comment has changed
-    if (originalComment !== updatedComment) {
-      updateProductionComment(productionId, updatedComment)
+    if (
+      originalComment !== updatedComment ||
+      originalCdlComment !== updatedCdlComment
+    ) {
+      updateProductionComment(productionId, updatedComment, updatedCdlComment)
         .then((data) => {
           if (data) {
             setCommentUpdated(true);
@@ -565,29 +597,36 @@ export const ScreenProductions = (props) => {
     } else if (params.field === "centerNumber" && admin) {
       setSelectedProduction(params.row);
       setCenterDialogOpen(true);
-    } else if (params.field === "reference" && admin) {
+    } else if (params.field === "reference" && cdlUser) {
       setSelectedProduction(params.row);
       setReferenceDialogOpen(true);
     }
   };
 
-   const handleTransferProduction = async () => {
+  const handleTransferProduction = async () => {
     setCenterDialogOpen(false);
     const productionId = selectedProduction.id;
     let centerId = selectedCenterId;
     let status = "at center";
-  
-    // Log initial values
-    console.log("SelectedCenterId:", selectedCenterId, "Type:", typeof selectedCenterId);
-  
+
     if (centerId === "At CDL" || centerId === null) {
       centerId = null;
       status = "produced";
-      console.log("Transferring to CDL: status =", status, "centerId =", centerId);
+      console.log(
+        "Transferring to CDL: status =",
+        status,
+        "centerId =",
+        centerId
+      );
     } else {
-      console.log("Transferring to center: status =", status, "centerId =", centerId);
+      console.log(
+        "Transferring to center: status =",
+        status,
+        "centerId =",
+        centerId
+      );
     }
-  
+
     try {
       await updateProductionStatus(productionId, status, centerId);
       showSuccessAlert("Production transfered to center successfully");
@@ -613,6 +652,7 @@ export const ScreenProductions = (props) => {
       if (patientNumber) body.patientNumber = patientNumber;
       if (attributionDate) body.attributionDate = attributionDate;
       if (destructionDate) body.destructionDate = destructionDate;
+      if (protocols) body.protocols = protocols;
       await store.dispatch(updateProduction(productionId, body));
       showSuccessAlert("Production reference updated successfully");
       setCommentUpdated(true);
@@ -787,6 +827,7 @@ export const ScreenProductions = (props) => {
           open={referenceDialogOpen}
           onClose={handleCloseReferenceDialog}
           selectedProduction={selectedProduction}
+          setProtocols={setProtocols}
           setBatch={setBatch}
           setReference={setReference}
           setProductionDate={setProductionDate}

@@ -49,6 +49,7 @@ export const ModalProduction = ({
   const [references, setReferences] = React.useState([]);
   const [sendingAuthorization, setSendingAuthorization] = React.useState(null);
   const [comment, setComment] = React.useState("");
+  const [cdlComment, setCdlComment] = React.useState("");
   const [firstReference, setFirstReference] = React.useState("");
   const [isKitDemo, setIsKitDemo] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState("");
@@ -57,6 +58,8 @@ export const ModalProduction = ({
     expirationDate: false,
     sendingAuthorization: false,
   });
+  const [materialProtocols, setMaterialProtocols] = React.useState([]);
+  const [selectedProtocols, setSelectedProtocols] = React.useState([]);
 
   const generateReferences = React.useCallback(() => {
     if (!firstReference || !quantity) {
@@ -174,8 +177,10 @@ export const ModalProduction = ({
             expirationDate,
             sendingAuthorization,
             comment,
+            cdlComment,
             studyId,
             materialId: selectedMaterial.id,
+            protocolIds: selectedProtocols,
             reference,
             status: "produced",
           };
@@ -191,8 +196,11 @@ export const ModalProduction = ({
         setExpirationDate(null);
         setIsExpirationDateNA(false);
         setSendingAuthorization(null);
+        setMaterialProtocols([]);
+        setSelectedProtocols([]);
         setReferences([]);
         setComment("");
+        setCdlComment("");
         setSelectedMaterial("");
         setFirstReference("");
         setQuantity("");
@@ -280,6 +288,7 @@ export const ModalProduction = ({
                     (material) => material.id === event.target.value
                   );
                   setSelectedMaterial(newSelectedMaterial);
+                  setMaterialProtocols(newSelectedMaterial.Protocols || []);
                 }}
               >
                 {materials.map((material, index) => (
@@ -289,6 +298,36 @@ export const ModalProduction = ({
                 ))}
               </Select>
             </FormControl>
+          </Grid>
+           <Grid item xs={12}>
+          {materialProtocols.length > 1 && (
+            <FormControl fullWidth sx={{ mt: 2 }}>
+              <InputLabel id="protocols-label">{t("protocols")}</InputLabel>
+              <Select
+                labelId="protocols-label"
+                id="protocols-select"
+                multiple
+                value={selectedProtocols}
+                onChange={(event) => setSelectedProtocols(event.target.value)}
+                input={<OutlinedInput label={t("protocols")} />}
+                renderValue={(selected) =>
+                  materialProtocols
+                    .filter((p) => selected.includes(p.id))
+                    .map((p) => p.reference)
+                    .join(", ")
+                }
+              >
+                {materialProtocols.map((protocol) => (
+                  <MenuItem key={protocol.id} value={protocol.id}>
+                    <Checkbox
+                      checked={selectedProtocols.indexOf(protocol.id) > -1}
+                    />
+                    <span>{protocol.reference}</span>
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          )}
           </Grid>
 
           <Grid item xs={4}>
@@ -308,19 +347,21 @@ export const ModalProduction = ({
                 label={t("batchNumber")}
               />
             </FormControl>
-            {selectedMaterial && selectedMaterial.type !== "material" && selectedMaterial.type !== "document" && (
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={batchNumber === refName}
-                    onChange={(event) => {
-                      setBatchNumber(event.target.checked ? refName : "");
-                    }}
-                  />
-                }
-                label={t("batchNa")}
-              />
-            )}
+            {selectedMaterial &&
+              selectedMaterial.type !== "material" &&
+              selectedMaterial.type !== "document" && (
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={batchNumber === refName}
+                      onChange={(event) => {
+                        setBatchNumber(event.target.checked ? refName : "");
+                      }}
+                    />
+                  }
+                  label={t("batchNa")}
+                />
+              )}
           </Grid>
           <Grid item xs={4}>
             <FormControl fullWidth>
@@ -402,7 +443,7 @@ export const ModalProduction = ({
           />
           {selectedMaterial && selectedMaterial.type === "material" && (
             <FormControlLabel
-            style={{ marginLeft: 10 }}
+              style={{ marginLeft: 10 }}
               control={
                 <Checkbox
                   checked={isKitDemo}
@@ -414,7 +455,7 @@ export const ModalProduction = ({
           )}
           {selectedMaterial && selectedMaterial.type !== "material" && (
             <FormControlLabel
-            style={{ marginLeft: 10 }}
+              style={{ marginLeft: 10 }}
               control={
                 <Checkbox
                   checked={isExpirationDateNA}
@@ -450,14 +491,26 @@ export const ModalProduction = ({
             )}
             <FormControl fullWidth>
               <TextField
+                sx={{ mb: 1 }}
                 name="comment"
                 id="comment"
-                label={t("comment")}
+                label={t("siteComment")}
                 multiline
-                rows={2}
+                rows={1}
                 value={comment}
                 onChange={(event) => {
                   setComment(event.target.value);
+                }}
+              />
+              <TextField
+                name="cdlComment"
+                id="cdlComment"
+                label={t("cdlComment")}
+                multiline
+                rows={2}
+                value={cdlComment}
+                onChange={(event) => {
+                  setCdlComment(event.target.value);
                 }}
               />
             </FormControl>

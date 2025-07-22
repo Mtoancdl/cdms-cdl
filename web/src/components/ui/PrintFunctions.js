@@ -96,13 +96,13 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
       ) || [];
     const selectedProductions = productionsWithSameMaterial
       .map((production) => {
-        if (supply.Material.type !== "material") {
-          return `(${production.batchNumber}) ${production.reference} ${production.comment}`;
-        } else {
-          return `(${production.batchNumber}) ${production.reference}`;
-        }
+               return `(${production.batchNumber}) ${production.reference} ${
+          production.Protocols && production.Protocols.length > 0
+            ? `[${production.Protocols.map(p => p.reference).join(", ")}${production.cdlComment ? " - " + production.cdlComment : ""}]`
+            : production.cdlComment ? `[${production.cdlComment}]` : ""
+        } `;
       })
-      .join(", ");
+      .join("— ");
 
     return {
       materialName,
@@ -235,6 +235,14 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
   const shippedByName = `${shipment.shippedBy.firstname} ${shipment.shippedBy.name}`;
   pdf.text(`Shipped by:`, 10, currentY);
   pdf.text(shippedByName, leftColumn, currentY);
+  pdf.text("Tracking CDL Portal:", 120, currentY);
+  pdf.rect(rightColumn, currentY - checkboxSize, checkboxSize, checkboxSize); // Draw the checkbox
+
+  currentY += lineHeight;
+
+  // Row 5: Carrier name
+  pdf.text(`Carrier name:`, 10, currentY);
+  pdf.text(shipment.carrier, leftColumn, currentY);
   pdf.text("Date of AOR:", 120, currentY);
   pdf.text(
     formattedAorDate != null ? formattedAorDate : "",
@@ -244,15 +252,11 @@ export const printCdlTracking = (order, shipment, study, centerNumber) => {
 
   currentY += lineHeight;
 
-  // Row 5: Carrier name
-  pdf.text(`Carrier name:`, 10, currentY);
-  pdf.text(shipment.carrier, leftColumn, currentY);
-
-  currentY += lineHeight;
-
   // Row 6: Airwaybill
   pdf.text(`Airwaybill:`, 10, currentY);
   pdf.text(shipment.packingSlip, leftColumn, currentY);
+  pdf.text("AOR on CDL Portal:", 120, currentY);
+  pdf.rect(rightColumn, currentY - checkboxSize, checkboxSize, checkboxSize); // Draw the checkbox
 
   currentY += lineHeight;
 
@@ -759,14 +763,14 @@ export const printAorForm = (order, shipment, centerNumber, study) => {
   const commentWidth = 130;
   const wrappedComment = pdf.splitTextToSize(order.comment, commentWidth);
   pdf.text(wrappedComment, leftColumn, currentY);
-  currentY += 5; 
+  currentY += 5;
 
   // Define the position and dimensions of the comment section
   const commentTitleY = currentY + 10;
   const commentSectionX = leftMargin;
-  const commentSectionY = commentTitleY - 5; 
+  const commentSectionY = commentTitleY - 5;
   const commentSectionWidth = pdf.internal.pageSize.getWidth() - 2 * leftMargin;
-  const commentSectionHeight = 30; 
+  const commentSectionHeight = 30;
 
   // Add the title
   const commentTitle = "COMMENTS:";

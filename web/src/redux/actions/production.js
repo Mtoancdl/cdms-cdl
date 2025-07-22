@@ -79,14 +79,14 @@ let getExpiringProductions = (centerId) => {
 };
 
 // get productions available for an order
-let getProductionsByMaterial = (materialId) => {
+let getProductionsByMaterial = (materialId, centerId) => {
   return (dispatch) => {
     dispatch({
       type: PRODUCTION.PRODUCTION_GET_ALL,
     });
     return instance({
       method: "GET",
-      url: `/production/produced/material/${materialId}`,
+      url: `/production/produced/material/${materialId}/center/${centerId}`,
     })
       .then((results) => {
         dispatch({

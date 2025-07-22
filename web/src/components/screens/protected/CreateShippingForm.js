@@ -126,7 +126,6 @@ export const ScreenCreateShippingForm = (props) => {
     setShippedQuantity(total);
   }, [productionsSent]);
 
-
   const handleNumPackagesChange = (event) => {
     setNumPackages(event.target.value);
   };
@@ -322,9 +321,19 @@ export const ScreenCreateShippingForm = (props) => {
             productionsSent[params.row.Material.id] || []
           )
             .map((production) => {
-              return `(${production.batchNumber}) ${production.reference} - ${production.comment}`;
+              return `(${production.batchNumber}) ${production.reference} ${
+                production.Protocols && production.Protocols.length > 0
+                  ? `[${production.Protocols.map((p) => p.reference).join(
+                      ", "
+                    )}${
+                      production.cdlComment ? " - " + production.cdlComment : ""
+                    }]`
+                  : production.cdlComment
+                  ? `[${production.cdlComment}]`
+                  : ""
+              } `;
             })
-            .join(", ");
+            .join("— ");
           return (
             <div
               style={{
@@ -383,7 +392,7 @@ export const ScreenCreateShippingForm = (props) => {
         disableSelectionOnClick
         hideFooter
         autoHeight
-        rowHeight={80}
+         getRowHeight={() => 'auto'}
         onEditCellChangeCommitted={(params) => {
           if (
             params.field === "shippingQuantity" &&
@@ -445,7 +454,7 @@ export const ScreenCreateShippingForm = (props) => {
     if (order) {
       order.Supplies.forEach((supply) => {
         store
-          .dispatch(getProductionsByMaterial(supply.Material.id))
+          .dispatch(getProductionsByMaterial(supply.Material.id, centerId))
           .then((productions) => {
             setProductions((prevProductions) => ({
               ...prevProductions,
