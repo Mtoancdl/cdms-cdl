@@ -1,0 +1,17 @@
+api_protocol: http
+database_user: "cdms_cdl"
+database_password: "changeme"
+crypt_secret: "Abl2023$"
+ansible_host: cdms-cdl.int.ablsa.com
+sources_path: "/var/opt/cdms_cdl/sources"
+database_path: "/var/opt/cdms_cdl/sources/database"
+email: noreply@ablsa.com
+email_test: order@cdlpharma.com
+smtp: abldiagnostics-com.mail.protection.outlook.com
+smtp_port: 25
+database_port: 3310
+api_port: 3004
+ansible_python_interpreter: /usr/bin/python3
+clientUrl: "https://share.ablsa.com/remote.php/dav/files/1B89AEE8-0E07-4B3C-BEFE-B81FDA2BBCF9/"
+username: youremail
+password: yourpassword
