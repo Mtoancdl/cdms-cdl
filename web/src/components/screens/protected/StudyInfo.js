@@ -46,6 +46,8 @@ import {
 } from "../../../redux/actions/visit";
 
 export const ScreenStudyInfo = (props) => {
+  console.warn("[ScreenStudyInfo] render()", { /* optional */ });
+
   const { t } = useTranslation();
   const location = useLocation();
   const studyId = location.state?.studyId;
@@ -55,6 +57,15 @@ export const ScreenStudyInfo = (props) => {
   const sponsorManagers = study?.sponsors?.filter(
     (user) => user.role !== "monitor"
   );
+
+// -----------------------------------------
+  React.useEffect(() => {
+  console.warn("[ScreenStudyInfo] mounted");
+  return () => console.warn("[ScreenStudyInfo] unmounted");
+}, []);
+
+
+
   const protocols = study?.protocols;
   const centers = useSelector((state) => state.center.centers);
   const [hasExports, setHasExports] = React.useState(
@@ -495,6 +506,7 @@ export const ScreenStudyInfo = (props) => {
               </Grid>
             </Grid>
           </Box>
+  
           <Box m={4}>
             <TextField
               value="SPONSOR MANAGERS"
@@ -531,6 +543,7 @@ export const ScreenStudyInfo = (props) => {
               </div>
             )}
           </Box>
+
           <Box m={4}>
             <TextField
               value={t("monitors").toUpperCase()}
@@ -567,6 +580,7 @@ export const ScreenStudyInfo = (props) => {
               </div>
             )}
           </Box>
+
           <Box m={4}>
             <TextField
               value={t("exports").toUpperCase()}
@@ -613,6 +627,10 @@ export const ScreenStudyInfo = (props) => {
             </Box>
           </Box>
 
+
+          {/* ---------------------------------------------- */}
+          {/* protocol list  */}
+          {/* ---------------------------------------------- */}
           <Box m={4}>
             <TextField
               value={t("protocols").toUpperCase()}
@@ -643,6 +661,7 @@ export const ScreenStudyInfo = (props) => {
                 {t("noAdditionalProtocols")}
               </div>
             )}
+
             {/* EDIT THE START DATE OF A PROTOCOL */}
             <EditStartDateDialog
               open={dialog.open}
@@ -669,6 +688,8 @@ export const ScreenStudyInfo = (props) => {
                 studyId={studyId}
               />
             </Box>
+
+
             {/* ADD CENTERS TO A PROTOCOL  */}
             <CentersForProtocolDialog
               open={centersDialogOpen}
@@ -691,7 +712,9 @@ export const ScreenStudyInfo = (props) => {
                 }}
                 fullWidth
               />
-              <Grid container spacing={2} mt={2}>
+
+              {/* --------------------------------- */}
+              {/* <Grid container spacing={2} mt={2}>
                 {visits
                   .slice()
                   .sort((a, b) => {
@@ -745,7 +768,66 @@ export const ScreenStudyInfo = (props) => {
                       </Paper>
                     </Grid>
                   ))}
+              </Grid> */}
+
+
+              <Grid container spacing={2} mt={2}>
+                {Array.isArray(visits) &&
+                  visits
+                    .slice()
+                    .sort((a, b) => {
+                      const extractParts = (name) => {
+                        const match = name.match(/([A-Za-z]+)(\d+)([A-Za-z]+)?(\d+)?/);
+                        if (match) {
+                          return [
+                            match[1],
+                            parseInt(match[2], 10),
+                            match[3] || "",
+                            parseInt(match[4], 10) || 0,
+                          ];
+                        }
+                        return [name];
+                      };
+
+                      const partsA = extractParts(a.name);
+                      const partsB = extractParts(b.name);
+
+                      for (let i = 0; i < partsA.length; i++) {
+                        if (partsA[i] < partsB[i]) return -1;
+                        if (partsA[i] > partsB[i]) return 1;
+                      }
+                      return 0;
+                    })
+                    .map((visit) => (
+                      <Grid item xs={3} key={visit.id}>
+                        <Paper
+                          elevation={2}
+                          style={{ padding: "16px", textAlign: "center" }}
+                        >
+                          <div>{visit.name}</div>
+                          <Box display="flex" justifyContent="center" mt={1}>
+                            <IconButton
+                              edge="end"
+                              onClick={() => handleEditVisit(visit.id)}
+                              title={t("edit")}
+                            >
+                              <EditIcon color="primary" />
+                            </IconButton>
+                            <IconButton
+                              edge="end"
+                              onClick={() => handleDeleteVisit(visit.id)}
+                              title={t("delete")}
+                            >
+                              <DeleteIcon color="secondary" />
+                            </IconButton>
+                          </Box>
+                        </Paper>
+                      </Grid>
+                    ))}
               </Grid>
+
+
+
               <Box display="flex" justifyContent="center" mt={2}>
                 <Button
                   variant="contained"

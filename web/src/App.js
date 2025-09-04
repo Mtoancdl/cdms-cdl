@@ -105,6 +105,10 @@ export default function App() {
                   )
                 }
               />
+
+
+
+{/* ------------------------------------------------- */}
               <Route
                 path="studies"
                 element={
@@ -115,6 +119,24 @@ export default function App() {
                   )
                 }
               />
+
+{/* <Route
+  path="studies"
+  element={
+    !centerUser ? (
+      <>
+        {console.warn("[Route:/studies] branch taken; centerUser=", centerUser)}
+        {console.warn("typeof ScreenStudies =", typeof ScreenStudies, "name:", ScreenStudies && ScreenStudies.name)}
+        <ScreenStudies />
+      </>
+    ) : (
+      <Navigate to="/productions" />
+    )
+  }
+/> */}
+p
+
+
               <Route
                 path="study-info"
                 element={
@@ -125,6 +147,11 @@ export default function App() {
                   )
                 }
               />
+{/* ------------------------------------------------- */}
+
+
+
+
               <Route path="orders" element={<ScreenOrders />} />
               <Route path="order" element={<ScreenOrderInfo />} />
               <Route path="shipping" element={<ScreenShippingInfo />} />
@@ -139,7 +166,13 @@ export default function App() {
               <Route path="aor" element={<ScreenAor />} />
               <Route path="aor-form" element={<ScreenAorForm />} />
               <Route path="productions" element={<ScreenProductions />} />
+
+
+
+              {/* --------------------------------- */}
               <Route path="materials" element={<ScreenMaterials />} />
+
+              
               <Route
                 path="sample-shipments"
                 element={<ScreenSampleShipments />}
@@ -161,6 +194,10 @@ export default function App() {
                 element={<ScreenSampleConfirmationForm />}
               />
               <Route path="analysis" element={<ScreenAnalysis />} />
+
+
+
+              {/* --------------------------------- */}
               <Route
                 path="centers"
                 element={
@@ -171,6 +208,8 @@ export default function App() {
                   )
                 }
               />
+
+
               <Route
                 path="center-info"
                 element={

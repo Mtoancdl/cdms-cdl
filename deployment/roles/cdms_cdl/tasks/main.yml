@@ -90,7 +90,6 @@
     state: present
     recreate: always
     definition:
-      version: "3"
       services:
         database:
           image: mariadb:10.6.14
