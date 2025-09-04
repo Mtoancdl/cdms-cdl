@@ -80,7 +80,10 @@ export const ScreenStudies = (props) => {
     }
   }, [sponsorUser, user, employeeUser, updated]);
 
+
+  
   React.useEffect(() => {
+    console.warn("[ScreenStudies] mounted");
     if (studies) {
       setStudiesWithSponsorName(
         studies

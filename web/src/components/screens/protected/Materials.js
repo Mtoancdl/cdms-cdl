@@ -58,7 +58,10 @@ export const ScreenMaterials = (props) => {
   const [protocols, setProtocols] = React.useState([]);
   const [centerProtocols, setCenterProtocols] = React.useState([]);
   const [selectedProtocol, setSelectedProtocol] = React.useState("");
+
+  // -- Load materials from the store
   const materials = useSelector((state) => state.material.materials);
+
   const updatedMaterialState = useSelector(
     (state) => state.material.updatedMaterial
   );
@@ -463,6 +466,8 @@ export const ScreenMaterials = (props) => {
           />
         </div>
       </Paper>
+
+
       {adminUser && (
         <>
           <Fab
@@ -475,6 +480,7 @@ export const ScreenMaterials = (props) => {
           >
             <AddIcon />
           </Fab>
+          
           <ModalMaterial
             visible={visibleCreateEdit}
             studyId={studyId}

@@ -37,6 +37,7 @@ export const ScreenCenters = (props) => {
   const [countryOptions, setCountryOptions] = React.useState([]);
 
   React.useEffect(() => {
+    console.warn("[ScreenCenters] mounted");
     if (centers.length > 0) {
       setCountryOptions(getUniqueOptions(centers, "country"));
     }
