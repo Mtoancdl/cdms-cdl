@@ -123,9 +123,9 @@ module.exports = (sequelize, DataTypes) => {
       });
       // One production belongs to one or many protocols
       models.Production.belongsToMany(models.Protocol, {
-        through: "ProductionProtocols",
-        foreignKey: "productionId",
-        otherKey: "protocolId",
+        through: "production_protocols",
+        foreignKey: "production_id",
+        otherKey: "protocol_id",
       });
     },
   };
