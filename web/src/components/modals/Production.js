@@ -27,6 +27,7 @@ import {
 } from "../ui/utils/AlertUtils";
 import CustomDatePicker from "../ui/utils/CustomDatePicker";
 import { useTranslation } from "react-i18next";
+import { getProtocols } from "../../services/protocolService"; // <-- added
 
 export const ModalProduction = ({
   visible,
@@ -58,8 +59,14 @@ export const ModalProduction = ({
     expirationDate: false,
     sendingAuthorization: false,
   });
+
+  // Existing material-bound protocols (multi-select when a material has >1 protocols)
   const [materialProtocols, setMaterialProtocols] = React.useState([]);
   const [selectedProtocols, setSelectedProtocols] = React.useState([]);
+
+  // NEW: study-level protocol selector (single-select, like ModalMaterial)
+  const [studyProtocols, setStudyProtocols] = React.useState([]);
+  const [selectedProtocolId, setSelectedProtocolId] = React.useState("");
 
   const generateReferences = React.useCallback(() => {
     if (!firstReference || !quantity) {
@@ -180,7 +187,8 @@ export const ModalProduction = ({
             cdlComment,
             studyId,
             materialId: selectedMaterial.id,
-            protocolIds: selectedProtocols,
+            // prefer study-level single selection; fallback to material multi-select
+            protocolIds: selectedProtocolId ? [selectedProtocolId] : selectedProtocols,
             reference,
             status: "produced",
           };
@@ -205,6 +213,7 @@ export const ModalProduction = ({
         setFirstReference("");
         setQuantity("");
         setErrorMessage("");
+        setSelectedProtocolId("");
       } catch (err) {
         showErrorAlert(t("productionCreationError"));
       } finally {
@@ -230,6 +239,16 @@ export const ModalProduction = ({
 
   React.useEffect(() => {
     store.dispatch(getMaterials(studyId));
+  }, [studyId]);
+
+  // Load study-level protocols for the single-select (same as ModalMaterial)
+  React.useEffect(() => {
+    const fetchProtocols = async () => {
+      if (!studyId) return;
+      const list = await getProtocols(studyId);
+      setStudyProtocols(Array.isArray(list) ? list : []);
+    };
+    fetchProtocols();
   }, [studyId]);
 
   return (
@@ -274,6 +293,28 @@ export const ModalProduction = ({
             </Typography>
           </Grid>
 
+          {/* Study-level protocol selector (single-select, like ModalMaterial) */}
+          <Grid item xs={12}>
+            <FormControl fullWidth>
+              <InputLabel id="select-protocol">{t("protocol")}</InputLabel>
+              <Select
+                labelId="select-protocol"
+                id="select-protocol"
+                value={selectedProtocolId}
+                onChange={(e) => setSelectedProtocolId(e.target.value)}
+                name="select-protocol"
+                label={t("protocol")}
+              >
+                {studyProtocols.map((protocol) => (
+                  <MenuItem key={protocol.id} value={protocol.id}>
+                    {protocol.reference}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Grid>
+
+          {/* Material selection */}
           <Grid item xs={12}>
             <FormControl fullWidth>
               <InputLabel id="select-material">{t("material")}</InputLabel>
@@ -288,7 +329,8 @@ export const ModalProduction = ({
                     (material) => material.id === event.target.value
                   );
                   setSelectedMaterial(newSelectedMaterial);
-                  setMaterialProtocols(newSelectedMaterial.Protocols || []);
+                  setMaterialProtocols(newSelectedMaterial?.Protocols || []);
+                  setSelectedProtocols([]); // reset material protocol selection when material changes
                 }}
               >
                 {materials.map((material, index) => (
@@ -299,35 +341,37 @@ export const ModalProduction = ({
               </Select>
             </FormControl>
           </Grid>
-           <Grid item xs={12}>
-          {materialProtocols.length > 1 && (
-            <FormControl fullWidth sx={{ mt: 2 }}>
-              <InputLabel id="protocols-label">{t("protocols")}</InputLabel>
-              <Select
-                labelId="protocols-label"
-                id="protocols-select"
-                multiple
-                value={selectedProtocols}
-                onChange={(event) => setSelectedProtocols(event.target.value)}
-                input={<OutlinedInput label={t("protocols")} />}
-                renderValue={(selected) =>
-                  materialProtocols
-                    .filter((p) => selected.includes(p.id))
-                    .map((p) => p.reference)
-                    .join(", ")
-                }
-              >
-                {materialProtocols.map((protocol) => (
-                  <MenuItem key={protocol.id} value={protocol.id}>
-                    <Checkbox
-                      checked={selectedProtocols.indexOf(protocol.id) > -1}
-                    />
-                    <span>{protocol.reference}</span>
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          )}
+
+          {/* Material-bound multi-protocol selector (existing behavior) */}
+          <Grid item xs={12}>
+            {materialProtocols.length > 1 && (
+              <FormControl fullWidth sx={{ mt: 2 }}>
+                <InputLabel id="protocols-label">{t("protocols")}</InputLabel>
+                <Select
+                  labelId="protocols-label"
+                  id="protocols-select"
+                  multiple
+                  value={selectedProtocols}
+                  onChange={(event) => setSelectedProtocols(event.target.value)}
+                  input={<OutlinedInput label={t("protocols")} />}
+                  renderValue={(selected) =>
+                    materialProtocols
+                      .filter((p) => selected.includes(p.id))
+                      .map((p) => p.reference)
+                      .join(", ")
+                  }
+                >
+                  {materialProtocols.map((protocol) => (
+                    <MenuItem key={protocol.id} value={protocol.id}>
+                      <Checkbox
+                        checked={selectedProtocols.indexOf(protocol.id) > -1}
+                      />
+                      <span>{protocol.reference}</span>
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
           </Grid>
 
           <Grid item xs={4}>
@@ -527,6 +571,7 @@ export const ModalProduction = ({
               >
                 <MenuItem value={studyCode}>{studyCode}</MenuItem>
               </Select>
+              {/* Note: study is fixed/disabled, protocols come from this study */}
             </FormControl>
           </Grid>
         </Grid>

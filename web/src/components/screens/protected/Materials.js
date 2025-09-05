@@ -343,7 +343,10 @@ export const ScreenMaterials = (props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studyId, centerId]);
 
+
+
   // Fetch protocols
+  // ----------------------------------------------
   React.useEffect(() => {
     if (showProtocolSelector) {
       getProtocols(studyId).then((response) => {
@@ -480,7 +483,7 @@ export const ScreenMaterials = (props) => {
           >
             <AddIcon />
           </Fab>
-          
+
           <ModalMaterial
             visible={visibleCreateEdit}
             studyId={studyId}

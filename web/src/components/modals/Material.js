@@ -160,6 +160,10 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
               </Select>
             </FormControl>
           </Grid>
+
+          {/* ------------------------------------------------------- */}
+          {/* Protocol */}
+          {/* ------------------------------------------------------- */}
           <Grid item xs={12}>
             <FormControl fullWidth>
               <InputLabel id="select-protocol">{t("protocol")}</InputLabel>
@@ -179,6 +183,7 @@ export const ModalMaterial = ({ visible, onClose, studyId, studyCode }) => {
               </Select>
             </FormControl>
           </Grid>
+          
           <Grid item xs={12}>
             <FormControl fullWidth>
               <InputLabel id="study-label">{t("study")}</InputLabel>
