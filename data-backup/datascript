@@ -1,0 +1,33 @@
+# Backup datatest to ~/workspace/data as a SQL dump (gzipped)
+backup_datatest() {
+  local dest="$HOME/workspace/data" ts out
+  ts="$(date +%Y%m%d-%H%M%S)"; out="${dest}/datatest_${ts}.sql.gz"
+  mkdir -p "$dest"
+  docker run --rm -e MYSQL_PWD=changeme mariadb:10.6 \
+    mariadb-dump -h cdms-cdl-testing.int.ablsa.com -P 3310 -u cdms_cdl \
+      --single-transaction --routines --triggers --events \
+      --add-drop-table cdms_cdl \
+  | gzip > "$out" && echo "✓ Saved $out" || echo "✗ Dump failed"
+}
+
+
+clean_datatest() { setopt localoptions null_glob; rm -f ~/workspace/data/datatest_* && echo "✓ cleared" || echo "not found"; }
+
+# Import latest (or given) datatest_*.sql.gz into Docker MariaDB
+import_datatest() {
+  local f="${1:-$(ls -t ~/workspace/data/datatest_*.sql.gz 2>/dev/null | head -1)}"
+  [[ -z "$f" ]] && { echo "no dump found in ~/workspace/data"; return 1; }
+  echo "→ importing $(basename "$f")"
+  gunzip -c "$f" | docker exec -i cdms-cdl-database \
+    sh -c 'exec mariadb --binary-mode --comments --force -u cdms_cdl -pchangeme cdms_cdl'
+}
+
+
+
+EMAIL POUR LOGIN	MOT DE PASSE : 		Fonctionnalités majeures	
+	Profil centre	emma@center.com	Test07/2024	Visualiser un stock, créer une commande
+	Profil sponsor	jessicawilson@sponsor.com	Sponsor@123 	Visualiser les productions, stocks et commandes de ses centres
+	Profil CDL admin	admin@cdms.com	password	Créer une étude, un centre, un matériel. Confirmer une commande
+	Profil CDL technicien	marylinm@mail.com	0dX!WOi]	Créer une production, gérer la livraison d'une commande
+	Profil Vela employee	sam@mail.com	9iU;(]I>	Attribuer un kit à un patient
+	Profil monitor	dasilva@monitor.com	7qY}Krl%	Visualiser les stocks de centres
